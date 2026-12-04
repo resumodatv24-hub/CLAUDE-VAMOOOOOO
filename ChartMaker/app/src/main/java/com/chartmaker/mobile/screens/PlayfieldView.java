@@ -64,6 +64,7 @@ public class PlayfieldView extends View {
     public PlayfieldView(Context c) {
         super(c);
         text.setTextAlign(Paint.Align.CENTER);
+        stroke.setStyle(Paint.Style.STROKE);
         for (int i = 0; i < pointerLane.length; i++) pointerLane[i] = -1;
     }
 

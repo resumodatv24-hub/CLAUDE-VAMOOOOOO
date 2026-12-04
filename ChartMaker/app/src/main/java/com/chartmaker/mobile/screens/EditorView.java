@@ -100,6 +100,7 @@ public class EditorView extends View {
         stepPx = U.dpf(26);
         slop = U.dpf(9);
         textP.setTextSize(U.sp(10.5f));
+        stroke.setStyle(Paint.Style.STROKE);
         scaler = new ScaleGestureDetector(c, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
             @Override public boolean onScale(ScaleGestureDetector d) {
                 float f = d.getCurrentSpanY() > U.dpf(40) && d.getPreviousSpanY() > U.dpf(40) ? d.getCurrentSpanY() / d.getPreviousSpanY() : d.getScaleFactor();

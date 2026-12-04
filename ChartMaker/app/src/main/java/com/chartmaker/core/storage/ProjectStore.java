@@ -244,10 +244,12 @@ public final class ProjectStore {
     public File backupDir(String id) { File d = new File(projectDir(id), "backups"); d.mkdirs(); return d; }
 
     public synchronized String createBackup(Project p) throws IOException {
-        String stamp = new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date());
+        // names must sort in creation order: milliseconds in the stamp, and a zero-padded "_NNN" for collisions
+        // ('_' sorts after '.', so "stamp.json" < "stamp_001.json" < "stamp_002.json")
+        String stamp = new SimpleDateFormat("yyyyMMdd-HHmmss-SSS", Locale.US).format(new Date());
         File f = new File(backupDir(p.id), stamp + ".json");
         int n = 1;
-        while (f.exists()) f = new File(backupDir(p.id), stamp + "-" + (n++) + ".json");
+        while (f.exists()) f = new File(backupDir(p.id), stamp + String.format(Locale.US, "_%03d", n++) + ".json");
         writeAtomic(f, ProjectJson.toJson(p));
         File[] all = backupDir(p.id).listFiles();
         if (all != null && all.length > MAX_BACKUPS) {

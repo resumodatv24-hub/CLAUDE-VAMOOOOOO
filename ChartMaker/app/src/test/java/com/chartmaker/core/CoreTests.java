@@ -528,6 +528,15 @@ public class CoreTests {
         eq(restored.charts.size(), 1, "restore backup");
         for (int i = 0; i < 15; i++) st.createBackup(restored);
         check(st.listBackups(p.id).size() <= ProjectStore.MAX_BACKUPS, "backups pruned");
+        {   // order: the newest backup must come first even when several are made in the same millisecond / second
+            Project marker = st.load(p.id);
+            marker.name = "ultimo-backup";
+            for (int i = 0; i < 12; i++) st.createBackup(i == 11 ? marker : restored);
+            List<File> bl = st.listBackups(p.id);
+            eq(ProjectJson.fromJson(ProjectStore.readText(bl.get(0))).name, "ultimo-backup", "newest backup listed first");
+            eq(bl.size(), ProjectStore.MAX_BACKUPS, "pruned to the limit, keeping the newest");
+            st.createBackup(restored);
+        }
         // corruption -> falls back to backup
         ProjectStore.writeAtomic(new File(st.projectDir(p.id), "project.json"), "{ broken");
         Project rec = st.load(p.id);
