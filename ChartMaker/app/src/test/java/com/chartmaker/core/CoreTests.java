@@ -44,6 +44,7 @@ public class CoreTests {
         testImportErrors();
         testAutoFixes();
         testSampleProject();
+        testAudio();
         System.out.println("\nPASSED " + pass + "  FAILED " + fail);
         System.exit(fail == 0 ? 0 : 1);
     }
@@ -244,6 +245,219 @@ public class CoreTests {
         eq(d.sections.size(), 3, "copying the last section appends one");
         check(e2.findNoteAt(4, 4000, 0.1) != null && e2.findNoteAt(0, 4000, 0.1) != null, "swap sides: player↔opponent");
         eq(swapped.size(), 3, "three notes copied from section 2");
+    }
+
+    // ---------------------------------------------------------------- audio engine (pure Java parts)
+
+    /** WAV (mono 16-bit) with a 0.9 rectangular pulse of 30 samples at every beat. */
+    static File pulseWav(File f, int rate, double bpm, double seconds) throws IOException {
+        int n = (int) (rate * seconds);
+        float[] pcm = new float[n];
+        double mpb = 60.0 / bpm;
+        for (int b = 0; ; b++) {
+            int at = (int) Math.round(b * mpb * rate);
+            if (at >= n) break;
+            for (int i = 0; i < 30 && at + i < n; i++) pcm[at + i] = 0.9f;
+        }
+        FileOutputStream o = new FileOutputStream(f);
+        java.lang.reflect.Method w;
+        try {
+            w = com.chartmaker.core.sample.SampleProject.class.getDeclaredMethod("writeWavRate", OutputStream.class, float[].class, int.class);
+        } catch (NoSuchMethodException e) { throw new IOException(e); }
+        try { w.setAccessible(true); w.invoke(null, o, pcm, rate); } catch (Exception e) { throw new IOException(e); }
+        o.close();
+        return f;
+    }
+
+    /** Renders and returns the chart times (via mixer.chartAt) of every pulse onset in the output. */
+    static List<Double> onsets(com.chartmaker.core.audio.Mixer m, double seconds, int chunk, float[] speedsAtSec, double threshold) throws IOException {
+        List<Double> out = new ArrayList<Double>();
+        float[] buf = new float[2 * chunk];
+        boolean high = false;
+        int quiet = 0, rearm = m.outRate / 50; // re-arm after 20 ms of silence (ticks are sine bursts)
+        long frame = 0;
+        long total = (long) (seconds * m.outRate);
+        while (frame < total) {
+            if (speedsAtSec != null) {
+                int sec = (int) (frame / m.outRate);
+                for (int i = 0; i + 1 < speedsAtSec.length; i += 2) if (sec >= speedsAtSec[i]) m.setSpeed(speedsAtSec[i + 1]);
+            }
+            m.renderFloat(buf, chunk);
+            for (int i = 0; i < chunk; i++) {
+                float v = Math.abs(buf[2 * i]);
+                if (!high && v > threshold) {
+                    // sub-frame onset by linear interpolation of the crossing
+                    float prev = i > 0 ? Math.abs(buf[2 * i - 2]) : 0;
+                    double frac = (v - prev) > 0 ? (threshold - prev) / (v - prev) : 0;
+                    out.add(m.chartAt(frame + i - 1 + frac));
+                    high = true;
+                    quiet = 0;
+                } else if (high) {
+                    if (v < 0.03) { if (++quiet >= rearm) high = false; } else quiet = 0;
+                }
+            }
+            frame += chunk;
+        }
+        return out;
+    }
+
+    static double maxErr(List<Double> got, double first, double mpb) {
+        double worst = 0;
+        for (double t : got) {
+            double k = Math.rint((t - first) / mpb);
+            worst = Math.max(worst, Math.abs(t - (first + k * mpb)));
+        }
+        return worst;
+    }
+
+    static void testAudio() throws Exception {
+        section("Audio engine: mixer, clock, calibration (simulated device)");
+        File tmp = java.nio.file.Files.createTempDirectory("cmaudio").toFile();
+        double bpm = 137;
+        double mpb = 60000.0 / bpm;
+        File inst = pulseWav(new File(tmp, "inst.wav"), 44100, bpm, 200);
+        File voc = pulseWav(new File(tmp, "voc.wav"), 48000, bpm, 200);
+        com.chartmaker.core.audio.WavSource ws = com.chartmaker.core.audio.WavSource.open(inst);
+        check(ws != null && ws.sampleRate() == 44100 && ws.lengthFrames() == 44100L * 200, "WAV reader");
+        ws.close();
+        check(com.chartmaker.core.audio.WavSource.open(new File(resDir, "cn-hard.json")) == null, "non-WAV rejected");
+
+        double offset = 37.3;
+        for (int which = 0; which < 2; which++) {
+            com.chartmaker.core.audio.Mixer m = new com.chartmaker.core.audio.Mixer(48000);
+            m.setSources(com.chartmaker.core.audio.WavSource.open(inst), com.chartmaker.core.audio.WavSource.open(voc));
+            m.setOffsetMs(offset);
+            m.setVolumes(which == 0 ? 1 : 0, which == 0 ? 0 : 1, 0);
+            m.start(-500);
+            List<Double> on = onsets(m, 30, 960, null, 0.45);
+            check(on.size() >= 60, (which == 0 ? "inst" : "voices") + " pulses found: " + on.size());
+            eq(Math.abs(on.get(0) - offset) < 0.05, true, (which == 0 ? "inst" : "voices") + " first beat at chart time = offset (" + on.get(0) + ")");
+            double e = maxErr(on, offset, mpb);
+            System.out.println(String.format(Locale.US, "  %s 44.1k/48k → 48k, offset %.1f ms: max error %.4f ms over %d beats", which == 0 ? "Inst" : "Voices", offset, e, on.size()));
+            check(e < 0.05, "no timing error (" + e + " ms)");
+        }
+        // Inst vs Voices, mixed together, after seeking into the middle
+        com.chartmaker.core.audio.Mixer both = new com.chartmaker.core.audio.Mixer(48000);
+        both.setSources(com.chartmaker.core.audio.WavSource.open(inst), com.chartmaker.core.audio.WavSource.open(voc));
+        both.setOffsetMs(-12.5);
+        both.setVolumes(0.5f, 0, 0);
+        both.start(61234.5);
+        List<Double> a = onsets(both, 10, 512, null, 0.2);
+        both.setVolumes(0, 0.5f, 0);
+        both.start(61234.5);
+        List<Double> b = onsets(both, 10, 512, null, 0.2);
+        double diff = 0;
+        for (int i = 0; i < Math.min(a.size(), b.size()); i++) diff = Math.max(diff, Math.abs(a.get(i) - b.get(i)));
+        System.out.println(String.format(Locale.US, "  Inst vs Voices after a seek to 61.2 s: max difference %.4f ms", diff));
+        check(a.size() > 10 && a.size() == b.size() && diff < 0.05, "Inst and Voices sample-locked (" + diff + " ms)");
+
+        // speed changes: 3+ minutes of media time, no drift
+        com.chartmaker.core.audio.Mixer sp = new com.chartmaker.core.audio.Mixer(48000);
+        sp.setSources(com.chartmaker.core.audio.WavSource.open(inst), null);
+        sp.setOffsetMs(offset);
+        sp.setVolumes(1, 0, 0);
+        sp.start(0);
+        List<Double> s3 = onsets(sp, 175, 1024, new float[]{0, 1f, 10, 0.5f, 30, 1.25f, 60, 0.75f, 80, 1.5f, 120, 1f}, 0.45);
+        double last = s3.get(s3.size() - 1);
+        double e3 = maxErr(s3, offset, mpb);
+        System.out.println(String.format(Locale.US, "  Speed 1→0.5→1.25→0.75→1.5→1x, %.1f s of music: %d beats, max error %.4f ms", last / 1000, s3.size(), e3));
+        check(last > 180000 && e3 < 0.1, "no drift after speed changes (" + e3 + " ms at " + last + " ms)");
+
+        // hit ticks land on the note times
+        com.chartmaker.core.audio.Mixer hm = new com.chartmaker.core.audio.Mixer(44100);
+        hm.setHits(new double[]{100, 100, 612.5, 1000, 1801.25});
+        hm.setHitsEnabled(true);
+        hm.setVolumes(1, 1, 1);
+        hm.start(50);
+        List<Double> ticks = onsets(hm, 2, 333, null, 0.04);
+        eq(ticks.size(), 4, "one tick per distinct note time");
+        double te = 0;
+        double[] want = {100, 612.5, 1000, 1801.25};
+        for (int i = 0; i < Math.min(4, ticks.size()); i++) te = Math.max(te, Math.abs(ticks.get(i) - want[i]));
+        System.out.println(String.format(Locale.US, "  Hit sounds: max distance from the note time %.3f ms (attack ramp 1.5 ms)", te));
+        check(te < 1.0, "hit ticks on time (" + te + " ms)");
+        hm.setSpeed(0.5f);
+        hm.start(950);
+        List<Double> ticksSlow = onsets(hm, 3, 500, null, 0.04);
+        check(ticksSlow.size() == 2 && Math.abs(ticksSlow.get(0) - 1000) < 0.6 && Math.abs(ticksSlow.get(1) - 1801.25) < 0.6, "hit ticks on time at 0.5x");
+
+        // simulated device: buffer, startup delay, output latency, coarse noisy timestamps
+        simulateDevice(48000, 60, 90, 1f);
+        simulateDevice(44100, 180, 40, 0.75f);  // e.g. Bluetooth-like latency, slower playback
+
+        // calibration math
+        java.util.Random r = new java.util.Random(5);
+        double[] clicks = new double[24];
+        for (int i = 0; i < clicks.length; i++) clicks[i] = 1000 + i * 600;
+        double[] taps = new double[22];
+        for (int i = 0; i < taps.length; i++) taps[i] = clicks[i + 1] + 85 + (r.nextDouble() * 2 - 1) * 12;
+        taps[5] += 200; taps[11] -= 140; // two sloppy taps
+        com.chartmaker.core.audio.Calibration.Result cr = com.chartmaker.core.audio.Calibration.tapDelay(clicks, taps);
+        System.out.println(String.format(Locale.US, "  Calibration: true delay 85 ms ± 12, estimated %.1f ms (spread %.1f, %d/%d taps used)", cr.meanMs, cr.spreadMs, cr.used, cr.total));
+        check(Math.abs(cr.meanMs - 85) < 4 && cr.reliable(), "tap delay estimate");
+        double[] tt = new double[16];
+        double per = 60000.0 / 128;
+        int k = 0;
+        for (int i = 0; i < 17; i++) { if (i == 7) continue; tt[k++] = 2345 + i * per + (r.nextDouble() * 2 - 1) * 8; }
+        com.chartmaker.core.audio.Calibration.Tempo tp = com.chartmaker.core.audio.Calibration.tempo(tt);
+        System.out.println(String.format(Locale.US, "  Tap tempo: 128 BPM with ±8 ms jitter and a skipped beat → %.2f BPM", tp.bpm));
+        check(tp != null && Math.abs(tp.bpm - 128) < 0.4, "tap tempo bpm");
+        double off = com.chartmaker.core.audio.Calibration.offsetForPhase(2345, 128);
+        check(Math.abs(((2345 + off) % per + per) % per) < 0.2 || Math.abs(((2345 + off) % per + per) % per - per) < 0.2, "offset from tap phase puts the beat on the grid");
+    }
+
+    /**
+     * Simulates a device: the app writes chunks into a buffer of 4096 frames; the device starts consuming
+     * startupMs after play() and presents each frame latencyMs after consuming it. Timestamps arrive every ~10 ms,
+     * quantized to 240-frame periods, with ±1 ms nanoTime noise. The editor reads the smoothed clock at 60 fps.
+     */
+    static void simulateDevice(int rate, double latencyMs, double startupMs, float speed) throws Exception {
+        com.chartmaker.core.audio.Mixer m = new com.chartmaker.core.audio.Mixer(rate);
+        m.setSpeed(speed);
+        m.start(1000);
+        com.chartmaker.core.audio.PlaybackClock clk = new com.chartmaker.core.audio.PlaybackClock(rate);
+        java.util.Random r = new java.util.Random(11);
+        long ns = 1_000_000_000L;
+        long t0 = 5 * ns;
+        long written = 0;
+        int cap = 4096, chunk = 480;
+        short[] buf = new short[2 * chunk];
+        double worst = 0, worstJump = 0, prevShown = Double.NaN;
+        long prevNow = 0;
+        int frames = 0;
+        boolean monotonic = true;
+        for (long now = t0; now < t0 + 200L * ns; now += ns / 60) {
+            double consumed = Math.max(0, (now - t0) / 1e9 - startupMs / 1000.0) * rate;
+            // keep the buffer full
+            while (written - consumed < cap - chunk) { m.render(buf, chunk); written += chunk; }
+            clk.setWritten(written);
+            if (consumed > 0) clk.onHead((long) consumed, now);
+            // timestamp: last mixer period presented, reported with a little noise
+            double presented = consumed - latencyMs / 1000.0 * rate;
+            if (presented > 0 && r.nextInt(3) > 0) {
+                long q = (long) (presented / 240) * 240;
+                long when = now - (long) ((presented - q) / rate * 1e9) + (long) ((r.nextDouble() * 2 - 1) * 1e6);
+                clk.onTimestamp(q, when);
+            }
+            double heardTrue = Math.max(0, presented);
+            double shown = clk.smoothFrameAt(now);
+            if (heardTrue > rate * 0.3) { // after the first 300 ms of sound
+                double errMs = Math.abs(m.chartAt(shown) - m.chartAt(heardTrue));
+                worst = Math.max(worst, errMs);
+                if (!Double.isNaN(prevShown)) {
+                    double expect = (now - prevNow) / 1e9 * rate;
+                    worstJump = Math.max(worstJump, Math.abs((shown - prevShown) - expect) * 1000.0 / rate);
+                    if (shown < prevShown) monotonic = false;
+                }
+                frames++;
+                prevShown = shown;
+                prevNow = now;
+            }
+        }
+        System.out.println(String.format(Locale.US, "  Simulated device %d Hz, latency %.0f ms, speed %.2fx, 200 s: clock error max %.2f ms, largest frame-to-frame correction %.2f ms",
+                rate, latencyMs, speed, worst, worstJump));
+        check(frames > 1000 && worst < 3.0, "clock follows the heard audio (" + worst + " ms)");
+        check(worstJump < 2.0 && monotonic, "no visible jumps (" + worstJump + " ms)");
     }
 
     static void testSampleProject() throws Exception {

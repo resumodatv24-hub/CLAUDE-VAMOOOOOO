@@ -46,6 +46,27 @@ public final class Settings {
     public static boolean tutorialSeen() { return sp.getBoolean("tutorialSeen", false); }
     public static void setTutorialSeen(boolean v) { sp.edit().putBoolean("tutorialSeen", v).apply(); }
 
+    /**
+     * Extra audio output delay (ms) to compensate visually, on top of what the device reports. Set by the calibration.
+     * Global (depends on the phone/headphones), never saved in charts.
+     */
+    public static float audioLatencyMs() { return sp == null ? 0 : sp.getFloat("audioLatency", 0f); }
+    public static void setAudioLatencyMs(float v) { sp.edit().putFloat("audioLatency", v).apply(); }
+
+    /** Delay (ms) between hearing a beat and the tap being registered (touch screen + reaction). Used in the test mode. */
+    public static float tapLatencyMs() { return sp == null ? 0 : sp.getFloat("tapLatency", 0f); }
+    public static void setTapLatencyMs(float v) { sp.edit().putFloat("tapLatency", v).apply(); }
+
+    public static boolean calibrated() { return sp != null && sp.getBoolean("calibrated", false); }
+    public static void setCalibrated(boolean v) { sp.edit().putBoolean("calibrated", v).apply(); }
+
+    public static boolean metronome() { return sp.getBoolean("metronome", false); }
+    public static void setMetronome(boolean v) { sp.edit().putBoolean("metronome", v).apply(); }
+
+    /** Interactive editor tutorial: index of the next step, or -1 when finished/skipped. */
+    public static int editorTourStep() { return sp.getInt("editorTour", 0); }
+    public static void setEditorTourStep(int v) { sp.edit().putInt("editorTour", v).apply(); }
+
     public static boolean downscroll() { return sp.getBoolean("downscroll", false); }
     public static void setDownscroll(boolean v) { sp.edit().putBoolean("downscroll", v).apply(); }
 }

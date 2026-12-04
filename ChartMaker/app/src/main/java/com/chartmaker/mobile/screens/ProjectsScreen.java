@@ -17,6 +17,7 @@ import com.chartmaker.mobile.ProjectActions;
 import com.chartmaker.mobile.Screen;
 import com.chartmaker.mobile.ui.IconButton;
 import com.chartmaker.mobile.ui.Icons;
+import com.chartmaker.mobile.ui.Settings;
 import com.chartmaker.mobile.ui.Theme;
 import com.chartmaker.mobile.ui.U;
 
@@ -40,14 +41,16 @@ public class ProjectsScreen extends Screen {
                 action(Icons.SETTINGS, "Configurações", new Runnable() { @Override public void run() { act.push(new SettingsScreen(act)); } })));
         ScrollView sv = new ScrollView(ctx);
         list = U.vbox(ctx);
-        list.setPadding(U.dp(12), U.dp(10), U.dp(12), U.dp(96));
+        list.setPadding(U.dp(Theme.SP_M), U.dp(Theme.SP_M), U.dp(Theme.SP_M), U.dp(96));
         sv.addView(list);
         col.addView(sv, new LinearLayout.LayoutParams(U.MATCH, 0, 1));
         root.addView(col);
 
         TextView fab = U.button(ctx, "+  Novo projeto", U.PRIMARY);
         fab.setElevation(U.dp(6));
-        FrameLayout.LayoutParams flp = new FrameLayout.LayoutParams(U.WRAP, U.dp(54), Gravity.BOTTOM | Gravity.END);
+        fab.setBackground(U.pressable(Theme.accent, Theme.shade(Theme.accent, -0.15f), 28));
+        fab.setPadding(U.dp(Theme.SP_XL), 0, U.dp(Theme.SP_XL), 0);
+        FrameLayout.LayoutParams flp = new FrameLayout.LayoutParams(U.WRAP, U.dp(56), Gravity.BOTTOM | Gravity.END);
         flp.setMargins(0, 0, U.dp(18), U.dp(18));
         fab.setOnClickListener(U.click(new Runnable() { @Override public void run() { newProject(); } }));
         root.addView(fab, flp);
@@ -66,67 +69,81 @@ public class ProjectsScreen extends Screen {
         list.removeAllViews();
         List<ProjectStore.Info> infos = act.store.list();
         if (infos.isEmpty()) {
-            LinearLayout empty = U.vbox(ctx);
-            empty.setGravity(Gravity.CENTER_HORIZONTAL);
-            empty.setPadding(U.dp(16), U.dp(60), U.dp(16), U.dp(16));
-            TextView t = U.text(ctx, "Nenhum projeto ainda", 20, Theme.text, true);
-            t.setGravity(Gravity.CENTER);
-            empty.addView(t);
-            TextView d = U.text(ctx, "Toque em \"+ Novo projeto\" para começar. Dentro do projeto você cria os charts, importa a música e monta as notas com os dedos.", 15, Theme.textDim, false);
-            d.setGravity(Gravity.CENTER);
-            d.setPadding(0, U.dp(8), 0, U.dp(16));
-            empty.addView(d);
-            TextView tut = U.button(ctx, "Ver tutorial", U.NORMAL);
-            tut.setOnClickListener(U.click(new Runnable() { @Override public void run() { act.push(new TutorialScreen(act, false)); } }));
-            empty.addView(tut, U.lp(U.WRAP, U.WRAP));
+            LinearLayout empty = U.emptyState(ctx, com.chartmaker.mobile.ui.Illustration.PROJECTS, "Nenhum projeto ainda",
+                    "Um projeto guarda os charts de uma música (as dificuldades), o áudio e a capa. Crie o seu ou abra o exemplo, que já vem com música e notas para você praticar.",
+                    "Novo projeto", new Runnable() { @Override public void run() { newProject(); } });
+            TextView sample = U.button(ctx, "Abrir projeto de exemplo", U.OUTLINE);
+            sample.setOnClickListener(U.click(new Runnable() { @Override public void run() { TutorialScreen.openSample(act, Settings.editorTourStep() >= 0); } }));
+            empty.addView(sample, U.lpm(U.WRAP, U.WRAP, 0, U.dp(Theme.SP_S), 0, 0));
             list.addView(empty, U.lp(U.MATCH, U.WRAP));
             return;
         }
-        for (final ProjectStore.Info i : infos) list.addView(card(i), U.lpm(U.MATCH, U.WRAP, 0, 0, 0, U.dp(10)));
+        // one column on phones, two when there is room
+        int widthDp = (int) (ctx.getResources().getDisplayMetrics().widthPixels / ctx.getResources().getDisplayMetrics().density);
+        int cols = widthDp >= 600 ? 2 : 1;
+        LinearLayout row = null;
+        for (int k = 0; k < infos.size(); k++) {
+            if (k % cols == 0) {
+                row = U.hbox(ctx);
+                row.setGravity(Gravity.TOP);
+                list.addView(row, U.lpm(U.MATCH, U.WRAP, 0, 0, 0, U.dp(Theme.SP_M)));
+            }
+            View card = card(infos.get(k));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, U.WRAP, 1);
+            if (cols == 2) lp.setMargins(k % 2 == 0 ? 0 : U.dp(Theme.SP_S), 0, k % 2 == 0 ? U.dp(Theme.SP_S) : 0, 0);
+            row.addView(card, lp);
+            card.setAlpha(0f);
+            card.setTranslationY(U.dpf(10));
+            card.animate().alpha(1f).translationY(0).setStartDelay(Math.min(k, 8) * 30L).setDuration(Theme.ANIM).start();
+        }
+        if (infos.size() % cols != 0 && row != null) row.addView(new View(ctx), new LinearLayout.LayoutParams(0, 1, 1));
     }
 
     private View card(final ProjectStore.Info info) {
-        LinearLayout card = U.hbox(ctx);
-        card.setBackground(U.pressable(Theme.surface, U.blend(Theme.surface, Theme.light ? 0xFF000000 : 0xFFFFFFFF, 0.08f), 14));
-        card.setPadding(U.dp(10), U.dp(10), U.dp(4), U.dp(10));
-        card.setClickable(true);
+        LinearLayout card = U.pressCard(ctx);
+        card.setPadding(0, 0, 0, 0);
+        card.setClipToOutline(true);
 
+        // cover banner (the project image, or a generated one)
+        FrameLayout banner = new FrameLayout(ctx);
         ImageView img = new ImageView(ctx);
         img.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        img.setBackground(U.rounded(Theme.surface2, 10));
-        img.setClipToOutline(true);
         File cover = ProjectActions.coverOf(act.store, info.id, info.coverFile);
-        if (cover != null) Images.thumb(cover, img, U.dp(64));
-        card.addView(img, U.lp(U.dp(60), U.dp(60)));
-        if (cover == null) {
-            img.setImageDrawable(new android.graphics.drawable.Drawable() {
-                @Override public void draw(android.graphics.Canvas c) {
-                    android.graphics.Rect b = getBounds();
-                    Icons.draw(c, Icons.MUSIC, b.exactCenterX(), b.exactCenterY(), U.dp(26), Theme.alpha(Theme.accent, 0.8f));
-                }
-                @Override public void setAlpha(int a) { }
-                @Override public void setColorFilter(android.graphics.ColorFilter f) { }
-                @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
-            });
-        }
+        if (cover != null) Images.thumb(cover, img, U.dp(360));
+        else img.setImageDrawable(new com.chartmaker.mobile.ui.CoverDrawable(info.name));
+        banner.addView(img, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        View shade = new View(ctx);
+        shade.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0x00000000, 0x00000000, 0x8C000000}));
+        banner.addView(shade, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        TextView count = U.text(ctx, info.chartCount + (info.chartCount == 1 ? " chart" : " charts"), Theme.TS_CAPTION, 0xFFFFFFFF, true);
+        count.setBackground(U.rounded(0x66000000, 10));
+        count.setPadding(U.dp(Theme.SP_S), U.dp(3), U.dp(Theme.SP_S), U.dp(3));
+        FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(U.WRAP, U.WRAP, Gravity.BOTTOM | Gravity.START);
+        clp.setMargins(U.dp(Theme.SP_M), 0, 0, U.dp(Theme.SP_S + 2));
+        banner.addView(count, clp);
+        // round only the top corners of the card: the card itself clips
+        card.addView(banner, U.lp(U.MATCH, U.dp(118)));
 
+        LinearLayout bottom = U.hbox(ctx);
+        bottom.setPadding(U.dp(Theme.SP_L), U.dp(Theme.SP_S + 2), U.dp(Theme.SP_XS), U.dp(Theme.SP_S + 2));
         LinearLayout texts = U.vbox(ctx);
-        texts.setPadding(U.dp(12), 0, U.dp(4), 0);
-        TextView name = U.text(ctx, info.name, 17, Theme.text, true);
+        TextView name = U.text(ctx, info.name, Theme.TS_LARGE + 0.5f, Theme.text, true);
         name.setSingleLine(true);
         name.setEllipsize(android.text.TextUtils.TruncateAt.END);
         texts.addView(name);
-        texts.addView(U.text(ctx, info.chartCount + (info.chartCount == 1 ? " chart" : " charts") + "  ·  editado " + ProjectActions.date(info.modified), 13, Theme.textDim, false));
-        card.addView(texts, U.weight(1));
-
+        texts.addView(U.text(ctx, "Editado " + ProjectActions.date(info.modified), Theme.TS_SMALL, Theme.textDim, false));
+        bottom.addView(texts, U.weight(1));
         IconButton more = new IconButton(ctx, Icons.MENU, null);
         more.setContentDescription("Opções do projeto");
         more.setOnClickListener(U.click(new Runnable() { @Override public void run() { menu(info); } }));
-        card.addView(more);
+        bottom.addView(more);
+        card.addView(bottom, U.lp(U.MATCH, U.WRAP));
         card.setOnClickListener(U.click(new Runnable() { @Override public void run() { open(info.id); } }));
         card.setOnLongClickListener(new View.OnLongClickListener() {
             @Override public boolean onLongClick(View v) { U.safe(ctx, new Runnable() { @Override public void run() { menu(info); } }); return true; }
         });
+        card.setContentDescription("Projeto " + info.name);
         return card;
     }
 
@@ -140,7 +157,8 @@ public class ProjectsScreen extends Screen {
 
     private void menu(final ProjectStore.Info info) {
         String[] items = {"Abrir", "Renomear", "Alterar capa", "Remover capa", "Duplicar", "Backups (restaurar)", "Exportar projeto (.zip)", "Excluir"};
-        U.choose(ctx, info.name, items, new U.Fn<Integer>() {
+        int[] icons = {Icons.FOLDER, Icons.PENCIL, Icons.IMAGE, Icons.CLOSE, Icons.DUPLICATE, Icons.RESTART, Icons.ZIP, Icons.TRASH};
+        U.choose(ctx, info.name, items, icons, -1, new U.Fn<Integer>() {
             @Override public void call(Integer w) {
                 switch (w) {
                     case 0: open(info.id); break;
@@ -199,7 +217,7 @@ public class ProjectsScreen extends Screen {
 
     private void newProject() {
         final LinearLayout box = U.vbox(ctx);
-        box.setPadding(U.dp(20), U.dp(8), U.dp(20), 0);
+        box.setPadding(U.dp(Theme.SP_XL), 0, U.dp(Theme.SP_XL), 0);
         final android.widget.EditText name = U.input(ctx, "", "Nome do projeto", false, false);
         box.addView(U.field(ctx, "Nome", name));
         final Uri[] cover = {null};
@@ -253,7 +271,7 @@ public class ProjectsScreen extends Screen {
             String first = crashLog.length() > 600 ? crashLog.substring(0, 600) + "…" : crashLog;
             msg.append("\n\nDetalhes técnicos:\n").append(first);
         }
-        android.app.AlertDialog.Builder b = U.dialog(ctx).setTitle("Recuperação").setMessage(msg.toString());
+        com.chartmaker.mobile.ui.Sheet b = U.dialog(ctx).setTitle("Recuperação").setMessage(msg.toString());
         if (hasProject) {
             b.setPositiveButton("Reabrir projeto", new android.content.DialogInterface.OnClickListener() {
                 @Override public void onClick(android.content.DialogInterface d, int w) { open(projectId); }

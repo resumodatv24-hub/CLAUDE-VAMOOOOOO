@@ -216,13 +216,13 @@ public class EditorView extends View {
 
     private void layoutGeometry() {
         int w = getWidth(), h = getHeight();
-        gutter = U.dpf(46);
+        gutter = U.dpf(50);
         sideGap = columns.length == 8 ? U.dpf(6) : 0;
         gridX0 = gutter;
         colW = (w - gutter - sideGap - U.dpf(4)) / columns.length;
         headH = Math.max(U.dpf(14), Math.min(colW * 0.62f, Math.max(stepPx * 0.92f, U.dpf(16))));
         headH = Math.min(headH, U.dpf(40));
-        playY = h * 0.2f;
+        playY = Math.max(U.dpf(56), h * 0.2f);
         if (chart != null && cachedRev != chart.revision) {
             cachedRev = chart.revision;
             maxHold = 0;
@@ -233,6 +233,22 @@ public class EditorView extends View {
 
     // ------------------------------------------------------------------ drawing
 
+    /** Short feedback animation for a placed / deleted note. */
+    private static final class Fx {
+        final int data; final double time, len; final long start; final boolean add;
+        Fx(int d, double t, double l, boolean a) { data = d; time = t; len = l; add = a; start = System.nanoTime(); }
+    }
+    private final ArrayList<Fx> fx = new ArrayList<Fx>();
+    private static final float FX_SECONDS = 0.22f;
+    private android.graphics.LinearGradient glow;
+    private float glowFor = -1;
+
+    private void addFx(Note n, boolean add) {
+        if (n == null) return;
+        if (fx.size() > 16) fx.remove(0);
+        fx.add(new Fx(n.data, n.time, n.length, add));
+    }
+
     @Override
     protected void onDraw(Canvas c) {
         if (chart == null) return;
@@ -241,8 +257,14 @@ public class EditorView extends View {
         c.drawColor(Theme.bg);
         double tTop = timeAt(0), tBot = timeAt(h);
         double mpb = chart.msPerBeat();
+        long now = System.nanoTime();
+        boolean animating = false;
 
-        // columns background + section focus tint
+        // ruler background
+        fill.setColor(Theme.surface);
+        c.drawRect(0, 0, gutter, h, fill);
+
+        // columns background + focused side of each section
         float gridRight = colX(columns.length - 1) + colW;
         for (int i = 0; i < columns.length; i++) {
             fill.setColor((i % 2 == 0) ? Theme.gridA : Theme.gridB);
@@ -253,26 +275,38 @@ public class EditorView extends View {
             float y0 = yOf(starts[s]), y1 = yOf(starts[s + 1]);
             if (y0 > h) break;
             Section sec = chart.sections.get(s);
-            fill.setColor(Theme.gridFocus);
             int focusSide = sec.mustHit ? 0 : 1; // 0 player, 1 opponent
+            int sideColor = sec.mustHit ? Theme.accent : Theme.warn;
+            float fy0 = Math.max(0, y0), fy1 = Math.min(h, y1);
+            boolean any = false;
+            float bx = 0;
             for (int i = 0; i < columns.length; i++) {
-                if ((columns[i] >> 2) == focusSide) c.drawRect(colX(i), Math.max(0, y0), colX(i) + colW, Math.min(h, y1), fill);
+                if ((columns[i] >> 2) != focusSide) continue;
+                fill.setColor(Theme.gridFocus);
+                c.drawRect(colX(i), fy0, colX(i) + colW, fy1, fill);
+                if (!any) { bx = colX(i); any = true; }
+            }
+            if (any) { // thin bar marking the side in focus (camera / who sings)
+                fill.setColor(Theme.alpha(sideColor, 0.75f));
+                c.drawRect(bx, fy0, bx + U.dpf(3), fy1, fill);
             }
         }
-        // outside chart (before 0 / after end)
-        fill.setColor(Theme.alpha(Theme.bg, 0.75f));
+        // outside the chart (before 0 / after the end)
+        fill.setColor(Theme.alpha(Theme.bg, 0.78f));
         float y0 = yOf(0);
         if (y0 > 0) c.drawRect(gridX0, 0, gridRight, y0, fill);
         float yEnd = yOf(chart.durationMs());
         if (yEnd < h) c.drawRect(gridX0, Math.max(0, yEnd), gridRight, h, fill);
 
-        // waveform
+        // waveform (aligned with the audio offset)
         if (wave != null) drawWave(c, h, gridRight);
 
-        // grid lines: steps, beats, sections
+        // grid lines: steps, beats (+ beat numbers on the ruler)
         double stepMs = mpb / 4;
         long firstStep = (long) Math.floor(Math.max(0, tTop) / stepMs);
         float minGap = U.dpf(5);
+        boolean beatNums = stepPx * 4 > U.dpf(30);
+        textP.setTextAlign(Paint.Align.RIGHT);
         for (long k = firstStep; ; k++) {
             double t = k * stepMs;
             if (t > tBot || t > chart.durationMs()) break;
@@ -280,6 +314,15 @@ public class EditorView extends View {
             if (k % 4 == 0) {
                 stroke.setColor(Theme.beatLine);
                 stroke.setStrokeWidth(U.dpf(1));
+                if (beatNums) {
+                    int si = chart.sectionIndexAt(t + 0.5);
+                    long beatInSec = Math.round((t - starts[si]) / mpb);
+                    if (beatInSec > 0) {
+                        textP.setColor(Theme.textFaint);
+                        textP.setTextSize(U.sp(10));
+                        c.drawText(String.valueOf(beatInSec + 1), gutter - U.dpf(6), y + U.sp(4), textP);
+                    }
+                }
             } else {
                 if (stepPx < minGap) continue;
                 stroke.setColor(Theme.stepLine);
@@ -287,43 +330,53 @@ public class EditorView extends View {
             }
             c.drawLine(gridX0, y, gridRight, y, stroke);
         }
-        // finer snap lines (triplets etc.) when zoomed in
+        textP.setTextAlign(Paint.Align.LEFT);
+        // finer snap ticks (triplets etc.) when zoomed in
         double sm = snapMs();
-        if (snapDiv > 4 && sm * pxPerMs() > U.dpf(6) && snapDiv % 4 != 0 || (snapDiv > 4 && sm * pxPerMs() > U.dpf(6))) {
-            stroke.setColor(Theme.alpha(Theme.stepLine, 0.6f));
+        if (snapDiv > 4 && sm * pxPerMs() > U.dpf(6)) {
+            stroke.setColor(Theme.alpha(Theme.stepLine, 0.9f));
             stroke.setStrokeWidth(1);
             long fk = (long) Math.floor(Math.max(0, tTop) / sm);
             for (long k = fk; ; k++) {
                 double t = k * sm;
                 if (t > tBot || t > chart.durationMs()) break;
                 float y = yOf(t);
-                for (int i = 0; i < columns.length; i++) c.drawLine(colX(i) + colW * 0.42f, y, colX(i) + colW * 0.58f, y, stroke);
+                for (int i = 0; i < columns.length; i++) c.drawLine(colX(i) + colW * 0.4f, y, colX(i) + colW * 0.6f, y, stroke);
             }
         }
+        // section lines and badges
         for (int s = firstSec; s <= chart.sections.size(); s++) {
             float y = yOf(starts[s]);
             if (y > h) break;
-            if (y < -U.dpf(20)) continue;
+            if (y < -U.dpf(48)) continue;
             stroke.setColor(Theme.sectionLine);
             stroke.setStrokeWidth(U.dpf(2));
-            c.drawLine(U.dpf(2), y, gridRight, y, stroke);
+            c.drawLine(0, y, gridRight, y, stroke);
             if (s < chart.sections.size()) {
-                textP.setColor(Theme.accent);
+                boolean must = chart.sections.get(s).mustHit;
                 textP.setTextSize(U.sp(11));
                 textP.setFakeBoldText(true);
-                c.drawText("S" + (s + 1), U.dpf(4), y + U.sp(13), textP);
+                String lbl = "S" + (s + 1);
+                float tw = textP.measureText(lbl);
+                rf.set(U.dpf(4), y + U.dpf(4), U.dpf(4) + tw + U.dpf(10), y + U.dpf(4) + U.sp(17));
+                fill.setColor(Theme.alpha(Theme.accent, 0.2f));
+                c.drawRoundRect(rf, U.dpf(6), U.dpf(6), fill);
+                textP.setColor(Theme.accent);
+                c.drawText(lbl, rf.left + U.dpf(5), rf.bottom - U.sp(4.5f), textP);
                 textP.setFakeBoldText(false);
                 textP.setColor(Theme.textDim);
                 textP.setTextSize(U.sp(9.5f));
-                c.drawText(fmt(starts[s]), U.dpf(4), y + U.sp(25), textP);
-                textP.setColor(chart.sections.get(s).mustHit ? Theme.accent : Theme.warn);
-                c.drawText(chart.sections.get(s).mustHit ? "JOG" : "OPO", U.dpf(4), y + U.sp(36), textP);
+                c.drawText(fmt(starts[s]), U.dpf(5), rf.bottom + U.sp(12), textP);
+                textP.setColor(must ? Theme.accent : Theme.warn);
+                textP.setFakeBoldText(true);
+                c.drawText(must ? "JOG" : "OPO", U.dpf(5), rf.bottom + U.sp(24), textP);
+                textP.setFakeBoldText(false);
             }
         }
-        // ruler separator
+        // ruler separator and the gap between the two sides
         stroke.setColor(Theme.line);
         stroke.setStrokeWidth(1);
-        c.drawLine(gutter - 1, 0, gutter - 1, h, stroke);
+        c.drawLine(gutter - 0.5f, 0, gutter - 0.5f, h, stroke);
         if (columns.length == 8) {
             fill.setColor(Theme.line);
             c.drawRect(colX(3) + colW, 0, colX(4), h, fill);
@@ -342,7 +395,32 @@ public class EditorView extends View {
             boolean sel = selection.containsKey(n);
             double len = n.length;
             if (mode == M_RESIZE && n == target && ghost != null) len = ghost.length;
-            drawNote(c, col, n.data, n.time, len, n.type, sel, moving && sel ? 0.35f : 1f);
+            float scale = 1f;
+            for (int k = fx.size() - 1; k >= 0; k--) {
+                Fx f = fx.get(k);
+                if (f.add && f.data == n.data && Math.abs(f.time - n.time) < 0.5) {
+                    float age = (now - f.start) / 1e9f / FX_SECONDS;
+                    if (age < 1) scale = 0.55f + 0.45f * overshoot(age);
+                }
+            }
+            drawNote(c, col, n.data, n.time, len, n.type, sel, moving && sel ? 0.35f : 1f, scale);
+        }
+        // place / delete feedback
+        for (int k = fx.size() - 1; k >= 0; k--) {
+            Fx f = fx.get(k);
+            float age = (now - f.start) / 1e9f / FX_SECONDS;
+            if (age >= 1) { fx.remove(k); continue; }
+            animating = true;
+            int col = colOf(f.data);
+            if (col < 0) continue;
+            float cx = colX(col) + colW / 2f, cy = yOf(f.time) + headH / 2f;
+            if (f.add) { // ring
+                stroke.setColor(Theme.alpha(Theme.NOTE[f.data & 3], 0.7f * (1 - age)));
+                stroke.setStrokeWidth(U.dpf(2.5f) * (1 - age) + 1);
+                c.drawCircle(cx, cy, colW * (0.35f + 0.45f * age), stroke);
+            } else { // the deleted note grows and fades out
+                drawNote(c, col, f.data, f.time, 0, "", false, 0.6f * (1 - age), 1f + 0.35f * age);
+            }
         }
         // move preview
         if (moving) {
@@ -350,30 +428,35 @@ public class EditorView extends View {
                 int col = colOf(n.data);
                 if (col < 0) continue;
                 int nc = Math.max(0, Math.min(columns.length - 1, col + moveDcol));
-                drawNote(c, nc, columns[nc], Math.max(0, n.time + moveDt), n.length, n.type, true, 0.9f);
+                drawNote(c, nc, columns[nc], Math.max(0, n.time + moveDt), n.length, n.type, true, 0.9f, 1f);
             }
         }
-        // ghost
+        // ghost of the note being placed
         if (ghost != null && (mode == M_PENDING_ADD || mode == M_HOLD_DRAG)) {
             int col = colOf(ghost.data);
-            if (col >= 0) drawNote(c, col, ghost.data, ghost.time, ghost.length, ghost.type, false, 0.55f);
+            if (col >= 0) drawNote(c, col, ghost.data, ghost.time, ghost.length, ghost.type, false, 0.55f, 1f);
         }
         // rubber band
         if (mode == M_RUBBER) {
             float ra = yOf(Math.min(rubberT0, rubberT1)), rb = yOf(Math.max(rubberT0, rubberT1));
             rf.set(Math.min(rubberX0, rubberX1), ra, Math.max(rubberX0, rubberX1), rb);
-            fill.setColor(Theme.alpha(Theme.accent, 0.15f));
-            c.drawRect(rf, fill);
-            stroke.setColor(Theme.accent);
+            fill.setColor(Theme.alpha(Theme.selection, 0.14f));
+            c.drawRoundRect(rf, U.dpf(4), U.dpf(4), fill);
+            stroke.setColor(Theme.selection);
             stroke.setStrokeWidth(U.dpf(1.5f));
-            c.drawRect(rf, stroke);
+            c.drawRoundRect(rf, U.dpf(4), U.dpf(4), stroke);
         }
 
-        // play head with receptors
-        stroke.setColor(Theme.accent);
-        stroke.setStrokeWidth(U.dpf(2));
-        c.drawLine(0, playY, w, playY, stroke);
-        long now = System.nanoTime();
+        // play line with glow and receptors
+        float gh = U.dpf(18);
+        if (glowFor != playY) {
+            glowFor = playY;
+            glow = new android.graphics.LinearGradient(0, playY - gh, 0, playY + gh,
+                    new int[]{0, Theme.alpha(Theme.playLine, playing ? 0.3f : 0.18f), 0}, null, android.graphics.Shader.TileMode.CLAMP);
+        }
+        fill.setShader(glow);
+        c.drawRect(gutter, playY - gh, w, playY + gh, fill);
+        fill.setShader(null);
         boolean anyFlash = false;
         for (int i = 0; i < columns.length; i++) {
             int d = columns[i];
@@ -381,35 +464,82 @@ public class EditorView extends View {
             float a = age < 0.15f ? 1f - age / 0.15f : 0f;
             if (a > 0) anyFlash = true;
             float cx = colX(i) + colW / 2f;
-            float sz = Math.min(colW * 0.8f, headH);
+            float sz = Math.min(colW * 0.78f, headH) * (1f + 0.12f * a);
             rf.set(cx - sz / 2, playY - sz / 2, cx + sz / 2, playY + sz / 2);
-            fill.setColor(Theme.alpha(Theme.NOTE[d & 3], 0.18f + 0.6f * a));
-            c.drawRoundRect(rf, sz * 0.25f, sz * 0.25f, fill);
-            drawArrow(c, cx, playY, sz * 0.62f, d & 3, Theme.alpha(Theme.text, 0.55f + 0.45f * a));
+            fill.setColor(Theme.alpha(Theme.NOTE[d & 3], 0.12f + 0.65f * a));
+            c.drawRoundRect(rf, sz * 0.3f, sz * 0.3f, fill);
+            stroke.setColor(Theme.alpha(Theme.NOTE[d & 3], 0.55f + 0.45f * a));
+            stroke.setStrokeWidth(U.dpf(1.5f));
+            c.drawRoundRect(rf, sz * 0.3f, sz * 0.3f, stroke);
+            drawArrow(c, cx, playY, sz * 0.6f, d & 3, Theme.alpha(Theme.text, 0.5f + 0.5f * a));
         }
-        // time label
+        stroke.setColor(Theme.playLine);
+        stroke.setStrokeWidth(U.dpf(2));
+        c.drawLine(gutter, playY, w, playY, stroke);
+        // time pill on the ruler
         textP.setTextSize(U.sp(10));
-        textP.setColor(Theme.accent);
-        c.drawText(fmt(time), U.dpf(3), playY - U.dpf(4), textP);
+        textP.setFakeBoldText(true);
+        String ts = fmt(time);
+        float tw = textP.measureText(ts);
+        rf.set(U.dpf(2), playY - U.sp(8), Math.max(gutter - U.dpf(2), U.dpf(2) + tw + U.dpf(8)), playY + U.sp(8));
+        fill.setColor(Theme.playLine);
+        c.drawRoundRect(rf, U.dpf(8), U.dpf(8), fill);
+        textP.setColor(0xFFFFFFFF);
+        textP.setTextAlign(Paint.Align.CENTER);
+        c.drawText(ts, (rf.left + rf.right) / 2, playY + U.sp(3.5f), textP);
+        textP.setTextAlign(Paint.Align.LEFT);
+        textP.setFakeBoldText(false);
 
-        if (chart.notes.isEmpty() && !playing) {
-            textP.setColor(Theme.textDim);
-            textP.setTextSize(U.sp(14));
-            textP.setTextAlign(Paint.Align.CENTER);
-            String msg = tool == TOOL_NOTES ? "Toque na grade para colocar uma nota" : "Escolha a ferramenta ✎ Notas para colocar notas";
-            c.drawText(msg, (gridX0 + gridRight) / 2, h * 0.55f, textP);
-            textP.setTextSize(U.sp(12));
-            c.drawText("Arraste a régua à esquerda (ou use 2 dedos) para rolar · pinça = zoom", (gridX0 + gridRight) / 2, h * 0.55f + U.sp(22), textP);
-            textP.setTextAlign(Paint.Align.LEFT);
-        }
+        if (chart.notes.isEmpty() && !playing) drawEmptyHint(c, gridRight, h);
 
-        if (anyFlash && !playing) postInvalidateOnAnimation();
+        if ((anyFlash || animating) && !playing) postInvalidateOnAnimation();
+    }
+
+    private static float overshoot(float t) {
+        t = Math.max(0, Math.min(1, t)) - 1;
+        float s = 2.2f;
+        return t * t * ((s + 1) * t + s) + 1;
+    }
+
+    private void drawEmptyHint(Canvas c, float gridRight, int h) {
+        String l1 = tool == TOOL_NOTES ? "Toque na grade para colocar uma nota" : "Escolha a ferramenta Notas para colocar notas";
+        String l2 = "Arraste para baixo = nota longa (hold)";
+        String l3 = "Régua à esquerda ou 2 dedos = rolar · pinça = zoom";
+        float cx = (gridX0 + gridRight) / 2;
+        float bw = Math.min(gridRight - gridX0 - U.dpf(16), U.dpf(340));
+        float top = h * 0.5f;
+        rf.set(cx - bw / 2, top, cx + bw / 2, top + U.sp(76));
+        fill.setColor(Theme.alpha(Theme.surface3, 0.94f));
+        c.drawRoundRect(rf, U.dpf(Theme.R_L), U.dpf(Theme.R_L), fill);
+        stroke.setColor(Theme.alpha(Theme.accent, 0.5f));
+        stroke.setStrokeWidth(U.dpf(1));
+        c.drawRoundRect(rf, U.dpf(Theme.R_L), U.dpf(Theme.R_L), stroke);
+        textP.setTextAlign(Paint.Align.CENTER);
+        textP.setColor(Theme.text);
+        textP.setTextSize(U.sp(14));
+        textP.setFakeBoldText(true);
+        drawFit(c, l1, cx, top + U.sp(26), bw - U.dpf(16));
+        textP.setFakeBoldText(false);
+        textP.setColor(Theme.textDim);
+        textP.setTextSize(U.sp(12));
+        drawFit(c, l2, cx, top + U.sp(46), bw - U.dpf(16));
+        drawFit(c, l3, cx, top + U.sp(64), bw - U.dpf(16));
+        textP.setTextAlign(Paint.Align.LEFT);
+    }
+
+    /** Draws text shrinking it to fit maxW. */
+    private void drawFit(Canvas c, String s, float x, float y, float maxW) {
+        float size = textP.getTextSize();
+        float w = textP.measureText(s);
+        if (w > maxW) textP.setTextSize(size * maxW / w);
+        c.drawText(s, x, y, textP);
+        textP.setTextSize(size);
     }
 
     private void drawWave(Canvas c, int h, float gridRight) {
         float cx = (gridX0 + gridRight) / 2f;
-        float half = (gridRight - gridX0) * 0.42f;
-        fill.setColor(Theme.alpha(Theme.accent, Theme.light ? 0.16f : 0.13f));
+        float half = (gridRight - gridX0) * 0.44f;
+        fill.setColor(Theme.alpha(Theme.accent, Theme.light ? 0.15f : 0.12f));
         int step = Math.max(2, U.dp(1.5f));
         for (int y = 0; y < h; y += step) {
             double a = timeAt(y) - waveOffsetMs, b = timeAt(y + step) - waveOffsetMs;
@@ -424,43 +554,72 @@ public class EditorView extends View {
         }
     }
 
-    private void drawNote(Canvas c, int col, int data, double t, double len, String type, boolean selected, float alpha) {
+    private void drawNote(Canvas c, int col, int data, double t, double len, String type, boolean selected, float alpha, float scale) {
         float x = colX(col), y = yOf(t);
-        float pad = Math.max(U.dpf(2), colW * 0.07f);
+        float pad = Math.max(U.dpf(2), colW * 0.08f);
         int color = Theme.NOTE[data & 3];
+        float cx = x + colW / 2f;
         if (len > 0) {
             float ye = yOf(t + len);
-            float tw = Math.max(U.dpf(6), colW * 0.26f);
-            float cx = x + colW / 2f;
+            float tw = Math.max(U.dpf(7), colW * 0.28f);
             rf.set(cx - tw / 2, y + headH / 2, cx + tw / 2, Math.max(ye, y + headH / 2 + 1));
-            fill.setColor(Theme.alpha(color, 0.55f * alpha));
+            fill.setColor(Theme.alpha(color, 0.5f * alpha));
             c.drawRoundRect(rf, tw / 2, tw / 2, fill);
-            if (selected) {
-                fill.setColor(Theme.alpha(Theme.text, 0.9f * alpha));
-                c.drawCircle(cx, ye, U.dpf(5), fill); // resize handle
+            // brighter core and a darker end cap
+            float core = tw * 0.3f;
+            rf.set(cx - core / 2, y + headH / 2, cx + core / 2, Math.max(ye - tw / 2, y + headH / 2 + 1));
+            fill.setColor(Theme.alpha(Theme.shade(color, 0.35f), 0.55f * alpha));
+            c.drawRect(rf, fill);
+            if (ye > y + headH) {
+                fill.setColor(Theme.alpha(Theme.shade(color, -0.25f), 0.9f * alpha));
+                c.drawCircle(cx, ye - tw / 2, tw / 2, fill);
+            }
+            if (selected) { // resize handle
+                fill.setColor(Theme.alpha(Theme.selection, alpha));
+                c.drawCircle(cx, ye, U.dpf(7), fill);
+                fill.setColor(Theme.alpha(0xFFFFFFFF, alpha));
+                c.drawCircle(cx, ye, U.dpf(3), fill);
             }
         }
-        rf.set(x + pad, y, x + colW - pad, y + headH);
+        float hw = (colW - 2 * pad) * scale / 2f, hh = headH * scale / 2f;
+        float cy = y + headH / 2f;
+        rf.set(cx - hw, cy - hh, cx + hw, cy + hh);
         boolean typed = type != null && !type.isEmpty();
-        fill.setColor(Theme.alpha(typed ? U.blend(color, 0xFF000000, 0.45f) : color, alpha));
-        float r = Math.min(U.dpf(8), headH * 0.35f);
+        float r = Math.min(U.dpf(10), hh * 0.7f);
+        int body = typed ? U.blend(color, 0xFF000000, 0.45f) : color;
+        // base (gives the note some depth)
+        float depth = Math.min(U.dpf(2.5f), hh * 0.18f);
+        rf.offset(0, depth);
+        fill.setColor(Theme.alpha(Theme.shade(body, -0.45f), alpha));
         c.drawRoundRect(rf, r, r, fill);
-        if (typed) {
-            stroke.setColor(Theme.alpha(color, alpha));
-            stroke.setStrokeWidth(U.dpf(2));
-            c.drawRoundRect(rf, r, r, stroke);
-        }
-        drawArrow(c, x + colW / 2f, y + headH / 2f, Math.min(headH, colW - 2 * pad) * 0.62f, data & 3, Theme.alpha(0xFFFFFFFF, 0.92f * alpha));
+        rf.offset(0, -depth);
+        fill.setColor(Theme.alpha(body, alpha));
+        c.drawRoundRect(rf, r, r, fill);
+        // soft top highlight
+        float bottom = rf.bottom;
+        rf.bottom = rf.top + (rf.bottom - rf.top) * 0.48f;
+        fill.setColor(Theme.alpha(0xFFFFFFFF, 0.14f * alpha));
+        c.drawRoundRect(rf, r, r, fill);
+        rf.bottom = bottom;
+        stroke.setColor(Theme.alpha(typed ? color : Theme.shade(color, -0.4f), alpha));
+        stroke.setStrokeWidth(typed ? U.dpf(2) : U.dpf(1));
+        c.drawRoundRect(rf, r, r, stroke);
+        drawArrow(c, cx, cy, Math.min(hh * 2, hw * 2) * 0.62f, data & 3, Theme.alpha(0xFFFFFFFF, 0.95f * alpha));
         if (typed && headH > U.dpf(14)) {
             textP.setColor(Theme.alpha(0xFFFFFFFF, alpha));
             textP.setTextSize(U.sp(9));
-            c.drawText(type.substring(0, 1).toUpperCase(), x + pad + U.dpf(2), y + U.sp(9), textP);
+            textP.setFakeBoldText(true);
+            c.drawText(type.substring(0, 1).toUpperCase(), rf.left + U.dpf(3), rf.top + U.sp(9), textP);
+            textP.setFakeBoldText(false);
         }
         if (selected) {
-            stroke.setColor(Theme.alpha(Theme.light ? 0xFF000000 : 0xFFFFFFFF, alpha));
-            stroke.setStrokeWidth(U.dpf(2.5f));
-            rf.inset(-U.dpf(1.5f), -U.dpf(1.5f));
-            c.drawRoundRect(rf, r, r, stroke);
+            rf.inset(-U.dpf(2.5f), -U.dpf(2.5f));
+            stroke.setColor(Theme.alpha(Theme.selection, 0.35f * alpha));
+            stroke.setStrokeWidth(U.dpf(5));
+            c.drawRoundRect(rf, r + U.dpf(2), r + U.dpf(2), stroke);
+            stroke.setColor(Theme.alpha(Theme.selection, alpha));
+            stroke.setStrokeWidth(U.dpf(2));
+            c.drawRoundRect(rf, r + U.dpf(2), r + U.dpf(2), stroke);
         }
     }
 
@@ -738,13 +897,15 @@ public class EditorView extends View {
             case M_HOLD_DRAG:
                 if (ghost != null) {
                     Note added = ed.addNote(ghost.time, ghost.data, ghost.length, ghost.type);
-                    if (host != null) host.onEdited(added != null ? "add" : "dup");
+                    addFx(added, true);
+                    if (host != null) host.onEdited(added != null ? (ghost.length > 0 ? "add-hold" : "add") : "dup");
                 }
                 break;
             case M_PENDING_REMOVE:
                 if (target != null) {
                     selection.remove(target);
                     ed.removeNotes(java.util.Collections.singletonList(target));
+                    addFx(target, false);
                     if (host != null) { host.onEdited("remove"); host.onSelectionChanged(); }
                 }
                 break;

@@ -1,11 +1,10 @@
 package com.chartmaker.mobile;
 
 import android.app.Activity;
-import android.app.ProgressDialog;
+import android.app.Dialog;
 import android.os.Handler;
 import android.os.Looper;
 
-import com.chartmaker.mobile.ui.Theme;
 import com.chartmaker.mobile.ui.U;
 
 /** Runs blocking work (file copies, zip, export) off the UI thread with a progress dialog. */
@@ -15,12 +14,8 @@ public final class Bg {
     public interface Task<T> { T run() throws Exception; }
     public interface Done<T> { void done(T result); }
 
-    @SuppressWarnings("deprecation")
     public static <T> void run(final Activity a, String message, final Task<T> task, final Done<T> done) {
-        final ProgressDialog pd = new ProgressDialog(a, Theme.light ? android.R.style.Theme_Material_Light_Dialog_Alert : android.R.style.Theme_Material_Dialog_Alert);
-        pd.setMessage(message);
-        pd.setCancelable(false);
-        pd.setIndeterminate(true);
+        final Dialog pd = com.chartmaker.mobile.ui.Sheet.progress(a, message);
         try { pd.show(); } catch (Exception ignored) { }
         final Handler h = new Handler(Looper.getMainLooper());
         new Thread(new Runnable() {

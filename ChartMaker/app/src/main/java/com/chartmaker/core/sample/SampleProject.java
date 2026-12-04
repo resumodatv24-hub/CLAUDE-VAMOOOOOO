@@ -166,11 +166,13 @@ public final class SampleProject {
         writeWav(out, buf);
     }
 
-    static void writeWav(OutputStream o, float[] pcm) throws IOException {
+    static void writeWav(OutputStream o, float[] pcm) throws IOException { writeWavRate(o, pcm, RATE); }
+
+    static void writeWavRate(OutputStream o, float[] pcm, int rate) throws IOException {
         int dataLen = pcm.length * 2;
         byte[] h = new byte[44];
         put(h, 0, "RIFF"); le32(h, 4, 36 + dataLen); put(h, 8, "WAVE"); put(h, 12, "fmt ");
-        le32(h, 16, 16); le16(h, 20, 1); le16(h, 22, 1); le32(h, 24, RATE); le32(h, 28, RATE * 2); le16(h, 32, 2); le16(h, 34, 16);
+        le32(h, 16, 16); le16(h, 20, 1); le16(h, 22, 1); le32(h, 24, rate); le32(h, 28, rate * 2); le16(h, 32, 2); le16(h, 34, 16);
         put(h, 36, "data"); le32(h, 40, dataLen);
         o.write(h);
         byte[] b = new byte[8192];

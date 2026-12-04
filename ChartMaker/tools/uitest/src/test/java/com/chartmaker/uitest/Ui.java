@@ -3,7 +3,6 @@ package com.chartmaker.uitest;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.Intent;
 import android.net.Uri;
@@ -37,7 +36,7 @@ public final class Ui {
             try { Thread.sleep(40); } catch (InterruptedException ignored) { }
             idle();
             Dialog d = ShadowDialog.getLatestDialog();
-            if (d == null || !d.isShowing() || !(d instanceof android.app.ProgressDialog)) {
+            if (d == null || !d.isShowing() || d.isShowing() && d.getWindow() != null && findType(d.getWindow().getDecorView(), android.widget.ProgressBar.class) == null) {
                 if (System.currentTimeMillis() > end - maxMs + 200) break;
             }
         }
@@ -130,24 +129,22 @@ public final class Ui {
         idle();
     }
 
-    public static AlertDialog dialog() {
+    /** The visible top-most dialog (the app's Sheet), or null. */
+    public static Dialog dialog() {
         Dialog d = ShadowDialog.getLatestDialog();
-        return d instanceof AlertDialog && d.isShowing() ? (AlertDialog) d : null;
+        return d != null && d.isShowing() ? d : null;
     }
 
-    /** Clicks an AlertDialog list item by text. */
+    /** Clicks a list item (or button) of the open dialog by text. */
     public static void chooseItem(String text) {
-        AlertDialog d = dialog();
-        if (d == null || d.getListView() == null) throw new AssertionError("Nenhuma lista aberta para escolher \"" + text + "\"");
-        android.widget.ListView lv = d.getListView();
-        for (int i = 0; i < lv.getAdapter().getCount(); i++) {
-            if (String.valueOf(lv.getAdapter().getItem(i)).contains(text)) {
-                shadowOf(d).clickOnItem(i);
-                idle();
-                return;
-            }
-        }
-        throw new AssertionError("Item \"" + text + "\" não está na lista");
+        Dialog d = dialog();
+        if (d == null) throw new AssertionError("Nenhuma lista aberta para escolher \"" + text + "\"");
+        click(need(d.getWindow().getDecorView(), text));
+    }
+
+    /** Closes every open dialog. */
+    public static void dismissDialogs() {
+        for (int i = 0; i < 10 && dialog() != null; i++) { dialog().dismiss(); idle(); }
     }
 
     public static String lastToast() { return ShadowToast.getTextOfLatestToast(); }

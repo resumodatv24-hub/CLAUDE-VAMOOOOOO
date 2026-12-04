@@ -43,8 +43,9 @@ public abstract class Screen {
     protected LinearLayout topBar(String title, String subtitle, boolean back, View... actions) {
         LinearLayout bar = U.hbox(ctx);
         bar.setBackgroundColor(Theme.surface);
-        bar.setPadding(U.dp(4), U.dp(2), U.dp(4), U.dp(2));
-        bar.setMinimumHeight(U.dp(54));
+        bar.setPadding(U.dp(Theme.SP_XS), U.dp(2), U.dp(Theme.SP_XS), U.dp(2));
+        bar.setMinimumHeight(U.dp(56));
+        bar.setElevation(U.dpf(2));
         if (back) {
             IconButton b = new IconButton(ctx, Icons.BACK, null);
             b.setContentDescription("Voltar");
@@ -55,12 +56,12 @@ public abstract class Screen {
             bar.addView(pad, U.lp(U.dp(12), 1));
         }
         LinearLayout texts = U.vbox(ctx);
-        TextView t = U.text(ctx, title, 19, Theme.text, true);
+        TextView t = U.text(ctx, title, Theme.TS_TITLE, Theme.text, true);
         t.setSingleLine(true);
         t.setEllipsize(android.text.TextUtils.TruncateAt.END);
         texts.addView(t);
         if (subtitle != null && !subtitle.isEmpty()) {
-            TextView s = U.text(ctx, subtitle, 12.5f, Theme.textDim, false);
+            TextView s = U.text(ctx, subtitle, Theme.TS_CAPTION + 0.5f, Theme.textDim, false);
             s.setSingleLine(true);
             s.setEllipsize(android.text.TextUtils.TruncateAt.END);
             texts.addView(s);
@@ -73,11 +74,8 @@ public abstract class Screen {
 
     protected IconButton action(int icon, String desc, Runnable r) {
         IconButton b = new IconButton(ctx, icon, null);
-        b.setContentDescription(desc);
+        b.setContentDescription(desc); // also the long-press tooltip
         b.setOnClickListener(U.click(r));
-        b.setOnLongClickListener(new View.OnLongClickListener() {
-            @Override public boolean onLongClick(View v) { U.toast(ctx, v.getContentDescription().toString()); return true; }
-        });
         return b;
     }
 }

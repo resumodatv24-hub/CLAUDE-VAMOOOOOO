@@ -147,11 +147,12 @@ public class PlayfieldView extends View {
         lastJudgeAt = System.nanoTime();
     }
 
-    private void press(int lane) {
+    private void press(int lane, long eventUptimeMs) {
         pressed[lane] = true;
         laneFlash[lane] = System.nanoTime();
         if (autoplay || player == null) return;
-        double t = player.position();
+        // the time that was being HEARD when the finger touched (touch delay from the calibration removed)
+        double t = player.chartTimeAtTouch(eventUptimeMs);
         int best = -1;
         double bestD = Double.MAX_VALUE;
         for (int i = nextIdx; i < notes.size(); i++) {
@@ -185,7 +186,7 @@ public class PlayfieldView extends View {
             case MotionEvent.ACTION_POINTER_DOWN: {
                 int lane = laneAt(e.getX(idx));
                 if (pid < pointerLane.length) pointerLane[pid] = lane;
-                press(lane);
+                press(lane, e.getEventTime());
                 break;
             }
             case MotionEvent.ACTION_UP:

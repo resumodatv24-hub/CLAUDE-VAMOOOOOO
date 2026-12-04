@@ -102,7 +102,7 @@ public class MainActivity extends Activity {
         Screen t = top();
         if (t != null) t.onHidden();
         stack.add(s);
-        show(s);
+        show(s, 1);
     }
 
     /** Removes the top screen. */
@@ -111,7 +111,15 @@ public class MainActivity extends Activity {
         Screen s = stack.remove(stack.size() - 1);
         s.onHidden();
         s.onDestroy();
-        show(top());
+        show(top(), -1);
+    }
+
+    /** Removes the top screen without showing the one below (use right before push). */
+    public void popQuiet() {
+        if (stack.size() <= 1) return;
+        Screen s = stack.remove(stack.size() - 1);
+        s.onHidden();
+        s.onDestroy();
     }
 
     /** Replaces the top screen by another one. */
@@ -120,7 +128,7 @@ public class MainActivity extends Activity {
         old.onHidden();
         old.onDestroy();
         stack.add(s);
-        show(s);
+        show(s, 0);
     }
 
     /** Pops screens until {@code s} is on top (keeps it). */
@@ -130,10 +138,10 @@ public class MainActivity extends Activity {
             x.onHidden();
             x.onDestroy();
         }
-        show(top());
+        show(top(), -1);
     }
 
-    private void show(final Screen s) {
+    private void show(final Screen s, int direction) {
         host.removeAllViews();
         View v;
         try {
@@ -144,6 +152,13 @@ public class MainActivity extends Activity {
         }
         detach(v);
         host.addView(v, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        if (direction != 0) {
+            // short slide + fade: forward comes from the right, back from the left
+            v.setAlpha(0f);
+            v.setTranslationX(U.dpf(28) * direction);
+            v.animate().alpha(1f).translationX(0).setDuration(Theme.ANIM)
+                    .setInterpolator(new android.view.animation.DecelerateInterpolator(2f)).start();
+        }
         U.safe(this, new Runnable() { @Override public void run() { s.onShown(); } });
     }
 

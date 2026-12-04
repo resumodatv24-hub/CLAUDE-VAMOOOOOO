@@ -89,10 +89,7 @@ public class FlowTest {
         File stored = new File(a.store.audioDir(p.id), new File(a.store.audioDir(p.id).list()[0]).getName());
         ShadowMediaMetadataRetriever.addMetadata(DataSource.toDataSource(stored.getAbsolutePath()), android.media.MediaMetadataRetriever.METADATA_KEY_DURATION, "12000");
         ShadowMediaPlayer.addMediaInfo(DataSource.toDataSource(stored.getAbsolutePath()), new ShadowMediaPlayer.MediaInfo(12000, 0));
-        if (dialog() != null && dialog().getButton(android.app.AlertDialog.BUTTON_POSITIVE) != null && find(top(a), "Atenção") != null) {
-            dialog().getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick();
-            idle();
-        }
+        if (dialog() != null && find(top(a), "Atenção") != null) dismissDialogs();
         shot("06-chart-com-musica");
         click(a, "Criar chart e abrir editor");
         idle();
@@ -137,7 +134,7 @@ public class FlowTest {
         assertNotNull("modo de teste aberto", pf);
         tap(pf, pf.getWidth() * 0.1f, pf.getHeight() * 0.5f);
         shot("11-teste");
-        while (dialog() != null) { dialog().dismiss(); idle(); }
+        dismissDialogs();
         a.onBackPressed();
         idle();
         assertTrue(a.top() instanceof EditorScreen);
@@ -159,7 +156,7 @@ public class FlowTest {
             assertNotNull("chart no zip", z.stream().filter(e -> e.getName().endsWith(".json")).findFirst().orElse(null));
         }
         shot("14-exportado-zip");
-        if (dialog() != null) { dialog().dismiss(); idle(); }
+        dismissDialogs();
 
         // 8. export to a folder (SAF tree) through a file-backed DocumentsProvider
         File outDir = new File(work, "pasta");

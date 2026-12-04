@@ -14,7 +14,9 @@ public final class Icons {
             EXPORT = 17, IMPORT = 18, CHECK = 19, CLOSE = 20, MUSIC = 21, TEST = 22, PREV = 23, NEXT = 24,
             ZOOM_IN = 25, ZOOM_OUT = 26, HOLD_PLUS = 27, HOLD_MINUS = 28, MIRROR = 29, SWAP = 30, TAG = 31,
             WARN = 32, HELP = 33, RESTART = 34, FOLDER = 35, IMAGE = 36, CLOCK = 37, SECTION = 38, GRID = 39,
-            SPEED = 40, SELECT_ALL = 41, DUPLICATE = 42, ZIP = 43, DESELECT = 44;
+            SPEED = 40, SELECT_ALL = 41, DUPLICATE = 42, ZIP = 43, DESELECT = 44, SIDE_LEFT = 45, SIDE_RIGHT = 46,
+            MAGNET = 47, METRONOME = 48, TICK = 49, SECTION_COPY = 50, CALIBRATE = 51, WAVE = 52, TAP = 53, SAVE = 54,
+            STAR = 55, SPARK = 56;
 
     private static final Paint P = new Paint(Paint.ANTI_ALIAS_FLAG);
     private static final Path PATH = new Path();
@@ -80,6 +82,23 @@ public final class Icons {
             case SELECT_ALL: dashed(c); fill(); rect(c, 8, 8, 16, 16); break;
             case DESELECT: dashed(c); line(c, 8, 8, 16, 16); line(c, 16, 8, 8, 16); break;
             case ZIP: rrect(c, 5, 3, 19, 21); line(c, 12, 3, 12, 6); line(c, 10, 7, 14, 7); line(c, 12, 8, 12, 10); line(c, 10, 11, 14, 11); rect(c, 10, 13, 14, 17); break;
+            case SIDE_LEFT: case SIDE_RIGHT: rrect(c, 3, 5, 21, 19); line(c, 12, 5, 12, 19);
+                fill(); if (id == SIDE_LEFT) rect(c, 5, 7, 10.5f, 17); else rect(c, 13.5f, 7, 19, 17); break;
+            case MAGNET: poly(c, false, 6, 4, 6, 12); arc(c, 6, 6, 18, 18, 0, 180); poly(c, false, 18, 12, 18, 4);
+                line(c, 4, 7, 8, 7); line(c, 16, 7, 20, 7); break;
+            case METRONOME: poly(c, true, 9, 3, 15, 3, 19, 21, 5, 21); line(c, 12, 17, 17, 6); line(c, 7, 16, 17, 16); break;
+            case TICK: circle(c, 12, 12, 4); line(c, 12, 3, 12, 5); line(c, 12, 19, 12, 21); line(c, 3, 12, 5, 12); line(c, 19, 12, 21, 12);
+                line(c, 5.5f, 5.5f, 7, 7); line(c, 17, 17, 18.5f, 18.5f); line(c, 18.5f, 5.5f, 17, 7); line(c, 7, 17, 5.5f, 18.5f); break;
+            case SECTION_COPY: rrect(c, 4, 3, 20, 10); rrect(c, 4, 14, 20, 21); poly(c, false, 9, 11, 12, 13.5f, 15, 11); break;
+            case CALIBRATE: circle(c, 12, 12, 8.5f); circle(c, 12, 12, 4.5f); fill(); circle(c, 12, 12, 1.6f); stroke();
+                line(c, 12, 1.5f, 12, 4); line(c, 12, 20, 12, 22.5f); line(c, 1.5f, 12, 4, 12); line(c, 20, 12, 22.5f, 12); break;
+            case WAVE: line(c, 3, 12, 3, 12); line(c, 6, 9, 6, 15); line(c, 9, 5, 9, 19); line(c, 12, 8, 12, 16); line(c, 15, 3, 15, 21);
+                line(c, 18, 9, 18, 15); line(c, 21, 11, 21, 13); break;
+            case TAP: circle(c, 12, 10, 3); arc(c, 5, 3, 19, 17, 200, 140); poly(c, false, 10, 13, 10, 21); poly(c, false, 14, 13, 14, 21); break;
+            case SAVE: poly(c, true, 4, 4, 17, 4, 20, 7, 20, 20, 4, 20); rect(c, 8, 4, 15, 9); rrect(c, 7, 13, 17, 20); break;
+            case STAR: poly(c, true, 12, 3, 14.6f, 9, 21, 9.5f, 16, 13.8f, 17.6f, 20.5f, 12, 17, 6.4f, 20.5f, 8, 13.8f, 3, 9.5f, 9.4f, 9); break;
+            case SPARK: line(c, 12, 3, 12, 8); line(c, 12, 16, 12, 21); line(c, 3, 12, 8, 12); line(c, 16, 12, 21, 12);
+                line(c, 6, 6, 8.5f, 8.5f); line(c, 15.5f, 15.5f, 18, 18); line(c, 18, 6, 15.5f, 8.5f); line(c, 8.5f, 15.5f, 6, 18); break;
             default: circle(c, 12, 12, 6);
         }
         c.restore();

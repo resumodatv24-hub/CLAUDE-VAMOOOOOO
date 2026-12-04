@@ -299,7 +299,7 @@ public class ProjectScreen extends Screen {
             sb.append("\nAvisos (o que não pôde ser importado ou foi ajustado):\n");
             for (String w : r.warnings) sb.append("! ").append(w).append('\n');
         }
-        android.app.AlertDialog.Builder b = U.dialog(ctx).setTitle(r.charts.isEmpty() ? "Nada importado" : "Importar " + r.charts.size() + " chart(s)?")
+        com.chartmaker.mobile.ui.Sheet b = U.dialog(ctx).setTitle(r.charts.isEmpty() ? "Nada importado" : "Importar " + r.charts.size() + " chart(s)?")
                 .setMessage(sb.toString().trim());
         if (!r.charts.isEmpty()) {
             b.setPositiveButton("Adicionar ao projeto", new android.content.DialogInterface.OnClickListener() {

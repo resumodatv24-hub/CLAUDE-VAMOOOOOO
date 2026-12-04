@@ -1,217 +1,334 @@
 package com.chartmaker.mobile.audio;
 
-import android.media.MediaPlayer;
-import android.media.PlaybackParams;
+import android.media.AudioAttributes;
+import android.media.AudioFormat;
+import android.media.AudioManager;
+import android.media.AudioTimestamp;
+import android.media.AudioTrack;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.Process;
 import android.os.SystemClock;
 import android.util.Log;
+
+import com.chartmaker.core.audio.Mixer;
+import com.chartmaker.core.audio.PcmSource;
+import com.chartmaker.core.audio.PlaybackClock;
+import com.chartmaker.core.audio.WavSource;
+import com.chartmaker.mobile.ui.Settings;
 
 import java.io.File;
 
 /**
- * Music playback synchronized to chart time.
+ * Music playback locked to chart time (chart time = audio time + offset).
  *
- * chart time = audio time + offset (offset > 0: the music starts later than the chart).
- * Playback uses MediaPlayer (streams from disk, low RAM). The position is interpolated between the coarse
- * MediaPlayer position updates so the grid scrolls smoothly. Without audio the clock still runs, so charts
- * can be played/tested anyway. Inst and Voices are kept in sync.
+ * Inst and Voices are decoded (WAV read directly, other formats through MediaCodec) and mixed by {@link Mixer}
+ * into ONE streaming AudioTrack, so they can never drift apart, and the hit sounds / metronome clicks are mixed into
+ * the same stream at the exact sample of each note. The clock comes from AudioTrack.getTimestamp (the frame that is
+ * leaving the speaker right now), mapped back to chart time by the mixer, so it already includes the output latency
+ * the device reports; {@link Settings#audioLatencyMs()} adds the user's own calibration on top.
+ *
+ * Without music the stream is just silence (plus ticks/metronome), so playing and testing still work.
  */
 public final class AudioPlayer {
     public interface Listener { void onPrepared(double durationMs); void onError(String msg); }
 
-    private MediaPlayer inst, voices;
-    private boolean instReady, voicesReady;
-    private double durationMs = 0;
-    private double offsetMs = 0;
-    private float speed = 1f;
-    private float volume = 1f;
+    private static final String TAG = "ChartMaker";
+    /** If the device gives no timestamps nor head movement for this long, fall back to the system clock. */
+    private static final long NO_CLOCK_FALLBACK_NS = 700_000_000L;
+
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private final int outRate;
+    private final Mixer mixer;
+    private final PlaybackClock clock;
+    private Listener listener;
+
+    private boolean hasInst, hasVoices, loading;
+    private double durationMs;
+    private int loadGen;
 
     private boolean playing;
-    /** Clock anchor: chart time at anchorNanos. */
-    private double anchorTime;
-    private long anchorNanos;
-    private int lastMpPos = -1;
-    private boolean audioStarted;
-    /** MediaPlayer positions are ignored right after a seek/start (they may still report the old position). */
-    private long ignoreMpUntil;
-    private final Handler h = new Handler(Looper.getMainLooper());
-    private Listener listener;
+    private double pausedAt;
+    private double startPos;
+    private long playNano;
+    private boolean wallClock;
+    /** The output never gave a position in this player: later streams use the system clock right away. */
+    private boolean clocklessOutput;
+    private long wallDelayNs = NO_CLOCK_FALLBACK_NS;
+    private Stream stream;
+
+    public AudioPlayer() {
+        int r = 48000;
+        try {
+            int n = AudioTrack.getNativeOutputSampleRate(AudioManager.STREAM_MUSIC);
+            if (n >= 8000 && n <= 192000) r = n;
+        } catch (Throwable ignored) { }
+        outRate = r;
+        mixer = new Mixer(outRate);
+        clock = new PlaybackClock(outRate);
+    }
 
     public void setListener(Listener l) { listener = l; }
 
-    public void load(File instFile, File voicesFile) {
-        release();
-        if (instFile != null && instFile.isFile()) inst = create(instFile, true);
-        if (voicesFile != null && voicesFile.isFile()) voices = create(voicesFile, false);
+    // ------------------------------------------------------------------ loading
+
+    /** Opens the tracks in the background; the listener gets onPrepared (or onError) on the main thread. */
+    public void load(final File instFile, final File voicesFile) {
+        final int gen = ++loadGen;
+        loading = true;
+        new Thread(new Runnable() {
+            @Override public void run() {
+                final PcmSource i = open(instFile);
+                final PcmSource v = open(voicesFile);
+                main.post(new Runnable() {
+                    @Override public void run() {
+                        if (gen != loadGen) { if (i != null) i.close(); if (v != null) v.close(); return; }
+                        loading = false;
+                        boolean wasPlaying = playing;
+                        double t = position();
+                        mixer.setSources(i, v);
+                        hasInst = i != null;
+                        hasVoices = v != null;
+                        double d = 0;
+                        if (i != null && i.lengthFrames() > 0) d = i.lengthFrames() * 1000.0 / i.sampleRate();
+                        else if (v != null && v.lengthFrames() > 0) d = v.lengthFrames() * 1000.0 / v.sampleRate();
+                        durationMs = d;
+                        if (wasPlaying) play(t); // the music arrived while playing silence: restart at the same spot
+                        if (listener == null) return;
+                        if (instFile != null && instFile.isFile() && i == null)
+                            listener.onError("Não foi possível tocar a música (formato não suportado ou arquivo corrompido).");
+                        else if (hasInst || hasVoices) listener.onPrepared(durationMs);
+                        if (voicesFile != null && voicesFile.isFile() && v == null)
+                            listener.onError("Não foi possível tocar o arquivo de Voices (formato não suportado ou arquivo corrompido).");
+                    }
+                });
+            }
+        }, "ChartMaker-audio-load").start();
     }
 
-    private MediaPlayer create(File f, final boolean isInst) {
+    /** Duration of an audio file in ms using the same decoders as playback (0 when unreadable). */
+    public static double probeDurationMs(File f) {
+        PcmSource s = open(f);
+        if (s == null) return 0;
+        try { return s.lengthFrames() > 0 ? s.lengthFrames() * 1000.0 / s.sampleRate() : 0; }
+        finally { s.close(); }
+    }
+
+    private static PcmSource open(File f) {
+        if (f == null || !f.isFile()) return null;
         try {
-            final MediaPlayer mp = new MediaPlayer();
-            mp.setDataSource(f.getAbsolutePath());
-            mp.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
-                @Override public void onPrepared(MediaPlayer m) {
-                    if (isInst) {
-                        instReady = true;
-                        durationMs = m.getDuration();
-                        if (listener != null) listener.onPrepared(durationMs);
-                    } else voicesReady = true;
-                    m.setVolume(volume, volume);
-                }
-            });
-            mp.setOnErrorListener(new MediaPlayer.OnErrorListener() {
-                @Override public boolean onError(MediaPlayer m, int what, int extra) {
-                    Log.e("ChartMaker", "MediaPlayer error " + what + "/" + extra);
-                    if (isInst) { instReady = false; if (listener != null) listener.onError("Não foi possível tocar a música (formato não suportado ou arquivo corrompido)."); }
-                    else voicesReady = false;
-                    return true;
-                }
-            });
-            mp.prepareAsync();
-            return mp;
+            PcmSource s = WavSource.open(f);
+            if (s != null) return s;
         } catch (Exception e) {
-            Log.e("ChartMaker", "audio load failed", e);
-            if (isInst && listener != null) listener.onError("Não foi possível abrir a música: " + e.getMessage());
-            return null;
+            Log.w(TAG, "WAV read failed, trying the system decoder", e);
         }
+        return DecoderSource.open(f);
     }
 
-    public boolean hasAudio() { return inst != null && instReady; }
+    public boolean hasAudio() { return hasInst; }
+    public boolean hasVoices() { return hasVoices; }
+    public boolean isLoading() { return loading; }
     public double durationMs() { return durationMs; }
     public boolean isPlaying() { return playing; }
-    public float speed() { return speed; }
+    public float speed() { return mixer.speed(); }
+
+    // ------------------------------------------------------------------ settings
 
     public void setOffset(double ms) {
+        if (ms == mixer.offsetMs()) return;
         double t = position();
-        offsetMs = ms;
-        if (playing) seek(t);
+        mixer.setOffsetMs(ms);
+        if (playing) play(t); // flush audio rendered with the old offset
     }
 
-    public void setVolume(float v) {
-        volume = v;
-        try { if (inst != null) inst.setVolume(v, v); if (voices != null) voices.setVolume(v, v); } catch (Exception ignored) { }
-    }
+    public void setVolume(float music, float fx) { mixer.setVolumes(music, music, fx); }
+    public void setVolumes(float inst, float voices, float fx) { mixer.setVolumes(inst, voices, fx); }
 
+    /** Changes the speed without moving the play head; the mixer records where it changed, so there is no drift. */
     public void setSpeed(float s) {
-        double t = position();
-        speed = s;
-        anchorTime = t;
-        anchorNanos = System.nanoTime();
-        if (playing && audioStarted) applySpeed();
-    }
-
-    private void applySpeed() {
-        try {
-            PlaybackParams p = new PlaybackParams();
-            p.setSpeed(speed);
-            if (inst != null && instReady) inst.setPlaybackParams(p);
-            if (voices != null && voicesReady) voices.setPlaybackParams(p);
-        } catch (Exception e) {
-            Log.w("ChartMaker", "speed change not supported", e);
+        if (!playing || stream == null || stream.track == null || wallClock) {
+            double t = position();
+            mixer.setSpeed(s);
+            if (playing) play(t);
+            else pausedAt = t;
+            return;
         }
+        mixer.setSpeed(s);
     }
 
-    /** Current chart time in ms. */
-    public double position() {
-        if (!playing) return anchorTime;
-        long now = System.nanoTime();
-        double clock = anchorTime + (now - anchorNanos) / 1e6 * speed;
-        if (audioStarted && inst != null && instReady && now > ignoreMpUntil) {
-            try {
-                if (!inst.isPlaying()) return clock;
-                int p = inst.getCurrentPosition();
-                if (p != lastMpPos) {
-                    // re-anchor on each fresh position report, smoothing small jitter
-                    double audioChart = p + offsetMs;
-                    if (Math.abs(audioChart - clock) > 30) {
-                        anchorTime = audioChart;
-                        anchorNanos = now;
-                        clock = audioChart;
-                    }
-                    lastMpPos = p;
-                }
-            } catch (IllegalStateException ignored) { }
-        }
-        if (!audioStarted && playing && clock >= offsetMs && inst != null && instReady) startAudioAt(clock);
-        return clock;
-    }
+    /** Sorted chart times that make a tick (immutable snapshot; build a new array when notes change). */
+    public void setHitTimes(double[] sorted) { mixer.setHits(sorted); }
+    public void setHitSounds(boolean on) { mixer.setHitsEnabled(on); }
+    public void setBeats(double[] sorted, boolean[] strong) { mixer.setBeats(sorted, strong); }
+    public void setMetronome(boolean on) { mixer.setMetronome(on); }
 
+    // ------------------------------------------------------------------ transport
+
+    /** Starts playing at chart time {@code fromChartMs} (may be negative: silence before the song). */
     public void play(double fromChartMs) {
-        anchorTime = fromChartMs;
-        anchorNanos = System.nanoTime();
+        stopStream();
         playing = true;
-        audioStarted = false;
-        lastMpPos = -1;
-        if (inst != null && instReady && fromChartMs >= offsetMs) startAudioAt(fromChartMs);
-    }
-
-    private void startAudioAt(double chartMs) {
-        int a = (int) Math.max(0, Math.round(chartMs - offsetMs));
-        if (durationMs > 0 && a >= durationMs) { audioStarted = true; return; }
-        try {
-            inst.seekTo(a);
-            inst.start();
-            if (voices != null && voicesReady) { voices.seekTo(a); voices.start(); }
-            audioStarted = true;
-            if (speed != 1f) applySpeed();
-            anchorTime = chartMs;
-            anchorNanos = System.nanoTime();
-            ignoreMpUntil = anchorNanos + 300_000_000L;
-            lastMpPos = -1;
-            scheduleVoiceSync();
-        } catch (IllegalStateException e) {
-            Log.e("ChartMaker", "start failed", e);
-            audioStarted = true; // keep clock running
-        }
-    }
-
-    private final Runnable voiceSync = new Runnable() {
-        @Override public void run() {
-            if (!playing || voices == null || !voicesReady || inst == null || !instReady) return;
-            try {
-                int a = inst.getCurrentPosition(), b = voices.getCurrentPosition();
-                if (Math.abs(a - b) > 60 && inst.isPlaying()) voices.seekTo(a);
-            } catch (IllegalStateException ignored) { }
-            h.postDelayed(this, 1000);
-        }
-    };
-
-    private void scheduleVoiceSync() {
-        h.removeCallbacks(voiceSync);
-        if (voices != null) h.postDelayed(voiceSync, 1000);
+        startPos = fromChartMs;
+        pausedAt = fromChartMs;
+        wallClock = clocklessOutput;
+        wallDelayNs = clocklessOutput ? 0 : NO_CLOCK_FALLBACK_NS;
+        mixer.start(fromChartMs);
+        clock.reset();
+        playNano = System.nanoTime();
+        stream = new Stream();
+        stream.start();
     }
 
     public void pause() {
+        if (!playing) return;
         double t = position();
+        stopStream();
         playing = false;
-        anchorTime = t;
-        audioStarted = false;
-        h.removeCallbacks(voiceSync);
-        try {
-            if (inst != null && instReady && inst.isPlaying()) inst.pause();
-            if (voices != null && voicesReady && voices.isPlaying()) voices.pause();
-        } catch (IllegalStateException ignored) { }
+        pausedAt = t;
     }
 
     /** Moves the play head; keeps playing if it was playing. */
     public void seek(double chartMs) {
-        if (playing) {
-            pause();
-            play(chartMs);
-        } else {
-            anchorTime = chartMs;
-        }
+        if (playing) play(chartMs);
+        else pausedAt = chartMs;
     }
 
+    /** Chart time being heard now (what the editor draws at the play line). */
+    public double position() {
+        if (!playing) return pausedAt;
+        long lat = (long) (Settings.audioLatencyMs() * 1e6);
+        double f = heardFrame(System.nanoTime() - lat, true);
+        double t = f <= 0 ? startPos : mixer.chartAt(f);
+        pausedAt = t;
+        return t;
+    }
+
+    /**
+     * Chart time that was being heard when a touch happened (MotionEvent.getEventTime(), uptime ms), minus the user's
+     * touch delay from the calibration. Used to judge taps in the test mode.
+     */
+    public double chartTimeAtTouch(long eventUptimeMs) { return chartTimeAtTouch(eventUptimeMs, true); }
+
+    /** Same, optionally without removing the touch delay (the calibration measures that delay). */
+    public double chartTimeAtTouch(long eventUptimeMs, boolean removeTapDelay) {
+        if (!playing) return pausedAt;
+        long nano = System.nanoTime() - (SystemClock.uptimeMillis() - eventUptimeMs) * 1_000_000L;
+        long lat = (long) ((Settings.audioLatencyMs() + (removeTapDelay ? Settings.tapLatencyMs() : 0)) * 1e6);
+        double f = heardFrame(nano - lat, false);
+        return f <= 0 ? startPos : mixer.chartAt(f);
+    }
+
+    private double heardFrame(long nano, boolean smooth) {
+        if (!wallClock && !clock.started() && System.nanoTime() - playNano > NO_CLOCK_FALLBACK_NS) {
+            wallClock = true;
+            clocklessOutput = true;
+            Log.w(TAG, "audio output gives no position; using the system clock");
+        }
+        if (wallClock) return Math.max(0, (nano - playNano - wallDelayNs) * (double) outRate / 1e9);
+        return smooth ? clock.smoothFrameAt(nano) : clock.rawFrameAt(nano);
+    }
+
+    /** True once sound is actually coming out (before that the play head waits at the start position). */
+    public boolean audible() { return playing && (wallClock || clock.started()); }
+
+    /** True when the device reports precise timestamps (otherwise the head position or system clock is used). */
+    public boolean preciseClock() { return clock.usingTimestamps(); }
+
     public void release() {
+        loadGen++;
+        stopStream();
         playing = false;
-        h.removeCallbacks(voiceSync);
-        try { if (inst != null) inst.release(); } catch (Exception ignored) { }
-        try { if (voices != null) voices.release(); } catch (Exception ignored) { }
-        inst = null; voices = null;
-        instReady = voicesReady = false;
+        mixer.close();
+        hasInst = hasVoices = false;
     }
 
     public static long uptime() { return SystemClock.uptimeMillis(); }
+
+    private void stopStream() {
+        Stream s = stream;
+        stream = null;
+        if (s == null) return;
+        s.run = false;
+        try { s.join(400); } catch (InterruptedException ignored) { }
+    }
+
+    // ------------------------------------------------------------------ audio thread
+
+    private final class Stream extends Thread {
+        volatile boolean run = true;
+        volatile AudioTrack track;
+
+        Stream() { super("ChartMaker-audio"); }
+
+        @Override public void run() {
+            try { Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO); } catch (Throwable ignored) { }
+            AudioTrack t = createTrack();
+            track = t;
+            int chunk = Math.max(64, outRate / 200); // 5 ms
+            short[] buf = new short[2 * chunk];
+            int cap = t != null ? t.getBufferSizeInFrames() : outRate / 10;
+            AudioTimestamp ts = new AudioTimestamp();
+            long written = 0;
+            int off = chunk; // nothing pending
+            boolean started = false, tsOk = true, headOk = true;
+            long t0 = System.nanoTime();
+            try {
+                while (run) {
+                    if (off >= chunk) { mixer.render(buf, chunk); off = 0; }
+                    int w;
+                    if (t != null) {
+                        w = t.write(buf, 2 * off, 2 * (chunk - off), AudioTrack.WRITE_NON_BLOCKING);
+                        if (w < 0) { Log.w(TAG, "AudioTrack.write " + w); break; }
+                        w /= 2;
+                    } else w = chunk - off;
+                    off += w;
+                    written += w;
+                    clock.setWritten(written);
+                    if (!started && t != null && (w == 0 || written >= cap)) { t.play(); started = true; }
+                    if (started) {
+                        long now = System.nanoTime();
+                        // each query may fail on its own on odd devices: keep the audio going regardless
+                        if (tsOk) {
+                            try { if (t.getTimestamp(ts)) clock.onTimestamp(ts.framePosition, ts.nanoTime); }
+                            catch (Throwable e) { tsOk = false; Log.w(TAG, "getTimestamp failed", e); }
+                        }
+                        if (headOk) {
+                            try { clock.onHead(t.getPlaybackHeadPosition() & 0xFFFFFFFFL, now); }
+                            catch (Throwable e) { headOk = false; Log.w(TAG, "getPlaybackHeadPosition failed", e); }
+                        }
+                    }
+                    // never run ahead of real time by more than the buffer (needed when write() doesn't block)
+                    long allowed = (System.nanoTime() - t0) * outRate / 1_000_000_000L + cap;
+                    if (w == 0 || written > allowed) SystemClock.sleep(3);
+                }
+            } catch (Throwable e) {
+                Log.e(TAG, "audio thread", e);
+            } finally {
+                if (t != null) {
+                    try { t.pause(); t.flush(); } catch (Throwable ignored) { }
+                    try { t.release(); } catch (Throwable ignored) { }
+                }
+            }
+        }
+
+        private AudioTrack createTrack() {
+            try {
+                int min = AudioTrack.getMinBufferSize(outRate, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT);
+                int bytes = Math.max(min * 2, outRate * 4 * 90 / 1000); // ≥ 90 ms: room for decoder hiccups
+                AudioTrack t = new AudioTrack.Builder()
+                        .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME)
+                                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+                        .setAudioFormat(new AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                                .setSampleRate(outRate).setChannelMask(AudioFormat.CHANNEL_OUT_STEREO).build())
+                        .setBufferSizeInBytes(bytes)
+                        .setTransferMode(AudioTrack.MODE_STREAM)
+                        .build();
+                if (t.getState() != AudioTrack.STATE_INITIALIZED) { t.release(); return null; }
+                return t;
+            } catch (Throwable e) {
+                Log.e(TAG, "AudioTrack unavailable", e);
+                return null;
+            }
+        }
+    }
 }
