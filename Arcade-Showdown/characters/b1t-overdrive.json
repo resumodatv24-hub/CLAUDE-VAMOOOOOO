@@ -71,8 +71,8 @@
 	"no_antialiasing": false,
 	"image": "characters/B1T_Overdrive",
 	"position": [
-		-170,
-		-80
+		-320,
+		-120
 	],
 	"healthicon": "b1t-overdrive",
 	"flip_x": false,

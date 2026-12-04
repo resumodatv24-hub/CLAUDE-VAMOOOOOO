@@ -765,13 +765,70 @@ def render_sfx():
     print('efeitos ok')
 
 
+def render_title():
+    """Tema do menu (freakyMenu): 110 BPM, loop de 20 compassos.
+    Compassos 0-3 = intro (textos da abertura); a bateria entra no compasso 4 = batida 16,
+    exatamente quando a Psych mostra o logo."""
+    cfg = SONGS['insert-coin']
+    bpm, root, scale = 110, 60, 'major'
+    step = 60 / bpm / 4
+    bars = 20
+    n = int(bars * 16 * step * SR)
+    buf = np.zeros((n + 2 * SR, 2))
+    drums = np.zeros_like(buf)
+    K, S, H, HO, CR = kick(), snare(), hat(), hat(True), crash()
+    prog = cfg['prog']
+
+    def at(b, q):
+        return int((b * 16 + q) * step * SR)
+
+    melody = ['A', 'B', 'C', 'D', 'A', 'B', 'C', 'D']
+    for b in range(bars):
+        cm = [deg_to_midi(root, scale, d) - 12 for d in prog[b % 4]]
+        rootm = cm[0] - 12 if cm[0] - 12 >= 40 else cm[0]
+        add(buf, at(b, 0), pad_chord(cm, 16 * step, 1500 if b < 4 else 2200) * 0.7)
+        rate = 4 if b < 2 else 2 if b < 4 else 1
+        arp = [m + 24 for m in cm] + [cm[0] + 36]
+        for i, q in enumerate(range(0, 16, rate)):
+            add(buf, at(b, q), pluck(arp[i % 4], step * rate * 0.9, 0.125) * 0.8, 0.5 if i % 2 else -0.5)
+        if b >= 2:
+            for p in range(0, 16, 2):
+                add(buf, at(b, p), bass_note(rootm + (12 if p % 4 == 2 else 0), 2 * step, 'chip') * (0.6 if b < 4 else 1))
+        if b == 3:
+            for q in range(8, 16):
+                add(drums, at(b, q), S * (0.3 + 0.07 * (q - 8)))
+        if b >= 4:
+            for q in (0, 8, 10) if b % 2 else (0, 6, 8):
+                add(drums, at(b, q), K)
+            for q in (4, 12):
+                add(drums, at(b, q), S)
+            for q in range(0, 16, 2):
+                add(drums, at(b, q), (HO * 0.5 if q % 4 == 2 else H * 0.6), 0.3)
+            if b in (4, 12):
+                add(drums, at(b, 0), CR, -0.3)
+            # melodia: os motivos das músicas do mod tocados no "lead" chiptune
+            mb = b - 4
+            mot = cfg['motifs'][melody[(mb // 2) % len(melody)]]
+            off = 0 if mb % 2 == 0 else 16
+            for p, l, d in mot:
+                if off <= p < off + 16:
+                    add(buf, at(b, p - off), lead(deg_to_midi(root, scale, d) + 12, l * step) * 1.3, 0.1)
+    mix = reverb(buf, 1.4, 0.28, 11) + drums
+    loop = mix[:n].copy()
+    loop[:2 * SR] += mix[n:n + 2 * SR]   # rabo do reverb volta pro início: loop sem emenda
+    save_ogg(os.path.join(MOD, 'music', 'freakyMenu.ogg'), limiter(loop, 1.4), 0.75)
+    print('freakyMenu: ok')
+
+
 if __name__ == '__main__':
     import sys
-    keys = sys.argv[1:] or list(SONGS) + ['lobby', 'sfx']
+    keys = sys.argv[1:] or list(SONGS) + ['lobby', 'sfx', 'title']
     for k in keys:
         if k == 'lobby':
             render_lobby()
         elif k == 'sfx':
             render_sfx()
+        elif k == 'title':
+            render_title()
         else:
             render_song(k)

@@ -82,8 +82,8 @@
 	"no_antialiasing": false,
 	"image": "characters/B1T",
 	"position": [
-		-170,
-		-80
+		-320,
+		-120
 	],
 	"healthicon": "b1t",
 	"flip_x": false,

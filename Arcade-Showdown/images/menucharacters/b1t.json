@@ -2,8 +2,8 @@
 	"image": "Menu_B1T",
 	"scale": 1,
 	"position": [
-		-10,
-		-30
+		-85,
+		-50
 	],
 	"idle_anim": "B1T menu idle",
 	"confirm_anim": "B1T menu hey",

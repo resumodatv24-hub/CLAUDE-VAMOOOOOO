@@ -230,24 +230,25 @@ POSES = {
     'idle1': dict(dx=0, dy=0, rot=0, sy=0.975, head=(0, 6), fe=(-32, 92), fh=(-24, 180), me=(55, 82), mh=(-25, 28), ma=-120, eyes='normal', mouth='smile'),
     'idle2': dict(dx=0, dy=0, rot=0, sy=0.955, head=(0, 12), fe=(-34, 88), fh=(-28, 172), me=(56, 80), mh=(-24, 32), ma=-118, eyes='normal', mouth='smile'),
     'idle3': dict(dx=0, dy=0, rot=0, sy=0.99, head=(0, 2), fe=(-30, 94), fh=(-21, 184), me=(55, 84), mh=(-25, 26), ma=-120, eyes='closed', mouth='smile'),
-    'left0': dict(dx=-38, dy=6, rot=9, sy=0.98, head=(-14, 0), fe=(-90, 5), fh=(-165, -50), me=(50, 80), mh=(-30, 20), ma=-125, eyes='sideL', mouth='open'),
-    'left1': dict(dx=-26, dy=4, rot=6, sy=0.99, head=(-9, 2), fe=(-85, 15), fh=(-158, -35), me=(52, 82), mh=(-28, 22), ma=-123, eyes='sideL', mouth='open'),
-    'right0': dict(dx=38, dy=6, rot=-9, sy=0.98, head=(14, 0), fe=(-40, 90), fh=(-70, 160), me=(85, 30), mh=(150, -10), ma=-30, eyes='side', mouth='wide'),
-    'right1': dict(dx=26, dy=4, rot=-6, sy=0.99, head=(9, 2), fe=(-38, 92), fh=(-62, 168), me=(85, 35), mh=(160, 0), ma=-35, eyes='side', mouth='wide'),
-    'up0': dict(dx=0, dy=-22, rot=0, sy=1.05, head=(0, -16), fe=(-70, -60), fh=(-60, -190), me=(50, 50), mh=(-20, -10), ma=-110, eyes='up', mouth='o'),
-    'up1': dict(dx=0, dy=-14, rot=0, sy=1.035, head=(0, -10), fe=(-70, -45), fh=(-65, -170), me=(52, 55), mh=(-22, -5), ma=-112, eyes='up', mouth='o'),
-    'down0': dict(dx=0, dy=14, rot=0, sy=0.89, head=(0, 26), fe=(-80, 90), fh=(-140, 150), me=(70, 100), mh=(10, 80), ma=-150, eyes='squint', mouth='wide'),
-    'down1': dict(dx=0, dy=10, rot=0, sy=0.915, head=(0, 20), fe=(-75, 92), fh=(-130, 160), me=(68, 98), mh=(5, 75), ma=-145, eyes='squint', mouth='wide'),
+    'left0': dict(dx=0, dy=0, rot=8, sy=0.98, head=(-14, 0), fe=(-90, 5), fh=(-165, -50), me=(50, 80), mh=(-30, 20), ma=-125, eyes='sideL', mouth='open'),
+    'left1': dict(dx=0, dy=0, rot=5.5, sy=0.99, head=(-9, 2), fe=(-85, 15), fh=(-158, -35), me=(52, 82), mh=(-28, 22), ma=-123, eyes='sideL', mouth='open'),
+    'right0': dict(dx=0, dy=0, rot=-8, sy=0.98, head=(14, 0), fe=(-40, 90), fh=(-70, 160), me=(85, 30), mh=(150, -10), ma=-30, eyes='side', mouth='wide'),
+    'right1': dict(dx=0, dy=0, rot=-5.5, sy=0.99, head=(9, 2), fe=(-38, 92), fh=(-62, 168), me=(85, 35), mh=(160, 0), ma=-35, eyes='side', mouth='wide'),
+    'up0': dict(dx=0, dy=-12, rot=0, sy=1.05, head=(0, -16), fe=(-70, -60), fh=(-60, -190), me=(50, 50), mh=(-20, -10), ma=-110, eyes='up', mouth='o'),
+    'up1': dict(dx=0, dy=-8, rot=0, sy=1.035, head=(0, -10), fe=(-70, -45), fh=(-65, -170), me=(52, 55), mh=(-22, -5), ma=-112, eyes='up', mouth='o'),
+    'down0': dict(dx=0, dy=0, rot=0, sy=0.89, head=(0, 26), fe=(-80, 90), fh=(-140, 150), me=(70, 100), mh=(10, 80), ma=-150, eyes='squint', mouth='wide'),
+    'down1': dict(dx=0, dy=0, rot=0, sy=0.915, head=(0, 20), fe=(-75, 92), fh=(-130, 160), me=(68, 98), mh=(5, 75), ma=-145, eyes='squint', mouth='wide'),
     'hey0': dict(dx=0, dy=-10, rot=0, sy=1.03, head=(0, -6), fe=(-110, -70), fh=(-150, -190), me=(110, -60), mh=(150, -170), ma=-80, eyes='happy', mouth='grin'),
     'hey1': dict(dx=0, dy=-6, rot=0, sy=1.02, head=(0, -3), fe=(-105, -60), fh=(-140, -180), me=(105, -55), mh=(145, -160), ma=-82, eyes='happy', mouth='grin'),
 }
 
-W, H = 860, 860
-ANCHOR = (400, 840)
+W, H = 1100, 960
+ANCHOR = (550, 880)
 
 
-def draw_robot(pose, pal_name='normal', eyes=None, mouth=None, static=0.0, scale=1.0):
+def draw_robot(pose, pal_name='normal', eyes=None, mouth=None, static=0.0, scale=1.0, over=None):
     p = dict(POSES[pose])
+    p.update(over or {})
     if eyes:
         p['eyes'] = eyes
     if mouth:
@@ -372,7 +373,10 @@ def draw_robot(pose, pal_name='normal', eyes=None, mouth=None, static=0.0, scale
     if p['rot']:
         img = img.rotate(p['rot'], resample=Image.BICUBIC, center=(ax, ay))
     if p['dx'] or p['dy']:
-        img = ImageChops.offset(img, p['dx'] * SS, p['dy'] * SS)
+        # translada SEM dar a volta na imagem (o offset antigo jogava pedaços pro outro lado)
+        moved = Image.new('RGBA', img.size, (0, 0, 0, 0))
+        moved.paste(img, (int(p['dx'] * SS), int(p['dy'] * SS)), img)
+        img = moved
     img = img.resize((int(W * scale), int(H * scale)), Image.LANCZOS)
     return img
 
@@ -474,7 +478,7 @@ def build_dialogue():
             base = draw_robot('idle0', pal, eyes=eyes, mouth=m_idle, scale=1.15)
             talk = draw_robot('idle0', pal, eyes=eyes, mouth=m_talk, scale=1.15)
             # recorta o busto (cabeça + tronco)
-            box = (int(150 * 1.15), int(100 * 1.15), int(650 * 1.15), int(600 * 1.15))
+            box = (int(300 * 1.15), int(140 * 1.15), int(800 * 1.15), int(640 * 1.15))
             b, t = base.crop(box), talk.crop(box)
             n = name if pal == 'normal' else 'overdrive'
             frames += [(f'{tag} {n} idle0000', b)]
@@ -730,9 +734,223 @@ def build_menus():
     print('menus ok')
 
 
+# ---------------------------------------------------------------- tela de título e menu principal
+
+
+def synth_sky(w, h, rng, sun=True):
+    """Céu synthwave com sol listrado, estrelas e grade no chão."""
+    img = vgrad(w, h, (14, 4, 34), (120, 30, 110)).convert('RGBA')
+    d = ImageDraw.Draw(img)
+    horizon = int(h * 0.62)
+    for i in range(160):
+        x, y = rng.randint(0, w), rng.randint(0, int(horizon * 0.8))
+        r = rng.choice((1, 1, 1, 2))
+        d.ellipse([x, y, x + r, y + r], fill=(255, 255, 255, rng.randint(120, 255)))
+    if sun:
+        R = int(h * 0.27)
+        cx, cy = w // 2, horizon - int(R * 0.35)
+        sunl = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+        sg = vgrad(2 * R, 2 * R, (255, 230, 90), (255, 60, 150)).convert('RGBA')
+        m = Image.new('L', (2 * R, 2 * R), 0)
+        md = ImageDraw.Draw(m)
+        md.ellipse([0, 0, 2 * R - 1, 2 * R - 1], fill=255)
+        for k in range(7):
+            yy = int(R * 1.0 + k * R * 0.15)
+            md.rectangle([0, yy, 2 * R, yy + 3 + k * 2], fill=0)
+        sunl.paste(sg, (cx - R, cy - R), m)
+        glow = sunl.filter(ImageFilter.GaussianBlur(40))
+        img = Image.alpha_composite(img, glow)
+        img = Image.alpha_composite(img, sunl)
+    # chão em grade
+    g = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(g)
+    gd.rectangle([0, horizon, w, h], fill=(18, 4, 36, 255))
+    vx = w / 2
+    for k in range(-30, 31):
+        gd.line([(vx + k * 18, horizon), (vx + k * 260, h)], fill=(255, 60, 230, 200), width=2)
+    y, step = horizon, 6
+    while y < h:
+        gd.line([0, y, w, y], fill=(0, 220, 255, 220), width=2)
+        y += step
+        step = int(step * 1.35) + 2
+    img = Image.alpha_composite(img, g.filter(ImageFilter.GaussianBlur(3)))
+    img = Image.alpha_composite(img, g)
+    return img, horizon
+
+
+def cabinet_skyline(w, h, horizon, rng, count=9, scale=1.0):
+    """Silhuetas de fliperamas gigantes no horizonte."""
+    layer = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    cols = [(255, 70, 90), (80, 170, 255), (90, 255, 140), (255, 214, 64), (255, 60, 230), (0, 220, 255)]
+    x = -40
+    while x < w:
+        cw = int(rng.randint(90, 150) * scale)
+        ch = int(rng.randint(150, 260) * scale)
+        top = horizon - ch
+        d.polygon([(x, top), (x + cw, top), (x + cw + 8, top + ch * 0.3), (x + cw, horizon + 2), (x, horizon + 2),
+                   (x - 8, top + ch * 0.3)], fill=(20, 6, 40))
+        c = rng.choice(cols)
+        d.rectangle([x + 10, top + int(ch * 0.33), x + cw - 10, top + int(ch * 0.62)], fill=c + (170,))
+        d.rectangle([x + 6, top + 6, x + cw - 6, top + int(ch * 0.15)], fill=c + (230,))
+        x += cw + rng.randint(10, 60)
+    glow = layer.filter(ImageFilter.GaussianBlur(10))
+    return Image.alpha_composite(glow, layer)
+
+
+def build_title():
+    rng = random.Random(2026)
+    W_, H_ = 1280, 720
+    bg, horizon = synth_sky(W_, H_, rng)
+    bg = Image.alpha_composite(bg, cabinet_skyline(W_, H_, horizon, rng))
+    vign = Image.new('L', (W_, H_), 0)
+    ImageDraw.Draw(vign).ellipse([-200, -200, W_ + 200, H_ + 260], fill=255)
+    vign = vign.filter(ImageFilter.GaussianBlur(120))
+    bg = Image.composite(bg, Image.new('RGBA', (W_, H_), (6, 0, 14, 255)), vign)
+    bg.convert('RGB').save(os.path.join(IMG, 'titleBG.png'))
+
+    # ---- logo (animação "logo bumpin")
+    LW, LH = 780, 470
+    base = Image.new('RGBA', (LW, LH), (0, 0, 0, 0))
+    big = font(FONT_BOLD, 210)
+    mid = font(FONT_BOLD, 64)
+    small = font(FONT_BOLD, 54)
+    # "B1-T" com extrusão 3D e degradê
+    txt, pos = 'B1-T', (LW // 2 + 10, 215)
+    ext = Image.new('RGBA', (LW, LH), (0, 0, 0, 0))
+    ed = ImageDraw.Draw(ext)
+    depth = 16
+    ed.text((pos[0] + depth, pos[1] + depth), txt, font=big, anchor='mm', fill=OUT, stroke_width=12, stroke_fill=OUT)
+    for i in range(depth, 0, -1):
+        ed.text((pos[0] + i, pos[1] + i), txt, font=big, anchor='mm', fill=(70, 26, 130))
+    base = Image.alpha_composite(base, ext)
+    st = Image.new('RGBA', (LW, LH), (0, 0, 0, 0))
+    ImageDraw.Draw(st).text(pos, txt, font=big, anchor='mm', fill=OUT, stroke_width=12, stroke_fill=OUT)
+    base = Image.alpha_composite(base, st)
+    mask = Image.new('L', (LW, LH), 0)
+    ImageDraw.Draw(mask).text(pos, txt, font=big, anchor='mm', fill=255)
+    bx0, by0, bx1, by1 = mask.getbbox()
+    grad = Image.new('RGBA', (LW, LH), (255, 120, 40, 255))
+    grad.paste(vgrad(LW, by1 - by0, (255, 250, 150), (255, 110, 40)).convert('RGBA'), (0, by0))
+    gl = Image.new('RGBA', (LW, LH), (0, 0, 0, 0))
+    gl.paste(grad, (0, 0), mask)
+    base = Image.alpha_composite(base, gl)
+    shine = Image.new('L', (LW, LH), 0)
+    ImageDraw.Draw(shine).rectangle([0, 0, LW, (by0 + by1) // 2 - 10], fill=80)
+    hl = Image.new('RGBA', (LW, LH), (255, 255, 255, 0))
+    hl.putalpha(ImageChops.multiply(mask, shine))
+    base = Image.alpha_composite(base, hl)
+    # "VS." em neon
+    base = Image.alpha_composite(base, neon_text((LW, LH), 'VS.', 70, (0, 220, 255), (95, 70), 8))
+    vs = Image.new('RGBA', (LW, LH), (0, 0, 0, 0))
+    ImageDraw.Draw(vs).text((95, 70), 'VS.', font=mid, anchor='mm', fill=(210, 255, 255), stroke_width=5,
+                            stroke_fill=OUT)
+    base = Image.alpha_composite(base, vs)
+    # faixa "ARCADE SHOWDOWN"
+    rib = Image.new('RGBA', (LW, LH), (0, 0, 0, 0))
+    rd = ImageDraw.Draw(rib)
+    y0 = 345
+    rd.polygon([(40, y0 + 10), (LW - 40, y0 - 10), (LW - 30, y0 + 80), (30, y0 + 100)], fill=OUT)
+    rd.polygon([(52, y0 + 20), (LW - 52, y0), (LW - 44, y0 + 70), (44, y0 + 88)], fill=(255, 60, 200))
+    rd.polygon([(52, y0 + 20), (LW - 52, y0), (LW - 50, y0 + 22), (50, y0 + 42)], fill=(255, 130, 230))
+    base = Image.alpha_composite(base, rib)
+    tl = Image.new('RGBA', (LW, LH), (0, 0, 0, 0))
+    ImageDraw.Draw(tl).text((LW // 2, y0 + 46), 'ARCADE SHOWDOWN', font=small, anchor='mm', fill=(255, 255, 255),
+                            stroke_width=5, stroke_fill=OUT)
+    tl = tl.rotate(1.8, resample=Image.BICUBIC, center=(LW // 2, y0 + 46))
+    base = Image.alpha_composite(base, tl)
+    # moedinha
+    coin = Image.new('RGBA', (LW, LH), (0, 0, 0, 0))
+    cd = ImageDraw.Draw(coin)
+    cx, cy, r = LW - 70, 70, 44
+    cd.ellipse([cx - r - 6, cy - r - 6, cx + r + 6, cy + r + 6], fill=OUT)
+    cd.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(255, 200, 40))
+    cd.ellipse([cx - r + 10, cy - r + 10, cx + r - 10, cy + r - 10], outline=(200, 130, 0), width=5)
+    cd.text((cx, cy + 2), '1', font=font(FONT_BOLD, 48), anchor='mm', fill=(160, 90, 0))
+    coin = coin.rotate(-15, resample=Image.BICUBIC, center=(cx, cy))
+    base = Image.alpha_composite(base, coin)
+
+    frames = []
+    pad = 40
+    canvas_w, canvas_h = LW + pad * 2, LH + pad * 2
+    for sc in (1.07, 1.05, 1.035, 1.02, 1.01, 1.004, 1.0, 1.0):
+        f = Image.new('RGBA', (canvas_w, canvas_h), (0, 0, 0, 0))
+        b = base.resize((int(LW * sc), int(LH * sc)), Image.LANCZOS)
+        f.alpha_composite(b, ((canvas_w - b.width) // 2, (canvas_h - b.height) // 2))
+        frames.append(f)
+    save_atlas('logoBumpin', seq('logo bumpin', frames))
+
+    # ---- B1-T dançando (substitui a GF na tela de título)
+    lean = [1.5, 3.5, 5, 5.5, 5, 4, 3, 2]
+    bob = [0.95, 0.97, 0.985, 1.0, 1.0, 1.0, 0.995, 0.99]
+    dance = []
+    for side in (1, -1):
+        for i in range(8):
+            over = dict(rot=lean[i] * side, sy=bob[i], eyes='happy', mouth='grin' if i < 4 else 'smile',
+                        head=(0, int((1 - bob[i]) * 300)))
+            if side == -1:
+                over.update(fe=(-110, -70), fh=(-150, -190))
+            dance.append(draw_robot('idle0', over=over, scale=0.72))
+    save_atlas('gfDanceTitle', seq('B1T title dance', dance))
+
+    # ---- "aperte enter" (branco: a engine colore o texto sozinha)
+    tw, th = 1140, 110
+    def enter(text, glow):
+        im = Image.new('RGBA', (tw, th), (0, 0, 0, 0))
+        size = 58
+        while ImageDraw.Draw(im).textlength(text, font=font(FONT_BOLD, size)) > tw - 60:
+            size -= 2
+        f = font(FONT_BOLD, size)
+        if glow:
+            g = Image.new('RGBA', (tw, th), (0, 0, 0, 0))
+            ImageDraw.Draw(g).text((tw // 2, th // 2), text, font=f, anchor='mm', fill=(255, 255, 255, 255),
+                                   stroke_width=10, stroke_fill=(255, 255, 255))
+            im = Image.alpha_composite(im, g.filter(ImageFilter.GaussianBlur(10)))
+        ImageDraw.Draw(im).text((tw // 2, th // 2), text, font=f, anchor='mm', fill=(255, 255, 255),
+                                stroke_width=6, stroke_fill=OUT)
+        return im
+    idle = enter('INSIRA UMA FICHA  -  APERTE ENTER', False)
+    pressed = enter('INSIRA UMA FICHA  -  APERTE ENTER', True)
+    go = enter('FICHA INSERIDA!', True)
+    save_atlas('titleEnter', seq('ENTER IDLE', [idle]) + seq('ENTER PRESSED', [pressed, go]) +
+               seq('ENTER FREEZE', [go]))
+    print('tela de título ok')
+
+
+def build_main_menu():
+    rng = random.Random(77)
+    W_, H_ = 1286, 730
+    bg, horizon = synth_sky(W_, H_, rng, sun=False)
+    bg = Image.alpha_composite(bg, cabinet_skyline(W_, H_, horizon, rng, scale=1.25))
+    # placa de neon no alto
+    bg = Image.alpha_composite(bg, neon_text((W_, H_), 'ARCADE', 96, (0, 220, 255), (W_ // 2, 120), 14))
+    # B1-T acenando à direita (fora da coluna central dos botões)
+    robo = draw_robot('hey1', scale=0.62)
+    bg.alpha_composite(robo, (W_ - robo.width + 150, H_ - robo.height - 8))
+    # moedas espalhadas pelo chão
+    d = ImageDraw.Draw(bg)
+    for i in range(10):
+        x, y = rng.randint(140, W_ - 140), rng.randint(horizon + 60, H_ - 30)
+        r = rng.randint(10, 18)
+        d.ellipse([x - r - 3, y - r * 0.5 - 3, x + r + 3, y + r * 0.5 + 3], fill=OUT)
+        d.ellipse([x - r, y - r * 0.5, x + r, y + r * 0.5], fill=(255, 200, 40))
+    vign = Image.new('L', (W_, H_), 0)
+    ImageDraw.Draw(vign).ellipse([-260, -220, W_ + 260, H_ + 220], fill=255)
+    vign = vign.filter(ImageFilter.GaussianBlur(110))
+    bg = Image.composite(bg, Image.new('RGBA', (W_, H_), (6, 0, 14, 255)), vign).convert('RGB')
+    bg.save(os.path.join(IMG, 'menuBG.png'))
+    # versão dessaturada (a engine pinta de rosa quando você confirma uma opção)
+    from PIL import ImageOps, ImageEnhance
+    g = ImageOps.autocontrast(ImageOps.grayscale(bg), cutoff=1)
+    g = ImageEnhance.Brightness(g.convert('RGB')).enhance(1.45)
+    g.save(os.path.join(IMG, 'menuDesat.png'))
+    print('menu principal ok')
+
+
+
 if __name__ == '__main__':
     import sys
-    what = sys.argv[1:] or ['char', 'icons', 'menuchar', 'dialogue', 'stage', 'menus']
+    what = sys.argv[1:] or ['char', 'icons', 'menuchar', 'dialogue', 'stage', 'menus', 'title', 'mainmenu']
     if 'char' in what:
         build_character('normal')
         build_character('overdrive')
@@ -746,3 +964,7 @@ if __name__ == '__main__':
         build_stage()
     if 'menus' in what:
         build_menus()
+    if 'title' in what:
+        build_title()
+    if 'mainmenu' in what:
+        build_main_menu()

@@ -6,6 +6,9 @@ INSTALAÇÃO
      (fica: PsychEngine/mods/Arcade-Showdown/pack.json)
   2. Abra o jogo, vá em "Mods" no menu principal e confirme que o mod está ativado.
   3. Jogue pelo Story Mode (semana "Vs. B1-T") ou pelo Freeplay.
+  4. Para ver a TELA DE TÍTULO e o MENU PRINCIPAL do mod: no menu "Mods", coloque o
+     Arcade-Showdown no TOPO da lista (a Psych usa os menus do primeiro mod da lista)
+     e reinicie o jogo.
 
 HISTÓRIA
   O Fliperama Neon tem um campeão invicto há 9.999 partidas: B1-T, um robô-fliperama
@@ -31,7 +34,10 @@ O QUE TEM NO MOD
   - 3 conquistas (Ficha Perfeita, Antivírus, Novo HI-SCORE)
   - Opções do mod (Menu Mods > selecione o mod > engrenagem):
       Efeitos de Glitch, Marca d'água e Zoom do Refrão
-  - Créditos do mod e textos novos na tela de título
+  - Tela de título própria: logo animado no ritmo, B1-T dançando, fundo synthwave,
+    "INSIRA UMA FICHA - APERTE ENTER" e música de menu nova (freakyMenu, 110 BPM)
+  - Fundo novo do menu principal (com a versão dessaturada que a engine colore)
+  - Créditos do mod e textos novos na abertura
   - Respeita "Flashing Lights" e "Low Quality" das opções do jogo
 
 COMO FOI FEITO
