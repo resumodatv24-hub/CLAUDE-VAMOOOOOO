@@ -170,6 +170,17 @@ public final class Ui {
         idle();
     }
 
+    /** Taps the centre of a view through the whole window, so overlays on top (the tour) get the event first. */
+    public static void tapThroughWindow(Activity a, View v) {
+        int[] loc = new int[2];
+        v.getLocationInWindow(loc);
+        tapWindow(a, loc[0] + v.getWidth() / 2f, loc[1] + v.getHeight() / 2f);
+    }
+
+    public static void tapWindow(Activity a, float x, float y) { tap(root(a), x, y); }
+
+    public static void dragWindow(Activity a, float x0, float y0, float x1, float y1, int steps) { drag(root(a), x0, y0, x1, y1, steps); }
+
     public static void drag(View v, float x0, float y0, float x1, float y1, int steps) {
         long t = SystemClock.uptimeMillis();
         v.dispatchTouchEvent(MotionEvent.obtain(t, t, MotionEvent.ACTION_DOWN, x0, y0, 0));

@@ -438,7 +438,8 @@ public class EditorScreen extends Screen implements EditorView.Host, ChartEditor
     @Override
     public void onHidden() {
         shown = false;
-        if (tour != null && tour.isActive()) tour.finish(false);
+        // leaving the editor mid-tour (e.g. to open a menu screen) keeps the step: it comes back on return
+        if (tour != null && tour.isActive()) tour.detach();
         tour = null;
         pause();
         if (player != null) { player.release(); player = null; }

@@ -128,6 +128,12 @@ public final class Tour extends FrameLayout {
         if (cb != null) cb.onFinished(skipped);
     }
 
+    /** Removes the overlay without finishing: the owner shows it again later from the saved step. */
+    public void detach() {
+        getViewTreeObserver().removeOnGlobalLayoutListener(relayout);
+        if (getParent() instanceof ViewGroup) ((ViewGroup) getParent()).removeView(this);
+    }
+
     /** Recomputes the hole from the target's position; true when it changed. */
     private boolean computeHole() {
         if (index < 0) return false;
@@ -168,6 +174,8 @@ public final class Tour extends FrameLayout {
 
     @Override
     protected void onDraw(Canvas c) {
+        // the target can move without a layout pass (screen slide-in animation, scrolling): follow it
+        if (computeHole()) requestLayout();
         int w = getWidth(), h = getHeight();
         p.setStyle(Paint.Style.FILL);
         p.setColor(Theme.light ? 0x8C000000 : 0xA6000000);
@@ -207,7 +215,7 @@ public final class Tour extends FrameLayout {
     public boolean dispatchTouchEvent(MotionEvent e) {
         float x = e.getX(), y = e.getY();
         boolean inCard = x >= card.getLeft() && x < card.getRight() && y >= card.getTop() && y < card.getBottom();
-        if (inCard) return super.dispatchTouchEvent(e);
+        if (inCard) { super.dispatchTouchEvent(e); return true; } // the balloon never lets touches fall through
         if (e.getActionMasked() == MotionEvent.ACTION_DOWN && hasHole && hole.contains(x, y)) return false; // goes to the app
         return true; // everything else is blocked while the tour is open
     }

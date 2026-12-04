@@ -38,7 +38,7 @@ public class GalleryTest {
 
     private void open(String theme) throws Exception {
         RuntimeEnvironment.getApplication().getSharedPreferences("settings", 0).edit()
-                .putBoolean("tutorialSeen", true).putString("theme", theme).commit();
+                .putBoolean("tutorialSeen", true).putInt("editorTour", -1).putString("theme", theme).commit();
         org.robolectric.shadows.ShadowLog.stream = System.out;
         a = Robolectric.buildActivity(MainActivity.class).setup().get();
         idle();
@@ -73,8 +73,52 @@ public class GalleryTest {
         shot("g01-projetos");
         openEditor();
         shot("g02-editor");
+        // tabs
+        click(a, "Seleção"); idle(); shot("g02b-editor-aba-selecao");
+        click(a, "Tempo"); idle(); shot("g02c-editor-aba-tempo");
+        click(a, "Mais opções"); idle(); shot("g02d-editor-menu"); dismissDialogs();
+        // test mode + results
+        click(a, "Testar"); advance(1200); shot("g09-teste");
+        ((com.chartmaker.mobile.screens.TestScreen) a.top()).onFinished(); advance(900); shot("g10-resultado");
+        a.pop(); idle();
         a.pop(); idle();
         shot("g03-charts");
+        // chart settings + tap tempo
+        a.push(new com.chartmaker.mobile.screens.ChartSettingsScreen(a, ((ProjectScreen) a.top()).session(), ((ProjectScreen) a.top()).session().project.charts.get(0), false, null));
+        idle(); advance(300); shot("g11-config-chart");
+        click(a, "Descobrir BPM"); idle(); advance(300); shot("g12-descobrir-bpm"); dismissDialogs();
+        a.pop(); idle();
+        // export
+        click(a, "Exportar"); idle(); advance(300); shot("g13-exportar");
+        click(a, "Codename"); idle(); advance(300); shot("g14-exportar-opcoes");
+        a.pop(); idle(); a.pop(); idle(); a.pop(); idle();
+        // settings + calibration
+        click(a, "Configurações"); idle(); advance(300); shot("g15-configuracoes");
+        a.push(new com.chartmaker.mobile.screens.CalibrationScreen(a)); idle(); advance(400); shot("g16-calibrar");
+    }
+
+    @Test @Config(qualifiers = "w360dp-h800dp-xhdpi")
+    public void emptyStates() throws Exception {
+        RuntimeEnvironment.getApplication().getSharedPreferences("settings", 0).edit()
+                .putBoolean("tutorialSeen", true).putInt("editorTour", -1).putString("theme", "dark").commit();
+        a = Robolectric.buildActivity(MainActivity.class).setup().get();
+        idle(); advance(600);
+        shot("g17-projetos-vazio");
+        Project p = new Project();
+        p.name = "Mod novo";
+        a.store.save(p);
+        a.push(new ProjectScreen(a, a.store.load(p.id)));
+        idle(); advance(600);
+        shot("g18-charts-vazio");
+    }
+
+    @Test @Config(qualifiers = "w360dp-h800dp-xhdpi")
+    public void lightScreens() throws Exception {
+        open("light");
+        shot("g19-projetos-claro");
+        Project p = a.store.load(a.store.list().get(0).id);
+        a.push(new ProjectScreen(a, p)); idle(); advance(400);
+        shot("g20-charts-claro");
     }
 
     @Test @Config(qualifiers = "w360dp-h800dp-xhdpi")
@@ -90,5 +134,11 @@ public class GalleryTest {
     public void smallPhone() throws Exception { open("dark"); openEditor(); shot("g07-editor-pequeno"); }
 
     @Test @Config(qualifiers = "w800dp-h1280dp-mdpi")
-    public void tablet() throws Exception { open("dark"); openEditor(); shot("g08-editor-tablet"); }
+    public void tablet() throws Exception {
+        open("dark");
+        Project p2 = SampleProject.create(a.store);
+        a.rebuildTop(); idle(); advance(600);
+        shot("g08b-projetos-tablet");
+        openEditor(); shot("g08-editor-tablet");
+    }
 }

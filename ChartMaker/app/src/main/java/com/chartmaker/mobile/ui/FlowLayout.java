@@ -12,36 +12,59 @@ public class FlowLayout extends ViewGroup {
 
     @Override
     protected void onMeasure(int wSpec, int hSpec) {
-        int maxW = MeasureSpec.getSize(wSpec);
-        if (MeasureSpec.getMode(wSpec) == MeasureSpec.UNSPECIFIED) maxW = Integer.MAX_VALUE;
+        int padH = getPaddingLeft() + getPaddingRight(), padV = getPaddingTop() + getPaddingBottom();
+        boolean unbounded = MeasureSpec.getMode(wSpec) == MeasureSpec.UNSPECIFIED;
+        int maxW = unbounded ? Integer.MAX_VALUE : Math.max(0, MeasureSpec.getSize(wSpec) - padH);
         int x = 0, y = 0, rowH = 0, usedW = 0;
         for (int i = 0; i < getChildCount(); i++) {
             View v = getChildAt(i);
             if (v.getVisibility() == GONE) continue;
-            measureChild(v, MeasureSpec.makeMeasureSpec(maxW == Integer.MAX_VALUE ? 0 : maxW, maxW == Integer.MAX_VALUE ? MeasureSpec.UNSPECIFIED : MeasureSpec.AT_MOST),
+            measureChild(v, MeasureSpec.makeMeasureSpec(unbounded ? 0 : maxW, unbounded ? MeasureSpec.UNSPECIFIED : MeasureSpec.AT_MOST),
                     MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
-            int cw = v.getMeasuredWidth(), ch = v.getMeasuredHeight();
+            int cw = childW(v), ch = childH(v);
             if (x > 0 && x + cw > maxW) { x = 0; y += rowH + gap; rowH = 0; }
             x += cw + gap;
-            usedW = Math.max(usedW, x);
+            usedW = Math.max(usedW, x - gap);
             rowH = Math.max(rowH, ch);
         }
-        int w = MeasureSpec.getMode(wSpec) == MeasureSpec.EXACTLY ? MeasureSpec.getSize(wSpec) : Math.min(usedW, maxW);
-        setMeasuredDimension(w, resolveSize(y + rowH, hSpec));
+        int w = MeasureSpec.getMode(wSpec) == MeasureSpec.EXACTLY ? MeasureSpec.getSize(wSpec)
+                : (unbounded ? usedW + padH : Math.min(usedW + padH, MeasureSpec.getSize(wSpec)));
+        setMeasuredDimension(w, resolveSize(y + rowH + padV, hSpec));
+    }
+
+    private static int childW(View v) {
+        ViewGroup.LayoutParams lp = v.getLayoutParams();
+        int m = lp instanceof MarginLayoutParams ? ((MarginLayoutParams) lp).leftMargin + ((MarginLayoutParams) lp).rightMargin : 0;
+        return v.getMeasuredWidth() + m;
+    }
+
+    private static int childH(View v) {
+        ViewGroup.LayoutParams lp = v.getLayoutParams();
+        int m = lp instanceof MarginLayoutParams ? ((MarginLayoutParams) lp).topMargin + ((MarginLayoutParams) lp).bottomMargin : 0;
+        return v.getMeasuredHeight() + m;
     }
 
     @Override
     protected void onLayout(boolean changed, int l, int t, int r, int b) {
-        int maxW = r - l;
-        int x = 0, y = 0, rowH = 0;
+        int x0 = getPaddingLeft(), maxW = r - l - getPaddingLeft() - getPaddingRight();
+        int x = 0, y = getPaddingTop(), rowH = 0;
         for (int i = 0; i < getChildCount(); i++) {
             View v = getChildAt(i);
             if (v.getVisibility() == GONE) continue;
-            int cw = v.getMeasuredWidth(), ch = v.getMeasuredHeight();
+            int cw = childW(v), ch = childH(v);
             if (x > 0 && x + cw > maxW) { x = 0; y += rowH + gap; rowH = 0; }
-            v.layout(x, y, x + cw, y + ch);
+            ViewGroup.LayoutParams lp = v.getLayoutParams();
+            int ml = 0, mt = 0;
+            if (lp instanceof MarginLayoutParams) { ml = ((MarginLayoutParams) lp).leftMargin; mt = ((MarginLayoutParams) lp).topMargin; }
+            v.layout(x0 + x + ml, y + mt, x0 + x + ml + v.getMeasuredWidth(), y + mt + v.getMeasuredHeight());
             x += cw + gap;
             rowH = Math.max(rowH, ch);
         }
     }
+
+    @Override
+    protected LayoutParams generateDefaultLayoutParams() { return new MarginLayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT); }
+
+    @Override
+    protected boolean checkLayoutParams(LayoutParams p) { return true; }
 }

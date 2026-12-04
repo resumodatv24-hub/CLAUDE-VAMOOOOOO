@@ -279,7 +279,8 @@ public final class U {
         TextView d = text(c, desc, Theme.TS_BODY, Theme.textDim, false);
         d.setGravity(Gravity.CENTER);
         d.setLineSpacing(dpf(2), 1f);
-        box.addView(d, lp(Math.min(dp(420), c.getResources().getDisplayMetrics().widthPixels - dp(48)), WRAP));
+        d.setMaxWidth(dp(420));
+        box.addView(d, lp(WRAP, WRAP));
         if (action != null) {
             TextView b = button(c, action, PRIMARY);
             b.setOnClickListener(click(onAction));

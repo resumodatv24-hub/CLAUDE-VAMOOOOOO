@@ -69,7 +69,7 @@ public class ChartSettingsScreen extends Screen {
                 action(Icons.CHECK, "Salvar", new Runnable() { @Override public void run() { save(); } })));
         ScrollView sv = new ScrollView(ctx);
         LinearLayout f = U.vbox(ctx);
-        f.setPadding(U.dp(16), U.dp(8), U.dp(16), U.dp(32));
+        f.setPadding(U.dp(Theme.SP_L), U.dp(Theme.SP_S), U.dp(Theme.SP_L), U.dp(Theme.SP_XXL));
         sv.addView(f);
         root.addView(sv, new LinearLayout.LayoutParams(U.MATCH, 0, 1));
 
@@ -82,7 +82,7 @@ public class ChartSettingsScreen extends Screen {
         bpm = U.input(ctx, vBpm, "120", true, false);
         speed = U.input(ctx, vSpeed, "2.0", true, false);
         r1.addView(U.field(ctx, "BPM", bpm), U.weight(1));
-        View gap = new View(ctx); r1.addView(gap, U.lp(U.dp(12), 1));
+        View gap = new View(ctx); r1.addView(gap, U.lp(U.dp(Theme.SP_M), 1));
         r1.addView(U.field(ctx, "Velocidade das notas", speed), U.weight(1));
         f.addView(r1);
         TextView tap = U.button(ctx, "Descobrir BPM tocando no ritmo", U.OUTLINE);
@@ -94,14 +94,12 @@ public class ChartSettingsScreen extends Screen {
         diffName = U.input(ctx, vDiff, "hard", false, false);
         rating = U.input(ctx, vRating, "1", true, false);
         r2.addView(U.field(ctx, "Nome da dificuldade", diffName), U.weight(2));
-        View gap2 = new View(ctx); r2.addView(gap2, U.lp(U.dp(12), 1));
+        View gap2 = new View(ctx); r2.addView(gap2, U.lp(U.dp(Theme.SP_M), 1));
         r2.addView(U.field(ctx, "Dificuldade (nível)", rating), U.weight(1));
         f.addView(r2);
         FlowLayout chips = new FlowLayout(ctx);
         for (final String d : new String[]{"easy", "normal", "hard", "erect", "nightmare"}) {
-            TextView chip = U.button(ctx, d, U.NORMAL);
-            chip.setMinHeight(U.dp(38));
-            chip.setTextSize(13);
+            TextView chip = U.chip(ctx, d, d.equalsIgnoreCase(vDiff));
             chip.setOnClickListener(U.click(new Runnable() { @Override public void run() { diffName.setText(d); } }));
             chips.addView(chip);
         }
@@ -113,21 +111,21 @@ public class ChartSettingsScreen extends Screen {
         opp = U.input(ctx, vOpp, "dad", false, false);
         ply = U.input(ctx, vPly, "bf", false, false);
         r3.addView(U.field(ctx, "Personagem oponente", opp), U.weight(1));
-        View gap3 = new View(ctx); r3.addView(gap3, U.lp(U.dp(12), 1));
+        View gap3 = new View(ctx); r3.addView(gap3, U.lp(U.dp(Theme.SP_M), 1));
         r3.addView(U.field(ctx, "Personagem do jogador", ply), U.weight(1));
         f.addView(r3);
         LinearLayout r4 = U.hbox(ctx);
         gf = U.input(ctx, vGf, "gf", false, false);
         stage = U.input(ctx, vStage, "stage", false, false);
         r4.addView(U.field(ctx, "Girlfriend", gf), U.weight(1));
-        View gap4 = new View(ctx); r4.addView(gap4, U.lp(U.dp(12), 1));
+        View gap4 = new View(ctx); r4.addView(gap4, U.lp(U.dp(Theme.SP_M), 1));
         r4.addView(U.field(ctx, "Cenário (stage)", stage), U.weight(1));
         f.addView(r4);
         for (EditText e : new EditText[]{opp, ply, gf, stage}) e.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_URI);
 
         f.addView(header("Áudio"));
-        instLabel = U.text(ctx, "", 14, Theme.textDim, false);
-        voicesLabel = U.text(ctx, "", 14, Theme.textDim, false);
+        instLabel = U.text(ctx, "", Theme.TS_SMALL, Theme.textDim, false);
+        voicesLabel = U.text(ctx, "", Theme.TS_SMALL, Theme.textDim, false);
         f.addView(audioRow("Instrumental (Inst) — obrigatório para ouvir a música", instLabel, true));
         f.addView(audioRow("Vocais (Voices) — opcional", voicesLabel, false));
         updateAudioLabels();
@@ -137,7 +135,7 @@ public class ChartSettingsScreen extends Screen {
 
         TextView saveBtn = U.button(ctx, isNew ? "Criar chart e abrir editor" : "Salvar", U.PRIMARY);
         saveBtn.setOnClickListener(U.click(new Runnable() { @Override public void run() { save(); } }));
-        f.addView(saveBtn, U.lpm(U.MATCH, U.WRAP, 0, U.dp(20), 0, 0));
+        f.addView(saveBtn, U.lpm(U.MATCH, U.WRAP, 0, U.dp(Theme.SP_XL), 0, 0));
         return root;
     }
 
@@ -251,24 +249,17 @@ public class ChartSettingsScreen extends Screen {
         return Math.abs(b - Math.rint(b)) < 0.3 ? Math.rint(b) : Math.rint(b * 100) / 100;
     }
 
-    private TextView header(String s) {
-        TextView t = U.text(ctx, s.toUpperCase(), 12.5f, Theme.accent, true);
-        t.setPadding(U.dp(2), U.dp(18), 0, U.dp(4));
-        t.setLetterSpacing(0.08f);
-        return t;
-    }
+    private TextView header(String s) { return U.header(ctx, s); }
 
-    private TextView note(String s) {
-        TextView t = U.text(ctx, s, 12.5f, Theme.textDim, false);
-        t.setPadding(U.dp(2), U.dp(2), 0, U.dp(6));
-        return t;
-    }
+    private TextView note(String s) { return U.note(ctx, s); }
 
     private View audioRow(String title, TextView label, final boolean isInst) {
-        LinearLayout box = U.vbox(ctx);
-        box.setBackground(U.rounded(Theme.surface, 12));
-        box.setPadding(U.dp(12), U.dp(10), U.dp(12), U.dp(10));
-        box.addView(U.text(ctx, title, 14, Theme.text, true));
+        LinearLayout box = U.card(ctx);
+        LinearLayout head = U.hbox(ctx);
+        head.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        head.addView(new com.chartmaker.mobile.ui.Sheet.IconView(ctx, isInst ? Icons.MUSIC : Icons.WAVE, Theme.accent, 18), U.lpm(U.dp(20), U.dp(20), 0, 0, U.dp(Theme.SP_S), 0));
+        head.addView(U.text(ctx, title, Theme.TS_BODY, Theme.text, true), U.weight(1));
+        box.addView(head);
         box.addView(label);
         LinearLayout btns = U.hbox(ctx);
         TextView pick = U.button(ctx, "Importar arquivo", U.NORMAL);
@@ -282,10 +273,10 @@ public class ChartSettingsScreen extends Screen {
         }));
         btns.addView(pick);
         btns.addView(rem);
-        btns.setPadding(0, U.dp(6), 0, 0);
+        btns.setPadding(0, U.dp(Theme.SP_S), 0, 0);
         box.addView(btns);
         LinearLayout wrap = U.vbox(ctx);
-        wrap.setPadding(0, U.dp(4), 0, U.dp(6));
+        wrap.setPadding(0, U.dp(Theme.SP_XS), 0, U.dp(Theme.SP_S));
         wrap.addView(box);
         return wrap;
     }

@@ -46,10 +46,11 @@ public class ExportScreen extends Screen {
         root.addView(topBar("Exportar", "Escolha a engine de destino", true));
         ScrollView sv = new ScrollView(ctx);
         LinearLayout list = U.vbox(ctx);
-        list.setPadding(U.dp(14), U.dp(12), U.dp(14), U.dp(24));
+        list.setPadding(U.dp(Theme.SP_L), U.dp(Theme.SP_M), U.dp(Theme.SP_L), U.dp(Theme.SP_XL));
         sv.addView(list);
         root.addView(sv, new LinearLayout.LayoutParams(U.MATCH, 0, 1));
 
+        list.addView(U.header(ctx, "Engine de destino"));
         list.addView(engineCard("Psych Engine", "Charts .json por dificuldade. Na próxima tela você escolhe a versão (1.0+ ou 0.7.3 e anteriores).", new Runnable() {
             @Override public void run() { act.push(new PsychVersionScreen(act, ExportScreen.this)); }
         }, true));
@@ -60,29 +61,43 @@ public class ExportScreen extends Screen {
             @Override public void run() { act.push(new ExportOptionsScreen(act, ExportScreen.this, Exporters.byId("vslice"))); }
         }, true));
         list.addView(engineCard("Outras engines", "Ainda não disponíveis. O app foi organizado em módulos de exportação para que novas engines possam ser adicionadas em atualizações futuras.", null, false));
-        TextView note = U.text(ctx, "Eventos não são exportados (o app não tem editor de eventos). Nenhuma engine recebe campos inventados: os formatos seguem o código-fonte oficial de cada uma.", 12.5f, Theme.textDim, false);
-        note.setPadding(U.dp(4), U.dp(12), U.dp(4), 0);
-        list.addView(note);
+        list.addView(U.note(ctx, "Eventos não são exportados (o app não tem editor de eventos). Nenhuma engine recebe campos inventados: os formatos seguem o código-fonte oficial de cada uma."));
         return root;
     }
 
     private View engineCard(String title, String desc, Runnable onClick, boolean enabled) {
-        LinearLayout card = U.vbox(ctx);
-        card.setPadding(U.dp(16), U.dp(14), U.dp(16), U.dp(14));
+        return optionCard(ctx, title, desc, onClick, enabled);
+    }
+
+    /** Option card shared by the export steps: accent bar, title, description and a chevron. */
+    static View optionCard(android.content.Context ctx, String title, String desc, Runnable onClick, boolean enabled) {
+        LinearLayout card;
         if (enabled) {
-            card.setBackground(U.pressable(Theme.surface, U.blend(Theme.surface, Theme.light ? 0xFF000000 : 0xFFFFFFFF, 0.08f), 14));
-            card.setClickable(true);
+            card = U.pressCard(ctx);
             card.setOnClickListener(U.click(onClick));
         } else {
-            card.setBackground(U.outlined(Theme.bg, Theme.line, 14));
+            card = U.vbox(ctx);
+            card.setBackground(U.outlined(Theme.bg, Theme.line, Theme.R_L));
+            card.setPadding(U.dp(Theme.SP_L), U.dp(Theme.SP_M + 2), U.dp(Theme.SP_L), U.dp(Theme.SP_M + 2));
         }
-        TextView t = U.text(ctx, title, 18, enabled ? Theme.text : Theme.textDim, true);
-        card.addView(t);
-        TextView d = U.text(ctx, desc, 13.5f, Theme.textDim, false);
-        d.setPadding(0, U.dp(4), 0, 0);
-        card.addView(d);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        View bar = new View(ctx);
+        bar.setBackground(U.rounded(enabled ? Theme.accent : Theme.line, 2));
+        card.addView(bar, U.lpm(U.dp(4), U.dp(40), 0, 0, U.dp(Theme.SP_M + 2), 0));
+        LinearLayout texts = U.vbox(ctx);
+        texts.addView(U.text(ctx, title, Theme.TS_LARGE + 0.5f, enabled ? Theme.text : Theme.textDim, true));
+        TextView d = U.text(ctx, desc, Theme.TS_SMALL, Theme.textDim, false);
+        d.setPadding(0, U.dp(Theme.SP_XS), 0, 0);
+        d.setLineSpacing(U.dpf(1.5f), 1f);
+        texts.addView(d);
+        card.addView(texts, U.weight(1));
+        if (enabled) {
+            View chev = new com.chartmaker.mobile.ui.Sheet.IconView(ctx, com.chartmaker.mobile.ui.Icons.CHEVRON, Theme.textDim, 20);
+            card.addView(chev, U.lpm(U.dp(22), U.dp(22), U.dp(Theme.SP_S), 0, 0, 0));
+        }
         LinearLayout wrap = U.vbox(ctx);
-        wrap.setPadding(0, 0, 0, U.dp(10));
+        wrap.setPadding(0, 0, 0, U.dp(Theme.SP_S + 2));
         wrap.addView(card);
         return wrap;
     }
@@ -100,7 +115,7 @@ class PsychVersionScreen extends Screen {
         root.setBackgroundColor(Theme.bg);
         root.addView(topBar("Psych Engine", "Qual versão você usa?", true));
         LinearLayout list = U.vbox(ctx);
-        list.setPadding(U.dp(14), U.dp(12), U.dp(14), U.dp(24));
+        list.setPadding(U.dp(Theme.SP_L), U.dp(Theme.SP_M), U.dp(Theme.SP_L), U.dp(Theme.SP_XL));
         ScrollView sv = new ScrollView(ctx);
         sv.addView(list);
         root.addView(sv, new LinearLayout.LayoutParams(U.MATCH, 0, 1));
@@ -110,21 +125,9 @@ class PsychVersionScreen extends Screen {
     }
 
     private View card(String title, String desc, final String id) {
-        LinearLayout card = U.vbox(ctx);
-        card.setPadding(U.dp(16), U.dp(14), U.dp(16), U.dp(14));
-        card.setBackground(U.pressable(Theme.surface, U.blend(Theme.surface, Theme.light ? 0xFF000000 : 0xFFFFFFFF, 0.08f), 14));
-        card.setClickable(true);
-        card.setOnClickListener(U.click(new Runnable() {
+        return ExportScreen.optionCard(ctx, title, desc, new Runnable() {
             @Override public void run() { act.replace(new ExportOptionsScreen(act, parent, Exporters.byId(id))); }
-        }));
-        card.addView(U.text(ctx, title, 18, Theme.text, true));
-        TextView d = U.text(ctx, desc, 13.5f, Theme.textDim, false);
-        d.setPadding(0, U.dp(4), 0, 0);
-        card.addView(d);
-        LinearLayout wrap = U.vbox(ctx);
-        wrap.setPadding(0, 0, 0, U.dp(10));
-        wrap.addView(card);
-        return wrap;
+        }, true);
     }
 }
 
@@ -158,7 +161,7 @@ class ExportOptionsScreen extends Screen {
         root.addView(topBar("Exportar: " + exporter.label(), exporter.layoutHint(), true));
         ScrollView sv = new ScrollView(ctx);
         LinearLayout f = U.vbox(ctx);
-        f.setPadding(U.dp(16), U.dp(8), U.dp(16), U.dp(32));
+        f.setPadding(U.dp(Theme.SP_L), U.dp(Theme.SP_S), U.dp(Theme.SP_L), U.dp(Theme.SP_XXL));
         sv.addView(f);
         root.addView(sv, new LinearLayout.LayoutParams(U.MATCH, 0, 1));
 
@@ -168,7 +171,9 @@ class ExportOptionsScreen extends Screen {
             cb.setText(c.songName + "  [" + c.difficultyName + "]  ·  " + c.notes.size() + " notas");
             cb.setTextColor(Theme.text);
             cb.setChecked(selected.contains(c));
-            cb.setMinHeight(U.dp(44));
+            cb.setMinHeight(U.dp(Theme.TOUCH));
+            cb.setTextSize(Theme.TS_BODY);
+            if (android.os.Build.VERSION.SDK_INT >= 21) cb.setButtonTintList(android.content.res.ColorStateList.valueOf(Theme.accent));
             cb.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
                 @Override public void onCheckedChanged(CompoundButton b, boolean v) {
                     if (v) { if (!selected.contains(c)) selected.add(c); } else selected.remove(c);
@@ -198,21 +203,17 @@ class ExportOptionsScreen extends Screen {
 
         TextView validate = U.button(ctx, "Validar e ver arquivos", U.NORMAL);
         validate.setOnClickListener(U.click(new Runnable() { @Override public void run() { preview(); } }));
-        f.addView(validate, U.lpm(U.MATCH, U.WRAP, 0, U.dp(16), 0, 0));
+        f.addView(validate, U.lpm(U.MATCH, U.WRAP, 0, U.dp(Theme.SP_XL), 0, 0));
         TextView toFolder = U.button(ctx, "Salvar em uma pasta…", U.PRIMARY);
         toFolder.setOnClickListener(U.click(new Runnable() { @Override public void run() { exportTo(false); } }));
-        f.addView(toFolder, U.lpm(U.MATCH, U.WRAP, 0, U.dp(10), 0, 0));
-        TextView toZip = U.button(ctx, "Salvar como ZIP…", U.PRIMARY);
+        f.addView(toFolder, U.lpm(U.MATCH, U.WRAP, 0, U.dp(Theme.SP_S + 2), 0, 0));
+        TextView toZip = U.button(ctx, "Salvar como ZIP…", U.OUTLINE);
         toZip.setOnClickListener(U.click(new Runnable() { @Override public void run() { exportTo(true); } }));
-        f.addView(toZip, U.lpm(U.MATCH, U.WRAP, 0, U.dp(10), 0, 0));
+        f.addView(toZip, U.lpm(U.MATCH, U.WRAP, 0, U.dp(Theme.SP_S + 2), 0, 0));
         return root;
     }
 
-    private TextView header(String s) {
-        TextView t = U.text(ctx, s.toUpperCase(), 12.5f, Theme.accent, true);
-        t.setPadding(U.dp(2), U.dp(18), 0, U.dp(4));
-        return t;
-    }
+    private TextView header(String s) { return U.header(ctx, s); }
 
     private ExportOptions options() {
         ExportOptions o = new ExportOptions();

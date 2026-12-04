@@ -87,7 +87,18 @@ public class TutorialScreen extends Screen {
             texts.addView(choices);
         }
 
-        // page dots + navigation
+        // page dots (own row, so the buttons always fit on narrow phones) + navigation
+        LinearLayout dots = U.hbox(ctx);
+        dots.setGravity(android.view.Gravity.CENTER);
+        dots.setBackgroundColor(Theme.surface);
+        dots.setPadding(0, U.dp(Theme.SP_S + 2), 0, 0);
+        for (int i = 0; i < PAGES.length; i++) {
+            View dot = new View(ctx);
+            dot.setBackground(U.rounded(i == page ? Theme.accent : Theme.alpha(Theme.textDim, 0.35f), 4));
+            dots.addView(dot, U.lpm(i == page ? U.dp(18) : U.dp(7), U.dp(7), U.dp(3), 0, U.dp(3), 0));
+        }
+        dots.setContentDescription("Página " + (page + 1) + " de " + PAGES.length);
+        root.addView(dots, U.lp(U.MATCH, U.WRAP));
         LinearLayout nav = U.hbox(ctx);
         nav.setPadding(U.dp(Theme.SP_M), U.dp(Theme.SP_S), U.dp(Theme.SP_M), U.dp(Theme.SP_M));
         nav.setBackgroundColor(Theme.surface);
@@ -95,14 +106,6 @@ public class TutorialScreen extends Screen {
         skip.setOnClickListener(U.click(new Runnable() { @Override public void run() { finish(); } }));
         if (last) skip.setVisibility(View.INVISIBLE);
         nav.addView(skip);
-        nav.addView(U.spacer(ctx));
-        LinearLayout dots = U.hbox(ctx);
-        for (int i = 0; i < PAGES.length; i++) {
-            View dot = new View(ctx);
-            dot.setBackground(U.rounded(i == page ? Theme.accent : Theme.alpha(Theme.textDim, 0.35f), 4));
-            dots.addView(dot, U.lpm(i == page ? U.dp(18) : U.dp(7), U.dp(7), U.dp(2), 0, U.dp(2), 0));
-        }
-        nav.addView(dots);
         nav.addView(U.spacer(ctx));
         TextView back = U.button(ctx, "Voltar", U.NORMAL);
         back.setEnabled(page > 0);

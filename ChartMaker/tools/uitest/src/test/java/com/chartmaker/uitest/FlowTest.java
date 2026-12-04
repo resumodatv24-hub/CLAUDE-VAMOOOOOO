@@ -95,15 +95,22 @@ public class FlowTest {
         idle();
         assertTrue("editor aberto", a.top() instanceof EditorScreen);
         advance(100);
-        shot("07-editor-vazio");
+        // the interactive tour starts by itself the first time an editor opens; this flow skips it
+        assertNotNull("tour aberto", find(root(a), "Pular tutorial"));
+        shot("07-editor-tour");
+        click(a, "Pular tutorial");
+        idle();
+        assertNull("tour fechado", find(root(a), "Pular tutorial"));
+        assertEquals(-1, com.chartmaker.mobile.ui.Settings.editorTourStep());
+        shot("07b-editor-vazio");
 
         // 4. place notes
         EditorView ev = findType(root(a), EditorView.class);
         assertNotNull(ev);
         int w = ev.getWidth(), h = ev.getHeight();
-        float gutter = 46 * 2f;
+        float gutter = 50 * 2f;
         float colW = (w - gutter - 12 - 8) / 8f;
-        float y0 = h * 0.2f + 30;
+        float y0 = Math.max(56 * 2f, h * 0.2f) + 30;
         for (int i = 0; i < 8; i++) {
             float x = gutter + (i + 0.5f) * colW + (i >= 4 ? 12 : 0);
             tap(ev, x, y0 + i * 52 * 2 / 2f * 2);
@@ -134,8 +141,12 @@ public class FlowTest {
         assertNotNull("modo de teste aberto", pf);
         tap(pf, pf.getWidth() * 0.1f, pf.getHeight() * 0.5f);
         shot("11-teste");
-        dismissDialogs();
-        a.onBackPressed();
+        // results card (the end of the song is simulated: the audio clock here is the wall clock)
+        ((com.chartmaker.mobile.screens.TestScreen) a.top()).onFinished();
+        advance(900);
+        assertNotNull("resultado", find(root(a), "Repetir"));
+        shot("11b-resultado");
+        click(a, "Voltar ao editor");
         idle();
         assertTrue(a.top() instanceof EditorScreen);
 
