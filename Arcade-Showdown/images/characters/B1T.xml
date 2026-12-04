@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="B1T.png">
+	<SubTexture name="B1T idle0000" x="2690" y="0" width="394" height="767" frameX="-213" frameY="-74" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T idle0001" x="2690" y="0" width="394" height="767" frameX="-213" frameY="-74" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T idle0002" x="3006" y="823" width="398" height="742" frameX="-209" frameY="-99" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T idle0003" x="3006" y="823" width="398" height="742" frameX="-209" frameY="-99" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T idle0004" x="864" y="1594" width="403" height="721" frameX="-205" frameY="-120" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T idle0005" x="864" y="1594" width="403" height="721" frameX="-205" frameY="-120" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T idle0006" x="864" y="1594" width="403" height="721" frameX="-205" frameY="-120" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T idle0007" x="3006" y="823" width="398" height="742" frameX="-209" frameY="-99" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T idle0008" x="3006" y="823" width="398" height="742" frameX="-209" frameY="-99" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T idle0009" x="2690" y="0" width="394" height="767" frameX="-213" frameY="-74" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T idle0010" x="2690" y="0" width="394" height="767" frameX="-213" frameY="-74" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T idle0011" x="2690" y="0" width="394" height="767" frameX="-213" frameY="-74" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T idle0012" x="1743" y="823" width="395" height="757" frameX="-212" frameY="-84" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T idle0013" x="2690" y="0" width="394" height="767" frameX="-213" frameY="-74" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T sing LEFT0000" x="879" y="823" width="860" height="764" frameX="0" frameY="-96" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T sing LEFT0001" x="879" y="823" width="860" height="764" frameX="0" frameY="-96" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T sing LEFT0002" x="2147" y="0" width="539" height="768" frameX="-1" frameY="-86" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T sing LEFT0003" x="2147" y="0" width="539" height="768" frameX="-1" frameY="-86" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T sing LEFT0004" x="2147" y="0" width="539" height="768" frameX="-1" frameY="-86" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T sing LEFT0005" x="2147" y="0" width="539" height="768" frameX="-1" frameY="-86" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T sing LEFT0006" x="2147" y="0" width="539" height="768" frameX="-1" frameY="-86" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T sing LEFT0007" x="2147" y="0" width="539" height="768" frameX="-1" frameY="-86" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T sing DOWN0000" x="1792" y="1594" width="529" height="660" frameX="-93" frameY="-195" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T sing DOWN0001" x="1792" y="1594" width="529" height="660" frameX="-93" frameY="-195" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T sing DOWN0002" x="1271" y="1594" width="517" height="683" frameX="-103" frameY="-168" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T sing DOWN0003" x="1271" y="1594" width="517" height="683" frameX="-103" frameY="-168" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T sing DOWN0004" x="1271" y="1594" width="517" height="683" frameX="-103" frameY="-168" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T sing DOWN0005" x="1271" y="1594" width="517" height="683" frameX="-103" frameY="-168" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T sing DOWN0006" x="1271" y="1594" width="517" height="683" frameX="-103" frameY="-168" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T sing DOWN0007" x="1271" y="1594" width="517" height="683" frameX="-103" frameY="-168" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T sing UP0000" x="0" y="0" width="429" height="819" frameX="-173" frameY="0" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T sing UP0001" x="0" y="0" width="429" height="819" frameX="-173" frameY="0" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T sing UP0002" x="433" y="0" width="436" height="803" frameX="-168" frameY="-24" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T sing UP0003" x="433" y="0" width="436" height="803" frameX="-168" frameY="-24" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T sing UP0004" x="433" y="0" width="436" height="803" frameX="-168" frameY="-24" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T sing UP0005" x="433" y="0" width="436" height="803" frameX="-168" frameY="-24" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T sing UP0006" x="433" y="0" width="436" height="803" frameX="-168" frameY="-24" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T sing UP0007" x="433" y="0" width="436" height="803" frameX="-168" frameY="-24" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T sing RIGHT0000" x="0" y="1594" width="860" height="742" frameX="0" frameY="-118" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T sing RIGHT0001" x="0" y="1594" width="860" height="742" frameX="0" frameY="-118" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T sing RIGHT0002" x="2142" y="823" width="860" height="754" frameX="0" frameY="-100" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T sing RIGHT0003" x="2142" y="823" width="860" height="754" frameX="0" frameY="-100" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T sing RIGHT0004" x="2142" y="823" width="860" height="754" frameX="0" frameY="-100" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T sing RIGHT0005" x="2142" y="823" width="860" height="754" frameX="0" frameY="-100" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T sing RIGHT0006" x="2142" y="823" width="860" height="754" frameX="0" frameY="-100" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T sing RIGHT0007" x="2142" y="823" width="860" height="754" frameX="0" frameY="-100" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T hey0000" x="873" y="0" width="642" height="796" frameX="-83" frameY="-35" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T hey0001" x="873" y="0" width="642" height="796" frameX="-83" frameY="-35" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T hey0002" x="1519" y="0" width="624" height="785" frameX="-93" frameY="-50" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T hey0003" x="1519" y="0" width="624" height="785" frameX="-93" frameY="-50" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T hey0004" x="1519" y="0" width="624" height="785" frameX="-93" frameY="-50" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T hey0005" x="1519" y="0" width="624" height="785" frameX="-93" frameY="-50" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T hey0006" x="1519" y="0" width="624" height="785" frameX="-93" frameY="-50" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T hey0007" x="1519" y="0" width="624" height="785" frameX="-93" frameY="-50" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T hey0008" x="1519" y="0" width="624" height="785" frameX="-93" frameY="-50" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T hey0009" x="1519" y="0" width="624" height="785" frameX="-93" frameY="-50" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T glitch0000" x="3088" y="0" width="419" height="767" frameX="-215" frameY="-74" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T glitch0001" x="3511" y="0" width="423" height="767" frameX="-213" frameY="-74" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T glitch0002" x="0" y="823" width="455" height="767" frameX="-204" frameY="-74" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T glitch0003" x="459" y="823" width="416" height="767" frameX="-213" frameY="-74" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T glitch0004" x="3511" y="0" width="423" height="767" frameX="-213" frameY="-74" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T glitch0005" x="0" y="823" width="455" height="767" frameX="-204" frameY="-74" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T glitch0006" x="3088" y="0" width="419" height="767" frameX="-215" frameY="-74" frameWidth="860" frameHeight="860"/>
+	<SubTexture name="B1T glitch0007" x="459" y="823" width="416" height="767" frameX="-213" frameY="-74" frameWidth="860" frameHeight="860"/>
+</TextureAtlas>

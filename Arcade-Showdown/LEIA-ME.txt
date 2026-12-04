@@ -1,0 +1,42 @@
+VS. B1-T: ARCADE SHOWDOWN  —  mod para Psych Engine 1.0.4
+==========================================================
+
+INSTALAÇÃO
+  1. Copie a pasta "Arcade-Showdown" inteira para dentro de "mods/" da sua Psych Engine 1.0.4.
+     (fica: PsychEngine/mods/Arcade-Showdown/pack.json)
+  2. Abra o jogo, vá em "Mods" no menu principal e confirme que o mod está ativado.
+  3. Jogue pelo Story Mode (semana "Vs. B1-T") ou pelo Freeplay.
+
+HISTÓRIA
+  O Fliperama Neon tem um campeão invicto há 9.999 partidas: B1-T, um robô-fliperama
+  com tela CRT no lugar da cabeça. O BF insere uma ficha e desafia a máquina.
+
+MÚSICAS (Easy / Normal / Hard)
+  1. Insert Coin  — 120 BPM, chiptune tranquilo em Dó maior
+  2. Power Up     — 150 BPM, Lá menor, mais rápida e cheia de semicolcheias
+  3. Final Boss   — 175 BPM, Ré menor harmônica; no meio o B1-T entra em MODO OVERDRIVE
+
+O QUE TEM NO MOD
+  - Personagem original B1-T (idle, 4 poses de canto, "hey", animação de glitch)
+  - Forma B1-T Overdrive (troca no meio da Final Boss via evento Change Character)
+  - Ícones de vida com estado normal e perdendo (tela rachada)
+  - Fase "arcade" com parallax, placa de neon piscando, luzes no ritmo e alarmes
+  - Story Mode com personagem no menu, título e fundo próprios
+  - Diálogos em português antes de cada música e um final após a Final Boss
+  - Note type "Glitch Note" (NÃO aperte! causa erro, tira vida e embaralha a tela)
+  - Eventos "Neon Flash" e "Overdrive" (aparecem no Chart Editor com descrição)
+  - Mecânica: no Overdrive cada nota do B1-T drena um pouco de vida (nunca abaixo de 20%)
+  - Vozes separadas (Voices-Player / Voices-Opponent): errar uma nota só cala o BF
+  - Música própria de pause/diálogo e som de "voz robótica" nas caixas de texto
+  - 3 conquistas (Ficha Perfeita, Antivírus, Novo HI-SCORE)
+  - Opções do mod (Menu Mods > selecione o mod > engrenagem):
+      Efeitos de Glitch, Marca d'água e Zoom do Refrão
+  - Créditos do mod e textos novos na tela de título
+  - Respeita "Flashing Lights" e "Low Quality" das opções do jogo
+
+COMO FOI FEITO
+  Tudo é original e gerado por código (pasta "gerador/" no repositório):
+    musica.py  -> compõe e sintetiza instrumental + vozes (numpy/scipy) e exporta OGG
+    charts.py  -> cria os charts a partir das notas cantadas (cada seta = uma sílaba)
+    arte.py    -> desenha personagem, ícones, cenário e menus e monta os atlas Sparrow
+  Para regenerar: python3 musica.py && python3 charts.py && python3 arte.py

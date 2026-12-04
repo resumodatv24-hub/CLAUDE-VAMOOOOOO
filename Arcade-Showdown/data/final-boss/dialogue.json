@@ -1,0 +1,42 @@
+{
+	"dialogue": [
+		{
+			"portrait": "b1t",
+			"expression": "angry",
+			"text": "IMPOSSÍVEL. Ninguém nunca chegou tão longe na minha máquina.",
+			"boxState": "angry",
+			"speed": 0.05,
+			"sound": "b1t-blip"
+		},
+		{
+			"portrait": "b1t",
+			"expression": "talk",
+			"text": "Você não me deixa escolha... Vou carregar o PROTOCOLO SECRETO.",
+			"boxState": "normal",
+			"speed": 0.04,
+			"sound": "b1t-blip"
+		},
+		{
+			"portrait": "gf",
+			"expression": "shocked",
+			"text": "Protocolo secreto?! Isso não parece nada bom...",
+			"boxState": "normal",
+			"speed": 0.04
+		},
+		{
+			"portrait": "bf",
+			"expression": "confused",
+			"text": "Beep?",
+			"boxState": "normal",
+			"speed": 0.04
+		},
+		{
+			"portrait": "b1t",
+			"expression": "angry",
+			"text": "BEM-VINDO À FASE FINAL. AQUI NÃO EXISTE CONTINUE!",
+			"boxState": "angry",
+			"speed": 0.06,
+			"sound": "b1t-blip"
+		}
+	]
+}

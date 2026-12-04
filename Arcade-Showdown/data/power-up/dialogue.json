@@ -1,0 +1,42 @@
+{
+	"dialogue": [
+		{
+			"portrait": "b1t",
+			"expression": "angry",
+			"text": "ERRO 404: DERROTA NÃO ENCONTRADA. Recalibrando sensores...",
+			"boxState": "angry",
+			"speed": 0.05,
+			"sound": "b1t-blip"
+		},
+		{
+			"portrait": "b1t",
+			"expression": "talk",
+			"text": "Tudo bem, aquela foi só a fase 1. Hora de ativar meus POWER-UPS!",
+			"boxState": "normal",
+			"speed": 0.04,
+			"sound": "b1t-blip"
+		},
+		{
+			"portrait": "bf",
+			"expression": "talk",
+			"text": "Skee-dah!",
+			"boxState": "normal",
+			"speed": 0.04
+		},
+		{
+			"portrait": "gf",
+			"expression": "confused",
+			"text": "Acho que a tela dele tá ficando vermelha de raiva...",
+			"boxState": "normal",
+			"speed": 0.04
+		},
+		{
+			"portrait": "b1t",
+			"expression": "happy",
+			"text": "Prepare-se para o COMBO x99!",
+			"boxState": "normal",
+			"speed": 0.04,
+			"sound": "b1t-blip"
+		}
+	]
+}

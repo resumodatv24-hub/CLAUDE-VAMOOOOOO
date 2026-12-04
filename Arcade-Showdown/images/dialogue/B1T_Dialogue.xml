@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="B1T_Dialogue.png">
+	<SubTexture name="B1T talk idle0000" x="0" y="0" width="451" height="576" frameX="-74" frameY="0" frameWidth="575" frameHeight="576"/>
+	<SubTexture name="B1T talk talk0000" x="455" y="0" width="451" height="576" frameX="-74" frameY="0" frameWidth="575" frameHeight="576"/>
+	<SubTexture name="B1T talk talk0001" x="455" y="0" width="451" height="576" frameX="-74" frameY="0" frameWidth="575" frameHeight="576"/>
+	<SubTexture name="B1T talk talk0002" x="0" y="0" width="451" height="576" frameX="-74" frameY="0" frameWidth="575" frameHeight="576"/>
+	<SubTexture name="B1T talk talk0003" x="0" y="0" width="451" height="576" frameX="-74" frameY="0" frameWidth="575" frameHeight="576"/>
+	<SubTexture name="B1T happy idle0000" x="910" y="0" width="451" height="576" frameX="-74" frameY="0" frameWidth="575" frameHeight="576"/>
+	<SubTexture name="B1T happy talk0000" x="1365" y="0" width="451" height="576" frameX="-74" frameY="0" frameWidth="575" frameHeight="576"/>
+	<SubTexture name="B1T happy talk0001" x="1365" y="0" width="451" height="576" frameX="-74" frameY="0" frameWidth="575" frameHeight="576"/>
+	<SubTexture name="B1T happy talk0002" x="910" y="0" width="451" height="576" frameX="-74" frameY="0" frameWidth="575" frameHeight="576"/>
+	<SubTexture name="B1T happy talk0003" x="910" y="0" width="451" height="576" frameX="-74" frameY="0" frameWidth="575" frameHeight="576"/>
+	<SubTexture name="B1T angry idle0000" x="1820" y="0" width="451" height="576" frameX="-74" frameY="0" frameWidth="575" frameHeight="576"/>
+	<SubTexture name="B1T angry talk0000" x="2275" y="0" width="451" height="576" frameX="-74" frameY="0" frameWidth="575" frameHeight="576"/>
+	<SubTexture name="B1T angry talk0001" x="2275" y="0" width="451" height="576" frameX="-74" frameY="0" frameWidth="575" frameHeight="576"/>
+	<SubTexture name="B1T angry talk0002" x="1820" y="0" width="451" height="576" frameX="-74" frameY="0" frameWidth="575" frameHeight="576"/>
+	<SubTexture name="B1T angry talk0003" x="1820" y="0" width="451" height="576" frameX="-74" frameY="0" frameWidth="575" frameHeight="576"/>
+	<SubTexture name="B1T confused idle0000" x="2730" y="0" width="451" height="576" frameX="-74" frameY="0" frameWidth="575" frameHeight="576"/>
+	<SubTexture name="B1T confused talk0000" x="3185" y="0" width="451" height="576" frameX="-74" frameY="0" frameWidth="575" frameHeight="576"/>
+	<SubTexture name="B1T confused talk0001" x="3185" y="0" width="451" height="576" frameX="-74" frameY="0" frameWidth="575" frameHeight="576"/>
+	<SubTexture name="B1T confused talk0002" x="2730" y="0" width="451" height="576" frameX="-74" frameY="0" frameWidth="575" frameHeight="576"/>
+	<SubTexture name="B1T confused talk0003" x="2730" y="0" width="451" height="576" frameX="-74" frameY="0" frameWidth="575" frameHeight="576"/>
+	<SubTexture name="B1T OD overdrive idle0000" x="0" y="580" width="522" height="576" frameX="-38" frameY="0" frameWidth="575" frameHeight="576"/>
+	<SubTexture name="B1T OD overdrive talk0000" x="526" y="580" width="522" height="576" frameX="-38" frameY="0" frameWidth="575" frameHeight="576"/>
+	<SubTexture name="B1T OD overdrive talk0001" x="526" y="580" width="522" height="576" frameX="-38" frameY="0" frameWidth="575" frameHeight="576"/>
+	<SubTexture name="B1T OD overdrive talk0002" x="0" y="580" width="522" height="576" frameX="-38" frameY="0" frameWidth="575" frameHeight="576"/>
+	<SubTexture name="B1T OD overdrive talk0003" x="0" y="580" width="522" height="576" frameX="-38" frameY="0" frameWidth="575" frameHeight="576"/>
+</TextureAtlas>

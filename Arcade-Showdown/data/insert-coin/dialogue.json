@@ -1,0 +1,49 @@
+{
+	"dialogue": [
+		{
+			"portrait": "b1t",
+			"expression": "happy",
+			"text": "BEM-VINDO AO FLIPERAMA NEON! Eu sou B1-T, campeão invicto há 9.999 partidas seguidas!",
+			"boxState": "normal",
+			"speed": 0.04,
+			"sound": "b1t-blip"
+		},
+		{
+			"portrait": "bf",
+			"expression": "talk",
+			"text": "Beep!",
+			"boxState": "normal",
+			"speed": 0.04
+		},
+		{
+			"portrait": "b1t",
+			"expression": "confused",
+			"text": "...Isso foi um desafio? Processando... processando...",
+			"boxState": "normal",
+			"speed": 0.04,
+			"sound": "b1t-blip"
+		},
+		{
+			"portrait": "gf",
+			"expression": "talk",
+			"text": "Ele quer te enfrentar, lata-velha. Ou você tá com medo?",
+			"boxState": "normal",
+			"speed": 0.04
+		},
+		{
+			"portrait": "b1t",
+			"expression": "happy",
+			"text": "Medo não está no meu software! INSIRA UMA FICHA, HUMANO!",
+			"boxState": "normal",
+			"speed": 0.04,
+			"sound": "b1t-blip"
+		},
+		{
+			"portrait": "bf",
+			"expression": "excited",
+			"text": "Bop bee!",
+			"boxState": "normal",
+			"speed": 0.04
+		}
+	]
+}

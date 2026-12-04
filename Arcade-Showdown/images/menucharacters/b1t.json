@@ -1,0 +1,12 @@
+{
+	"image": "Menu_B1T",
+	"scale": 1,
+	"position": [
+		-10,
+		-30
+	],
+	"idle_anim": "B1T menu idle",
+	"confirm_anim": "B1T menu hey",
+	"flipX": false,
+	"antialiasing": true
+}
