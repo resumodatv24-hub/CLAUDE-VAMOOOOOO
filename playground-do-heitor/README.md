@@ -45,4 +45,5 @@ PlaygroundDoHeitor_BP/   pacote de comportamento (blocos, itens, scripts)
 PlaygroundDoHeitor_RP/   pacote de recursos (texturas, nomes)
 ferramentas/gerar_texturas.py   recria as texturas do bloco vermelho e os ícones
 ferramentas/empacotar.sh        gera dist/PlaygroundDoHeitor.mcaddon
+ferramentas/validar.py          confere os arquivos com os esquemas oficiais da Mojang
 ```

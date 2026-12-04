@@ -150,13 +150,16 @@ function ativarPorNome(nome) {
 // ---------- registro de eventos e comandos ----------
 
 export function iniciarBlocoVermelho() {
-  system.beforeEvents.startup.subscribe(({ blockComponentRegistry, customCommandRegistry }) => {
+  // O bloco e os comandos são registrados separadamente: se um falhar, o outro continua.
+  system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
     blockComponentRegistry.registerCustomComponent("phd:bloco_vermelho", {
       onPlayerInteract({ player, block }) {
         if (player) system.run(() => abrirConfiguracao(player, block));
       },
     });
+  });
 
+  system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
     customCommandRegistry.registerCommand(
       {
         name: "phd:ativar",
