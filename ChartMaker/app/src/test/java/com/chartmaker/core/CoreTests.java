@@ -42,6 +42,8 @@ public class CoreTests {
         testRealVSlice();
         testPsychLaneSemantics();
         testImportErrors();
+        testAutoFixes();
+        testSampleProject();
         System.out.println("\nPASSED " + pass + "  FAILED " + fail);
         System.exit(fail == 0 ? 0 : 1);
     }
@@ -193,6 +195,91 @@ public class CoreTests {
         check(out, "detects note outside sections");
         ChartEditor ed = new ChartEditor(d);
         check(ed.removeDuplicates() >= 1, "removeDuplicates");
+    }
+
+    static void testAutoFixes() throws Exception {
+        section("Auto fixes and section copy");
+        Chart c = new Chart();
+        c.bpm = 120; // 500 ms per beat, half step = 62.5 ms
+        c.notes.add(new Note(0, 0, 1000, ""));
+        c.notes.add(new Note(500, 0));            // inside the hold above
+        c.notes.add(new Note(2000, 1, 100, ""));
+        c.notes.add(new Note(2050, 1));           // inside -> hold would be < 30 ms → normal note
+        c.notes.add(new Note(3000, 2, 20, ""));   // tiny hold
+        c.notes.add(new Note(4000, 3, 500, ""));  // fine
+        ChartEditor ed = new ChartEditor(c);
+        int fixed = ed.fixNotesInsideHolds(30);
+        eq(fixed, 2, "two holds had notes inside");
+        eq(c.notes.get(0).length, 437.5, "hold shortened to half a step before the next note");
+        boolean anyInside = false;
+        for (Issue i : ChartValidator.validate(c)) if ("overlap".equals(i.code)) anyInside = true;
+        check(!anyInside, "no 'note inside hold' after fix");
+        Note n2000 = ed.findNoteAt(1, 2000, 0.1);
+        eq(n2000.length, 0.0, "too-short result becomes a normal note");
+        int tiny = ed.fixTinyHolds(30);
+        eq(tiny, 1, "one tiny hold fixed");
+        eq(ed.findNoteAt(2, 3000, 0.1).length, 0.0, "tiny hold removed");
+        eq(ed.findNoteAt(3, 4000, 0.1).length, 500.0, "normal hold untouched");
+        check(ed.undo() && ed.findNoteAt(2, 3000, 0.1).length == 20.0, "tiny-hold fix is undoable");
+        eq(ed.fixNotesInsideHolds(30), 0, "nothing left to fix");
+
+        Chart d = new Chart();
+        d.bpm = 120;
+        d.sections.clear();
+        d.sections.add(new Section(4, false));
+        d.sections.add(new Section(4, true));
+        d.notes.add(new Note(0, 4));
+        d.notes.add(new Note(250, 5, 300, "Hey!"));
+        d.notes.add(new Note(2000, 0)); // already in section 2
+        ChartEditor e2 = new ChartEditor(d);
+        List<Note> copied = e2.copySectionToNext(0, false);
+        eq(copied.size(), 2, "section copy inserts both notes");
+        check(e2.findNoteAt(4, 2000, 0.1) != null && e2.findNoteAt(5, 2250, 0.1) != null, "copies land one section later");
+        eq(e2.findNoteAt(5, 2250, 0.1).type, "Hey!", "copy keeps the note type");
+        check(e2.findNoteAt(0, 2000, 0.1) != null, "existing notes of the target are kept");
+        int before = d.notes.size();
+        eq(e2.copySectionToNext(0, false).size(), 0, "copying again skips taken positions");
+        eq(d.notes.size(), before, "no duplicates");
+        List<Note> swapped = e2.copySectionToNext(1, true);
+        eq(d.sections.size(), 3, "copying the last section appends one");
+        check(e2.findNoteAt(4, 4000, 0.1) != null && e2.findNoteAt(0, 4000, 0.1) != null, "swap sides: player↔opponent");
+        eq(swapped.size(), 3, "three notes copied from section 2");
+    }
+
+    static void testSampleProject() throws Exception {
+        section("Sample project");
+        Chart c = com.chartmaker.core.sample.SampleProject.chart();
+        check(c.notes.size() >= 40, "sample chart has notes: " + c.notes.size());
+        check(!ChartValidator.hasError(ChartValidator.validate(c)), "sample chart has no errors");
+        int warnings = ChartValidator.count(ChartValidator.validate(c), Issue.Severity.WARNING);
+        eq(warnings, 0, "sample chart has no warnings");
+        boolean opp = false, ply = false, hold = false;
+        for (Note n : c.notes) { if (n.side() == 1) opp = true; else ply = true; if (n.isHold()) hold = true; }
+        check(opp && ply && hold, "both sides and holds in the sample");
+        // every note sits in a section whose focus matches its side
+        double[] st = c.sectionStarts();
+        boolean focusOk = true;
+        for (Note n : c.notes) if (c.sections.get(c.sectionIndexAt(n.time)).mustHit != (n.side() == 0)) focusOk = false;
+        check(focusOk, "section focus follows the singer");
+        File tmp = java.nio.file.Files.createTempDirectory("cmsample").toFile();
+        ProjectStore st2 = new ProjectStore(tmp);
+        Project p = com.chartmaker.core.sample.SampleProject.create(st2);
+        Chart pc = st2.load(p.id).charts.get(0);
+        File inst = new File(st2.audioDir(p.id), pc.instFile), voc = new File(st2.audioDir(p.id), pc.voicesFile);
+        check(inst.isFile() && voc.isFile(), "sample audio written");
+        int samples = com.chartmaker.core.sample.SampleProject.totalSamples();
+        eq(inst.length(), (long) (44 + samples * 2), "inst wav size");
+        eq(voc.length(), (long) (44 + samples * 2), "voices wav size");
+        byte[] head = new byte[12];
+        FileInputStream fi = new FileInputStream(inst); fi.read(head); fi.close();
+        eq(new String(head, 0, 4, "US-ASCII") + new String(head, 8, 4, "US-ASCII"), "RIFFWAVE", "wav header");
+        eq(Math.round(pc.audioLengthMs), 32000L, "audio length 32 s");
+        for (Exporter ex : Exporters.all()) {
+            ExportOptions o = new ExportOptions();
+            o.songId = "primeira-batida"; o.audioDir = st2.audioDir(p.id); o.includeAudio = true;
+            ExportResult r = ex.export(java.util.Collections.singletonList(pc), o);
+            check(r.ok(), "sample exports to " + ex.id());
+        }
     }
 
     static void testStorage() throws Exception {

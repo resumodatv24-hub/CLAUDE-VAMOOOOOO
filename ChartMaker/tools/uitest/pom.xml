@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Testes de interface na JVM com Robolectric (NÃO entram no APK). Rode com ../../scripts/run-ui-tests.sh -->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.chartmaker</groupId>
+  <artifactId>uitest</artifactId>
+  <version>1</version>
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.release>17</maven.compiler.release>
+    <robolectric.version>4.14.1</robolectric.version>
+  </properties>
+  <dependencies>
+    <dependency><groupId>junit</groupId><artifactId>junit</artifactId><version>4.13.2</version><scope>test</scope></dependency>
+    <dependency><groupId>org.robolectric</groupId><artifactId>robolectric</artifactId><version>${robolectric.version}</version><scope>test</scope>
+      <!-- androidx.test só existe no Maven do Google; as poucas classes usadas pelo Robolectric têm stubs em src/test/java/androidx -->
+      <exclusions>
+        <exclusion><groupId>androidx.test</groupId><artifactId>monitor</artifactId></exclusion>
+        <exclusion><groupId>androidx.test.espresso</groupId><artifactId>espresso-idling-resource</artifactId></exclusion>
+      </exclusions></dependency>
+    <!-- android.jar API 34 para compilar (classes android/ do org.robolectric:android-all; ver scripts/run-ui-tests.sh) -->
+    <dependency><groupId>local.android</groupId><artifactId>android-jar</artifactId><version>34</version><scope>provided</scope></dependency>
+  </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId><artifactId>build-helper-maven-plugin</artifactId><version>3.6.0</version>
+        <executions><execution><id>app-src</id><phase>generate-test-sources</phase><goals><goal>add-test-source</goal></goals>
+          <configuration><sources><source>../../app/src/main/java</source></sources></configuration></execution></executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId><version>3.2.5</version>
+        <configuration>
+          <redirectTestOutputToFile>true</redirectTestOutputToFile>
+          <systemPropertyVariables>
+            <robolectric.offline>true</robolectric.offline>
+            <robolectric.dependency.dir>${project.build.directory}/android-all</robolectric.dependency.dir>
+            <robolectric.graphicsMode>NATIVE</robolectric.graphicsMode>
+            <shots.dir>${project.build.directory}/shots</shots.dir>
+          </systemPropertyVariables>
+          <argLine>-Xmx3g --add-opens java.base/java.io=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.nio=ALL-UNNAMED</argLine>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId><artifactId>maven-dependency-plugin</artifactId><version>3.6.1</version>
+        <executions><execution><id>copy-android-all</id><phase>generate-test-resources</phase><goals><goal>copy</goal></goals>
+          <configuration><outputDirectory>${project.build.directory}/android-all</outputDirectory>
+            <artifactItems>
+              <artifactItem><groupId>org.robolectric</groupId><artifactId>android-all-instrumented</artifactId><version>14-robolectric-10818077-i7</version></artifactItem>
+              <artifactItem><groupId>org.robolectric</groupId><artifactId>android-all-instrumented</artifactId><version>15-robolectric-12650502-i7</version></artifactItem>
+              <artifactItem><groupId>org.robolectric</groupId><artifactId>android-all-instrumented</artifactId><version>8.0.0_r4-robolectric-r1-i7</version></artifactItem>
+            </artifactItems>
+          </configuration></execution></executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

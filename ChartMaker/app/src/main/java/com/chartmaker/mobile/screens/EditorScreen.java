@@ -74,6 +74,9 @@ public class EditorScreen extends Screen implements EditorView.Host, ChartEditor
         view.setSideMode(Settings.sideMode());
     }
 
+    /** The chart being edited (also used by the UI tests). */
+    public Chart chartForTest() { return chart; }
+
     // ------------------------------------------------------------------ layout
 
     @Override

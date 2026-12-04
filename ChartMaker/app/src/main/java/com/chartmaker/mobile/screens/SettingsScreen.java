@@ -88,7 +88,7 @@ public class SettingsScreen extends Screen {
         TextView tut = U.button(ctx, "Ver tutorial inicial", U.NORMAL);
         tut.setOnClickListener(U.click(new Runnable() { @Override public void run() { act.push(new TutorialScreen(act, false)); } }));
         f.addView(tut, U.lp(U.MATCH, U.WRAP));
-        TextView about = U.text(ctx, "ChartMaker Mobile 1.0.0\nExportação: Psych Engine 1.0+, Psych Engine 0.7.3 ou anterior, Codename Engine, FNF V-Slice.\nFunciona 100% offline.", 13, Theme.textDim, false);
+        TextView about = U.text(ctx, "ChartMaker Mobile " + com.chartmaker.mobile.BuildInfo.VERSION + "\nExportação: Psych Engine 1.0+, Psych Engine 0.7.3 ou anterior, Codename Engine, FNF V-Slice.\nFunciona 100% offline.", 13, Theme.textDim, false);
         about.setPadding(U.dp(4), U.dp(16), U.dp(4), 0);
         f.addView(about);
         return root;

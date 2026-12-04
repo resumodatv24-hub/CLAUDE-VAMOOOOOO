@@ -1,20 +1,30 @@
 #!/usr/bin/env bash
 # Builds ChartMaker Mobile without Gradle: aapt2 + javac + d8/dx + zipalign + apksigner.
 # Requirements: JDK 11+ (javac --release 8), Android build tools (aapt2, zipalign, apksigner, d8 or dx)
-# and an android.jar of API 23 or newer.
-#   ANDROID_JAR=/path/to/android.jar BUILD_TOOLS=/path/to/build-tools/XX ./build.sh
+# and an android.jar of API 34 (the code uses APIs up to 34 behind Build.VERSION.SDK_INT checks; minSdk is 26).
+#   ANDROID_JAR=/path/to/platforms/android-34/android.jar BUILD_TOOLS=/path/to/build-tools/XX ./build.sh
+# RES_JAR (optional) is the android.jar given to aapt2 for resource linking; defaults to ANDROID_JAR.
+# Without the official SDK, a usable API 34 jar is the android/ + dalvik/ classes of Robolectric's
+# org.robolectric:android-all:14-robolectric-10818077 (Maven Central): see README, "Compilar".
 set -euo pipefail
 cd "$(dirname "$0")"
-ANDROID_JAR=${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}
+if [ -z "${ANDROID_JAR:-}" ]; then
+  for c in "${ANDROID_HOME:-/nonexistent}/platforms/android-34/android.jar" /opt/androidtools/android-34.jar; do
+    if [ -f "$c" ]; then ANDROID_JAR=$c; break; fi
+  done
+fi
+: "${ANDROID_JAR:?set ANDROID_JAR to an API 34 android.jar}"
+RES_JAR=${RES_JAR:-$ANDROID_JAR}
+if ! unzip -l "$RES_JAR" resources.arsc >/dev/null 2>&1; then RES_JAR=/usr/lib/android-sdk/platforms/android-23/android.jar; fi
 BT=${BUILD_TOOLS:-}
 tool() { if [ -n "$BT" ] && [ -x "$BT/$1" ]; then echo "$BT/$1"; elif command -v "$1" >/dev/null; then command -v "$1"; elif [ -x "/usr/lib/android-sdk/build-tools/debian/$1" ]; then echo "/usr/lib/android-sdk/build-tools/debian/$1"; else echo ""; fi; }
 AAPT2=$(tool aapt2); ZIPALIGN=$(tool zipalign); APKSIGNER=$(tool apksigner); D8=$(tool d8); DX=$(tool dx)
 OUT=build; rm -rf "$OUT"; mkdir -p "$OUT/gen" "$OUT/classes" "$OUT/dex"
-VERSION_CODE=1; VERSION_NAME=1.0.0
+VERSION_CODE=2; VERSION_NAME=1.1.0
 
 echo "[1/6] Resources (aapt2)"
 "$AAPT2" compile --dir app/src/main/res -o "$OUT/res.zip"
-"$AAPT2" link -o "$OUT/base.apk" -I "$ANDROID_JAR" --manifest app/src/main/AndroidManifest.xml \
+"$AAPT2" link -o "$OUT/base.apk" -I "$RES_JAR" --manifest app/src/main/AndroidManifest.xml \
   --java "$OUT/gen" --min-sdk-version 26 --target-sdk-version 34 \
   --version-code $VERSION_CODE --version-name $VERSION_NAME "$OUT/res.zip"
 

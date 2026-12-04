@@ -238,6 +238,89 @@ public final class ChartEditor {
         return removed;
     }
 
+    /**
+     * Fixes notes that start inside a hold of the same lane by shortening the hold so it ends half a step
+     * (1/32 of a beat at least) before the next note. Holds that would become shorter than {@code minHoldMs} turn into
+     * normal notes. Returns how many holds were changed (one undo step).
+     */
+    public int fixNotesInsideHolds(double minHoldMs) {
+        double gap = chart.msPerBeat() / 8;
+        ArrayList<Note> out = new ArrayList<Note>(chart.notes);
+        int changedCount = 0;
+        int[] lastIdx = new int[8];
+        java.util.Arrays.fill(lastIdx, -1);
+        for (int i = 0; i < out.size(); i++) {
+            Note n = out.get(i);
+            if (n.data < 0 || n.data > 7) continue;
+            int pi = lastIdx[n.data];
+            if (pi >= 0) {
+                Note p = out.get(pi);
+                if (p.isHold() && n.time - p.time >= DUP_EPSILON_MS && n.time < p.end() - DUP_EPSILON_MS) {
+                    double len = clean(n.time - p.time - gap);
+                    if (len < minHoldMs) len = 0;
+                    out.set(pi, p.withLength(len));
+                    changedCount++;
+                }
+            }
+            lastIdx[n.data] = i;
+        }
+        if (changedCount > 0) {
+            push();
+            chart.notes = out;
+            changed();
+        }
+        return changedCount;
+    }
+
+    /** Turns holds shorter than {@code minHoldMs} into normal notes. Returns how many were changed (one undo step). */
+    public int fixTinyHolds(double minHoldMs) {
+        ArrayList<Note> out = new ArrayList<Note>(chart.notes.size());
+        int n = 0;
+        for (Note x : chart.notes) {
+            if (x.isHold() && x.length < minHoldMs) { out.add(x.withLength(0)); n++; } else out.add(x);
+        }
+        if (n > 0) {
+            push();
+            chart.notes = out;
+            changed();
+        }
+        return n;
+    }
+
+    /**
+     * Copies the notes of section {@code idx} into the next section (same position inside the section), without
+     * moving anything else. Positions already taken are skipped. When {@code swapSides} is true the copies go to the
+     * other side (opponent ↔ player). A section is appended when idx is the last one. Returns the inserted notes.
+     */
+    public List<Note> copySectionToNext(int idx, boolean swapSides) {
+        if (idx < 0 || idx >= chart.sections.size()) return new ArrayList<Note>();
+        double[] st = chart.sectionStarts();
+        double dt = st[idx + 1] - st[idx];
+        ArrayList<Note> neu = new ArrayList<Note>();
+        for (Note n : chart.notes) {
+            if (n.time >= st[idx + 1]) break;
+            if (n.time < st[idx]) continue;
+            int d = swapSides ? (n.data ^ 4) : n.data;
+            neu.add(new Note(n.time + dt, d, n.length, n.type));
+        }
+        push();
+        if (idx == chart.sections.size() - 1) {
+            Section last = chart.sections.get(idx);
+            chart.sections.add(new Section(last.beats, last.mustHit));
+        }
+        ArrayList<Note> added = new ArrayList<Note>();
+        for (Note x : neu) {
+            Note nn = normalize(x);
+            if (hasDuplicate(chart.notes, nn)) continue;
+            chart.notes.add(nn);
+            added.add(nn);
+        }
+        chart.sortNotes();
+        chart.ensureSections();
+        changed();
+        return added;
+    }
+
     // ------------------------------------------------------------------ clipboard
 
     public static void copyToClipboard(Collection<Note> sel) {

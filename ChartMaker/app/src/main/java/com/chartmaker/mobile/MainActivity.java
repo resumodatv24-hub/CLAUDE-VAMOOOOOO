@@ -70,7 +70,7 @@ public class MainActivity extends Activity {
             @Override public void uncaughtException(Thread t, Throwable e) {
                 try {
                     PrintWriter pw = new PrintWriter(new FileOutputStream(f));
-                    pw.println("ChartMaker Mobile 1.0.0 — " + new java.util.Date());
+                    pw.println("ChartMaker Mobile " + com.chartmaker.mobile.BuildInfo.VERSION + " — " + new java.util.Date());
                     e.printStackTrace(pw);
                     pw.close();
                 } catch (Throwable ignored) { }
