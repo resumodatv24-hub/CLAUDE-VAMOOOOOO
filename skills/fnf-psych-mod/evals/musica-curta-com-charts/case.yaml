@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: musica-curta-com-charts
+expected_outcome: |
+  A Teste-Musica mod folder with songs/<song>/Inst.ogg plus vocals, and data/<song>/ with easy, normal and hard charts in Psych 1.0 format against dad on stage; notes fit inside the audio length.

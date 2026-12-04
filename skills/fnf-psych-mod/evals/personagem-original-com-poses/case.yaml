@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: personagem-original-com-poses
+expected_outcome: |
+  A Pumpy-Mod folder with characters/pumpy.json, an atlas PNG+XML under images/characters, and images/icons/icon-<name>.png. The json animations match atlas frame prefixes, all frames share one size, no pose is clipped at the canvas edge, and the icon has a normal and a losing frame.
