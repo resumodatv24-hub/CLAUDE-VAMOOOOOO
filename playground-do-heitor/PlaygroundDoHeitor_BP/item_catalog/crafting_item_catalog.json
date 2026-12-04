@@ -1,0 +1,24 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:crafting_items_catalog": {
+    "categories": [
+      {
+        "category_name": "items",
+        "groups": [
+          {
+            "group_identifier": {
+              "icon": "phd:bloco_comando",
+              "name": "phd:blocos_de_comando"
+            },
+            "items": [
+              "phd:bloco_comando",
+              "phd:bloco_comando_cadeia",
+              "phd:bloco_comando_repeticao",
+              "phd:bloco_comando_vermelho"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

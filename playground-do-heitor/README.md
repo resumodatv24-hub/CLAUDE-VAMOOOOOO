@@ -8,15 +8,18 @@ Addon do mundo "Playground Do Heitor", um playground com 4 minigames.
 2. Nas configurações do mundo, ative **Pacotes de Comportamento → Playground Do Heitor**. O pacote de recursos entra junto.
 3. Ative os **cheats**. Bloco de comando só funciona com cheats, e os comandos `/ativar` e `/blocos` precisam de operador.
 
-Versão mínima: Minecraft Bedrock 1.21.80.
+Versão mínima: Minecraft Bedrock 1.21.90.
 
 ## O que já tem
 
 ### Blocos de comando no criativo
-Procure por "comando" no inventário do criativo (aba **Itens**). Aparecem:
+Na aba **Itens** do criativo há o grupo **Blocos de Comando**. Abra o grupo para ver:
 - Bloco de Comando
 - Bloco de Comando em Cadeia
 - Bloco de Comando de Repetição
+- Bloco de Comando Vermelho
+
+Você também pode buscar por "comando".
 
 Quando o item vai para o seu inventário, ele vira o bloco de comando de verdade.
 

@@ -1,12 +1,13 @@
 {
-  "format_version": "1.21.80",
+  "format_version": "1.21.90",
   "minecraft:block": {
     "description": {
       "identifier": "phd:bloco_comando_vermelho",
       "menu_category": { "category": "items" }
     },
     "components": {
-      "minecraft:custom_components": ["phd:bloco_vermelho"],
+      "phd:bloco_vermelho": {},
+      "minecraft:display_name": "Bloco de Comando Vermelho",
       "minecraft:destructible_by_mining": false,
       "minecraft:destructible_by_explosion": false,
       "minecraft:map_color": "#b3261e",
