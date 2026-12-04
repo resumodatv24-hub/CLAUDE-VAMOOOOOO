@@ -1,0 +1,20 @@
+{
+  "format_version": "1.21.80",
+  "minecraft:block": {
+    "description": {
+      "identifier": "phd:bloco_comando_vermelho",
+      "menu_category": { "category": "items" }
+    },
+    "components": {
+      "minecraft:custom_components": ["phd:bloco_vermelho"],
+      "minecraft:destructible_by_mining": false,
+      "minecraft:destructible_by_explosion": false,
+      "minecraft:map_color": "#b3261e",
+      "minecraft:material_instances": {
+        "*": { "texture": "phd_cmd_vermelho_lado", "render_method": "opaque" },
+        "up": { "texture": "phd_cmd_vermelho_frente", "render_method": "opaque" },
+        "down": { "texture": "phd_cmd_vermelho_tras", "render_method": "opaque" }
+      }
+    }
+  }
+}

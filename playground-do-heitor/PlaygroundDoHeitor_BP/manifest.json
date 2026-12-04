@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Playground Do Heitor",
+    "description": "Playground com 4 minigames. Blocos de comando no criativo + Bloco de Comando Vermelho ativado pelo chat.",
+    "uuid": "38d3b8f0-b519-44b9-9837-fa6c6f42c53d",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 21, 80]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "f34d3b29-7b4d-45d4-9f28-3fc29add1a2b",
+      "version": [1, 0, 0]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "6747ec9c-941f-4bff-a7be-f4aa41b2fba1",
+      "version": [1, 0, 0],
+      "entry": "scripts/main.js"
+    }
+  ],
+  "dependencies": [
+    { "uuid": "c97ffa9c-1b3e-4539-b033-fb0da59eca1a", "version": [1, 0, 0] },
+    { "module_name": "@minecraft/server", "version": "2.0.0" },
+    { "module_name": "@minecraft/server-ui", "version": "2.0.0" }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "resource_pack_name": "playground_do_heitor",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "phd_cmd_vermelho_lado": { "textures": "textures/blocks/cmd_vermelho_lado" },
+    "phd_cmd_vermelho_frente": { "textures": "textures/blocks/cmd_vermelho_frente" },
+    "phd_cmd_vermelho_tras": { "textures": "textures/blocks/cmd_vermelho_tras" }
+  }
+}
