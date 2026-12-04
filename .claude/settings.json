@@ -1,0 +1,17 @@
+{
+  "extraKnownMarketplaces": {
+    "heydamir": { "source": { "source": "github", "repo": "heydamir/unslop" } },
+    "ponytail": { "source": { "source": "github", "repo": "DietrichGebert/ponytail" } },
+    "ui-ux-pro-max-skill": { "source": { "source": "github", "repo": "nextlevelbuilder/ui-ux-pro-max-skill" } },
+    "egm": { "source": { "source": "github", "repo": "google/elephant-goldfish-model" } },
+    "youtube-agent-skill": { "source": { "source": "github", "repo": "Jakeschincariol/youtube-agent-skill" } }
+  },
+  "enabledPlugins": {
+    "unslop@heydamir": true,
+    "ponytail@ponytail": true,
+    "superpowers@anthropic-plugin-directory": true,
+    "ui-ux-pro-max@ui-ux-pro-max-skill": true,
+    "egm@egm": true,
+    "youtube-agent@youtube-agent-skill": true
+  }
+}
