@@ -17,7 +17,7 @@ import java.util.Set;
 final class ExportSupport {
     private ExportSupport() {}
 
-    static final String GENERATED_BY = "ChartMaker Mobile - v1.1.0";
+    static final String GENERATED_BY = "ChartMaker Mobile - v1.1.1";
 
     static double r3(double v) { return Math.rint(v * 1000.0) / 1000.0; }
 

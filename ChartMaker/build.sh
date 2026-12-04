@@ -20,7 +20,7 @@ BT=${BUILD_TOOLS:-}
 tool() { if [ -n "$BT" ] && [ -x "$BT/$1" ]; then echo "$BT/$1"; elif command -v "$1" >/dev/null; then command -v "$1"; elif [ -x "/usr/lib/android-sdk/build-tools/debian/$1" ]; then echo "/usr/lib/android-sdk/build-tools/debian/$1"; else echo ""; fi; }
 AAPT2=$(tool aapt2); ZIPALIGN=$(tool zipalign); APKSIGNER=$(tool apksigner); D8=$(tool d8); DX=$(tool dx)
 OUT=build; rm -rf "$OUT"; mkdir -p "$OUT/gen" "$OUT/classes" "$OUT/dex"
-VERSION_CODE=2; VERSION_NAME=1.1.0
+VERSION_CODE=3; VERSION_NAME=1.1.1
 
 echo "[1/6] Resources (aapt2)"
 "$AAPT2" compile --dir app/src/main/res -o "$OUT/res.zip"

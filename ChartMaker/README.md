@@ -1,10 +1,10 @@
-# ChartMaker Mobile 1.1.0
+# ChartMaker Mobile 1.1.1
 
 Editor de charts de Friday Night Funkin' para Android (8.0 ou superior), feito para tela de toque.
 Cria, edita, testa, importa e exporta charts para **Psych Engine 1.0+**, **Psych Engine 0.7.3 ou anterior**,
 **Codename Engine** e **FNF V-Slice**. Funciona 100% offline.
 
-APK: `dist/ChartMaker-Mobile-1.1.0.apk` (≈190 KB, sem bibliotecas externas; versionCode 2).
+APK: `dist/ChartMaker-Mobile-1.1.1.apk` (≈195 KB, sem bibliotecas externas; versionCode 3).
 
 ---
 
@@ -13,11 +13,11 @@ APK: `dist/ChartMaker-Mobile-1.1.0.apk` (≈190 KB, sem bibliotecas externas; ve
 | Item | Onde | Situação |
 |---|---|---|
 | Compilação e assinatura do APK | `./build.sh` (android.jar API 34, minSdk 26) | ✅ `apksigner verify`: esquemas v2/v3 OK |
-| Núcleo: modelo, edição, importação, exportação, validação, salvamento/backup/ZIP, **motor de áudio** (mixer, relógio, calibração, tap tempo) | JVM: `./scripts/run-core-tests.sh` | ✅ **294 verificações passando** |
+| Núcleo: modelo, edição, importação, exportação, validação, salvamento/backup/ZIP, **motor de áudio** (mixer, relógio, calibração, tap tempo) | JVM: `./scripts/run-core-tests.sh` | ✅ **312 verificações passando** |
 | Interface Android completa: todas as telas, toques no editor, tour interativo, atalhos, correções automáticas, modo de teste, exportação para ZIP e para pasta (SAF) | Robolectric 4.14 com renderização real (Skia), Android **8.0 (API 26) e 14 (API 34)**: `./scripts/run-ui-tests.sh` | ✅ **19 testes passando** (ver lista abaixo) |
 | Telas em 3 temas e 4 tamanhos (celular 360 dp, celular pequeno 320 dp, paisagem, tablet 800 dp) | Robolectric, capturas em `docs/capturas/depois/` | ✅ conferidas visualmente (antes: `docs/capturas/antes/`) |
-| **Aparelho real ou emulador** | — | ❌ **Não testado.** Este ambiente não tem emulador nem acesso ao repositório do Google (necessário para o emulador) |
-| Decodificação de OGG/MP3 (`MediaCodec`) e saída de som real (`AudioTrack`) | — | ⚠️ **Só no aparelho.** O Robolectric não tem codecs nem saída de áudio: lá o teste usa WAV e o relógio de reserva. A latência real e os timestamps do `AudioTrack` foram testados num **aparelho simulado** na JVM (ver medições) |
+| **Aparelho real ou emulador** | O usuário rodou a **1.1.0** num Moto G23 (Android 14) | ⚠️ Telas e projeto de exemplo OK segundo o usuário; música importada travava (corrigido na 1.1.1, ver abaixo). A **1.1.1 não rodou em aparelho**: este ambiente não tem emulador nem acesso ao repositório do Google |
+| Decodificação de OGG/MP3 (`MediaCodec`) e saída de som real (`AudioTrack`) | Moto G23 do usuário (1.1.0): WAV do exemplo OK, música importada travava — corrigido na 1.1.1, **ainda não confirmado no aparelho** | ⚠️ **Só no aparelho.** O Robolectric não tem codecs nem saída de áudio: lá o teste usa WAV e o relógio de reserva. A latência real e os timestamps do `AudioTrack` foram testados num **aparelho simulado** na JVM (ver medições) |
 | Build pelo Android Studio/Gradle | — | ⚠️ Arquivos incluídos, não testados |
 | Charts exportados abertos dentro das engines | — | ⚠️ Não testado em jogo; a estrutura é comparada com arquivos oficiais nos testes |
 
@@ -39,6 +39,38 @@ Se algo der erro no celular, o app grava um relatório e mostra os detalhes téc
 - **GalleryTest** (8 cenários): capturas de todas as telas (editor e suas abas, menu, teste e resultado, configurações do chart,
   Descobrir BPM, exportação, configurações, calibração, estados vazios) nos temas Escuro, Preto (AMOLED) e Claro, em retrato,
   paisagem, celular pequeno e tablet. **SmokeTest**: o app abre (API 34).
+
+---
+
+## O que mudou na 1.1.1 — música importada travando
+
+**Sintoma relatado (Moto G23, Android 14, vídeo do usuário):** com uma música importada (MP3/OGG), o play tocava ~0,2 s e
+parava; o tempo no editor avançava ~0,18 s a cada toque no play e o modo de teste ficava parado no "3". O projeto de exemplo
+(WAV) funcionava.
+
+**Causa encontrada:** `PcmSource.read(out, off, n)` recebe `off` como **posição no array** (o mixer passa `2 × quadros`), e o
+leitor de WAV seguia isso. O `DecoderSource` (MP3/OGG via `MediaCodec`) tratava `off` como **número de quadros** e escrevia no
+dobro da posição. A primeira leitura (posição 0) funcionava — exatamente 8192 quadros, ~186 ms a 44,1 kHz, o que se ouve no
+vídeo —, a seguinte estourava o array, a exceção matava a thread de áudio e o relógio (que só avança com o que foi escrito)
+congelava. A forma de onda aparecia porque ela sempre lê na posição 0. Os testes da 1.1.0 só usavam WAV, por isso não pegaram.
+
+**Correções:**
+- `DecoderSource.read` usa o `off` corretamente; o contrato está escrito no `PcmSource` e há teste dele (WAV e buffer).
+- **A decodificação saiu da thread de áudio**: cada faixa é decodificada por uma thread própria num buffer de ~2 s à frente
+  (`core/audio/BufferedSource`). A thread de áudio e a interface nunca esperam o decodificador: se ele atrasar ou travar, aquele
+  trecho toca em silêncio, o tempo continua andando e a tela continua respondendo. No início do play o app espera até 0,4 s o
+  decodificador chegar na posição (a tela fica no ponto de partida enquanto isso).
+- **Decodificador mais robusto**: alimenta todas as entradas livres antes de esperar saída; sem progresso por 1,5 s conta como
+  travado; erro ou travamento → o `MediaCodec` é recriado no mesmo ponto (até 2 vezes seguidas). Se o `flush()` do aparelho
+  falhar uma vez, as buscas seguintes recriam o decodificador em vez de usar `flush()`. Se mesmo assim falhar 4 vezes seguidas,
+  aquele trecho fica em silêncio e aparece um aviso (uma vez) sugerindo converter para OGG ou WAV.
+- A thread de áudio nunca termina por erro ao montar um bloco (toca silêncio e registra no log `ChartMaker`).
+- HE-AAC (M4A cuja taxa de saída é o dobro da do arquivo): a duração passa a usar a taxa real de saída.
+
+**Testado na JVM** (`testBufferedAudio`): saída idêntica ao caminho direto (20 s a 1,25×, diferença 0); decodificador bloqueado
+por 3 s → render mais lento 0,1 ms e `start()` 0,02 ms (nada espera), silêncio no buraco e retomada na posição certa;
+decodificador que falha sempre → nunca lança exceção para a thread de áudio, aviso uma única vez, silêncio depois; saltos curtos
+para a frente não reiniciam o decodificador; o `off` da leitura. **Não testado em aparelho**: precisa ser confirmado no Moto G23.
 
 ---
 
@@ -114,14 +146,15 @@ Feitas na JVM (`CoreTests.testAudio`), com o mixer real e um **aparelho simulado
 | Calibração: atraso real 85 ms ± 12 ms de variação humana | estimado 85,7 ms |
 | Tap tempo: 128 BPM com ±8 ms de variação e uma batida pulada | 127,95 BPM |
 
-**Não medido**: latência real de um celular, comportamento do `MediaCodec` com OGG/MP3 reais, e se um aparelho específico
+**Não medido**: latência real de um celular, comportamento do `MediaCodec` com OGG/MP3 reais (o defeito da 1.1.0 com eles
+está explicado na seção da 1.1.1), e se um aparelho específico
 fornece timestamps. Use **Calibrar áudio** no seu celular (com o fone que você usa).
 
 ---
 
 ## Instalação
 
-1. Copie `ChartMaker-Mobile-1.1.0.apk` para o celular e toque nele.
+1. Copie `ChartMaker-Mobile-1.1.1.apk` para o celular e toque nele.
 2. Permita "Instalar apps desconhecidos" para o app de arquivos/navegador, se o Android pedir.
 3. O APK é assinado com uma chave de desenvolvimento própria (não é da Play Store). Se a versão 1.0.0 instalada foi assinada com
    outra chave, o Android não deixa atualizar: exporte seus projetos em .zip, desinstale a antiga e instale esta.
@@ -160,7 +193,7 @@ recuperação após fechamento inesperado; temas Escuro, Preto (AMOLED) e Claro.
 ## Engines com exportação funcional
 
 Os formatos foram tirados do código-fonte oficial de cada engine (não há campos inventados). **Nada mudou nos formatos nesta
-versão**; só o texto "gerado por" passou a dizer v1.1.0.
+versão**; só o texto "gerado por" passou a dizer v1.1.1.
 
 | Engine | Arquivos gerados | Fonte consultada |
 |---|---|---|
@@ -208,7 +241,7 @@ Precisa de JDK 11+, das ferramentas do Android SDK (`aapt2`, `zipalign`, `apksig
 ANDROID_JAR=$ANDROID_HOME/platforms/android-34/android.jar \
 BUILD_TOOLS=$ANDROID_HOME/build-tools/34.0.0 \
 ./build.sh
-# resultado: build/ChartMaker-Mobile-1.1.0.apk
+# resultado: build/ChartMaker-Mobile-1.1.1.apk
 ```
 Sem keystore informado (`KEYSTORE`, `KS_PASS`, `KEY_PASS`, `KS_ALIAS`), o script cria uma chave de desenvolvimento em `~/.android/`.
 Sem SDK, um `android.jar` API 34 pode ser montado a partir do `org.robolectric:android-all` (o `scripts/run-ui-tests.sh` mostra como).
@@ -219,7 +252,7 @@ Abra a pasta no Android Studio (AGP 8.5, compileSdk 34). Não há dependências 
 
 ### Testes
 ```bash
-./scripts/run-core-tests.sh               # núcleo na JVM: PASSED 294  FAILED 0
+./scripts/run-core-tests.sh               # núcleo na JVM: PASSED 312  FAILED 0
 ./scripts/run-ui-tests.sh                 # interface no Robolectric (precisa de Maven; 1ª vez baixa ~600 MB)
 SHOTS=depois ./scripts/run-ui-tests.sh    # prefixo das capturas em tools/uitest/target/shots
 ./scripts/run-ui-tests.sh TourTest        # uma classe
@@ -243,7 +276,8 @@ app/src/main/java/com/chartmaker/
     export/                Exporter (interface), PsychV1, PsychV073, Codename, VSlice, Exporters (registro)
     imp/                   ImportService (detecção) + importadores
     storage/               ProjectStore (arquivos, backups, ZIP, marcador de sessão), ProjectJson
-    audio/                 Mixer (Inst+Voices, reamostragem, velocidade, cliques e metrônomo), PlaybackClock,
+    audio/                 Mixer (Inst+Voices, reamostragem, velocidade, cliques e metrônomo), BufferedSource
+                           (decodifica à frente numa thread própria), PlaybackClock,
                            Calibration (atraso do toque, tap tempo, offset), WavSource, PcmSource
     sample/                SampleProject (música original sintetizada + chart de exemplo)
     json/                  leitor/escritor JSON próprio
@@ -251,7 +285,7 @@ app/src/main/java/com/chartmaker/
     MainActivity, Screen   pilha de telas (com transições)
     screens/               Projetos, Projeto, Config. do chart, Editor (+EditorView), Teste (+PlayfieldView),
                            Exportação, Configurações, Calibração, Tutorial
-    audio/                 AudioPlayer (fluxo único → AudioTrack, relógio), DecoderSource (MediaCodec), WaveformLoader
+    audio/                 AudioPlayer (fluxo único → AudioTrack, relógio), DecoderSource (MediaCodec, recria se quebrar), WaveformLoader
     ui/                    Theme, U, Sheet (diálogos), Tour, Illustration, CoverDrawable, ícones vetoriais, componentes
 ```
 Para adicionar uma engine: implemente `core.export.Exporter`, registre em `Exporters.all()` e acrescente um cartão em `ExportScreen`.

@@ -11,6 +11,7 @@ import android.os.Process;
 import android.os.SystemClock;
 import android.util.Log;
 
+import com.chartmaker.core.audio.BufferedSource;
 import com.chartmaker.core.audio.Mixer;
 import com.chartmaker.core.audio.PcmSource;
 import com.chartmaker.core.audio.PlaybackClock;
@@ -29,6 +30,10 @@ import java.io.File;
  * the device reports; {@link Settings#audioLatencyMs()} adds the user's own calibration on top.
  *
  * Without music the stream is just silence (plus ticks/metronome), so playing and testing still work.
+ *
+ * Decoding never happens on the audio thread: each track is decoded ahead by its own thread
+ * ({@link BufferedSource}), so a slow or broken system decoder can cause silence but never stops the stream,
+ * the clock or the screen.
  */
 public final class AudioPlayer {
     public interface Listener { void onPrepared(double durationMs); void onError(String msg); }
@@ -50,7 +55,7 @@ public final class AudioPlayer {
     private boolean playing;
     private double pausedAt;
     private double startPos;
-    private long playNano;
+    private volatile long playNano;
     private boolean wallClock;
     /** The output never gave a position in this player: later streams use the system clock right away. */
     private boolean clocklessOutput;
@@ -78,8 +83,8 @@ public final class AudioPlayer {
         loading = true;
         new Thread(new Runnable() {
             @Override public void run() {
-                final PcmSource i = open(instFile);
-                final PcmSource v = open(voicesFile);
+                final PcmSource i = buffered(open(instFile), "Inst", gen);
+                final PcmSource v = buffered(open(voicesFile), "Voices", gen);
                 main.post(new Runnable() {
                     @Override public void run() {
                         if (gen != loadGen) { if (i != null) i.close(); if (v != null) v.close(); return; }
@@ -104,6 +109,26 @@ public final class AudioPlayer {
                 });
             }
         }, "ChartMaker-audio-load").start();
+    }
+
+    private PcmSource buffered(PcmSource s, final String name, final int gen) {
+        if (s == null) return null;
+        return new BufferedSource(s, name, new BufferedSource.Listener() {
+            @Override public void onDecodeFailure(final String what, Throwable error) {
+                Log.e(TAG, "decoding failed for good: " + what, error);
+                main.post(new Runnable() {
+                    @Override public void run() {
+                        if (gen != loadGen || listener == null) return;
+                        listener.onError("O decodificador do aparelho falhou num trecho do " + what
+                                + ": ele vai tocar em silêncio. Se acontecer sempre, converta o arquivo para OGG ou WAV.");
+                    }
+                });
+            }
+        }, new Runnable() {
+            @Override public void run() {
+                try { Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO); } catch (Throwable ignored) { }
+            }
+        });
     }
 
     /** Duration of an audio file in ms using the same decoders as playback (0 when unreadable). */
@@ -249,6 +274,7 @@ public final class AudioPlayer {
         stream = null;
         if (s == null) return;
         s.run = false;
+        s.interrupt(); // ends the wait for the decoders at once
         try { s.join(400); } catch (InterruptedException ignored) { }
     }
 
@@ -262,6 +288,10 @@ public final class AudioPlayer {
 
         @Override public void run() {
             try { Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO); } catch (Throwable ignored) { }
+            // let the decoders reach the start position first (the UI keeps showing the start meanwhile)
+            if (!mixer.prepare(400) && run) Log.w(TAG, "decoders not ready at start; playing what is there");
+            if (!run) return;
+            playNano = System.nanoTime();
             AudioTrack t = createTrack();
             track = t;
             int chunk = Math.max(64, outRate / 200); // 5 ms
@@ -270,11 +300,20 @@ public final class AudioPlayer {
             AudioTimestamp ts = new AudioTimestamp();
             long written = 0;
             int off = chunk; // nothing pending
-            boolean started = false, tsOk = true, headOk = true;
+            boolean started = false, tsOk = true, headOk = true, renderOk = true;
             long t0 = System.nanoTime();
             try {
                 while (run) {
-                    if (off >= chunk) { mixer.render(buf, chunk); off = 0; }
+                    if (off >= chunk) {
+                        try {
+                            mixer.render(buf, chunk);
+                        } catch (Throwable e) {
+                            // never let one bad block stop the stream: play silence and keep the clock going
+                            java.util.Arrays.fill(buf, (short) 0);
+                            if (renderOk) { renderOk = false; Log.e(TAG, "render failed", e); }
+                        }
+                        off = 0;
+                    }
                     int w;
                     if (t != null) {
                         w = t.write(buf, 2 * off, 2 * (chunk - off), AudioTrack.WRITE_NON_BLOCKING);

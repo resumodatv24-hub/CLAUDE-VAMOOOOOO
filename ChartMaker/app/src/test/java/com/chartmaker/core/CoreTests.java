@@ -45,6 +45,7 @@ public class CoreTests {
         testAutoFixes();
         testSampleProject();
         testAudio();
+        testBufferedAudio();
         System.out.println("\nPASSED " + pass + "  FAILED " + fail);
         System.exit(fail == 0 ? 0 : 1);
     }
@@ -458,6 +459,164 @@ public class CoreTests {
                 rate, latencyMs, speed, worst, worstJump));
         check(frames > 1000 && worst < 3.0, "clock follows the heard audio (" + worst + " ms)");
         check(worstJump < 2.0 && monotonic, "no visible jumps (" + worstJump + " ms)");
+    }
+
+    /** Test source: frame f has value (f % 1000) / 1000 on both channels; can block or fail on demand. */
+    static final class FakeSource implements com.chartmaker.core.audio.PcmSource {
+        final int rate; final long len;
+        long pos; volatile int seeks; volatile long blockAtFrame = -1, blockMs; volatile long failFrom = -1;
+        FakeSource(int rate, long len) { this.rate = rate; this.len = len; }
+        public int sampleRate() { return rate; }
+        public long lengthFrames() { return len; }
+        public void seek(long f) throws IOException { seeks++; if (failFrom >= 0 && f >= failFrom) throw new IOException("seek broken"); pos = f; }
+        public int read(float[] out, int off, int frames) throws IOException {
+            if (failFrom >= 0 && pos >= failFrom) throw new IOException("decoder broken");
+            if (blockAtFrame >= 0 && pos >= blockAtFrame) {
+                blockAtFrame = -1;
+                try { Thread.sleep(blockMs); } catch (InterruptedException ignored) { }
+            }
+            int n = (int) Math.max(0, Math.min(frames, len - pos));
+            for (int i = 0; i < n; i++) { float v = ((pos + i) % 1000) / 1000f; out[off + 2 * i] = v; out[off + 2 * i + 1] = v; }
+            pos += n;
+            return n;
+        }
+        public void close() { }
+    }
+
+    static void testBufferedAudio() throws Exception {
+        section("Audio decoding off the audio thread (BufferedSource)");
+        File tmp = java.nio.file.Files.createTempDirectory("cmbuf").toFile();
+        File inst = pulseWav(new File(tmp, "inst.wav"), 44100, 137, 40);
+
+        // 1. same output as reading the file directly (when the decoder keeps up)
+        com.chartmaker.core.audio.Mixer direct = new com.chartmaker.core.audio.Mixer(48000);
+        com.chartmaker.core.audio.Mixer async = new com.chartmaker.core.audio.Mixer(48000);
+        com.chartmaker.core.audio.BufferedSource bs = new com.chartmaker.core.audio.BufferedSource(com.chartmaker.core.audio.WavSource.open(inst), "Inst", null, null);
+        direct.setSources(com.chartmaker.core.audio.WavSource.open(inst), null);
+        async.setSources(bs, null);
+        for (com.chartmaker.core.audio.Mixer m : new com.chartmaker.core.audio.Mixer[]{direct, async}) { m.setOffsetMs(23.4); m.setVolumes(1, 0, 0); m.setSpeed(1.25f); m.start(12345.6); }
+        check(async.prepare(3000), "decoder ready at the start position");
+        int chunk = 480;
+        float[] a = new float[2 * chunk], b = new float[2 * chunk];
+        double diff = 0;
+        for (int k = 0; k < 48000 * 20 / chunk; k++) {
+            bs.awaitData(4096, System.nanoTime() + 2_000_000_000L);
+            direct.renderFloat(a, chunk);
+            async.renderFloat(b, chunk);
+            for (int i = 0; i < 2 * chunk; i++) diff = Math.max(diff, Math.abs(a[i] - b[i]));
+        }
+        System.out.println(String.format(Locale.US, "  20 s at 1.25x from 12.3 s: largest difference to the direct path %.2e", diff));
+        check(diff < 1e-6, "buffered output identical to direct decoding (" + diff + ")");
+
+        // read(out, off, n): off is a float index (the mixer passes 2 × frames); the 1.1.0 decoder took it as frames,
+        // so every read after the first wrote past the data and crashed the audio thread with MP3/OGG files
+        com.chartmaker.core.audio.BufferedSource ob = new com.chartmaker.core.audio.BufferedSource(new FakeSource(44100, 44100L * 10), "x", null, null);
+        ob.seek(500);
+        ob.awaitData(300, System.nanoTime() + 2_000_000_000L);
+        float[] o2 = new float[2 * 400];
+        java.util.Arrays.fill(o2, -1f);
+        int got = ob.read(o2, 2 * 100, 300);
+        boolean offOk = got == 300 && o2[199] == -1f && o2[200] == 0.5f && o2[201] == 0.5f && Math.abs(o2[2 * 399] - 0.799f) < 1e-6;
+        check(offOk, "read offset is an index into the array (frame i → out[off + 2i])");
+        ob.close();
+        com.chartmaker.core.audio.WavSource wo = com.chartmaker.core.audio.WavSource.open(inst);
+        float[] w1 = new float[2 * 64], w2 = new float[2 * 96];
+        wo.seek(1000); wo.read(w1, 0, 64);
+        wo.seek(1000); wo.read(w2, 2 * 32, 64);
+        boolean wavOff = true;
+        for (int i = 0; i < 128; i++) if (w1[i] != w2[64 + i]) wavOff = false;
+        check(wavOff, "WavSource follows the same offset rule");
+        wo.close();
+
+        // 2. a decoder that blocks for 3 s: rendering and start() never wait for it
+        FakeSource slow = new FakeSource(44100, 44100L * 600);
+        com.chartmaker.core.audio.BufferedSource sbs = new com.chartmaker.core.audio.BufferedSource(slow, "Inst", null, null);
+        com.chartmaker.core.audio.Mixer sm = new com.chartmaker.core.audio.Mixer(48000);
+        sm.setSources(sbs, null);
+        sm.setVolumes(1, 0, 0);
+        sm.start(0);
+        check(sm.prepare(2000), "slow source ready at start");
+        slow.blockMs = 3000;
+        slow.blockAtFrame = 44100L * 3;
+        long worst = 0, t0 = System.nanoTime();
+        float[] buf = new float[2 * 240];
+        int silentBlocks = 0;
+        while (System.nanoTime() - t0 < 2_500_000_000L) {
+            long s0 = System.nanoTime();
+            sm.renderFloat(buf, 240);
+            worst = Math.max(worst, System.nanoTime() - s0);
+            boolean silent = true;
+            for (int i = 0; i < 480; i++) if (buf[i] != 0) { silent = false; break; }
+            if (silent) silentBlocks++;
+            Thread.sleep(1);
+        }
+        long s1 = System.nanoTime();
+        sm.start(1000);
+        long startNs = System.nanoTime() - s1;
+        System.out.println(String.format(Locale.US, "  Decoder blocked 3 s: slowest render %.2f ms, start() %.2f ms, %d silent 5 ms blocks", worst / 1e6, startNs / 1e6, silentBlocks));
+        check(worst < 30_000_000L, "render never waits for a blocked decoder (" + worst / 1e6 + " ms)");
+        check(startNs < 30_000_000L, "start() never waits for a blocked decoder");
+        check(silentBlocks > 0, "missing audio plays as silence");
+        check(sm.prepare(5000), "recovers after the decoder unblocks");
+        sm.renderFloat(buf, 240);
+        float want = (Math.round(1000 * 44100 / 1000.0) % 1000) / 1000f;
+        check(Math.abs(buf[0] - want) < 0.01, "audio at the new position after the block (" + buf[0] + " vs " + want + ")");
+
+        // 3. a decoder that fails for good: retried, reported once, then silence; the mixer keeps going
+        FakeSource bad = new FakeSource(44100, 44100L * 60);
+        bad.failFrom = 44100L * 2;
+        final int[] reports = {0};
+        com.chartmaker.core.audio.BufferedSource fbs = new com.chartmaker.core.audio.BufferedSource(bad, "Voices", new com.chartmaker.core.audio.BufferedSource.Listener() {
+            public void onDecodeFailure(String name, Throwable e) { synchronized (reports) { reports[0]++; } }
+        }, null);
+        com.chartmaker.core.audio.Mixer fm = new com.chartmaker.core.audio.Mixer(44100);
+        fm.setSources(null, fbs);
+        fm.setVolumes(0, 1, 0);
+        fm.start(1500);
+        fm.prepare(2000);
+        boolean threw = false;
+        int nonSilentAfter = 0;
+        long end = System.nanoTime() + 1_500_000_000L;
+        long frames = 0;
+        while (System.nanoTime() < end) {
+            try { fm.renderFloat(buf, 240); } catch (Throwable e) { threw = true; }
+            frames += 240;
+            if (frames > 44100L) for (int i = 0; i < 480; i++) if (buf[i] != 0) { nonSilentAfter++; break; }
+            Thread.sleep(2);
+        }
+        check(!threw, "a failing decoder never throws into the audio thread");
+        eq(reports[0], 1, "decoder failure reported once");
+        check(fbs.ended(), "failed source counts as ended (silence)");
+        eq(nonSilentAfter, 0, "silence after the failure point");
+
+        // 4. a failing direct source (no buffering): the mixer swallows the error as silence
+        FakeSource bad2 = new FakeSource(48000, 48000L * 60);
+        bad2.failFrom = 0;
+        com.chartmaker.core.audio.Mixer dm = new com.chartmaker.core.audio.Mixer(48000);
+        dm.setSources(bad2, null);
+        dm.setVolumes(1, 0, 0);
+        dm.start(0);
+        threw = false;
+        try { for (int k = 0; k < 10; k++) dm.renderFloat(buf, 240); } catch (Throwable e) { threw = true; }
+        check(!threw && dm.trackErrors() == 10, "direct source errors become silence (" + dm.trackErrors() + ")");
+
+        // 5. small forward jumps while the decoder is busy don't restart it (no seek storm)
+        FakeSource cnt = new FakeSource(44100, 44100L * 600);
+        com.chartmaker.core.audio.BufferedSource cbs = new com.chartmaker.core.audio.BufferedSource(cnt, "Inst", null, null);
+        cbs.awaitData(1, System.nanoTime() + 2_000_000_000L);
+        cnt.blockMs = 200;
+        cnt.blockAtFrame = 100000;
+        cbs.seek(100000);
+        int seeksBefore;
+        Thread.sleep(20);
+        seeksBefore = cnt.seeks;
+        for (int k = 1; k <= 20; k++) cbs.seek(100000 + k * 220);
+        check(cbs.awaitData(100, System.nanoTime() + 3_000_000_000L), "data after small jumps");
+        float[] one = new float[2];
+        cbs.read(one, 0, 1);
+        eq(cnt.seeks, seeksBefore, "no extra decoder seeks for small forward jumps");
+        check(Math.abs(one[0] - ((100000 + 20 * 220) % 1000) / 1000f) < 1e-6, "data starts exactly at the last jump target");
+        cbs.close();
     }
 
     static void testSampleProject() throws Exception {

@@ -223,6 +223,28 @@ public final class Mixer {
         voices.set(null);
     }
 
+    /** Read/seek errors of non-buffered sources so far (each one became a moment of silence). */
+    public int trackErrors() { return inst.errors + voices.errors; }
+
+    /**
+     * Called by the audio thread after {@link #start} and before the first render: points buffered sources at the
+     * start position and waits (without holding the mixer lock, so the UI never waits) until they have audio there.
+     * Returns false on timeout or interrupt; playback can start anyway (silence until the decoder catches up).
+     */
+    public boolean prepare(long timeoutMs) {
+        BufferedSource a, b;
+        synchronized (this) {
+            double audio0 = chartMs - offsetMs;
+            a = inst.prepare(audio0);
+            b = voices.prepare(audio0);
+        }
+        long deadline = System.nanoTime() + timeoutMs * 1_000_000L;
+        boolean ok = true;
+        if (a != null) ok = a.awaitData(Math.max(1, a.sampleRate() / 10), deadline);
+        if (b != null) ok &= b.awaitData(Math.max(1, b.sampleRate() / 10), deadline);
+        return ok;
+    }
+
     // ------------------------------------------------------------------ one track with resampling
 
     private static final class Track {
@@ -233,6 +255,7 @@ public final class Mixer {
         long bufStart = -1;
         int bufLen;
         boolean eof;
+        int errors;
 
         void set(PcmSource s) {
             if (src != null && src != s) src.close();
@@ -256,7 +279,14 @@ public final class Mixer {
             if (length > 0 && p0 >= length) return;
             long need0 = (long) Math.floor(Math.max(0, p0));
             long need1 = (long) Math.floor(Math.max(0, pEnd)) + 1;
-            ensure(need0, need1);
+            try {
+                ensure(need0, need1);
+            } catch (Throwable e) {
+                // a broken source never stops the stream: this block is silent, the next one tries again
+                errors++;
+                invalidate();
+                return;
+            }
             for (int i = 0; i < n; i++) {
                 double p = p0 + i * step;
                 if (p < 0) continue;
@@ -295,9 +325,23 @@ public final class Mixer {
             int cap = buf.length / 2;
             while (!eof && bufLen < cap) {
                 int r = src.read(buf, 2 * bufLen, cap - bufLen);
-                if (r <= 0) { eof = true; break; }
+                if (r <= 0) {
+                    // a buffered source that is only behind is not the end: those frames play as silence
+                    if (!(src instanceof BufferedSource) || ((BufferedSource) src).ended()) eof = true;
+                    break;
+                }
                 bufLen += r;
             }
+        }
+
+        /** Seeks a buffered source to the frame at audio time audio0 (ms); returns it, or null if nothing to wait for. */
+        BufferedSource prepare(double audio0) {
+            if (!(src instanceof BufferedSource)) return null;
+            long f = (long) Math.floor(Math.max(0, audio0 * rate / 1000.0));
+            if (length > 0 && f >= length) return null;
+            BufferedSource b = (BufferedSource) src;
+            try { b.seek(f); } catch (Throwable e) { return null; }
+            return b;
         }
     }
 }

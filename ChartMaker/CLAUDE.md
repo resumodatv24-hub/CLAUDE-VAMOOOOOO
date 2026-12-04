@@ -4,20 +4,25 @@ Editor de charts de Friday Night Funkin' para Android (Java puro, **sem AndroidX
 Especificação original completa: `docs/ESPECIFICACAO.txt`. Guia do usuário, o que foi testado e onde, e decisões de formato: `README.md`.
 O usuário (Heitor) escreve em português; responda em português (e todo texto da interface em português do Brasil).
 
-## Estado atual (04/12/2026, versão 1.1.0, versionCode 2)
-- `./build.sh` gera `build/ChartMaker-Mobile-1.1.0.apk` (~190 KB) com android.jar **API 34** (neste ambiente:
+## Estado atual (04/12/2026, versão 1.1.1, versionCode 3)
+- `./build.sh` gera `build/ChartMaker-Mobile-1.1.1.apk` (~195 KB) com android.jar **API 34** (neste ambiente:
   `/opt/androidtools/android-34.jar`, montado a partir do `org.robolectric:android-all`). minSdk 26.
-- `./scripts/run-core-tests.sh` → **294 verificações** na JVM (inclui o motor de áudio com aparelho simulado).
+- `./scripts/run-core-tests.sh` → **312 verificações** na JVM (inclui o motor de áudio com aparelho simulado).
 - `./scripts/run-ui-tests.sh [Classe]` → **19 testes** Robolectric 4.14.1 (Skia real), API 26 e 34: Flow, Tour, Shortcuts, Audio,
   Gallery, Smoke. `SHOTS=depois` define o prefixo das capturas em `tools/uitest/target/shots`. Capturas em `docs/capturas/{antes,depois}`.
-- **Nunca rodou em aparelho real nem emulador.** O Robolectric não tem `MediaCodec` nem saída de áudio: lá o `AudioPlayer` cai no
+- A **1.1.0** rodou no aparelho do usuário (Moto G23, Android 14): telas e exemplo (WAV) OK; música importada (MP3/OGG)
+  tocava ~0,2 s e travava. Causa: `DecoderSource.read` tratava `off` como quadros (é posição no array, `2 × quadros`), a 2ª
+  leitura estourava o array e matava a thread de áudio. Corrigido na 1.1.1 junto com a decodificação fora da thread de áudio
+  (`BufferedSource`). **A 1.1.1 ainda não foi confirmada no aparelho.**
+- Em emulador nunca rodou. O Robolectric não tem `MediaCodec` nem saída de áudio: lá o `AudioPlayer` cai no
   relógio do sistema (o `ShadowAudioTrack` lança `NoSuchMethodError` em `getPlaybackHeadPosition`; é do ambiente de teste, e o
   código captura cada chamada separadamente).
 - O acesso a `dl.google.com` foi negado pelo usuário neste ambiente; não peça de novo.
 - Gradle (`settings.gradle`, `build.gradle`, AGP 8.5) **não testado**.
 
 ## Próximos passos sugeridos (em ordem)
-1. **Rodar no aparelho do usuário (Moto G23, Android 14)** e no emulador API 26: tocar OGG/MP3 reais (`DecoderSource`), ver se o
+1. **Confirmar a 1.1.1 no Moto G23** com a mesma música (10:34) do vídeo: play do início e do meio, modo de teste, trocar
+   velocidade, pular com o scrubber. Depois, emulador API 26: tocar OGG/MP3 reais (`DecoderSource`), ver se o
    `AudioTrack` dá timestamps (`AudioPlayer.preciseClock()`), fazer a calibração com e sem fone Bluetooth, e conferir no modo de teste
    se o atraso médio dos toques fica perto de 0 depois de calibrar.
 2. Testar exportações num jogo real: Psych 1.0, Psych 0.7.3, Codename e V-Slice.
@@ -49,6 +54,14 @@ O usuário (Heitor) escreve em português; responda em português (e todo texto 
 - `position()` = `mixer.chartAt(clock.smoothFrameAt(agora − audioLatencyMs))`. `chartTimeAtTouch(evento, true)` também desconta
   `tapLatencyMs`. Se a saída não der posição em 700 ms, usa o relógio do sistema (fixo para aquele player).
 - Os marcadores de velocidade do Mixer usam um lock próprio (`markLock`) para a thread da UI nunca esperar um decode.
+- **Nada decodifica na thread de áudio**: o `AudioPlayer` embrulha cada faixa num `BufferedSource` (thread "ChartMaker-decode",
+  anel de ~2 s). `seek`/`read` nunca bloqueiam; faltou dado → silêncio sem fim de arquivo (`ended()` falso). Saltos curtos
+  (< 0,5 s) para a frente esperam o decodificador em vez de reiniciá-lo (evita tempestade de seeks). `Mixer.prepare(400)` roda na
+  thread de áudio antes do primeiro bloco, sem o lock do mixer. Falha definitiva → silêncio + `Listener.onDecodeFailure` (aviso).
+- `PcmSource.read(out, off, n)`: `off` é índice no array (quadro i → `out[off + 2i]`). Toda fonte nova precisa de teste com
+  `off ≠ 0` (foi o defeito da 1.1.0).
+- `DecoderSource`: alimenta todas as entradas antes de esperar, travado = 1,5 s sem progresso, recria o codec em erro (até 2×),
+  e se o `flush()` falhar passa a recriar o codec em toda busca. Log com a tag `ChartMaker` (nome do codec ao abrir).
 
 ## Convenções de tempo
 - Offset: `tempo do chart = tempo do áudio + offset` (positivo = música começa depois), igual a Psych 1.0 e V-Slice.

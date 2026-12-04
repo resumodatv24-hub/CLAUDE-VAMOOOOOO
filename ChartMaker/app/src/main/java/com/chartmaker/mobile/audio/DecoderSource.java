@@ -18,17 +18,30 @@ import java.nio.ShortBuffer;
  * Streams a compressed audio file (OGG/MP3/M4A/...) as PCM through MediaExtractor + MediaCodec.
  * Only a few thousand frames are kept in memory. Seeking goes to the previous sync frame and decodes forward,
  * using the presentation timestamps to drop everything before the exact frame asked for.
- * Used only from the audio thread (the Mixer serializes access).
+ *
+ * Blocking, and used from one thread at a time: during playback only by the decoder thread of
+ * {@link com.chartmaker.core.audio.BufferedSource}, never by the audio thread.
+ *
+ * Robustness (device decoders differ a lot): all free input buffers are fed before waiting for output, a decoder
+ * that makes no progress for {@link #STALL_NS} counts as broken, and a broken decoder (exception, error state or
+ * stall) is released and created again at the same frame, up to {@link #MAX_RESTARTS} times in a row.
  */
 final class DecoderSource implements PcmSource {
     private static final String TAG = "ChartMaker";
-    private static final long TIMEOUT_US = 5000;
+    private static final long WAIT_US = 10_000;
+    private static final long STALL_NS = 1_500_000_000L;
+    private static final int MAX_RESTARTS = 2;
 
-    private final MediaExtractor ex;
-    private final MediaCodec codec;
+    private final File file;
+    private MediaExtractor ex;
+    private MediaCodec codec;
     private int rate, channels;
     private boolean floatPcm;
-    private final long lengthFrames;
+    private long lengthFrames, durationUs = -1;
+    /** Set once a seek by flush() was followed by a failure: from then on seeks create a new codec instead. */
+    private boolean flushUnreliable;
+    /** True from a flush() seek until the first decoded output after it. */
+    private boolean afterFlush;
 
     private final MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
     private boolean inputDone, outputDone;
@@ -42,34 +55,13 @@ final class DecoderSource implements PcmSource {
     private long dropBefore;
     private boolean aligned;
 
-    private DecoderSource(MediaExtractor ex, MediaCodec codec, MediaFormat fmt) {
-        this.ex = ex;
-        this.codec = codec;
-        rate = fmt.getInteger(MediaFormat.KEY_SAMPLE_RATE);
-        channels = fmt.getInteger(MediaFormat.KEY_CHANNEL_COUNT);
-        long durUs = fmt.containsKey(MediaFormat.KEY_DURATION) ? fmt.getLong(MediaFormat.KEY_DURATION) : -1;
-        lengthFrames = durUs > 0 ? durUs * rate / 1_000_000L : -1;
-    }
+    private DecoderSource(File file) { this.file = file; }
 
     /** Opens the file, or returns null when it has no decodable audio track. */
     static DecoderSource open(File f) {
-        MediaExtractor ex = new MediaExtractor();
-        MediaCodec codec = null;
+        DecoderSource s = new DecoderSource(f);
         try {
-            ex.setDataSource(f.getAbsolutePath());
-            int track = -1;
-            MediaFormat fmt = null;
-            for (int i = 0; i < ex.getTrackCount(); i++) {
-                MediaFormat m = ex.getTrackFormat(i);
-                String mime = m.getString(MediaFormat.KEY_MIME);
-                if (mime != null && mime.startsWith("audio/")) { track = i; fmt = m; break; }
-            }
-            if (track < 0) { ex.release(); return null; }
-            ex.selectTrack(track);
-            codec = MediaCodec.createDecoderByType(fmt.getString(MediaFormat.KEY_MIME));
-            codec.configure(fmt, null, null, 0);
-            codec.start();
-            DecoderSource s = new DecoderSource(ex, codec, fmt);
+            if (!s.startCodec(true)) { s.close(); return null; }
             // decode the first block now: the real output format (rate/channels/encoding) is only known then
             s.dropBefore = 0;
             s.aligned = false;
@@ -77,10 +69,63 @@ final class DecoderSource implements PcmSource {
             return s;
         } catch (Throwable e) {
             Log.w(TAG, "decoder open failed: " + f.getName(), e);
-            try { if (codec != null) codec.release(); } catch (Throwable ignored) { }
-            try { ex.release(); } catch (Throwable ignored) { }
+            s.close();
             return null;
         }
+    }
+
+    /** Creates the extractor and the codec (again, after a failure). Returns false if the file has no audio track. */
+    private boolean startCodec(boolean first) throws IOException {
+        release();
+        ex = new MediaExtractor();
+        ex.setDataSource(file.getAbsolutePath());
+        int track = -1;
+        MediaFormat fmt = null;
+        for (int i = 0; i < ex.getTrackCount(); i++) {
+            MediaFormat m = ex.getTrackFormat(i);
+            String mime = m.getString(MediaFormat.KEY_MIME);
+            if (mime != null && mime.startsWith("audio/")) { track = i; fmt = m; break; }
+        }
+        if (track < 0) return false;
+        ex.selectTrack(track);
+        String mime = fmt.getString(MediaFormat.KEY_MIME);
+        codec = MediaCodec.createDecoderByType(mime);
+        codec.configure(fmt, null, null, 0);
+        codec.start();
+        if (first) {
+            rate = fmt.getInteger(MediaFormat.KEY_SAMPLE_RATE);
+            channels = fmt.getInteger(MediaFormat.KEY_CHANNEL_COUNT);
+            long durUs = fmt.containsKey(MediaFormat.KEY_DURATION) ? fmt.getLong(MediaFormat.KEY_DURATION) : -1;
+            durationUs = durUs;
+            lengthFrames = durUs > 0 ? durUs * rate / 1_000_000L : -1;
+            String name = "?";
+            try { name = codec.getName(); } catch (Throwable ignored) { }
+            Log.i(TAG, "decoder " + name + " for " + mime + ", " + rate + " Hz, " + channels + " ch, " + durUs / 1000 + " ms: " + file.getName());
+        }
+        inputDone = outputDone = false;
+        pendPos = pendLen = 0;
+        return true;
+    }
+
+    /** Throws away the current codec and starts a new one at {@code frame}. */
+    private void restartAt(long frame) throws IOException {
+        Log.w(TAG, "restarting the decoder at frame " + frame + ": " + file.getName());
+        try {
+            if (!startCodec(false)) throw new IOException("no audio track");
+        } catch (IOException e) {
+            throw e;
+        } catch (Throwable e) {
+            throw new IOException("decoder restart failed", e);
+        }
+        try {
+            if (frame > 0) ex.seekTo(frame * 1_000_000L / rate, MediaExtractor.SEEK_TO_PREVIOUS_SYNC);
+        } catch (Throwable e) {
+            throw new IOException("extractor seek failed", e);
+        }
+        afterFlush = false;
+        dropBefore = frame;
+        aligned = false;
+        next = frame;
     }
 
     @Override public int sampleRate() { return rate; }
@@ -95,14 +140,19 @@ final class DecoderSource implements PcmSource {
             next = frame;
             return;
         }
+        if (flushUnreliable || codec == null) { restartAt(frame); return; }
         try {
             ex.seekTo(frame * 1_000_000L / rate, MediaExtractor.SEEK_TO_PREVIOUS_SYNC);
             codec.flush();
+            inputDone = outputDone = false;
+            pendPos = pendLen = 0;
+            afterFlush = true;
         } catch (Throwable e) {
-            throw new IOException("seek failed", e);
+            flushUnreliable = true;
+            Log.w(TAG, "decoder seek failed", e);
+            restartAt(frame);
+            return;
         }
-        inputDone = outputDone = false;
-        pendPos = pendLen = 0;
         dropBefore = frame;
         aligned = false;
         next = frame;
@@ -119,7 +169,7 @@ final class DecoderSource implements PcmSource {
                 continue;
             }
             int k = Math.min(frames - done, pendLen - pendPos);
-            System.arraycopy(pend, 2 * pendPos, out, 2 * (off + done), 2 * k);
+            System.arraycopy(pend, 2 * pendPos, out, off + 2 * done, 2 * k); // off is an index into out, not a frame
             pendPos += k;
             done += k;
             next += k;
@@ -127,45 +177,74 @@ final class DecoderSource implements PcmSource {
         return done;
     }
 
-    /** Decodes until at least one output buffer lands in pend (or the stream ends). */
+    /** Decodes until at least one output buffer lands in pend (or the stream ends); restarts a broken codec. */
     private void fill() throws IOException {
-        try {
-            int guard = 0;
-            while (!outputDone && pendPos >= pendLen) {
-                if (++guard > 2000) throw new IOException("decoder stalled");
-                if (!inputDone) {
-                    int in = codec.dequeueInputBuffer(TIMEOUT_US);
-                    if (in >= 0) {
-                        ByteBuffer b = codec.getInputBuffer(in);
-                        b.clear();
-                        int n = ex.readSampleData(b, 0);
-                        if (n < 0) {
-                            codec.queueInputBuffer(in, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM);
-                            inputDone = true;
-                        } else {
-                            codec.queueInputBuffer(in, 0, n, ex.getSampleTime(), 0);
-                            ex.advance();
-                        }
-                    }
+        int restarts = 0;
+        while (true) {
+            try {
+                decodeSome();
+                return;
+            } catch (Throwable e) {
+                if (afterFlush && !flushUnreliable) {
+                    Log.w(TAG, "decoder broke after flush(): seeks will restart it from now on");
+                    flushUnreliable = true;
                 }
-                int o = codec.dequeueOutputBuffer(info, TIMEOUT_US);
-                if (o == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
-                    MediaFormat f = codec.getOutputFormat();
-                    if (f.containsKey(MediaFormat.KEY_SAMPLE_RATE)) rate = f.getInteger(MediaFormat.KEY_SAMPLE_RATE);
-                    if (f.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) channels = f.getInteger(MediaFormat.KEY_CHANNEL_COUNT);
-                    if (Build.VERSION.SDK_INT >= 24 && f.containsKey(MediaFormat.KEY_PCM_ENCODING))
-                        floatPcm = f.getInteger(MediaFormat.KEY_PCM_ENCODING) == 4; // AudioFormat.ENCODING_PCM_FLOAT
-                } else if (o >= 0) {
-                    if (info.size > 0) consume(codec.getOutputBuffer(o), info.presentationTimeUs);
-                    codec.releaseOutputBuffer(o, false);
-                    if ((info.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) outputDone = true;
-                }
+                if (++restarts > MAX_RESTARTS) throw new IOException("decoder failed: " + e, e);
+                Log.w(TAG, "decode error (" + restarts + ")", e);
+                restartAt(next); // pend is empty here, so `next` is exactly the frame to continue from
             }
-        } catch (IOException e) {
-            throw e;
-        } catch (Throwable e) {
-            Log.w(TAG, "decode error", e);
-            outputDone = true;
+        }
+    }
+
+    private void decodeSome() {
+        if (codec == null) throw new IllegalStateException("no codec");
+        long lastProgress = System.nanoTime();
+        while (!outputDone && pendPos >= pendLen) {
+            boolean progress = false;
+            // feed every free input buffer
+            while (!inputDone) {
+                int in = codec.dequeueInputBuffer(0);
+                if (in < 0) break;
+                ByteBuffer b = codec.getInputBuffer(in);
+                b.clear();
+                int n = ex.readSampleData(b, 0);
+                if (n < 0) {
+                    codec.queueInputBuffer(in, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM);
+                    inputDone = true;
+                } else {
+                    codec.queueInputBuffer(in, 0, n, ex.getSampleTime(), 0);
+                    ex.advance();
+                }
+                progress = true;
+            }
+            // wait for output only when nothing else could be done
+            int o = codec.dequeueOutputBuffer(info, progress ? 0 : WAIT_US);
+            if (o == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                MediaFormat f = codec.getOutputFormat();
+                if (f.containsKey(MediaFormat.KEY_SAMPLE_RATE)) {
+                    rate = f.getInteger(MediaFormat.KEY_SAMPLE_RATE);
+                    // e.g. HE-AAC: the decoder outputs twice the container's rate
+                    if (durationUs > 0) lengthFrames = durationUs * rate / 1_000_000L;
+                }
+                if (f.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) channels = f.getInteger(MediaFormat.KEY_CHANNEL_COUNT);
+                if (Build.VERSION.SDK_INT >= 24 && f.containsKey(MediaFormat.KEY_PCM_ENCODING))
+                    floatPcm = f.getInteger(MediaFormat.KEY_PCM_ENCODING) == 4; // AudioFormat.ENCODING_PCM_FLOAT
+                progress = true;
+            } else if (o >= 0) {
+                try {
+                    if (info.size > 0) consume(codec.getOutputBuffer(o), info.presentationTimeUs);
+                } finally {
+                    codec.releaseOutputBuffer(o, false);
+                }
+                if ((info.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) outputDone = true;
+                afterFlush = false;
+                progress = true;
+            } else if (o == MediaCodec.INFO_OUTPUT_BUFFERS_CHANGED) {
+                progress = true;
+            }
+            long now = System.nanoTime();
+            if (progress) lastProgress = now;
+            else if (now - lastProgress > STALL_NS) throw new IllegalStateException("decoder stalled");
         }
     }
 
@@ -232,10 +311,18 @@ final class DecoderSource implements PcmSource {
         }
     }
 
-    @Override
-    public void close() {
-        try { codec.stop(); } catch (Throwable ignored) { }
-        try { codec.release(); } catch (Throwable ignored) { }
-        try { ex.release(); } catch (Throwable ignored) { }
+    private void release() {
+        if (codec != null) {
+            try { codec.stop(); } catch (Throwable ignored) { }
+            try { codec.release(); } catch (Throwable ignored) { }
+            codec = null;
+        }
+        if (ex != null) {
+            try { ex.release(); } catch (Throwable ignored) { }
+            ex = null;
+        }
     }
+
+    @Override
+    public void close() { release(); }
 }
