@@ -1,0 +1,317 @@
+# Projeto: ChartMaker Mobile — Editor de Charts para Friday Night Funkin'
+
+Quero que você desenvolva um aplicativo Android completo chamado ChartMaker Mobile, focado exclusivamente em facilitar a criação, edição, visualização e exportação de charts (mapeamentos de notas) para Friday Night Funkin' (FNF).
+
+O principal objetivo é tornar a criação de charts simples, rápida e prática, especialmente em celulares Android com tela sensível ao toque.
+
+IMPORTANTE: Não quero apenas um protótipo, uma demonstração ou um conjunto de códigos. Quero um aplicativo funcional, compilado e com um arquivo APK instalável para baixar.
+
+# 1. Compatibilidade e desenvolvimento
+
+- O aplicativo deve funcionar em dispositivos Android.
+- Priorize compatibilidade com Android 8.0 ou superior.
+- Desenvolva pensando principalmente em celulares, não em computadores.
+- A interface deve ser adaptável a diferentes tamanhos de tela.
+- Dê prioridade ao desempenho e ao baixo consumo de memória RAM.
+- Não dependa de conexão com a internet para as funções principais.
+- Salve os projetos localmente no dispositivo.
+- Utilize tecnologias adequadas para criar um aplicativo Android nativo ou multiplataforma.
+- Organize o código em módulos para facilitar futuras atualizações.
+
+Meu dispositivo de referência é um Motorola Moto G23 com Android 14. Portanto, considere também aparelhos de desempenho intermediário ou básico.
+
+# 2. Tela inicial — Projetos
+
+A primeira tela será uma área para administrar os projetos.
+
+Cada projeto deverá conter um ou vários charts.
+
+Funcionalidades:
+
+- Criar novo projeto.
+- Escolher o nome do projeto.
+- Adicionar uma imagem de capa opcional.
+- Abrir projetos existentes.
+- Renomear projetos.
+- Duplicar projetos.
+- Excluir projetos.
+- Mostrar a data da última edição.
+- Salvar tudo automaticamente.
+
+Ao abrir um projeto, o usuário verá os charts existentes e poderá criar novos.
+
+Cada chart deverá permitir configurar:
+- Nome da música.
+- Artista.
+- BPM.
+- Velocidade das notas.
+- Dificuldade.
+- Personagem oponente.
+- Personagem do jogador.
+- Nome da dificuldade.
+
+# 3. Editor de Charts
+
+Esta é a parte mais importante do aplicativo.
+
+Quero um editor inspirado no funcionamento do editor da Codename Engine, mas completamente adaptado para dispositivos móveis.
+
+A prioridade deve ser a facilidade de uso.
+
+## Área principal
+
+O editor deverá apresentar uma grade vertical de notas, permitindo visualizar os tempos da música.
+
+A grade deve possuir quatro colunas principais, representando as quatro direções:
+
+- LEFT
+- DOWN
+- UP
+- RIGHT
+
+O usuário poderá tocar em qualquer posição da grade para adicionar uma nota.
+
+Também poderá:
+- Selecionar notas existentes.
+- Mover notas pela grade.
+- Excluir notas.
+- Duplicar notas.
+- Alterar a duração de notas sustentadas (Holds).
+- Selecionar várias notas.
+- Copiar e colar notas.
+- Desfazer e refazer alterações.
+
+Os controles devem ser grandes o suficiente para serem utilizados confortavelmente com os dedos.
+
+## Controles de tempo
+
+Adicionar controles para:
+
+- Alterar o BPM.
+- Alterar a velocidade de reprodução.
+- Navegar entre seções.
+- Aumentar ou diminuir a quantidade de passos visíveis.
+- Ajustar o zoom da grade.
+- Avançar e retroceder na música.
+- Configurar o offset da música.
+
+A grade deverá acompanhar corretamente o tempo da música.
+
+## Música e reprodução
+
+O usuário deverá poder importar arquivos de áudio do dispositivo.
+
+Formatos desejados:
+- OGG.
+- MP3.
+- WAV.
+
+Implementar:
+- Reprodução e pausa.
+- Barra de progresso.
+- Reprodução a partir de uma posição específica.
+- Visualização da forma de onda, caso seja possível sem prejudicar o desempenho.
+- Sincronização entre música e grade.
+
+## Tipos de notas
+
+Ofereça suporte aos tipos básicos de notas e notas sustentadas.
+
+A estrutura interna deverá permitir adicionar novos tipos de notas futuramente.
+
+Não implemente um editor de eventos. O aplicativo não deverá possuir ferramentas para criar, editar ou exportar eventos.
+
+## Organização por seções
+
+Permitir:
+- Criar seções.
+- Excluir seções.
+- Duplicar seções.
+- Configurar o comprimento das seções.
+- Definir o lado responsável pelas notas: jogador ou oponente.
+- Visualizar a posição das seções na música.
+
+# 4. Modo de teste
+
+Adicione uma opção para testar o chart dentro do próprio aplicativo.
+
+O modo de teste deve:
+- Reproduzir a música.
+- Mostrar as notas no momento correto.
+- Permitir testar a sequência de notas.
+- Mostrar erros e acertos.
+- Permitir voltar ao editor rapidamente.
+
+Não é necessário desenvolver um jogo completo. Basta um sistema simples para verificar se o chart está funcionando corretamente e se as notas estão sincronizadas.
+
+# 5. Exportação de Charts
+
+Crie uma aba exclusiva para exportação.
+
+O usuário deverá escolher qual engine deseja utilizar.
+
+Engines iniciais:
+
+1. Psych Engine.
+2. Codename Engine.
+3. FNF V-Slice.
+4. Outras engines, futuramente, por meio de módulos de exportação.
+
+## Psych Engine
+
+Ao selecionar Psych Engine, abra uma segunda tela perguntando qual versão será utilizada:
+
+- Psych Engine 1.0.0 ou superior.
+- Psych Engine 0.7.3 ou inferior.
+
+Cada opção deverá produzir o formato de chart correspondente à versão selecionada.
+
+Não utilize o mesmo exportador para as duas versões caso existam diferenças na estrutura dos arquivos.
+
+## Codename Engine
+
+Crie um exportador específico para Codename Engine, respeitando o formato de charts utilizado por ela.
+
+## FNF V-Slice
+
+Crie um exportador específico para V-Slice, respeitando sua estrutura de arquivos e formato de dados.
+
+## Requisitos da exportação
+
+- Exportar os arquivos necessários para cada engine.
+- Permitir escolher o nome da música.
+- Organizar os arquivos corretamente.
+- Gerar arquivos JSON válidos quando esse for o formato exigido.
+- Validar os arquivos antes de exportar.
+- Exibir mensagens compreensíveis caso exista algum erro.
+- Permitir salvar o resultado em uma pasta escolhida pelo usuário.
+- Permitir exportar o projeto como ZIP quando necessário.
+
+REGRA FUNDAMENTAL: Pesquise e consulte os formatos reais utilizados por cada engine antes de implementar os exportadores. Utilize documentação, exemplos oficiais e repositórios de código aberto. Não invente campos, estruturas JSON ou formatos de arquivos.
+
+# 6. Importação
+
+Também quero a possibilidade de importar charts existentes.
+
+O aplicativo deverá tentar reconhecer os formatos suportados e converter os dados para seu formato interno.
+
+Permitir importar:
+- Charts da Psych Engine.
+- Charts da Codename Engine.
+- Charts da V-Slice.
+
+Quando algum recurso do arquivo importado não for compatível com o editor, informe o usuário em vez de descartar informações silenciosamente.
+
+# 7. Interface e design
+
+Quero uma interface moderna, organizada e intuitiva.
+
+Referências de funcionamento:
+- Editor da Codename Engine.
+- Interfaces de softwares profissionais de edição musical.
+- Aplicativos Android modernos.
+
+Características visuais:
+- Tema escuro como padrão.
+- Botões bem dimensionados para toque.
+- Ícones compreensíveis.
+- Menus simples.
+- Poucas telas desnecessárias.
+- Navegação rápida.
+- Animações leves.
+- Layout adaptável para orientação vertical e horizontal.
+
+A interface não deve simplesmente copiar a aparência da Codename Engine. Utilize-a como referência funcional, criando uma identidade visual própria.
+
+# 8. Recursos adicionais importantes
+
+Adicione também:
+
+- Salvamento automático.
+- Sistema de backup dos projetos.
+- Possibilidade de duplicar um chart dentro do mesmo projeto.
+- Histórico de alterações com desfazer e refazer.
+- Aviso antes de excluir projetos.
+- Recuperação de projetos após encerramento inesperado.
+- Configurações personalizáveis do editor.
+- Opção para alterar o tema.
+- Tutorial inicial mostrando como criar o primeiro chart.
+- Verificação de notas sobrepostas ou problemas comuns.
+- Atalhos de edição para facilitar o trabalho no celular.
+
+Esses recursos devem ser implementados sem deixar o aplicativo pesado.
+
+# 9. Organização técnica
+
+Crie uma estrutura interna própria para armazenar os charts.
+
+Não associe o formato interno diretamente a uma única engine.
+
+A arquitetura deverá funcionar assim:
+
+Projeto → Chart interno → Exportador específico → Arquivos da engine.
+
+Isso permitirá adicionar suporte para novas engines sem precisar reescrever o editor.
+
+Separe claramente:
+- Interface.
+- Gerenciamento de projetos.
+- Editor.
+- Reprodução de áudio.
+- Armazenamento.
+- Importação.
+- Exportação.
+- Validação dos charts.
+
+# 10. Testes obrigatórios
+
+Antes de finalizar:
+
+1. Verifique se é possível criar um projeto.
+2. Verifique se é possível criar e editar um chart.
+3. Teste o salvamento e a recuperação dos projetos.
+4. Teste a importação de arquivos compatíveis.
+5. Teste cada exportador com exemplos reais.
+6. Verifique se os JSONs gerados são válidos.
+7. Verifique se as notas mantêm suas posições e tempos após a exportação.
+8. Teste a interface em resolução de celular.
+9. Verifique se não existem botões sem funcionamento.
+10. Corrija erros de compilação e execução.
+
+Não considere uma função concluída apenas porque existe um botão para ela. Todas as funções apresentadas na interface precisam funcionar.
+
+# 11. Entrega obrigatória
+
+Ao terminar o desenvolvimento:
+
+- Compile o projeto Android.
+- Gere um APK instalável.
+- Faça testes de compilação e, quando possível, de instalação.
+- Disponibilize o arquivo APK para download.
+- Disponibilize também o código-fonte completo.
+- Inclua um README com instruções de compilação e utilização.
+- Informe quais engines e versões possuem exportação funcional.
+
+O APK é a entrega principal.
+
+Não encerre a tarefa simplesmente apresentando códigos, instruções ou dizendo que o aplicativo está pronto.
+
+Caso seu ambiente permita executar comandos de terminal, utilize-o para compilar o projeto e localizar o APK gerado. Não afirme que compilou, testou ou disponibilizou um arquivo se isso não tiver realmente acontecido.
+
+Se alguma funcionalidade não puder ser concluída, informe exatamente qual é a limitação, sem apresentar recursos fictícios como funcionais.
+
+# OBJETIVO FINAL
+
+Quero um aplicativo Android que funcione como um editor de charts portátil para Friday Night Funkin'.
+
+A experiência deverá ser simples: abrir o aplicativo, criar um projeto, importar uma música, montar o chart com os dedos, testar e exportar diretamente para a engine desejada.
+
+PRIORIDADES, nesta ordem:
+
+1. Facilidade de criação de charts.
+2. Excelente experiência em telas sensíveis ao toque.
+3. Exportação correta para diferentes engines.
+4. Desempenho e baixo consumo de RAM.
+5. Interface organizada e agradável.
+
+Desenvolva o aplicativo completo, priorizando primeiro um editor realmente funcional e os exportadores corretos. Não sacrifique a precisão dos arquivos exportados para adicionar recursos visuais desnecessários.

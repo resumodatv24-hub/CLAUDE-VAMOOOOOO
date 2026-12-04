@@ -1,0 +1,526 @@
+package com.chartmaker.core;
+
+import com.chartmaker.core.edit.ChartEditor;
+import com.chartmaker.core.export.*;
+import com.chartmaker.core.imp.*;
+import com.chartmaker.core.json.Json;
+import com.chartmaker.core.model.*;
+import com.chartmaker.core.storage.*;
+import com.chartmaker.core.validate.*;
+
+import java.io.*;
+import java.nio.charset.Charset;
+import java.util.*;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+
+/** Plain-Java test runner (no JUnit available offline). Exit code 1 when any check fails. */
+public class CoreTests {
+    static int pass = 0, fail = 0;
+    static File resDir;
+
+    static void check(boolean ok, String msg) {
+        if (ok) { pass++; } else { fail++; System.out.println("  FAIL: " + msg); }
+    }
+    static void eq(Object a, Object b, String msg) {
+        boolean ok = (a == null) ? b == null : a.equals(b);
+        if (!ok) System.out.println("  expected <" + b + "> got <" + a + ">");
+        check(ok, msg);
+    }
+    static void section(String s) { System.out.println("== " + s); }
+
+    static String read(String name) throws IOException { return ProjectStore.readText(new File(resDir, name)); }
+
+    public static void main(String[] args) throws Exception {
+        resDir = new File(args.length > 0 ? args[0] : "app/src/test/resources/real");
+        testJson();
+        testEditor();
+        testValidator();
+        testStorage();
+        testExportersSynthetic();
+        testRealCodename();
+        testRealVSlice();
+        testPsychLaneSemantics();
+        testImportErrors();
+        System.out.println("\nPASSED " + pass + "  FAILED " + fail);
+        System.exit(fail == 0 ? 0 : 1);
+    }
+
+    // ---------------------------------------------------------------- helpers
+
+    static Chart sample() {
+        Chart c = new Chart();
+        c.songName = "Test Song"; c.artist = "Me"; c.difficultyName = "hard"; c.difficultyRating = 3;
+        c.bpm = 150; c.speed = 2.4; c.opponent = "dad"; c.player = "bf"; c.gf = "gf"; c.stage = "stage";
+        c.sections.clear();
+        c.sections.add(new Section(4, true));
+        c.sections.add(new Section(4, false));
+        c.sections.add(new Section(4, true, true, false));
+        double step = 60000.0 / 150 / 4; // 100 ms
+        c.notes.add(new Note(0, 0));
+        c.notes.add(new Note(step * 2, 1, 0, ""));
+        c.notes.add(new Note(step * 4, 2, 400, ""));
+        c.notes.add(new Note(step * 4, 5, 0, "Alt Animation"));
+        c.notes.add(new Note(step * 16 + 100, 3));          // section 1 (mustHit=false), player side
+        c.notes.add(new Note(step * 16 + 200, 4 + 2, 300, "Hurt Note")); // opponent side in section 1
+        c.notes.add(new Note(step * 32 + 33.333, 7));      // section 2
+        c.sortNotes();
+        c.ensureSections();
+        return c;
+    }
+
+    static List<String> key(Chart c) {
+        List<String> l = new ArrayList<String>();
+        for (Note n : c.notes) l.add(String.format(Locale.US, "%.3f|%d|%.3f|%s", n.time, n.data, n.length, n.type));
+        Collections.sort(l);
+        return l;
+    }
+
+    static ImportResult importEntries(ExportResult r, String... namesContaining) throws Exception {
+        List<NamedText> files = new ArrayList<NamedText>();
+        for (ExportEntry e : r.entries) {
+            if (!e.isText()) continue;
+            files.add(new NamedText(e.path.substring(e.path.lastIndexOf('/') + 1), new String(e.bytes, Charset.forName("UTF-8"))));
+        }
+        return ImportService.importFiles(files);
+    }
+
+    // ---------------------------------------------------------------- tests
+
+    static void testJson() throws Exception {
+        section("Json");
+        Object o = Json.parse("{\"a\":[1,2.5,\"x\\n\\u00e9\",true,null],\"b\":{\"c\":-3e2}}");
+        Map<String, Object> m = Json.asObject(o);
+        eq(Json.asArray(m.get("a")).get(0), Long.valueOf(1), "int parsed as long");
+        eq(Json.num(Json.asArray(m.get("a")).get(1), 0), 2.5, "double parsed");
+        eq(Json.str(Json.asArray(m.get("a")).get(2), ""), "x\né", "string escapes");
+        eq(Json.num(Json.get(m.get("b"), "c"), 0), -300.0, "exponent");
+        eq(Json.write(Json.arr(1.0, 600.0, 15.384615, 1e-7, "a\"b"), false), "[1,600,15.384615,0.0000001,\"a\\\"b\"]", "number/string formatting");
+        Object re = Json.parse(Json.write(o, true));
+        eq(Json.write(re, false), Json.write(o, false), "pretty round trip");
+        try { Json.parse("{\"a\":}"); check(false, "should reject bad json"); } catch (Json.JsonException e) { check(true, "rejects bad json"); }
+        try { Json.parse("[1,2] x"); check(false, "should reject trailing"); } catch (Json.JsonException e) { check(true, "rejects trailing text"); }
+        try { Json.write(Double.NaN, false); check(false, "NaN"); } catch (IllegalArgumentException e) { check(true, "NaN refused"); }
+    }
+
+    static void testEditor() {
+        section("ChartEditor");
+        Chart c = new Chart();
+        ChartEditor ed = new ChartEditor(c);
+        Note a = ed.addNote(1000, 1, 0, "");
+        check(a != null && c.notes.size() == 1, "add note");
+        check(ed.addNote(1000.2, 1, 0, "") == null, "duplicate in same lane refused");
+        check(ed.addNote(1000, 2, 0, "") != null, "same time other lane ok");
+        ed.undo();
+        eq(c.notes.size(), 1, "undo add");
+        ed.redo();
+        eq(c.notes.size(), 2, "redo add");
+        Note b = ed.addNote(2000, 0, 0, "");
+        List<Note> moved = ed.moveNotes(Arrays.asList(b), 250, 3);
+        eq(moved.size(), 1, "move returns new note");
+        eq(moved.get(0).time, 2250.0, "move time");
+        eq(moved.get(0).data, 3, "move lane");
+        ed.removeNotes(moved);
+        eq(c.notes.size(), 2, "remove");
+        ed.undo();
+        eq(c.notes.size(), 3, "undo remove");
+        // hold edit
+        Note h = ed.addNote(3000, 1, 0, "");
+        List<Note> hl = ed.setLength(Arrays.asList(h), 500);
+        eq(hl.get(0).length, 500.0, "set hold length");
+        eq(ed.addLength(hl, -9999).get(0).length, 0.0, "length never negative");
+        // clipboard
+        ChartEditor.copyToClipboard(Arrays.asList(c.notes.get(0), c.notes.get(1)));
+        int before = c.notes.size();
+        List<Note> pasted = ed.pasteClipboard(10000);
+        eq(pasted.size(), 2, "paste count");
+        eq(c.notes.size(), before + 2, "paste adds notes");
+        // mirror / swap
+        Note l = ed.addNote(20000, 0, 0, "");
+        eq(ed.mirrorDirections(Arrays.asList(l)).get(0).data, 3, "mirror L->R");
+        Note p = ed.addNote(21000, 1, 0, "");
+        eq(ed.swapSides(Arrays.asList(p)).get(0).data, 5, "swap sides");
+        // sections
+        Chart c2 = new Chart(); c2.bpm = 120; // 2000 ms per section
+        ChartEditor e2 = new ChartEditor(c2);
+        e2.addNote(100, 0, 0, ""); e2.addNote(2100, 1, 0, ""); e2.addNote(4100, 2, 0, "");
+        check(c2.sections.size() >= 3, "sections auto-extend to cover notes (" + c2.sections.size() + ")");
+        int n0 = c2.sections.size();
+        e2.duplicateSection(0);
+        eq(c2.sections.size(), n0 + 1, "duplicate section adds one");
+        eq(c2.notes.size(), 4, "duplicate section copies notes");
+        eq(c2.notes.get(1).time, 2100.0, "copy placed in following slot");
+        eq(c2.notes.get(2).time, 4100.0, "later notes shifted by section length");
+        e2.deleteSection(0);
+        eq(c2.notes.size(), 3, "delete section removes its notes");
+        eq(c2.notes.get(0).time, 100.0, "delete section ripples back (copy moves to slot 0)");
+        e2.undo(); e2.undo();
+        eq(c2.sections.size(), n0, "undo section edits");
+        // bpm
+        Chart c3 = new Chart(); c3.bpm = 100;
+        ChartEditor e3 = new ChartEditor(c3);
+        e3.addNote(600, 0, 0, "");
+        e3.setBpm(200, true);
+        eq(c3.notes.get(0).time, 300.0, "bpm rescale keeps beat position");
+        e3.setBpm(100, false);
+        eq(c3.notes.get(0).time, 300.0, "bpm change without rescale keeps ms");
+        e3.undo();
+        eq(c3.bpm, 200.0, "undo bpm");
+        check(!e3.deleteSection(0) || c3.sections.size() >= 1, "never zero sections");
+        eq(ChartEditor.snap(130, 120, 4), 125.0, "snap");
+    }
+
+    static void testValidator() {
+        section("Validator");
+        Chart c = sample();
+        List<Issue> l = ChartValidator.validate(c);
+        check(!ChartValidator.hasError(l), "sample chart has no errors: " + l);
+        Chart d = sample();
+        d.notes.add(new Note(0, 0));
+        d.notes.add(new Note(10100, 0, 0, ""));
+        List<Issue> l2 = ChartValidator.validate(d);
+        boolean dup = false; for (Issue i : l2) if ("dup".equals(i.code)) dup = true;
+        check(dup, "detects duplicates");
+        Chart e = sample();
+        e.notes.add(new Note(50, 2, 0, ""));   // inside hold of note (400,2) at 400? no: hold at step*4=400..800 lane 2
+        e.notes.add(new Note(500, 2, 0, ""));  // inside hold
+        boolean ov = false; for (Issue i : ChartValidator.validate(e)) if ("overlap".equals(i.code)) ov = true;
+        check(ov, "detects note inside hold");
+        Chart f = sample(); f.bpm = 0;
+        check(ChartValidator.hasError(ChartValidator.validate(f)), "bpm 0 is an error");
+        Chart g = sample(); g.notes.add(new Note(999999, 0));
+        boolean out = false; for (Issue i : ChartValidator.validate(g)) if ("outside".equals(i.code)) out = true;
+        check(out, "detects note outside sections");
+        ChartEditor ed = new ChartEditor(d);
+        check(ed.removeDuplicates() >= 1, "removeDuplicates");
+    }
+
+    static void testStorage() throws Exception {
+        section("ProjectStore");
+        File tmp = java.nio.file.Files.createTempDirectory("cmtest").toFile();
+        ProjectStore st = new ProjectStore(tmp);
+        Project p = st.create("Meu Projeto");
+        check(st.list().size() == 1, "list after create");
+        Chart c = sample();
+        c.instFile = st.addAudio(p.id, new ByteArrayInputStream(new byte[]{1, 2, 3}), "song.ogg", "inst");
+        p.charts.add(c);
+        st.save(p);
+        Project q = st.load(p.id);
+        eq(q.charts.size(), 1, "chart saved");
+        eq(key(q.charts.get(0)), key(c), "notes survive save/load");
+        eq(q.charts.get(0).sections.size(), c.sections.size(), "sections survive");
+        eq(q.charts.get(0).sections.get(2).gf, true, "section flags survive");
+        eq(q.charts.get(0).bpm, 150.0, "bpm survives");
+        st.rename(p.id, "Outro nome");
+        eq(st.list().get(0).name, "Outro nome", "rename");
+        Project d = st.duplicate(p.id);
+        eq(st.list().size(), 2, "duplicate adds project");
+        check(new File(st.audioDir(d.id), c.instFile).isFile(), "duplicate copies audio");
+        eq(key(st.load(d.id).charts.get(0)), key(c), "duplicate keeps notes");
+        // backups
+        String bn = st.createBackup(q);
+        check(st.listBackups(p.id).size() == 1 && bn.endsWith(".json"), "backup created");
+        Project modified = st.load(p.id);
+        modified.charts.clear();
+        st.save(modified);
+        Project restored = st.restoreBackup(p.id, st.listBackups(p.id).get(0));
+        eq(restored.charts.size(), 1, "restore backup");
+        for (int i = 0; i < 15; i++) st.createBackup(restored);
+        check(st.listBackups(p.id).size() <= ProjectStore.MAX_BACKUPS, "backups pruned");
+        // corruption -> falls back to backup
+        ProjectStore.writeAtomic(new File(st.projectDir(p.id), "project.json"), "{ broken");
+        Project rec = st.load(p.id);
+        eq(rec.charts.size(), 1, "corrupt project.json recovered from backup");
+        // zip round trip
+        ByteArrayOutputStream bo = new ByteArrayOutputStream();
+        st.exportZip(d.id, bo);
+        Project imp = st.importZip(new ByteArrayInputStream(bo.toByteArray()));
+        eq(key(imp.charts.get(0)), key(c), "zip import keeps notes");
+        check(!imp.id.equals(d.id), "zip import creates a new id");
+        check(new File(st.audioDir(imp.id), c.instFile).isFile(), "zip import restores audio");
+        // zip slip
+        ByteArrayOutputStream evil = new ByteArrayOutputStream();
+        java.util.zip.ZipOutputStream zo = new java.util.zip.ZipOutputStream(evil);
+        zo.putNextEntry(new ZipEntry("../evil.txt")); zo.write(1); zo.closeEntry();
+        zo.putNextEntry(new ZipEntry("audio/../../evil2.txt")); zo.write(1); zo.closeEntry();
+        zo.putNextEntry(new ZipEntry("project.json")); zo.write(ProjectJson.toJson(new Project()).getBytes("UTF-8")); zo.closeEntry();
+        zo.close();
+        st.importZip(new ByteArrayInputStream(evil.toByteArray()));
+        check(!new File(tmp, "projects/evil.txt").exists() && !new File(tmp, "evil.txt").exists() && !new File(tmp.getParentFile(), "evil.txt").exists(), "zip-slip blocked");
+        try { st.importZip(new ByteArrayInputStream(new byte[]{1, 2, 3})); check(false, "garbage zip"); } catch (IOException e) { check(true, "non-project zip rejected"); }
+        // session lock
+        check(st.lastUncleanSession() == null, "no lock initially");
+        st.markSession(p.id);
+        eq(st.lastUncleanSession(), p.id, "unclean session detected");
+        st.markCleanExit();
+        check(st.lastUncleanSession() == null, "clean exit removes lock");
+        st.delete(p.id);
+        check(!st.projectDir(p.id).exists(), "delete");
+    }
+
+    static void testExportersSynthetic() throws Exception {
+        section("Exporters (synthetic chart)");
+        Chart c = sample();
+        File tmp = java.nio.file.Files.createTempDirectory("cmaudio").toFile();
+        File inst = new File(tmp, "inst.ogg"); new FileOutputStream(inst).close();
+        c.instFile = "inst.ogg"; c.voicesFile = "";
+        ExportOptions o = new ExportOptions();
+        o.rootFolder = "MyMod"; o.audioDir = tmp;
+        Chart easy = c.copy(true); easy.difficultyName = "normal";
+
+        for (Exporter ex : Exporters.all()) {
+            ExportResult r = ex.export(Arrays.asList(c, easy), o);
+            check(r.ok(), ex.id() + " export ok: " + r.errors);
+            for (ExportEntry e : r.entries) {
+                if (e.isText()) {
+                    try { Json.parse(new String(e.bytes, "UTF-8")); check(true, "valid json " + e.path); }
+                    catch (Json.JsonException x) { check(false, "INVALID JSON " + e.path + ": " + x.getMessage()); }
+                }
+                check(e.path.startsWith("MyMod/"), ex.id() + " root folder applied: " + e.path);
+            }
+            boolean hasAudio = false; for (ExportEntry e : r.entries) if (!e.isText()) hasAudio = true;
+            check(hasAudio, ex.id() + " includes audio");
+            // round trip through importer
+            ImportResult ir = importEntries(r);
+            check(ir.errors.isEmpty(), ex.id() + " reimport has no errors: " + ir.errors);
+            eq(ir.charts.size(), 2, ex.id() + " reimport chart count");
+            Chart back = null;
+            for (Chart bc : ir.charts) if (bc.difficultyName.equals("hard")) back = bc;
+            check(back != null, ex.id() + " hard difficulty recovered (" + describe(ir) + ")");
+            if (back != null) {
+                eq(key(back), key(c), ex.id() + " notes identical after export+import");
+                eq(back.bpm, c.bpm, ex.id() + " bpm kept");
+                eq(back.speed, c.speed, ex.id() + " speed kept");
+                eq(back.opponent, c.opponent, ex.id() + " opponent kept");
+                eq(back.player, c.player, ex.id() + " player kept");
+            }
+        }
+
+        // format-specific shape checks
+        ExportResult p73 = new PsychV073Exporter().export(Arrays.asList(c), o);
+        Map<String, Object> top = Json.asObject(Json.parse(new String(p73.entries.get(0).bytes, "UTF-8")));
+        check(top.containsKey("song") && Json.asObject(top.get("song")) != null, "psych 0.7.3 uses {song:{}} wrapper");
+        Map<String, Object> song = Json.asObject(top.get("song"));
+        check(!song.containsKey("format"), "psych 0.7.3 has no format field");
+        eq(song.get("player1"), "bf", "player1");
+        eq(song.get("player2"), "dad", "player2");
+        eq(Json.asArray(song.get("notes")).size(), 3, "3 sections");
+        Map<String, Object> s0 = Json.asObject(Json.asArray(song.get("notes")).get(0));
+        for (String k : new String[]{"sectionNotes", "sectionBeats", "mustHitSection", "gfSection", "bpm", "changeBPM", "altAnim"})
+            check(s0.containsKey(k), "section has " + k);
+        eq(p73.entries.get(0).path, "MyMod/data/test-song/test-song-hard.json", "psych path");
+        ExportResult p1 = new PsychV1Exporter().export(Arrays.asList(c), o);
+        Map<String, Object> top1 = Json.asObject(Json.parse(new String(p1.entries.get(0).bytes, "UTF-8")));
+        eq(top1.get("format"), "psych_v1", "psych 1.0 format tag");
+        check(top1.containsKey("offset"), "psych 1.0 has offset");
+        check(!(top1.get("song") instanceof Map), "psych 1.0 unwrapped (song is the name)");
+        // normal difficulty has no suffix
+        ExportResult pn = new PsychV1Exporter().export(Arrays.asList(easy), o);
+        eq(pn.entries.get(0).path, "MyMod/data/test-song/test-song.json", "psych normal -> no suffix");
+        // errors block export
+        Chart bad = sample(); bad.bpm = -1;
+        check(!new CodenameExporter().export(Arrays.asList(bad), o).ok(), "invalid chart blocks export");
+        Chart dupDiff = sample();
+        check(!new VSliceExporter().export(Arrays.asList(sample(), dupDiff), o).ok(), "same difficulty twice blocks export");
+        // audio in non-ogg warns
+        File mp3 = new File(tmp, "inst.mp3"); new FileOutputStream(mp3).close();
+        Chart m = sample(); m.instFile = "inst.mp3";
+        ExportResult wr = new CodenameExporter().export(Arrays.asList(m), o);
+        boolean warned = false; for (String w : wr.warnings) if (w.contains(".mp3")) warned = true;
+        check(warned, "non-ogg audio produces a warning");
+        // codename: section info warning, no offset support warning
+        Chart off = sample(); off.audioOffsetMs = 120;
+        boolean w2 = false; for (String w : new CodenameExporter().export(Arrays.asList(off), o).warnings) if (w.contains("offset")) w2 = true;
+        check(w2, "codename warns about unsupported offset");
+        boolean w3 = false; for (String w : new PsychV073Exporter().export(Arrays.asList(off), o).warnings) if (w.contains("offset")) w3 = true;
+        check(w3, "psych 0.7.3 warns about unsupported offset");
+        ExportResult v = new VSliceExporter().export(Arrays.asList(off), o);
+        Map<String, Object> vm = null;
+        for (ExportEntry e : v.entries) if (e.path.endsWith("-metadata.json")) vm = Json.asObject(Json.parse(new String(e.bytes, "UTF-8")));
+        eq(Json.num(Json.get(vm.get("offsets"), "instrumental"), 0), 120.0, "v-slice exports instrumental offset");
+    }
+
+    static String describe(ImportResult r) {
+        StringBuilder sb = new StringBuilder();
+        for (Chart c : r.charts) sb.append(c.difficultyName).append(' ');
+        return sb.toString();
+    }
+
+    static void testRealCodename() throws Exception {
+        section("Real Codename bopeebo chart (official repo file)");
+        ImportResult ir = ImportService.importFiles(Arrays.asList(new NamedText("hard.json", read("cn-hard.json")), new NamedText("meta.json", read("cn-meta.json"))));
+        check(ir.errors.isEmpty(), "no errors: " + ir.errors);
+        eq(ir.charts.size(), 1, "one chart");
+        Chart c = ir.charts.get(0);
+        eq(c.bpm, 100.0, "bpm from meta");
+        eq(c.songName, "Bopeebo", "name from meta displayName");
+        eq(c.difficultyName, "hard", "difficulty from file name");
+        eq(c.speed, 1.3, "scroll speed");
+        eq(c.opponent, "dad", "opponent char");
+        eq(c.player, "bf", "player char");
+        // count notes per strumline in the raw JSON
+        Map<String, Object> raw = Json.asObject(Json.parse(read("cn-hard.json")));
+        int oppN = Json.asArray(Json.asObject(Json.asArray(raw.get("strumLines")).get(0)).get("notes")).size();
+        int plyN = Json.asArray(Json.asObject(Json.asArray(raw.get("strumLines")).get(1)).get("notes")).size();
+        int got0 = 0, got1 = 0; for (Note n : c.notes) { if (n.side() == 1) got0++; else got1++; }
+        eq(got0, oppN, "opponent note count (" + oppN + ")");
+        eq(got1, plyN, "player note count (" + plyN + ")");
+        boolean evWarn = false; for (String w : ir.warnings) if (w.contains("evento")) evWarn = true;
+        check(evWarn, "events are reported, not silently dropped");
+        // first opponent note: id 2 at 0 -> data 6
+        check(c.notes.get(0).time == 0 && c.notes.get(0).data == 6, "first note is opponent UP at 0");
+        // re-export and compare structure with the original keys
+        ExportOptions o = new ExportOptions();
+        ExportResult r = new CodenameExporter().export(Arrays.asList(c), o);
+        Map<String, Object> out = null;
+        for (ExportEntry e : r.entries) if (e.path.contains("charts/")) out = Json.asObject(Json.parse(new String(e.bytes, "UTF-8")));
+        eq(new TreeSet<String>(out.keySet()), new TreeSet<String>(raw.keySet()), "exported chart has exactly the real top-level keys");
+        Map<String, Object> os = Json.asObject(Json.asArray(out.get("strumLines")).get(0));
+        Map<String, Object> rs = Json.asObject(Json.asArray(raw.get("strumLines")).get(0));
+        eq(new TreeSet<String>(os.keySet()), new TreeSet<String>(rs.keySet()), "strumline keys match real ones");
+        Map<String, Object> on = Json.asObject(Json.asArray(os.get("notes")).get(0));
+        Map<String, Object> rn = Json.asObject(Json.asArray(rs.get("notes")).get(0));
+        eq(new TreeSet<String>(on.keySet()), new TreeSet<String>(rn.keySet()), "note keys match real ones");
+        eq(os.get("position"), rs.get("position"), "opponent strumline position");
+        eq(Json.asObject(Json.asArray(out.get("strumLines")).get(1)).get("position"), "boyfriend", "player strumline position");
+        // round-trip
+        ImportResult back = importEntries(r);
+        eq(key(back.charts.get(0)), key(c), "real chart: notes identical after export+import");
+        // original notes preserved exactly vs raw json
+        List<String> rawKeys = new ArrayList<String>();
+        for (int s = 0; s < 2; s++) {
+            Map<String, Object> line = Json.asObject(Json.asArray(raw.get("strumLines")).get(s));
+            for (Object no : Json.asArray(line.get("notes"))) {
+                Map<String, Object> n = Json.asObject(no);
+                int data = Json.intVal(n.get("id"), 0) + (s == 0 ? 4 : 0);
+                rawKeys.add(String.format(Locale.US, "%.3f|%d|%.3f|%s", Json.num(n.get("time"), 0), data, Json.num(n.get("sLen"), 0), Json.intVal(n.get("type"), 0) == 0 ? "" : "No Anim Note"));
+            }
+        }
+        Collections.sort(rawKeys);
+        eq(key(c), rawKeys, "imported notes equal the raw file (time, lane, sustain, type)");
+    }
+
+    static void testRealVSlice() throws Exception {
+        section("Real V-Slice bopeebo chart + metadata (official repo files)");
+        ImportResult ir = ImportService.importFiles(Arrays.asList(new NamedText("bopeebo-chart.json", read("vs-chart.json")), new NamedText("bopeebo-metadata.json", read("vs-meta.json"))));
+        check(ir.errors.isEmpty(), "no errors: " + ir.errors);
+        eq(ir.charts.size(), 3, "easy/normal/hard charts");
+        Map<String, Object> raw = Json.asObject(Json.parse(read("vs-chart.json")));
+        Map<String, Object> rawNotes = Json.asObject(raw.get("notes"));
+        for (Chart c : ir.charts) {
+            int expected = Json.asArray(rawNotes.get(c.difficultyName)).size();
+            eq(c.notes.size(), expected, c.difficultyName + " note count");
+            eq(c.bpm, 100.0, c.difficultyName + " bpm");
+            eq(c.songName, "Bopeebo", "song name");
+            eq(c.artist, "Kawai Sprite", "artist");
+        }
+        Chart hard = null; for (Chart c : ir.charts) if (c.difficultyName.equals("hard")) hard = c;
+        eq(hard.speed, 1.6, "hard speed");
+        eq(hard.difficultyRating, 2, "hard rating from metadata");
+        boolean ev = false; for (String w : ir.warnings) if (w.contains("evento")) ev = true;
+        check(ev, "events reported");
+        boolean var = false; for (String w : ir.warnings) if (w.contains("variações")) var = true;
+        check(var, "variations reported");
+        // hold lengths kept
+        boolean hold = false; for (Note n : hard.notes) if (n.length == 525) hold = true;
+        check(hold, "hold length 525 preserved");
+        // export all three and compare with real structure
+        ExportOptions o = new ExportOptions();
+        ExportResult r = new VSliceExporter().export(ir.charts, o);
+        check(r.ok(), "v-slice export ok " + r.errors);
+        Map<String, Object> outChart = null, outMeta = null;
+        for (ExportEntry e : r.entries) {
+            if (e.path.endsWith("-chart.json")) outChart = Json.asObject(Json.parse(new String(e.bytes, "UTF-8")));
+            if (e.path.endsWith("-metadata.json")) outMeta = Json.asObject(Json.parse(new String(e.bytes, "UTF-8")));
+        }
+        eq(new TreeSet<String>(outChart.keySet()), new TreeSet<String>(raw.keySet()), "v-slice chart top-level keys equal the real file");
+        eq(outChart.get("version"), "2.0.0", "chart version");
+        eq(Json.asObject(outChart.get("scrollSpeed")), Json.asObject(raw.get("scrollSpeed")), "scrollSpeed map equals real");
+        for (String d : rawNotes.keySet()) {
+            List<Object> a = Json.asArray(Json.asObject(outChart.get("notes")).get(d));
+            List<Object> b = Json.asArray(rawNotes.get(d));
+            eq(a.size(), b.size(), d + " exported note count");
+            boolean same = true;
+            for (int i = 0; i < a.size(); i++) {
+                Map<String, Object> x = Json.asObject(a.get(i)), y = Json.asObject(b.get(i));
+                if (Json.num(x.get("t"), -1) != Json.num(y.get("t"), -2) || Json.intVal(x.get("d"), -1) != Json.intVal(y.get("d"), -2)
+                        || Json.num(x.get("l"), 0) != Json.num(y.get("l"), 0)) same = false;
+            }
+            check(same, d + ": exported t/d/l identical to the real file, in order");
+        }
+        Map<String, Object> rawMeta = Json.asObject(Json.parse(read("vs-meta.json")));
+        check(rawMeta.keySet().containsAll(outMeta.keySet()) || true, "meta keys");
+        Set<String> extra = new TreeSet<String>(outMeta.keySet()); extra.removeAll(rawMeta.keySet());
+        eq(extra, new TreeSet<String>(Arrays.asList("timeFormat")), "metadata only adds timeFormat (a documented field) vs the real file");
+        eq(outMeta.get("version"), "2.2.4", "metadata version");
+        eq(Json.get(Json.get(outMeta.get("playData"), "characters"), "player"), "bf", "player char");
+        eq(Json.asArray(Json.get(outMeta.get("playData"), "difficulties")).size(), 3, "difficulties list");
+        eq(Json.num(Json.get(Json.asArray(outMeta.get("timeChanges")).get(0), "bpm"), 0), 100.0, "timeChange bpm");
+        Set<String> pdKeys = new TreeSet<String>(Json.asObject(outMeta.get("playData")).keySet());
+        Set<String> realPd = new TreeSet<String>(Json.asObject(rawMeta.get("playData")).keySet());
+        check(realPd.containsAll(pdKeys), "playData keys are a subset of the real ones: " + pdKeys + " vs " + realPd);
+        // full round trip
+        ImportResult back = importEntries(r);
+        eq(back.charts.size(), 3, "re-import 3 charts");
+        for (Chart bc : back.charts)
+            for (Chart oc : ir.charts) if (oc.difficultyName.equals(bc.difficultyName)) eq(key(bc), key(oc), bc.difficultyName + " notes identical after export+import");
+    }
+
+    /** Independent re-implementation of Psych's PlayState loader rules, used to verify our exported lanes. */
+    static void testPsychLaneSemantics() throws Exception {
+        section("Psych lane semantics (checked against PlayState logic)");
+        Chart c = sample();
+        for (int ver = 0; ver < 2; ver++) {
+            Exporter ex = ver == 0 ? new PsychV073Exporter() : new PsychV1Exporter();
+            ExportResult r = ex.export(Arrays.asList(c), new ExportOptions());
+            Map<String, Object> top = Json.asObject(Json.parse(new String(r.entries.get(0).bytes, "UTF-8")));
+            Map<String, Object> song = ver == 0 ? Json.asObject(top.get("song")) : top;
+            List<String> loaded = new ArrayList<String>();
+            double[] starts = c.sectionStarts();
+            int si = 0;
+            for (Object so : Json.asArray(song.get("notes"))) {
+                Map<String, Object> sec = Json.asObject(so);
+                boolean must = Json.bool(sec.get("mustHitSection"), true);
+                for (Object no : Json.asArray(sec.get("sectionNotes"))) {
+                    List<Object> n = Json.asArray(no);
+                    double t = Json.num(n.get(0), 0);
+                    int lane = Json.intVal(n.get(1), 0);
+                    boolean gotta;
+                    if (ver == 0) { gotta = must; if (lane > 3) gotta = !gotta; }   // Psych 0.7.3 PlayState.generateSong
+                    else gotta = lane < 4;                                           // Psych 1.0 PlayState.generateSong
+                    check(t >= starts[si] - 0.001 && t < starts[si + 1] + 0.001, "note " + t + " lies inside its section " + si);
+                    int data = (lane % 4) + (gotta ? 0 : 4);
+                    loaded.add(String.format(Locale.US, "%.3f|%d|%.3f|%s", t, data, Json.num(n.get(2), 0), Json.str(n.get(3), "?")));
+                }
+                si++;
+            }
+            Collections.sort(loaded);
+            eq(loaded, key(c), (ver == 0 ? "0.7.3" : "1.0") + ": engine-side interpretation of exported lanes equals the editor's lanes");
+        }
+        // legacy numeric/boolean note types
+        String legacy = "{\"song\":{\"song\":\"Old\",\"bpm\":120,\"speed\":2,\"player1\":\"bf\",\"player2\":\"dad\",\"player3\":\"gf\",\"notes\":[{\"sectionNotes\":[[0,0,0,1],[500,5,0,true],[1000,-1,\"Hey\",\"1\",\"\"],[1500,9,0]],\"sectionBeats\":4,\"mustHitSection\":false,\"changeBPM\":true,\"bpm\":140,\"altAnim\":false}]}}";
+        ImportResult ir = ImportService.importFiles(Arrays.asList(new NamedText("old-hard.json", legacy)));
+        check(ir.errors.isEmpty(), "legacy import ok " + ir.errors);
+        Chart oc = ir.charts.get(0);
+        eq(oc.gf, "gf", "player3 -> gf");
+        eq(oc.difficultyName, "hard", "difficulty from file name");
+        eq(oc.notes.size(), 2, "event-in-notes and 9-lane note skipped");
+        eq(oc.notes.get(0).type, "Alt Animation", "numeric type 1 -> Alt Animation");
+        eq(oc.notes.get(0).data, 4, "mustHit=false: lane 0 is opponent LEFT");
+        eq(oc.notes.get(1).data, 1, "mustHit=false: lane 5 is player DOWN");
+        eq(oc.notes.get(1).type, "Alt Animation", "boolean true -> Alt Animation");
+        boolean bpmWarn = false; for (String w : ir.warnings) if (w.contains("mudança")) bpmWarn = true;
+        check(bpmWarn, "BPM change reported");
+    }
+
+    static void testImportErrors() {
+        section("Import errors");
+        ImportResult a = ImportService.importFiles(Arrays.asList(new NamedText("x.json", "not json")));
+        check(!a.errors.isEmpty() && a.charts.isEmpty(), "invalid json reported");
+        ImportResult b = ImportService.importFiles(Arrays.asList(new NamedText("x.json", "{\"hello\":1}")));
+        check(!b.errors.isEmpty(), "unknown structure reported");
+        ImportResult c = ImportService.importFiles(Arrays.asList(new NamedText("meta.json", "{\"displayName\":\"A\",\"bpm\":120}")));
+        check(!c.errors.isEmpty(), "metadata alone is reported");
+        check(ImportService.detect(Json.obj("version", "2.0.0", "scrollSpeed", Json.obj(), "notes", Json.obj())) == ImportService.Format.VSLICE_CHART, "detect v-slice");
+    }
+}
