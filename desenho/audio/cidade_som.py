@@ -23,7 +23,9 @@ FLASHES = [5.25, 8.5, 21.95]
 # ------------------------------------------------------------------ voz (Piper 22,05 kHz -> 48 kHz, sem efeito)
 v, sr = read_wav(VOICE)
 v = v[0]
-v = signal.resample_poly(v, 320, 147)
+if sr != SR:
+    from math import gcd
+    g_ = gcd(SR, sr); v = signal.resample_poly(v, SR // g_, sr // g_)
 voice = np.zeros(N); voice[: min(N, len(v))] = v[:N]
 words = json.load(open(WORDS))
 
@@ -262,6 +264,15 @@ for a, b in spans(words):
     i0, i1 = ns(max(0, a - 0.08)), ns(b + 0.12)
     duck[i0:i1] = np.minimum(duck[i0:i1], dbg(-3.0))
 duck = signal.filtfilt(*signal.butter(1, 4 / (SR / 2)), duck)
+# voz gravada tem picos altos: limitador leve na voz (5 ms de antecipação) antes de igualar o volume
+from scipy.ndimage import minimum_filter1d, uniform_filter1d
+def vlimit(x, ceil_db):
+    for _ in range(3):
+        g0 = dbg(-15.0 - integrated(st(x)))
+        need = np.minimum(1.0, dbg(ceil_db) / (np.abs(x) * g0 + 1e-9))
+        x = x * uniform_filter1d(minimum_filter1d(need, ns(0.012)), ns(0.006))
+    return x
+voice = vlimit(voice, -2.5)
 V = st(voice) * dbg(-15.0 - integrated(st(voice)))
 M = mus * dbg(-23.5 - integrated(mus)) * duck   # trilha um pouco acima do padrão (+3 dB)
 X = fx * dbg(-27.5 - integrated(fx))           # efeitos
@@ -273,7 +284,7 @@ os.makedirs(OUT, exist_ok=True)
 write_wav(os.path.join(OUT, "mix.wav"), mix)
 write_wav(os.path.join(OUT, "stem_voice.wav"), V); write_wav(os.path.join(OUT, "stem_music.wav"), M); write_wav(os.path.join(OUT, "stem_sfx.wav"), X)
 with open(os.path.join(OUT, "cues.md"), "w") as f:
-    f.write("# Cidade dos sonhos (v2: o Caio e a menina) — som\n\nTudo original, sintetizado por código. Voz: Piper pt_BR (faber), só ganho.\n\n")
+    f.write("# Cidade dos sonhos (v2: o Caio e a menina) — som\n\nTudo original, sintetizado por código. Voz: narração gravada no ElevenLabs, silêncios cortados e trechos encaixados no vídeo (voz/encaixa.py), só ganho.\n\n")
     f.write(f"- mix: {mix.shape[1] / SR:.3f} s, 48 kHz, integrado {integrated(mix):.1f} LUFS, pico {20*np.log10(np.max(np.abs(mix))):.1f} dBFS\n")
     f.write(f"- voz {integrated(V):.1f} LUFS, trilha {integrated(M):.1f} LUFS, efeitos {integrated(X):.1f} LUFS\n\n")
     f.write("| s | som |\n|---|---|\n")
