@@ -19,3 +19,8 @@ Instalado em `.claude/skills/` e `.claude/output-styles/`:
 - **me-entrevista** — "me entrevista": monta um pedido claro em 4 partes
 - **faxina** — "faz uma faxina na minha configuração": revisa skills, instruções, conectores etc.
 - **Estilo Enxuto** — escolha o estilo de resposta "Enxuto" (`/output-style`)
+
+## Desenho animado 2D/3D (davixavier-coder/Animated-23D-Xavier)
+
+Skill em `.claude/skills/desenho-animado/`. Peça: "usa a skill de desenho animado e faz um short de 20 segundos, com
+bonecos em 3D, contando essa história: …". Na primeira vez, o Claude monta o projeto Remotion (precisa de Node e ffmpeg).
