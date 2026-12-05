@@ -39,7 +39,13 @@ scripts/*.lua   (run in every song while this mod is active)
 {"name": "Vs. Someone", "description": "...", "restart": false, "runsGlobally": false,
  "color": [98, 62, 200], "discordRPC": "", "iconFramerate": 10}
 ```
-`runsGlobally: true` makes `scripts/` and files override other mods' songs too. Keep false.
+`runsGlobally: true` makes the mod's files and `scripts/` active in every song, including base-game
+songs and other mods. Choose it deliberately and tell the user which one you chose and why:
+- false (default) for a normal mod with its own week/songs: its global scripts and replaced
+  assets then can't break or change anything outside it.
+- true only when the mod's point is to be used elsewhere (e.g. a character pack the user wants
+  to pick in the Chart Editor for base songs) **and** it has no `scripts/` or replaced base
+  assets (a global script would run in every song of every mod).
 
 ## 3. Chart (`data/<song>/<song>[-diff].json`)
 

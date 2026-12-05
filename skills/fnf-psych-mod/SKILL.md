@@ -70,6 +70,8 @@ steps, but still finish with step 7 on whatever folder you touched.
   check_lua.py catches them.
 - **Colours in Lua** for FlxColor fields: convert `AARRGGBB` to a signed 32-bit int.
 - **Title screen / main menu** use the top mod of the Mods list only.
+- **`runsGlobally`** in pack.json: false unless the mod is meant to be used in other songs and has
+  no global scripts (formats.md §1). Say which you chose in the reply.
 - **Overlong text** in images: measure and shrink fonts to fit.
 
 ## Tone of the delivery
