@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="B1T_Overdrive.png">
+	<SubTexture name="B1T OD idle0000" x="0" y="0" width="454" height="828" frameX="-333" frameY="-85" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD idle0001" x="0" y="0" width="454" height="828" frameX="-333" frameY="-85" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD idle0002" x="1994" y="832" width="431" height="774" frameX="-342" frameY="-125" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD idle0003" x="1994" y="832" width="431" height="774" frameX="-342" frameY="-125" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD idle0004" x="2429" y="832" width="436" height="753" frameX="-338" frameY="-146" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD idle0005" x="2429" y="832" width="436" height="753" frameX="-338" frameY="-146" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD idle0006" x="2429" y="832" width="436" height="753" frameX="-338" frameY="-146" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD idle0007" x="1994" y="832" width="431" height="774" frameX="-342" frameY="-125" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD idle0008" x="1994" y="832" width="431" height="774" frameX="-342" frameY="-125" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD idle0009" x="0" y="0" width="454" height="828" frameX="-333" frameY="-85" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD idle0010" x="0" y="0" width="454" height="828" frameX="-333" frameY="-85" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD idle0011" x="0" y="0" width="454" height="828" frameX="-333" frameY="-85" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD idle0012" x="3138" y="0" width="428" height="790" frameX="-345" frameY="-109" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD idle0013" x="0" y="0" width="454" height="828" frameX="-333" frameY="-85" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD sing LEFT0000" x="2555" y="0" width="579" height="795" frameX="-137" frameY="-115" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD sing LEFT0001" x="2555" y="0" width="579" height="795" frameX="-137" frameY="-115" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD sing LEFT0002" x="1333" y="0" width="571" height="799" frameX="-164" frameY="-107" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD sing LEFT0003" x="1333" y="0" width="571" height="799" frameX="-164" frameY="-107" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD sing LEFT0004" x="1333" y="0" width="571" height="799" frameX="-164" frameY="-107" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD sing LEFT0005" x="1333" y="0" width="571" height="799" frameX="-164" frameY="-107" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD sing LEFT0006" x="1333" y="0" width="571" height="799" frameX="-164" frameY="-107" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD sing LEFT0007" x="1333" y="0" width="571" height="799" frameX="-164" frameY="-107" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD sing DOWN0000" x="3423" y="832" width="562" height="689" frameX="-226" frameY="-208" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD sing DOWN0001" x="3423" y="832" width="562" height="689" frameX="-226" frameY="-208" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD sing DOWN0002" x="2869" y="832" width="550" height="714" frameX="-236" frameY="-184" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD sing DOWN0003" x="2869" y="832" width="550" height="714" frameX="-236" frameY="-184" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD sing DOWN0004" x="2869" y="832" width="550" height="714" frameX="-236" frameY="-184" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD sing DOWN0005" x="2869" y="832" width="550" height="714" frameX="-236" frameY="-184" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD sing DOWN0006" x="2869" y="832" width="550" height="714" frameX="-236" frameY="-184" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD sing DOWN0007" x="2869" y="832" width="550" height="714" frameX="-236" frameY="-184" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD sing UP0000" x="458" y="0" width="430" height="826" frameX="-322" frameY="-47" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD sing UP0001" x="458" y="0" width="430" height="826" frameX="-322" frameY="-47" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD sing UP0002" x="892" y="0" width="437" height="807" frameX="-317" frameY="-70" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD sing UP0003" x="892" y="0" width="437" height="807" frameX="-317" frameY="-70" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD sing UP0004" x="892" y="0" width="437" height="807" frameX="-317" frameY="-70" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD sing UP0005" x="892" y="0" width="437" height="807" frameX="-317" frameY="-70" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD sing UP0006" x="892" y="0" width="437" height="807" frameX="-317" frameY="-70" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD sing UP0007" x="892" y="0" width="437" height="807" frameX="-317" frameY="-70" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD sing RIGHT0000" x="1307" y="832" width="683" height="777" frameX="-337" frameY="-134" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD sing RIGHT0001" x="1307" y="832" width="683" height="777" frameX="-337" frameY="-134" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD sing RIGHT0002" x="629" y="832" width="674" height="786" frameX="-332" frameY="-120" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD sing RIGHT0003" x="629" y="832" width="674" height="786" frameX="-332" frameY="-120" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD sing RIGHT0004" x="629" y="832" width="674" height="786" frameX="-332" frameY="-120" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD sing RIGHT0005" x="629" y="832" width="674" height="786" frameX="-332" frameY="-120" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD sing RIGHT0006" x="629" y="832" width="674" height="786" frameX="-332" frameY="-120" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD sing RIGHT0007" x="629" y="832" width="674" height="786" frameX="-332" frameY="-120" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD hey0000" x="1908" y="0" width="643" height="799" frameX="-232" frameY="-76" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD hey0001" x="1908" y="0" width="643" height="799" frameX="-232" frameY="-76" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD hey0002" x="0" y="832" width="625" height="788" frameX="-242" frameY="-90" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD hey0003" x="0" y="832" width="625" height="788" frameX="-242" frameY="-90" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD hey0004" x="0" y="832" width="625" height="788" frameX="-242" frameY="-90" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD hey0005" x="0" y="832" width="625" height="788" frameX="-242" frameY="-90" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD hey0006" x="0" y="832" width="625" height="788" frameX="-242" frameY="-90" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD hey0007" x="0" y="832" width="625" height="788" frameX="-242" frameY="-90" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD hey0008" x="0" y="832" width="625" height="788" frameX="-242" frameY="-90" frameWidth="1100" frameHeight="960"/>
+	<SubTexture name="B1T OD hey0009" x="0" y="832" width="625" height="788" frameX="-242" frameY="-90" frameWidth="1100" frameHeight="960"/>
+</TextureAtlas>

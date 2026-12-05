@@ -1,0 +1,20 @@
+[
+	{
+		"save": "arcade_perfect_coin",
+		"name": "Ficha Perfeita",
+		"description": "Complete Insert Coin sem errar nenhuma nota.",
+		"hidden": false
+	},
+	{
+		"save": "arcade_glitchfree",
+		"name": "Antivírus",
+		"description": "Complete Final Boss sem acertar nenhuma Glitch Note.",
+		"hidden": false
+	},
+	{
+		"save": "arcade_champion",
+		"name": "Novo HI-SCORE",
+		"description": "Derrote B1-T no Story Mode da semana Vs. B1-T.",
+		"hidden": false
+	}
+]

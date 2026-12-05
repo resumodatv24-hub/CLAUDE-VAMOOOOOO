@@ -1,0 +1,28 @@
+[
+	{
+		"name": "Efeitos de Glitch",
+		"description": "Ativa a estática e o tremor de tela das Glitch Notes e do modo Overdrive.",
+		"save": "glitchEffects",
+		"type": "bool",
+		"value": true
+	},
+	{
+		"name": "Marca d'água",
+		"description": "Mostra o nome do mod e da música no canto da tela.",
+		"save": "watermark",
+		"type": "bool",
+		"value": true
+	},
+	{
+		"name": "Zoom do Refrão",
+		"description": "Intensidade extra do zoom da câmera nos refrões.",
+		"save": "chorusZoom",
+		"type": "percent",
+		"value": 1,
+		"min": 0,
+		"max": 2,
+		"step": 0.1,
+		"scroll": 0.5,
+		"decimals": 1
+	}
+]

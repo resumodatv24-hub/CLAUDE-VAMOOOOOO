@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="sign.png">
+	<SubTexture name="sign on0000" x="0" y="0" width="900" height="260" frameX="0" frameY="0" frameWidth="900" frameHeight="260"/>
+	<SubTexture name="sign flicker0000" x="0" y="0" width="900" height="260" frameX="0" frameY="0" frameWidth="900" frameHeight="260"/>
+	<SubTexture name="sign flicker0001" x="904" y="0" width="900" height="260" frameX="0" frameY="0" frameWidth="900" frameHeight="260"/>
+	<SubTexture name="sign flicker0002" x="0" y="0" width="900" height="260" frameX="0" frameY="0" frameWidth="900" frameHeight="260"/>
+	<SubTexture name="sign flicker0003" x="1808" y="0" width="900" height="260" frameX="0" frameY="0" frameWidth="900" frameHeight="260"/>
+	<SubTexture name="sign flicker0004" x="904" y="0" width="900" height="260" frameX="0" frameY="0" frameWidth="900" frameHeight="260"/>
+	<SubTexture name="sign flicker0005" x="0" y="0" width="900" height="260" frameX="0" frameY="0" frameWidth="900" frameHeight="260"/>
+</TextureAtlas>

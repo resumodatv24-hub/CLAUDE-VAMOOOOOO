@@ -1,0 +1,32 @@
+{
+	"titlex": -10,
+	"titley": 10,
+	"startx": 70,
+	"starty": 598,
+	"gfx": 604,
+	"gfy": 70,
+	"backgroundSprite": "titleBG",
+	"bpm": 110,
+	"animation": "B1T title dance",
+	"dance_left": [
+		0,
+		1,
+		2,
+		3,
+		4,
+		5,
+		6,
+		7
+	],
+	"dance_right": [
+		8,
+		9,
+		10,
+		11,
+		12,
+		13,
+		14,
+		15
+	],
+	"idle": false
+}

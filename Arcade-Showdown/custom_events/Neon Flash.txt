@@ -1,0 +1,3 @@
+Pisca a tela com uma cor de neon e dá um zoom na câmera.
+Valor 1: cor em hexadecimal (ex: 00F0FF)
+Valor 2: duração em segundos (padrão 0.6)

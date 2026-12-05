@@ -1,0 +1,50 @@
+{
+	"songs": [
+		[
+			"Insert Coin",
+			"b1t",
+			[
+				98,
+				62,
+				200
+			]
+		],
+		[
+			"Power Up",
+			"b1t",
+			[
+				70,
+				140,
+				230
+			]
+		],
+		[
+			"Final Boss",
+			"b1t-overdrive",
+			[
+				200,
+				40,
+				60
+			]
+		]
+	],
+	"weekCharacters": [
+		"b1t",
+		"bf",
+		"gf"
+	],
+	"weekBackground": "arcade",
+	"weekBefore": "tutorial",
+	"storyName": "Desafio no Fliperama",
+	"weekName": "Vs. B1-T",
+	"freeplayColor": [
+		98,
+		62,
+		200
+	],
+	"startUnlocked": true,
+	"hiddenUntilUnlocked": false,
+	"hideStoryMode": false,
+	"hideFreeplay": false,
+	"difficulties": ""
+}

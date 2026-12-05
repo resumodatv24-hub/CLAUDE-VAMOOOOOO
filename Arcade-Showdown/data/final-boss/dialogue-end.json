@@ -1,0 +1,50 @@
+{
+	"dialogue": [
+		{
+			"portrait": "b1t-overdrive",
+			"expression": "angry",
+			"text": "S-SISTEMA... SO-SOBRECARREGADO... REINICIANDO...",
+			"boxState": "angry",
+			"speed": 0.07,
+			"sound": "b1t-blip"
+		},
+		{
+			"portrait": "b1t",
+			"expression": "confused",
+			"text": "...Onde eu estou? Ah. Eu perdi, né?",
+			"boxState": "normal",
+			"speed": 0.04,
+			"sound": "b1t-blip"
+		},
+		{
+			"portrait": "bf",
+			"expression": "excited",
+			"text": "Bap!",
+			"boxState": "normal",
+			"speed": 0.04
+		},
+		{
+			"portrait": "b1t",
+			"expression": "happy",
+			"text": "Hehe. Foi a melhor partida das minhas 10.000! O HI-SCORE agora é seu, campeão.",
+			"boxState": "normal",
+			"speed": 0.04,
+			"sound": "b1t-blip"
+		},
+		{
+			"portrait": "gf",
+			"expression": "talk",
+			"text": "Viu só? Até robô sabe perder com estilo.",
+			"boxState": "normal",
+			"speed": 0.04
+		},
+		{
+			"portrait": "b1t",
+			"expression": "happy",
+			"text": "Volte sempre! A próxima ficha é por minha conta!",
+			"boxState": "normal",
+			"speed": 0.04,
+			"sound": "b1t-blip"
+		}
+	]
+}

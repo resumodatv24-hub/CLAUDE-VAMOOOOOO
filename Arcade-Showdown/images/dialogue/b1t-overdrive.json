@@ -1,0 +1,25 @@
+{
+	"image": "B1T_Dialogue",
+	"dialogue_pos": "left",
+	"no_antialiasing": false,
+	"position": [
+		-40,
+		-20
+	],
+	"scale": 0.85,
+	"animations": [
+		{
+			"anim": "angry",
+			"loop_name": "B1T OD overdrive talk",
+			"loop_offsets": [
+				0,
+				0
+			],
+			"idle_name": "B1T OD overdrive idle",
+			"idle_offsets": [
+				0,
+				0
+			]
+		}
+	]
+}

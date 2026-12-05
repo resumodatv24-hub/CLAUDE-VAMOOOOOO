@@ -1,0 +1,3 @@
+Liga/desliga o modo Overdrive do Fliperama (luzes vermelhas, alarmes, estática).
+Valor 1: "on" ou "off"
+Valor 2: duração da transição em segundos (padrão 1)

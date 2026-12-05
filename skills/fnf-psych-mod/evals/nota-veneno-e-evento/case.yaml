@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: nota-veneno-e-evento
+expected_outcome: |
+  A Veneno-Mod folder with custom_notetypes/<Poison>.lua and custom_events/<Event>.lua + .txt, using only Lua callbacks that exist in Psych 1.0.4; pressing the note drains health over 3 seconds, letting it pass does nothing, and the flash respects the flashing-lights option.

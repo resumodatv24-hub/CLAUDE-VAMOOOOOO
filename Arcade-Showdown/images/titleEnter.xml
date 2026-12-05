@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="titleEnter.png">
+	<SubTexture name="ENTER IDLE0000" x="1756" y="0" width="1079" height="52" frameX="-32" frameY="-28" frameWidth="1140" frameHeight="110"/>
+	<SubTexture name="ENTER PRESSED0000" x="616" y="0" width="1136" height="109" frameX="-3" frameY="0" frameWidth="1140" frameHeight="110"/>
+	<SubTexture name="ENTER PRESSED0001" x="0" y="0" width="612" height="110" frameX="-263" frameY="0" frameWidth="1140" frameHeight="110"/>
+	<SubTexture name="ENTER FREEZE0000" x="0" y="0" width="612" height="110" frameX="-263" frameY="0" frameWidth="1140" frameHeight="110"/>
+</TextureAtlas>

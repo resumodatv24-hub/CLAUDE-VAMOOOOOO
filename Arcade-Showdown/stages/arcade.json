@@ -1,0 +1,32 @@
+{
+	"directory": "",
+	"defaultZoom": 0.85,
+	"isPixelStage": false,
+	"stageUI": "normal",
+
+	"boyfriend": [800, 110],
+	"girlfriend": [450, 120],
+	"opponent": [100, 100],
+	"hide_girlfriend": false,
+
+	"camera_boyfriend": [0, 0],
+	"camera_opponent": [70, 80],
+	"camera_girlfriend": [0, 0],
+	"camera_speed": 1,
+
+	"preload": {
+		"images/arcade/wall": 1,
+		"images/arcade/cabinets": 1,
+		"images/arcade/floor": 1,
+		"images/arcade/sign": 1,
+		"images/arcade/lights": 1,
+		"images/arcade/alarm": 1,
+		"images/arcade/static": 1
+	},
+
+	"_editorMeta": {
+		"dad": "b1t",
+		"boyfriend": "bf",
+		"gf": "gf"
+	}
+}
