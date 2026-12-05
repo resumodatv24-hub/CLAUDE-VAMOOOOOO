@@ -1,6 +1,6 @@
-// "Nessa cidade, tudo que você sonha vira realidade por 24 horas" — short de 40 s em 3D.
-// Um mundo só: a praça com a torre do relógio no centro (z = -14), casas em volta, o prédio da dona Cida à esquerda,
-// a rua das casas à direita (o padeiro voa por ela). Tempos das palavras tirados de voz/words.json.
+// "Nessa cidade, tudo que você sonha vira realidade por 24 horas" — short de 40 s em 3D (v2: o Caio e a menina dos sonhos).
+// Três lugares num mundo só: a praça com a torre do relógio na origem (começo e final), a rua do Caio em x = 1000
+// (a casa dele de um lado, a menina do outro lado da rua) e o quarto do Caio em x = 2000. Tempos de voz/words.json.
 import * as THREE from "three";
 import { Char, toon, GRADMAP } from "./chars";
 import { NOINK } from "../pisa/ink";
@@ -10,38 +10,44 @@ export const TOTAL = 40 * FPS;
 
 // palavras (s) — voz/words.json
 export const T = {
-  cidade: 0.53, sonha: 1.75, realidade: 2.31, mas: 3.08, vinte: 3.59, horas: 4.42,
-  padeiro: 5.34, voava: 6.15, entregando: 7.18, pao: 7.72, janela: 8.13,
-  cida: 9.28, dino: 10.12, predio: 11.05, passear: 12.87,
-  leo: 13.63, chovia: 14.25, sorvete: 14.56, sorte: 15.39, fome: 16.52, azar: 17.13, jilo: 18.16,
-  noite: 19.6, tiao: 20.28, sonhou: 21.77, relogio: 22.35, parava: 23.23, parou: 24.14,
-  sabe: 24.95, dizer: 25.84, se: 26.25, anda: 27.09, vinte2: 27.59, nunca: 28.57, acabam: 28.85,
-  agora: 29.65, padeiro2: 30.18, dino2: 31.3, morador: 32.09, leo2: 32.83, jilo2: 33.75,
-  porisso: 34.39, ninguem: 35.19, embora: 35.85, cidade2: 36.52,
+  realidade: 2.339, mas: 3.118, horas: 4.464,
+  noite: 5.352, caio: 6.189, sonhou: 6.339, menina: 6.937, sonhos: 7.534,
+  abriu: 9.032, porta: 9.442, manha: 9.852, la: 10.208, ela: 10.754, rua: 11.93,
+  dia: 13.377, coragem: 14.252, oi: 14.981,
+  sol: 16.275, embora: 17.191, caio2: 17.894, triste: 18.352,
+  vinte: 19.049, horas2: 19.839, ela2: 20.25, sumir: 20.725,
+  seguinte: 22.313, abriu2: 23.089, porta2: 23.505, devagar: 23.782,
+  continuava: 25.199, la2: 25.756,
+  atravessou: 27.092, rua2: 27.947, disse: 28.289, eu: 28.733, sonhei: 28.904, voce: 29.417,
+  entendeu: 31.486,
+  duas: 33.013, mesmo: 33.95, sonho: 34.263, dura: 34.981, sempre: 35.45,
 };
-export type Light = "day" | "golden" | "night" | "cycle";
+export type Light = "day" | "golden" | "night" | "cycle" | "dusk";
 export type Shot = { id: number; a: number; b: number; light: Light };
 const S = (id: number, a: number, b: number, light: Light): Shot => ({ id, a: Math.round(a * FPS), b: Math.round(b * FPS), light });
 export const SHOTS: Shot[] = [
-  S(1, 0, 3.05, "day"),        // a cidade
-  S(2, 3.05, 5.15, "cycle"),   // o relógio gira 24 horas (dia -> noite -> dia)
-  S(3, 5.15, 8.75, "day"),     // o padeiro voando
-  S(4, 8.75, 11.0, "day"),     // dona Cida e o dinossauro
-  S(5, 11.0, 13.42, "day"),    // o prédio inteiro segurando a guia
-  S(6, 13.42, 15.2, "day"),    // chove sorvete
-  S(7, 15.2, 18.8, "day"),     // o Léo e o sorvete de jiló
-  S(8, 18.8, 21.7, "night"),   // uma noite: seu Tião dormindo
-  S(9, 21.7, 24.9, "night"),   // o relógio para
-  S(10, 24.9, 26.2, "day"),    // "sabe o que isso quer dizer?"
-  S(11, 26.2, 27.4, "day"),    // o relógio travado
-  S(12, 27.4, 29.6, "day"),    // seu Tião entende e ri
-  S(13, 29.6, 31.15, "golden"),// o padeiro voa pra sempre
-  S(14, 31.15, 32.55, "golden"),// o dinossauro virou morador
-  S(15, 32.55, 34.35, "golden"),// o Léo continua comendo jiló
-  S(16, 34.35, 40.01, "golden"),// ninguém vai embora
+  S(1, 0, 3.05, "day"),          // a cidade
+  S(2, 3.05, 5.25, "cycle"),     // o relógio gira 24 horas
+  S(3, 5.25, 8.5, "night"),      // o Caio dormindo, sonhando com a menina
+  S(4, 8.5, 10.2, "day"),        // a porta abre de manhã
+  S(5, 10.2, 11.45, "day"),      // lá estava ela, do outro lado da rua
+  S(6, 11.45, 12.55, "day"),     // o Caio apaixonado
+  S(7, 12.55, 15.55, "day"),     // o dia inteiro criando coragem (o sol passa depressa)
+  S(8, 15.55, 17.7, "golden"),   // o sol indo embora
+  S(9, 17.7, 18.95, "golden"),   // o Caio triste
+  S(10, 18.95, 20.15, "dusk"),   // o relógio: vinte e quatro horas
+  S(11, 20.15, 21.95, "dusk"),   // ela ia sumir
+  S(12, 21.95, 24.65, "day"),    // no dia seguinte a porta abre devagar
+  S(13, 24.65, 25.85, "day"),    // e ela continuava lá
+  S(14, 25.85, 26.55, "day"),    // o Caio sai pulando
+  S(15, 26.55, 28.25, "day"),    // ela atravessa a rua
+  S(16, 28.25, 30.35, "day"),    // "eu sonhei com você"
+  S(17, 30.35, 32.6, "day"),     // o Caio entende
+  S(18, 32.6, 34.95, "day"),     // os dois sonhos viram um só
+  S(19, 34.95, 40.01, "day"),    // pra sempre: os dois na praça, a câmera sobe
 ];
 export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
-export const FLASHES = [5.15, 18.8, 24.9].map((x) => Math.round(x * FPS));
+export const FLASHES = [5.25, 8.5, 21.95].map((x) => Math.round(x * FPS));
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 const sm = (x: number) => { const u = clamp01(x); return u * u * u * (u * (6 * u - 15) + 10); };
@@ -90,7 +96,7 @@ const darkWin = new THREE.MeshBasicMaterial({ color: "#231a2a" });
 // ------------------------------------------------------------------ casa (frente em +z local)
 const ROOFS = ["#c0583a", "#b4503c", "#a5473a", "#c86a3f", "#8f4a3a"];
 const shutterCols = ["#2f7f8a", "#3f6fb5", "#2f8a5a", "#a8452f", "#6a4a8a"];
-const house = (w: number, h: number, d: number, col: string, i: number, opts: { roof?: boolean; balconyCol?: number } = {}) => {
+const house = (w: number, h: number, d: number, col: string, i: number, opts: { roof?: boolean; balconyCol?: number; openDoor?: boolean } = {}) => {
   const g = new THREE.Group();
   g.add(mesh(box(w, h, d), toon(col), V(0, h / 2, 0)));
   g.add(mesh(box(w + 0.08, 0.7, d + 0.08), toon(shade(col, 0.78)), V(0, 0.35, 0)));
@@ -108,7 +114,8 @@ const house = (w: number, h: number, d: number, col: string, i: number, opts: { 
   for (let k = 0; k < floors; k++) for (let c = 0; c < n; c++) {
     const x = -w / 2 + (w * (c + 0.5)) / n, y = 1.7 + k * 3.1;
     if (k === 0 && c === Math.floor(n / 2)) {
-      g.add(mesh(box(1.1, 2.1, 0.1), toon("#5a3424"), V(x, 1.05, d / 2 + 0.03)));
+      if (opts.openDoor) g.add(mesh(new THREE.PlaneGeometry(1.1, 2.1), darkWin, V(x, 1.05, d / 2 + 0.02), { cast: false }));
+      else g.add(mesh(box(1.1, 2.1, 0.1), toon("#5a3424"), V(x, 1.05, d / 2 + 0.03)));
       g.add(mesh(box(1.4, 0.16, 0.25), toon(shade(col, 0.75)), V(x, 2.2, d / 2 + 0.1)));
       continue;
     }
@@ -186,64 +193,6 @@ const basket = () => {
   return g;
 };
 
-// ------------------------------------------------------------------ o dinossauro (pescoçudo, simpático)
-class Dino {
-  root = new THREE.Group(); neck: THREE.Mesh[] = []; tail: THREE.Mesh[] = []; head = new THREE.Group(); legs: THREE.Group[] = [];
-  faceMat: THREE.MeshBasicMaterial; collar: THREE.Mesh;
-  NB = V(0, 2.55, 1.55);
-  constructor(faceTex: (blink: number, open: number) => THREE.Texture) {
-    const G = toon("#7cc456"), Gd = toon("#5fa83f");
-    const body = mesh(new THREE.SphereGeometry(1, 32, 24), G, V(0, 2.15, 0)); body.scale.set(1.25, 1.05, 1.9); this.root.add(body);
-    const belly = mesh(new THREE.SphereGeometry(1, 24, 16), toon("#e3eb9a"), V(0, 1.75, 0.2)); belly.scale.set(1.0, 0.7, 1.6); this.root.add(belly);
-    for (let i = 0; i < 6; i++) { const sp = mesh(new THREE.SphereGeometry(0.28, 12, 10), Gd, V((i % 2 ? 0.45 : -0.4), 3.05 - Math.abs(i - 2.5) * 0.08, -1.1 + i * 0.42)); sp.scale.set(1, 0.4, 1); this.root.add(sp); }
-    for (const [x, z] of [[-0.7, 1.1], [0.7, 1.1], [-0.7, -1.1], [0.7, -1.1]]) {
-      const leg = new THREE.Group(); leg.position.set(x, 1.6, z);
-      leg.add(mesh(new THREE.CylinderGeometry(0.34, 0.3, 1.55, 14), G, V(0, -0.75, 0)));
-      const foot = mesh(new THREE.SphereGeometry(0.36, 14, 10), G, V(0, -1.5, 0.08)); foot.scale.set(1, 0.45, 1.2); leg.add(foot);
-      this.legs.push(leg); this.root.add(leg);
-    }
-    for (let i = 0; i < 12; i++) { const s = mesh(new THREE.SphereGeometry(1, 16, 12), G, V(0, 0, 0)); this.neck.push(s); this.root.add(s); }
-    for (let i = 0; i < 10; i++) { const s = mesh(new THREE.SphereGeometry(1, 14, 10), G, V(0, 0, 0)); this.tail.push(s); this.root.add(s); }
-    this.collar = mesh(new THREE.TorusGeometry(0.52, 0.08, 8, 24), toon("#e2453c"), V(0, 0, 0)); this.root.add(this.collar);
-    const hd = mesh(new THREE.SphereGeometry(0.5, 28, 20), G, V(0, 0, 0.1)); hd.scale.set(1.0, 0.85, 1.25); this.head.add(hd);
-    const snout = mesh(new THREE.SphereGeometry(0.36, 20, 14), G, V(0, -0.12, 0.45)); snout.scale.set(1.15, 0.8, 1); this.head.add(snout);
-    this.faceMat = new THREE.MeshBasicMaterial({ map: faceTex(0, 0), transparent: true, depthWrite: false });
-    const face = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.78), this.faceMat); face.position.set(0, 0.02, 0.76); face.layers.set(NOINK); face.renderOrder = 2;
-    this.head.add(face);
-    for (const sx of [-1, 1]) { const n = mesh(new THREE.SphereGeometry(0.05, 8, 6), toon("#2b4a22"), V(0.12 * sx, -0.02, 0.8)); this.head.add(n); }
-    this.root.add(this.head);
-    this.root.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).receiveShadow = false; });
-  }
-  /** head: posição da cabeça em coordenadas locais do dino */
-  curl = 0;
-  pose(t: number, walk: number | undefined, head: THREE.Vector3, blink: number, open: number, tex: (b: number, o: number) => THREE.Texture, look?: THREE.Vector3) {
-    const ph = walk === undefined ? 0 : walk * Math.PI * 2;
-    this.legs.forEach((l, i) => { l.rotation.x = walk === undefined ? 0 : Math.sin(ph + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.32; });
-    const P0 = this.NB, P2 = head.clone().add(V(0, -0.25, -0.35));
-    const P1 = V(P0.x * 0.5 + P2.x * 0.5, lerp(P0.y, P2.y, 0.75), lerp(P0.z, P2.z, 0.2));
-    const N = this.neck.length;
-    for (let i = 0; i < N; i++) {
-      const u = i / (N - 1), a = (1 - u) ** 2, b = 2 * (1 - u) * u, c = u * u;
-      this.neck[i].position.set(a * P0.x + b * P1.x + c * P2.x, a * P0.y + b * P1.y + c * P2.y, a * P0.z + b * P1.z + c * P2.z);
-      this.neck[i].scale.setScalar(lerp(0.62, 0.3, u));
-    }
-    this.collar.position.copy(this.neck[2].position);
-    const d = this.neck[3].position.clone().sub(this.neck[1].position).normalize();
-    this.collar.quaternion.setFromUnitVectors(V(0, 0, 1), d);
-    this.head.position.copy(head);
-    const dir = head.clone().sub(this.neck[N - 3].position); dir.y *= 0.3;
-    if (look) { const l = look.clone().sub(head); this.head.rotation.set(-Math.atan2(l.y, Math.hypot(l.x, l.z)) * 0.6 + Math.sin(t * 1.3) * 0.05, Math.atan2(l.x, l.z), Math.sin(t * 1.1) * 0.05); }
-    else this.head.rotation.set(Math.sin(t * 1.3) * 0.06, Math.atan2(dir.x, dir.z) * 0.6, Math.sin(t * 1.1) * 0.05);
-    const sway = Math.sin(t * 2.2) * 0.5;
-    for (let i = 0; i < this.tail.length; i++) {
-      const u = i / (this.tail.length - 1);
-      this.tail[i].position.set(Math.sin(u * 2.2) * sway * u + this.curl * u * u * 2.6, lerp(2.2, 0.75, u) + Math.sin(u * Math.PI) * 0.25, lerp(-1.6, -5.0, u) + this.curl * u * u * 1.8);
-      this.tail[i].scale.setScalar(lerp(0.72, 0.16, u));
-    }
-    this.faceMat.map = tex(blink, open);
-  }
-}
-
 // ------------------------------------------------------------------ céu
 const SKY: Record<"day" | "golden" | "night", [string, string]> = { day: ["#3e7fd2", "#b8d0ec"], golden: ["#6a4f8c", "#ffc47c"], night: ["#070d26", "#2a3470"] };
 const skyMat = new THREE.ShaderMaterial({
@@ -269,17 +218,87 @@ const mixPal = (a: Pal, b: Pal, k: number): Pal => {
     dir: a.dir.clone().lerp(b.dir, k).normalize(), fogN: lerp(a.fogN, b.fogN, k), fogF: lerp(a.fogF, b.fogF, k), win: C(a.win, b.win), lamp: C(a.lamp, b.lamp), stars: lerp(a.stars, b.stars, k), clock: C(a.clock, b.clock), night: lerp(a.night, b.night, k) };
 };
 
-// ------------------------------------------------------------------ o mundo
+// ------------------------------------------------------------------ lugares
 export const TOWER = V(0, 0, -14);
 const CLOCK = V(0, 13.5, -11.0);
-const LEO = V(3, 0, 3);
 const BENCH = V(6, 0, 5);
-const TIAO_D = V(-1.6, 0, -8.6);
 const CHAIR = V(-2.1, 0, -10.4);
-const DINO_HOME = V(-24, 4.6, -6);
-const DINO_WIN = V(-15.7, 8.5, -6);
 const BALC = V(16.55, 4.25, -4.5);
-const cidaX = (t: number) => -9.5 + 0.95 * (t - 8.75);
+const DINO_WIN = V(-15.7, 8.5, -6);
+const X0 = 1000, X1 = 2000;
+const R_ = (x: number, y: number, z: number) => V(X0 + x, y, z);   // rua do Caio
+const Q_ = (x: number, y: number, z: number) => V(X1 + x, y, z);   // quarto do Caio
+const FAC = 7;                     // fachadas da rua em z = ±7
+const STEP_H = 0.36;               // degrau da porta do Caio
+const CAIO_OUT = R_(0, 0, -4.9);   // onde o Caio para na calçada
+const GIRL = R_(1.2, 0, 4.3);      // a menina do outro lado da rua
+const BENCH2 = R_(3.4, 0, 4.25);
+const LAMP_H = R_(-1.7, 0, -3.85); // o poste onde o Caio se esconde
+// a menina atravessando a rua (a faixa de pedestre fica em x = 1)
+const girlCross = (t: number) => { const u = clamp01((t - 25.95) / 2.2); const w = (u + sm(u)) / 2; return R_(lerp(1.2, 0.85, w), 0, lerp(4.3, -3.75, w)); };
+
+// ------------------------------------------------------------------ bolha de sonho, coração, livro
+const bubTex = canvasTex(256, 256, (g) => {
+  const gr = g.createRadialGradient(128, 128, 50, 128, 128, 116);
+  gr.addColorStop(0, "rgba(255,240,252,0.08)"); gr.addColorStop(1, "rgba(214,196,255,0.45)");
+  g.fillStyle = gr; g.beginPath(); g.arc(128, 128, 116, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = "#5a4a7a"; g.lineWidth = 7; g.stroke();
+  g.fillStyle = "rgba(255,255,255,.95)"; g.beginPath(); g.ellipse(82, 74, 24, 13, -0.6, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(58, 104, 7, 0, Math.PI * 2); g.fill();
+});
+const heartTex = canvasTex(128, 128, (g) => {
+  g.fillStyle = "#ff4f6e"; g.strokeStyle = "#241726"; g.lineWidth = 7; g.lineJoin = "round";
+  g.beginPath(); g.moveTo(64, 110); g.bezierCurveTo(8, 72, 12, 20, 44, 20); g.bezierCurveTo(56, 20, 62, 28, 64, 40);
+  g.bezierCurveTo(66, 28, 72, 20, 84, 20); g.bezierCurveTo(116, 20, 120, 72, 64, 110); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = "rgba(255,255,255,.85)"; g.beginPath(); g.ellipse(42, 44, 9, 6, -0.6, 0, Math.PI * 2); g.fill();
+});
+const book = () => {
+  const g = new THREE.Group();
+  g.add(mesh(box(0.26, 0.34, 0.05), toon("#c8323f"), V(0, -0.1, 0.03)));
+  g.add(mesh(box(0.24, 0.32, 0.056), toon("#fbfaf6"), V(0.012, -0.1, 0.03)));
+  return g;
+};
+/** torre do relógio de enfeite (lá no fim da rua do Caio) */
+const towerLite = (R: THREE.Group, at: THREE.Vector3, faceMat: THREE.Material) => {
+  const stone = toon("#efdcb4"), stoneD = toon("#d6be8e");
+  const A = (m: THREE.Mesh) => { m.position.add(at); R.add(m); return m; };
+  A(mesh(box(5.6, 1.0, 5.6), stoneD, V(0, 0.5, 0))); A(mesh(box(5, 11.5, 5), stone, V(0, 6.25, 0)));
+  A(mesh(box(5.8, 4.2, 5.8), toon("#f4e6c4"), V(0, 13.6, 0))); A(mesh(box(6.2, 0.4, 6.2), stoneD, V(0, 15.75, 0)));
+  A(mesh(box(6.1, 0.35, 6.1), stoneD, V(0, 11.55, 0)));
+  const roof = A(mesh(new THREE.ConeGeometry(4.6, 4.8, 4), toon("#3f6fb5"), V(0, 18.3, 0))); roof.rotation.y = Math.PI / 4;
+  const f = A(mesh(new THREE.CircleGeometry(1.75, 48), faceMat, V(2.92, 13.5, 0), { cast: false })); f.rotation.y = Math.PI / 2;
+};
+
+/** bolha de pensamento com bonecos miniatura dentro (sempre virada pra câmera) */
+class Dream {
+  g = new THREE.Group(); ring: THREE.Sprite; trail: THREE.Sprite[] = []; minis: Char[];
+  constructor(R: THREE.Group, minis: Char[]) {
+    this.ring = sprite(bubTex, 1); this.ring.renderOrder = 6; this.g.add(this.ring);
+    this.minis = minis; minis.forEach((m) => { m.noInk(); this.g.add(m.root); });
+    for (let i = 0; i < 3; i++) { const s = sprite(bubTex, 0.2); s.renderOrder = 6; this.trail.push(s); R.add(s); }
+    R.add(this.g);
+  }
+  hide() { this.g.visible = false; this.trail.forEach((s) => (s.visible = false)); }
+  /** c: centro, r: raio, from: de onde sai o rastro de bolinhas (cabeça), tk: 0..1 quanto do rastro aparece */
+  show(c: THREE.Vector3, r: number, cam: THREE.Camera, from: THREE.Vector3 | null, tk = 1) {
+    this.g.visible = r > 0.005; this.g.position.copy(c); this.g.quaternion.copy(cam.quaternion);
+    this.ring.scale.setScalar(Math.max(0.001, 2.1 * r));
+    const n = this.minis.length;
+    this.minis.forEach((m, i) => {
+      const s = (n === 1 ? 0.56 : 0.44) * r;
+      m.root.scale.setScalar(Math.max(0.001, s));
+      m.root.position.set(n === 1 ? 0 : (i ? 1 : -1) * 0.25 * r, (n === 1 ? -0.5 : -0.4) * r, 0);
+      m.root.rotation.set(0, n === 1 ? 0 : (i ? -0.35 : 0.35), 0);
+    });
+    this.trail.forEach((s, i) => {
+      s.visible = !!from && tk > (i + 0.5) / 3.5 && r > 0.01;
+      if (!from) return;
+      const end = c.clone().addScaledVector(from.clone().sub(c).normalize(), r * 0.95);
+      s.position.copy(from).lerp(end, (i + 0.6) / 3.6);
+      s.scale.setScalar((0.1 + 0.07 * i) * Math.min(1, r / 0.45) * 1.6);
+    });
+  }
+}
 
 export class CidadeWorld {
   root = new THREE.Group();
@@ -288,11 +307,12 @@ export class CidadeWorld {
   sun = new THREE.DirectionalLight("#fff3e0", 2.6);
   fog = new THREE.Fog("#bcd6f0", 40, 260);
   lampLight = new THREE.PointLight("#ffc070", 0, 14, 1.6);
+  roomLight = new THREE.PointLight("#ffb466", 0, 7, 1.4);
   hourHand = new THREE.Group(); minHand = new THREE.Group(); clockFace: THREE.MeshBasicMaterial;
-  baker: Char; neighbor: Char; cida: Char; rope: Char[] = []; leo: Char; tiaoN: Char; tiaoD: Char; walkers: Char[] = [];
-  dino: Dino; chair: THREE.Group; leoCone: THREE.Group; leoScoop: THREE.Mesh; basket: THREE.Group; flyBread: THREE.Group;
-  scoops: THREE.Mesh[] = []; ropeSegs: THREE.Mesh[] = []; bubbles: THREE.Sprite[] = []; sparks: THREE.Sprite[] = []; zz: THREE.Sprite[] = [];
-  bench: THREE.Group; balcony: THREE.Group;
+  bench: THREE.Group; chair: THREE.Group; balcony: THREE.Group; door = new THREE.Group(); bookG: THREE.Group;
+  caio: Char; girl: Char; miniGirl: Char; miniCaio: Char; miniGirl2: Char; miniCaio2: Char; walkers: Char[] = [];
+  dreamC: Dream; dreamG: Dream; dreamM: Dream;
+  bubbles: THREE.Sprite[] = []; sparks: THREE.Sprite[] = []; zz: THREE.Sprite[] = []; hearts: THREE.Sprite[] = [];
 
   constructor() {
     const R = this.root;
@@ -402,36 +422,96 @@ export class CidadeWorld {
     this.bench = bench(); this.bench.position.copy(BENCH); R.add(this.bench);
     const b2 = bench(); b2.position.set(-10, 0, -7); b2.rotation.y = 0.9; R.add(b2);
     this.chair = rocker(); this.chair.position.copy(CHAIR); this.chair.rotation.y = 0.25; R.add(this.chair);
+    R.add(this.roomLight);
+
+    // ================= a rua do Caio (x = 1000): a casa dele de um lado, a menina do outro
+    R.add(mesh(new THREE.PlaneGeometry(300, 300).rotateX(-Math.PI / 2), toonMap(cobble), R_(0, 0, 0), { cast: false }));
+    const road = canvasTex(256, 256, (g) => {
+      g.fillStyle = "#8f826e"; g.fillRect(0, 0, 256, 256);
+      for (let y = 0; y < 256; y += 32) for (let x = (y / 32) % 2 ? -16 : 0; x < 256; x += 32) {
+        g.fillStyle = ["#a89a86", "#968873", "#a2947f", "#9b8d79"][(Math.floor(x / 32) + Math.floor(y / 32) * 3) & 3]; g.fillRect(x + 2, y + 2, 28, 28);
+      }
+    }, [70, 3]);
+    R.add(mesh(new THREE.PlaneGeometry(160, 7).rotateX(-Math.PI / 2), toonMap(road), R_(0, 0.012, 0), { cast: false }));
+    const walkT = canvasTex(256, 256, (g) => {
+      g.fillStyle = "#eadcc0"; g.fillRect(0, 0, 256, 256); g.strokeStyle = "rgba(120,100,80,.35)"; g.lineWidth = 4;
+      for (let i = 0; i <= 256; i += 64) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 256); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(256, i); g.stroke(); }
+    }, [80, 2]);
+    for (const sd of [-1, 1]) {
+      R.add(mesh(new THREE.PlaneGeometry(160, 3.5).rotateX(-Math.PI / 2), toonMap(walkT), R_(0, 0.02, sd * 5.25), { cast: false }));
+      R.add(mesh(box(160, 0.1, 0.22), toon("#cdbfa6"), R_(0, 0.05, sd * 3.5)));
+    }
+    for (let k = 0; k < 7; k++) R.add(mesh(new THREE.PlaneGeometry(2.6, 0.5).rotateX(-Math.PI / 2), toon("#f6f1e6"), R_(1.0, 0.022, -3 + k), { cast: false }));
+    let hj = 30;
+    const putS = (g: THREE.Group, x: number, z: number, ry: number) => { g.position.copy(R_(x, 0, z)); g.rotation.y = ry; R.add(g); };
+    putS(house(7.2, 7, 8, "#a9cde0", 1, { openDoor: true }), 0, -FAC - 4, 0);        // a casa do Caio
+    for (let x = 3.75; x < 48;) { const w = 6 + (hj % 3) * 1.1; putS(house(w, [8.4, 7, 9.8, 7.6][hj % 4], 8, HOUSE_COLS[hj % 9], hj), x + w / 2, -FAC - 4, 0); x += w + 0.15; hj++; }
+    for (let x = -3.75; x > -48;) { const w = 6 + (hj % 3) * 1.1; putS(house(w, [7.6, 9.8, 7, 8.4][hj % 4], 8, HOUSE_COLS[hj % 9], hj), x - w / 2, -FAC - 4, 0); x -= w + 0.15; hj++; }
+    for (let x = -48; x < 48;) { const w = 6 + (hj % 3) * 1.2; putS(house(w, [7, 8.4, 9.8, 7.6][hj % 4], 8, HOUSE_COLS[(hj * 2) % 9], hj), x + w / 2, FAC + 4, Math.PI); x += w + 0.15; hj++; }
+    for (let i = 0; i < 12; i++) { putS(house(8, 12 + (i % 3) * 3, 8, HOUSE_COLS[(i * 5) % 9], i + 50), -50 + i * 8.6, -26, 0); putS(house(8, 12 + ((i + 1) % 3) * 3, 8, HOUSE_COLS[(i * 7) % 9], i + 70), -50 + i * 8.6, 26, Math.PI); }
+    // a porta do Caio (abre pra dentro) e o degrau
+    this.door.position.copy(R_(-0.55, 0, -FAC + 0.05));
+    this.door.add(mesh(box(1.1, 2.1, 0.08), toon("#c8573a"), V(0.55, 1.05, 0)));
+    for (const y of [0.6, 1.5]) this.door.add(mesh(box(0.78, 0.6, 0.03), toon("#a8442c"), V(0.55, y, 0.05)));
+    this.door.add(mesh(new THREE.SphereGeometry(0.06, 10, 8), toon("#f2c14e"), V(0.95, 1.0, 0.08)));
+    R.add(this.door);
+    R.add(mesh(box(1.8, STEP_H, 0.7), toon("#d8cbb0"), R_(0, STEP_H / 2, -FAC + 0.35)));
+    for (const [x, z] of [[LAMP_H.x - X0, LAMP_H.z], [9, -3.85], [-11, -3.85], [19, -3.85], [-21, -3.85], [-5.5, 3.85], [8.5, 3.85], [-16, 3.85], [18, 3.85]]) { const l = lampPost(); l.position.copy(R_(x, 0, z)); R.add(l); }
+    for (const [x, z, sc] of [[5.4, -6.1, 0.8], [-6.8, 6.1, 0.85], [13, 6.1, 0.8], [-13, -6.1, 0.85]]) { const tr = tree(sc); tr.position.copy(R_(x, 0, z)); R.add(tr); }
+    const b3 = bench(); b3.position.copy(BENCH2); b3.rotation.y = Math.PI; R.add(b3);
+    towerLite(R, R_(-82, 0, 0), this.clockFace);
+
+    // ================= o quarto do Caio (x = 2000)
+    const wall = toon("#86a2d0"), wood = toon("#b07a4a");
+    const floorT = canvasTex(256, 256, (g) => {
+      g.fillStyle = "#c08f5e"; g.fillRect(0, 0, 256, 256); g.strokeStyle = "rgba(70,40,20,.45)"; g.lineWidth = 5;
+      for (let y = 0; y <= 256; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(256, y); g.stroke(); }
+      for (let y = 0; y < 256; y += 32) { const x = (y * 7) % 256; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 32); g.stroke(); }
+    }, [3, 3]);
+    R.add(mesh(new THREE.PlaneGeometry(10, 9).rotateX(-Math.PI / 2), toonMap(floorT), Q_(0, 0, 1.5), { cast: false }));
+    R.add(mesh(box(10, 4.4, 0.2), wall, Q_(0, 2.2, -2.3)));
+    R.add(mesh(box(0.2, 4.4, 8), wall, Q_(-3.4, 2.2, 1.6)));
+    R.add(mesh(box(10, 0.18, 0.06), toon("#f3efe4"), Q_(0, 0.09, -2.18)));
+    const nightWin = canvasTex(256, 280, (g) => {
+      const gr = g.createLinearGradient(0, 0, 0, 280); gr.addColorStop(0, "#0a1236"); gr.addColorStop(1, "#2f3a7a"); g.fillStyle = gr; g.fillRect(0, 0, 256, 280);
+      g.fillStyle = "#ffffff"; for (let i = 0; i < 40; i++) g.fillRect(hash(i) * 256, hash(i + 9) * 190, 3, 3);
+      g.fillStyle = "#fff6d8"; g.beginPath(); g.arc(178, 74, 30, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#141a3a"; g.beginPath(); g.moveTo(0, 280); g.lineTo(0, 212); g.lineTo(40, 182); g.lineTo(80, 212); g.lineTo(80, 192); g.lineTo(150, 192); g.lineTo(150, 216); g.lineTo(200, 176); g.lineTo(256, 216); g.lineTo(256, 280); g.fill();
+      g.fillStyle = "#ffd27a"; g.fillRect(100, 226, 14, 18); g.fillRect(206, 232, 14, 18);
+      g.strokeStyle = "#f3efe4"; g.lineWidth = 18; g.strokeRect(9, 9, 238, 262); g.lineWidth = 10; g.beginPath(); g.moveTo(128, 9); g.lineTo(128, 271); g.moveTo(9, 140); g.lineTo(247, 140); g.stroke();
+      g.strokeStyle = "#1a1418"; g.lineWidth = 5; g.strokeRect(2, 2, 252, 276);
+    });
+    R.add(mesh(new THREE.PlaneGeometry(1.4, 1.55), new THREE.MeshBasicMaterial({ map: nightWin }), Q_(1.35, 2.15, -2.19), { cast: false }));
+    R.add(mesh(box(2.4, 0.4, 1.3), wood, Q_(-0.7, 0.2, -1.45)));
+    R.add(mesh(box(0.14, 1.3, 1.36), wood, Q_(-1.95, 0.65, -1.45)));
+    R.add(mesh(box(0.14, 0.8, 1.36), wood, Q_(0.55, 0.4, -1.45)));
+    R.add(mesh(box(2.3, 0.2, 1.2), toon("#f3efe4"), Q_(-0.7, 0.5, -1.45)));
+    const pil = mesh(new THREE.SphereGeometry(0.4, 20, 12), toon("#fbfaf6"), Q_(-1.5, 0.72, -1.45)); pil.scale.set(0.75, 0.34, 1.3); R.add(pil);
+    const blanket = mesh(new THREE.CapsuleGeometry(0.34, 1.35, 6, 16), toon("#e8a23c"), Q_(-0.1, 0.8, -1.42)); blanket.rotation.z = Math.PI / 2; blanket.scale.set(0.8, 1, 1.75); R.add(blanket);
+    for (let k = 0; k < 4; k++) { const st = mesh(new THREE.CapsuleGeometry(0.06, 1.35, 4, 8), toon("#c8573a"), Q_(-0.1, 0.8 + 0.25, -1.42 - 0.45 + k * 0.3)); st.rotation.z = Math.PI / 2; st.scale.set(1, 1, 0.3); R.add(st); }
+    R.add(mesh(box(0.65, 0.7, 0.55), wood, Q_(-2.6, 0.35, -1.7)));
+    R.add(mesh(new THREE.CylinderGeometry(0.05, 0.09, 0.35, 10), toon("#2a2f3a"), Q_(-2.6, 0.88, -1.7)));
+    R.add(mesh(new THREE.CylinderGeometry(0.16, 0.26, 0.3, 16), lampMat, Q_(-2.6, 1.15, -1.7), { cast: false }));
+    this.roomLight.position.copy(Q_(-2.2, 1.4, -1.1));
+    R.add(mesh(new THREE.CircleGeometry(1.1, 32).rotateX(-Math.PI / 2), toon("#c8323f"), Q_(1.0, 0.02, 0.3), { cast: false }));
 
     // ---- bonecos
-    this.baker = new Char({ shirt: "#f4f1ea", apron: "#e2453c", hat: "chef", hair: "#3a2418", mustache: true, skin: "#f1c7a0" });
-    this.basket = basket(); this.baker.holdL.add(this.basket);
-    this.flyBread = baguette(); R.add(this.flyBread);
-    this.neighbor = new Char({ shirt: "#2f9a5f", hat: "curly", hair: "#2a201a", skin: "#8a5a3c" });
-    this.cida = new Char({ shirt: "#8a5ad8", skirt: true, hat: "bun", hair: "#d8d4cc", glasses: true, skin: "#ffe0bf", scale: 0.88 });
-    const rLooks = [
-      { shirt: "#e2453c", skin: "#ffe0bf", hat: "hair" as const, hair: "#5a3b2a" },
-      { shirt: "#f3d35a", skin: "#c99067", hat: "cap" as const, hatCol: "#3f6fb5" },
-      { shirt: "#2f8a8a", skin: "#f1c7a0", hat: "bun" as const, hair: "#c9893a", skirt: true },
-      { shirt: "#3f6fb5", skin: "#8a5a3c", hat: "curly" as const, hair: "#1d1612" },
-    ];
-    rLooks.forEach((l) => { const c = new Char(l); this.rope.push(c); R.add(c.root); });
-    this.leo = new Char({ shirt: "#f08a2c", hat: "cap", hatCol: "#2f73cf", skin: "#e9b98e", scale: 0.66 });
-    this.leoCone = coneMesh(); this.leoScoop = mesh(SCOOP, jiloMat, V(0, 0.1, 0)); this.leoScoop.scale.setScalar(0.7); this.leoCone.add(this.leoScoop); this.leo.hold.add(this.leoCone);
-    this.tiaoN = new Char({ shirt: "#7a9ad8", hat: "nightcap", hatCol: "#3f5fb0", hair: "#bdb7ae", mustache: true, skin: "#f1c7a0", scale: 0.9 });
-    this.tiaoD = new Char({ shirt: "#8a5a33", hat: "hair", hair: "#bdb7ae", mustache: true, glasses: true, collar: true, tie: "#2f5fa8", skin: "#f1c7a0", scale: 0.9 });
-    this.chair.add(this.tiaoN.root);
+    this.caio = new Char({ shirt: "#3f8fd2", hat: "curly", hair: "#2a1a12", skin: "#e9b98e" });
+    const girlLook = { shirt: "#e2557a", skirt: true, hat: "long" as const, hair: "#6a3a22", skin: "#f6d2b0", flower: "#f2c14e" };
+    this.girl = new Char({ ...girlLook, scale: 0.94 });
+    this.bookG = book(); this.girl.hold.add(this.bookG);
+    this.girl.makeFadeable();
+    this.miniGirl = new Char(girlLook); this.miniGirl2 = new Char(girlLook);
+    this.miniCaio = new Char(this.caio.look); this.miniCaio2 = new Char(this.caio.look);
+    this.dreamC = new Dream(R, [this.miniGirl]); this.dreamG = new Dream(R, [this.miniCaio]); this.dreamM = new Dream(R, [this.miniCaio2, this.miniGirl2]);
     const wLooks = [
       { shirt: "#2f9a5f", skin: "#f1c7a0", hat: "hair" as const, hair: "#5a3b2a" }, { shirt: "#e27aa0", skin: "#8a5a3c", hat: "bun" as const, hair: "#1d1612", skirt: true },
       { shirt: "#f2c14e", skin: "#ffe0bf", hat: "bowler" as const, hatCol: "#3a2e2a" }, { shirt: "#3f6fb5", skin: "#e9b98e", hat: "cap" as const, hatCol: "#e2453c" },
       { shirt: "#c46a2f", skin: "#c99067", hat: "hair" as const, hair: "#2a201a" }, { shirt: "#8a5ad8", skin: "#ffe0bf", hat: "panama" as const, hatCol: "#ecd9a2" },
     ];
     wLooks.forEach((l) => { const c = new Char(l); this.walkers.push(c); R.add(c.root); });
-    R.add(this.baker.root, this.neighbor.root, this.cida.root, this.leo.root, this.tiaoD.root);
-    this.dino = new Dino((b, o) => dinoFace(b, o)); R.add(this.dino.root);
-    for (let i = 0; i < 5; i++) { const s = mesh(new THREE.CylinderGeometry(0.025, 0.025, 1, 6), toon("#c23a3a"), V(0, 0, 0)); this.ropeSegs.push(s); R.add(s); }
-    for (let i = 0; i < 70; i++) { const s = mesh(SCOOP, jiloMat, V(0, -5, 0)); this.scoops.push(s); R.add(s); }
-    // bolhas de sonho, brilhos e Zzz
+    R.add(this.caio.root, this.girl.root);
+    // bolhas da cidade, brilhos, Zzz, corações
     const bub = canvasTex(128, 128, (g) => {
       g.fillStyle = "rgba(235,245,255,.35)"; g.beginPath(); g.arc(64, 64, 56, 0, Math.PI * 2); g.fill();
       g.strokeStyle = "#5a4a7a"; g.lineWidth = 6; g.stroke();
@@ -444,8 +524,9 @@ export class CidadeWorld {
     });
     const zt = canvasTex(128, 128, (g) => { g.fillStyle = "#fffaf0"; g.strokeStyle = "#241726"; g.lineWidth = 10; g.font = "900 110px Helvetica, Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.strokeText("Z", 64, 68); g.fillText("Z", 64, 68); });
     for (let i = 0; i < 26; i++) { const b = sprite(bub, 1); this.bubbles.push(b); R.add(b); }
-    for (let i = 0; i < 60; i++) { const s = sprite(star, 0.5); (s.material as THREE.SpriteMaterial).color.setRGB(2.2, 2.0, 1.2); this.sparks.push(s); R.add(s); }
+    for (let i = 0; i < 70; i++) { const s = sprite(star, 0.5); (s.material as THREE.SpriteMaterial).color.setRGB(2.2, 2.0, 1.2); s.renderOrder = 7; this.sparks.push(s); R.add(s); }
     for (let i = 0; i < 3; i++) { const z = sprite(zt, 0.3); this.zz.push(z); R.add(z); }
+    for (let i = 0; i < 14; i++) { const h = sprite(heartTex, 0.3); h.renderOrder = 7; this.hearts.push(h); R.add(h); }
   }
 
   /** pose de tudo no quadro f */
@@ -459,54 +540,91 @@ export class CidadeWorld {
     // ---- luz
     let P: Pal;
     if (s.light === "cycle") { const u = clamp01((t - 3.3) / 1.65); P = mixPal(PAL.day, PAL.night, Math.sin(Math.PI * u) ** 2); }
+    else if (s.light === "dusk") P = mixPal(PAL.golden, PAL.night, id === 10 ? 0.3 : 0.3 + 0.62 * sm((t - 20.2) / 1.5));
     else P = PAL[s.light];
+    let dir = P.dir, diskDir = V(-0.3, 0.1, -0.95);
+    if (id === 3) dir = V(0.5, 0.75, 0.6).normalize();
+    if (id === 7) { const ph = lerp(0.3, Math.PI - 0.3, (t - 12.55) / 3.0); dir = V(Math.cos(ph) * 0.9, 0.3 + Math.sin(ph) * 0.8, 0.35).normalize(); }
+    if (id === 8 || id === 9 || id === 11) { dir = V(-0.92, 0.25, -0.3).normalize(); diskDir = V(-0.97, 0.07, -0.18); }
     (skyMat.uniforms.top.value as THREE.Color).copy(P.top); (skyMat.uniforms.hor.value as THREE.Color).copy(P.hor); skyMat.uniforms.stars.value = P.stars;
     this.sky.position.copy(cam.position);
     this.hemi.color.copy(P.hemiS); this.hemi.groundColor.copy(P.hemiG); this.hemi.intensity = P.hemiI;
     this.sun.color.copy(P.sun); this.sun.intensity = P.sunI;
     const focus = c.look.clone();
-    this.sun.position.copy(focus).addScaledVector(P.dir, 120); this.sun.target.position.copy(focus);
-    const sc = this.sun.shadow.camera; const Rr = id === 1 || id === 16 || id === 8 ? 32 : 16;
+    this.sun.position.copy(focus).addScaledVector(dir.clone().normalize(), 120); this.sun.target.position.copy(focus);
+    const sc = this.sun.shadow.camera; const Rr = id === 1 || id === 19 || id === 7 || id === 8 ? 32 : 16;
     sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 20; sc.far = 260; sc.updateProjectionMatrix();
     this.fog.color.copy(P.hor); this.fog.near = P.fogN; this.fog.far = P.fogF;
     scene.fog = this.fog; scene.background = null;
     this.lampLight.intensity = 14 * P.night;
+    this.roomLight.intensity = id === 3 ? 7 : 0;
     winMat.color.copy(P.win); lampMat.color.copy(P.lamp); this.clockFace.color.copy(P.clock);
-    this.moon.visible = P.night > 0.5; this.moon.position.copy(cam.position).add(V(-0.35, 0.42, -0.84).normalize().multiplyScalar(600));
-    this.sunDisk.visible = s.light === "golden"; this.sunDisk.position.copy(cam.position).addScaledVector(V(-0.3, 0.1, -0.95).normalize(), 600);
-
-    // ---- relógio
-    let minA: number, hourA: number;
-    if (t < 3.05) { minA = 0.6 + t * 0.02; hourA = 1.3; }
-    else if (t < 5.15) { const u = sm((t - 3.2) / 1.75); minA = 0.66 + u * Math.PI * 2 * 24; hourA = 1.3 + u * Math.PI * 4; }
-    else if (t < T.parou - 0.02) { const slow = t > T.parava ? 1 - 0.85 * clamp01((t - T.parava) / (T.parou - T.parava)) : 1; minA = 2.2 + (t - 18.8) * 0.5 * slow + (t > T.parava ? 0 : 0); hourA = 5.1 + (t - 18.8) * 0.04; }
-    else { const tick = t < T.parou + 0.25 ? Math.sin((t - T.parou) * 60) * 0.06 * (1 - (t - T.parou) / 0.25) : 0; minA = 2.2 + (T.parava - 18.8) * 0.5 + 0.3 + tick; hourA = 5.1 + (T.parou - 18.8) * 0.04; }
-    if (id === 11 || id === 12 || id === 10) minA += Math.sin(t * 40) * 0.025 * (t > T.se ? 1 : 0);
-    this.minHand.rotation.z = -minA; this.hourHand.rotation.z = -hourA;
+    this.moon.visible = P.night > 0.5 && id !== 3; this.moon.position.copy(cam.position).add(V(-0.35, 0.42, -0.84).normalize().multiplyScalar(600));
+    this.sunDisk.visible = s.light === "golden" || (s.light === "dusk" && P.night < 0.6); this.sunDisk.position.copy(cam.position).addScaledVector(diskDir.normalize(), 600);
+    if (s.light === "dusk") this.sunDisk.position.y -= 25 * P.night;
 
     // ---- piscadas, gestos
     const blink = (i: number) => { const k = (Math.round(f) + i * 37) % 71; return k === 0 || k === 3 ? 0.5 : k === 1 || k === 2 ? 1 : 0; };
     const back = (x: number) => { const u = clamp01(x), c1 = 1.9, c3 = c1 + 1; return 1 + c3 * (u - 1) ** 3 + c1 * (u - 1) ** 2; };
-    const gest = (t0: number, d = 0.32) => (t < t0 - 0.14 ? 0 : t < t0 ? -0.22 * sm((t - (t0 - 0.14)) / 0.14) : back((t - t0) / d));
-    const faceTo = (o: THREE.Object3D, x: number, z: number) => Math.atan2(x - o.position.x, z - o.position.z);
+    const pop = (t0: number, d = 0.3) => (t < t0 ? 0 : back((t - t0) / d));
+
+    // ---- relógio da praça
+    let minA = 0.6 + t * 0.02, hourA = 1.3;
+    if (t >= 3.05 && t < 5.25) { const u = sm((t - 3.2) / 1.75); minA = 0.66 + u * Math.PI * 2 * 24; hourA = 1.3 + u * Math.PI * 4; }
+    if (id === 10) { const x = (t - 18.95) / 0.3, k = Math.floor(x); minA = -0.95 + (k + back((x - k) / 0.35)) * 0.105; hourA = -0.08; }
+    this.minHand.rotation.z = -minA; this.hourHand.rotation.z = -hourA;
 
     // tudo escondido; cada cena liga o que usa
     const hide = (...xs: THREE.Object3D[]) => xs.forEach((x) => (x.visible = false));
-    hide(this.baker.root, this.neighbor.root, this.cida.root, this.leo.root, this.tiaoN.root, this.tiaoD.root, this.dino.root, this.flyBread, ...this.rope.map((r) => r.root), ...this.walkers.map((w) => w.root), ...this.scoops, ...this.ropeSegs, ...this.bubbles, ...this.sparks, ...this.zz);
-    this.leoCone.visible = true; this.leoScoop.visible = true; this.leoScoop.material = jiloMat;
+    hide(this.caio.root, this.girl.root, ...this.walkers.map((w) => w.root), ...this.bubbles, ...this.sparks, ...this.zz, ...this.hearts);
+    this.dreamC.hide(); this.dreamG.hide(); this.dreamM.hide();
+    this.girl.setAlpha(1); this.bookG.visible = false; this.door.rotation.y = 0;
+    const C = this.caio, G = this.girl;
+    const place = (ch: Char, p: THREE.Vector3, ry: number) => { ch.root.visible = true; ch.root.position.copy(p); ch.root.rotation.set(0, ry, 0); };
 
-    // figurantes passeando na praça (cenas 1, 10-12)
-    const stroll = () => this.walkers.forEach((w, i) => {
+    // brilhos estourando num ponto
+    const burst = (at: THREE.Vector3, t0: number, i0: number, n: number, sp = 1.4, size = 0.35) => {
+      for (let i = i0; i < i0 + n; i++) {
+        const tt = t - t0; if (tt < 0 || tt > 0.9) continue;
+        const p = this.sparks[i]; p.visible = true;
+        const a = hash(i + 101) * Math.PI * 2, b = (hash(i + 7) - 0.5) * 2, v = sp * (0.6 + hash(i + 77) * 0.6);
+        p.position.set(at.x + Math.cos(a) * v * tt, at.y + Math.sin(a) * v * tt + b * 0.2, at.z + b * v * 0.3 * tt);
+        p.scale.setScalar(size * (1 - tt / 0.9) + 0.04); p.material.rotation = t * 3 + i;
+      }
+    };
+    // corações subindo
+    const heartsUp = (at: THREE.Vector3, t0: number, i0: number, n: number, spread = 0.5, size = 0.2) => {
+      for (let i = i0; i < i0 + n; i++) {
+        const tt = t - t0 - (i - i0) * 0.13; if (tt < 0 || tt > 1.3) continue;
+        const h = this.hearts[i]; h.visible = true;
+        h.position.set(at.x + Math.sin(i * 2.3) * spread * (0.4 + tt * 0.5) + Math.sin(tt * 6 + i) * 0.04, at.y + tt * 0.75, at.z + Math.cos(i * 1.7) * 0.15);
+        h.scale.setScalar(size * (0.6 + 0.4 * Math.min(1, tt * 5)) * (tt > 1.0 ? 1 - (tt - 1.0) / 0.3 : 1));
+        h.material.rotation = Math.sin(tt * 5 + i) * 0.25;
+      }
+    };
+    // figurantes passeando (praça) — centro configurável
+    const stroll = (cx: number, cz: number) => this.walkers.forEach((w, i) => {
       w.root.visible = true;
-      const r = 3.2 + (i % 3) * 1.3, dir = i % 2 ? 1 : -1, a = i * 1.1 + dir * t * 1.2 / r;
-      const cx = 5, cz = 2;
+      const r = 3.2 + (i % 3) * 1.3, d = i % 2 ? 1 : -1, a = i * 1.1 + d * t * 1.2 / r;
       w.root.position.set(cx + Math.cos(a) * r, 0, cz + Math.sin(a) * r);
-      w.root.rotation.y = Math.atan2(-Math.sin(a) * dir, Math.cos(a) * dir);
+      w.root.rotation.y = Math.atan2(-Math.sin(a) * d, Math.cos(a) * d);
       w.pose({ t: t + i, walk: t * 1.7 + i * 0.3, face: i % 2 ? "smile" : "neutral", blink: blink(i + 9) });
+    });
+    // gente na rua do Caio: lá longe, indo e voltando (fast = dia passando depressa)
+    const street = (fast: boolean) => this.walkers.forEach((w, i) => {
+      w.root.visible = true;
+      const lanes = fast ? [-5.9, -2.0, 1.8, -2.0, 1.8, -5.9] : [5.6, 5.9, 2.2, 5.6, 2.2, 5.9];
+      const sp = fast ? 13 : 1.25, d = i % 2 ? 1 : -1;
+      let x: number;
+      if (fast) { x = (((t * sp * d + i * 11) % 56) + 56) % 56 - 28; }
+      else { const span = 9, ph = (t * sp + i * 5.3) % (2 * span); x = (i < 3 ? 7 : -16) + (ph < span ? ph : 2 * span - ph); }
+      const dirx = fast ? d : (((t * sp + i * 5.3) % 18) < 9 ? 1 : -1);
+      w.root.position.copy(R_(x, 0, lanes[i])); w.root.rotation.y = dirx > 0 ? Math.PI / 2 : -Math.PI / 2;
+      w.pose({ t: t + i, walk: t * (fast ? 6 : 1.6) + i * 0.3, stride: fast ? 1.2 : 0.9, face: "smile", blink: blink(i + 9) });
     });
 
     if (id === 1 || id === 2) {
-      stroll();
+      stroll(5, 2);
       // bolhas de sonho saem das janelas e estouram em brilho no "realidade"
       this.bubbles.forEach((b, i) => {
         const x0 = (hash(i) - 0.5) * 40, z0 = -18 + hash(i + 50) * 22, side = hash(i + 9);
@@ -519,7 +637,7 @@ export class CidadeWorld {
       });
       this.sparks.forEach((p, i) => {
         const tt = t - T.realidade + 0.02;
-        if (tt < 0 || tt > 1.6 || id !== 1) return;
+        if (tt < 0 || tt > 1.6 || id !== 1 || i >= 60) return;
         p.visible = true;
         const j = i % 26, x0 = (hash(j) - 0.5) * 40, side = hash(j + 9), z0 = -18 + hash(j + 50) * 22;
         const bx = side < 0.25 ? -16.5 : side < 0.5 ? 16.5 : x0 * 0.6, bz = side < 0.5 ? z0 : -18.5 + hash(j + 31) * 10;
@@ -529,157 +647,194 @@ export class CidadeWorld {
         p.material.rotation = t * 3 + i;
       });
     } else if (id === 3) {
-      // o padeiro voando pela rua, joga o pão na sacada
-      const B = this.baker; B.root.visible = true;
-      const z = 10 - 4.2 * (t - 5.15), y = 4.7 + Math.sin(t * 3.2) * 0.18;
-      B.root.position.set(12.4, y, z);
-      B.root.rotation.order = "YXZ"; B.root.rotation.set(1.15, Math.PI, 0);
-      const thr = gest(T.pao - 0.12, 0.3);
-      B.pose({ t, fly: 1, face: t > T.pao - 0.3 ? "grin" : "cheer", blink: blink(1), fwdR: 2.9 - thr * 1.2, armR: 0.1 + thr * 0.9, elbowR: 0.1, armL: 0.35, fwdL: 0.6, elbowL: 0.6, nod: -0.85 });
-      B.upright(this.basket, Math.PI);
-      const N = this.neighbor; N.root.visible = true; N.root.position.copy(BALC); N.root.rotation.set(0, -Math.PI / 2, 0);
-      const catchK = gest(T.janela - 0.05, 0.25);
-      N.pose({ t, face: t > T.janela ? "laugh" : t > T.pao ? "shock" : "smile", blink: blink(5), fwdR: 0.6 + catchK * 1.4, elbowR: 0.6 - catchK * 0.4, fwdL: catchK * 1.2, elbowL: 0.5, hop: t > T.janela && t < T.janela + 0.3 ? Math.sin(((t - T.janela) / 0.3) * Math.PI) * 0.08 : 0 });
-      // o pão voando
-      if (t >= T.pao - 0.02) {
-        this.flyBread.visible = true;
-        const u = clamp01((t - T.pao) / (T.janela - T.pao));
-        B.root.updateMatrixWorld(true); N.root.updateMatrixWorld(true);
-        const a = V(12.4, 4.9, 10 - 4.2 * (T.pao - 5.15)), b = N.armR.tip.getWorldPosition(V(0, 0, 0));
-        if (u < 1) { this.flyBread.position.lerpVectors(a, b, u); this.flyBread.position.y += Math.sin(u * Math.PI) * 1.0; this.flyBread.rotation.set(0, u * 6, u * 3); }
-        else { this.flyBread.position.copy(b); this.flyBread.rotation.set(0, 0.3, 0.5); }
-      }
-    } else if (id === 4 || id === 5) {
-      // dona Cida passeando com o dinossauro; o prédio inteiro segura a guia
-      const xc = cidaX(t), Cd = this.cida;
-      Cd.root.visible = true; Cd.root.position.set(xc, 0, 7); Cd.root.rotation.y = Math.PI / 2;
-      const D = this.dino; D.root.visible = true; D.root.position.set(xc + (id === 5 ? 3.7 : 4.6), 0, 6.6); D.root.rotation.set(0, Math.PI / 2, 0); D.curl = id === 5 ? 1 : 0;
-      const swoop = id === 4 ? sm((t - (T.dino - 0.3)) / 0.45) : 0;
-      D.root.updateMatrixWorld(true);
-      const homeHead = id === 5 ? V(-1.6, 3.7 + Math.sin(t * 2) * 0.12, 1.3) : V(0, 5.1 + Math.sin(t * 2) * 0.12, 3.2);
-      const near = D.root.worldToLocal(V(xc + 1.15, 1.95, 7.35));
-      const hd = homeHead.clone().lerp(near, swoop);
-      D.pose(t, t * 0.75, hd, blink(13), swoop > 0.6 ? 1 : 0, dinoFace, swoop > 0.2 || id === 5 ? D.root.worldToLocal(cam.position.clone()) : undefined);
-      D.root.position.y = Math.abs(Math.cos(t * 0.75 * Math.PI * 2)) * 0.05;
-      const pull = id === 5 ? 1 : 0;
-      Cd.pose({ t, walk: t * 1.6, stride: 0.8, face: swoop > 0.4 ? "laugh" : id === 5 ? "grin" : "smile", blink: blink(2), yaw: -0.65 + swoop * 0.4, fwdR: 0.9, elbowR: 0.3, lean: 0.12 + pull * 0.12, tilt: swoop * 0.2,
-        armL: 0.3 + swoop * 0.6, fwdL: swoop * 0.8 });
-      this.rope.forEach((r, i) => {
-        r.root.visible = true;
-        r.root.position.set(xc - 1.35 * (i + 1), 0, 7 + (i % 2 ? 0.25 : -0.2)); r.root.rotation.y = Math.PI / 2;
-        const k = Math.abs(Math.sin(t * 7 + i * 1.3));
-        r.pose({ t: t + i, walk: t * 1.6 + i * 0.25, stride: 0.7, face: i % 2 ? "shock" : "grin", blink: blink(i + 20), yaw: -0.7, fwdR: 0.9 + k * 0.1, fwdL: 0.85, elbowR: 0.3, elbowL: 0.35, lean: 0.25 + 0.06 * k, hop: id === 5 ? k * 0.03 : 0 });
-      });
-      // guia: coleira -> mão da Cida -> mãos dos vizinhos
-      D.root.updateMatrixWorld(true);
-      const pts = [D.collar.getWorldPosition(V(0, 0, 0))];
-      Cd.root.updateMatrixWorld(true); pts.push(Cd.armR.tip.getWorldPosition(V(0, 0, 0)));
-      this.rope.forEach((r) => { r.root.updateMatrixWorld(true); pts.push(r.armR.tip.getWorldPosition(V(0, 0, 0))); });
-      this.ropeSegs.forEach((sg, i) => { sg.visible = true; segment(sg, pts[i], pts[i + 1]); });
-    } else if (id === 6 || id === 7) {
-      // chove sorvete (de jiló)
-      const L = this.leo; L.root.visible = true; L.root.position.copy(LEO); L.root.rotation.set(0, 0.15, 0);
-      const up = t > T.leo + 0.1 && t < T.sorte ? 1 : 0;
-      const raise = sm((t - 15.55) / 0.35) * (1 - sm((t - 16.45) / 0.3));
-      const eat = sm((t - 16.6) / 0.4) * (1 - sm((t - T.jilo + 0.02) / 0.12));
-      const yuck = t >= T.jilo - 0.04, yk = yuck ? clamp01((t - T.jilo) / 0.25) : 0;
-      const face = yuck ? "yuck" : eat > 0.5 ? "talk" : t > 16.35 ? "cheer" : t > T.sorte - 0.05 ? "grin" : t > T.chovia + 0.1 ? "shock" : "neutral";
-      const shake = yuck ? Math.sin(t * 38) * 0.12 * (1 - clamp01((t - T.jilo) / 0.5)) : 0;
-      L.pose({ t, face, mouth: eat > 0.5 ? Math.abs(Math.sin(t * 9)) : 0, blink: blink(3), nod: up ? -0.45 : raise > 0 ? -0.35 * raise : eat * 0.1,
-        fwdR: 0.35 + raise * 2.4 + eat * 0.75 + (yuck ? 0.7 : 0), elbowR: 0.4 + eat * 1.35 - raise * 0.3 - (yuck ? 0.3 : 0), armR: 0.2 + eat * 0.45 + (yuck ? 0.6 * yk : 0),
-        armL: 0.25 + (t > T.sorte ? 0.4 : 0) + (yuck ? 0.6 : 0), hop: t > 16.35 && t < 16.65 ? Math.sin(((t - 16.35) / 0.3) * Math.PI) * 0.08 : 0,
-        squash: yuck ? 0.12 * (1 - yk) : 0, tilt: shake + (yuck ? 0.15 : 0), lean: yuck ? 0.1 * yk : 0 });
-      L.upright(this.leoCone, 0.15);
-      // bola caindo certinho na casquinha
-      L.root.updateMatrixWorld(true);
-      this.leoScoop.visible = t >= 16.35 || id === 6 ? t >= 16.35 : false;
-      if (t < 16.35 && t > 15.6) {
-        const top = this.leoCone.localToWorld(V(0, 0.1, 0)), s0 = this.scoops[69]; s0.visible = true;
-        s0.position.set(top.x, top.y + 0.5 * 12 * (16.35 - t) ** 2, top.z);
-      }
-      this.scoops.forEach((sp, i) => {
-        if (i === 69) return;
-        const t0 = T.chovia - 0.6 + hash(i) * 4.2;
-        if (t < t0) return;
-        sp.visible = true;
-        const x = LEO.x + (hash(i + 11) - 0.5) * 9, z = LEO.z + (hash(i + 23) - 0.5) * 6 - 1.5;
-        const y = 13 - 0.5 * 11 * (t - t0) ** 2;
-        if (y > 0.1) { sp.position.set(x, y, z); sp.scale.set(1, 1.15, 1); }
-        else { sp.position.set(x, 0.05, z); sp.scale.set(1.5, 0.35, 1.5); }
-      });
-    } else if (id === 8 || id === 9) {
-      // noite: seu Tião dormindo na cadeira de balanço
-      const Ti = this.tiaoN; Ti.root.visible = true;
-      Ti.root.position.set(0, 0.55 - 0.62 * 0.9 + 0.08, 0.05);
-      this.chair.rotation.x = Math.sin(t * 1.6) * 0.06;
+      // noite: o Caio dormindo de ladinho; a bolha do sonho sai da cabeça e a menina aparece dentro
+      C.root.visible = true; C.root.position.copy(Q_(0.36, 0.98, -1.42)); C.root.rotation.set(0, 0, Math.PI / 2);
       const sn = Math.sin(t * 2.2);
-      Ti.pose({ t, sit: 1, face: "sleep", blink: 1, nod: 0.25 + sn * 0.04, tilt: 0.18, armL: 0.35, armR: 0.35, fwdL: 0.5, fwdR: 0.5, elbowL: 1.0, elbowR: 1.0, squash: sn * 0.03 });
+      C.pose({ t, face: t > T.menina + 0.15 ? "dream" : "sleep", blink: 1, armL: 0.08, armR: 0.08, fwdL: 0, fwdR: 0, elbowL: 0.1, elbowR: 0.1, nod: 0.12, squash: sn * 0.03 });
+      const head = Q_(-1.25, 1.25, -1.2);
       this.zz.forEach((z, i) => {
-        z.visible = id === 8;
         const ph = ((t * 0.55 + i / 3) % 1);
-        const base = this.chair.localToWorld(V(0, 1.9, 0.2));
-        z.position.set(base.x + 0.25 + ph * 0.7 + Math.sin(ph * 6) * 0.08, base.y + ph * 1.1, base.z);
-        z.scale.setScalar(0.18 + ph * 0.3); (z.material as THREE.SpriteMaterial).opacity = Math.sin(ph * Math.PI);
+        z.visible = t < T.sonhou + 0.2;
+        z.position.set(head.x + 0.2 + ph * 0.5, head.y + 0.25 + ph * 0.9, head.z + 0.2);
+        z.scale.setScalar(0.14 + ph * 0.22); (z.material as THREE.SpriteMaterial).opacity = Math.sin(ph * Math.PI) * (1 - clamp01((t - T.sonhou) / 0.2));
       });
-    } else if (id >= 10 && id <= 12) {
-      stroll();
-      const Ti = this.tiaoD; Ti.root.visible = true; Ti.root.position.copy(TIAO_D);
-      Ti.root.rotation.y = faceTo(Ti.root, cam.position.x, cam.position.z) * 0.6 + 0.25;
-      const scratch = id === 10 ? sm((t - 25.2) / 0.3) : 0;
-      const get = clamp01((t - 27.5) / 0.3), lol = t >= T.nunca - 0.05;
-      const k = lol ? Math.abs(Math.sin((t - T.nunca) * 10)) : 0;
-      Ti.pose({ t, face: lol ? "laugh" : id === 12 && t > 27.55 ? "shock" : id === 10 && t > T.dizer - 0.2 ? "worry" : "neutral", blink: blink(6),
-        nod: id === 10 ? -0.45 + scratch * 0.1 : id === 12 && !lol ? -0.1 : -0.15, tilt: scratch * 0.15,
-        fwdR: scratch * 2.7 + (lol ? 2.5 : 0), elbowR: 0.3 + scratch * 1.6, armR: 0.2 + (lol ? 0.4 : 0), armL: 0.2 + (lol ? 2.3 : 0) + get * (lol ? 0 : 0.3), elbowL: 0.25 + (lol ? 0.3 : 0),
-        hop: k * 0.1, squash: lol ? (k - 0.5) * 0.1 : -0.06 * get * (1 - clamp01((t - 27.8) / 0.3)), lean: lol ? 0.12 : 0 });
-      // o padeiro passando lá no céu, ainda voando
-      const B = this.baker; B.root.visible = true; B.root.rotation.order = "YXZ";
-      B.root.position.set(-14 + (t - 24.9) * 4.5, 9 + Math.sin(t * 2) * 0.4, -22); B.root.rotation.set(1.15, Math.PI / 2, 0);
-      B.pose({ t, fly: 1, face: "cheer", blink: blink(1), fwdR: 2.9, armL: 0.35, fwdL: 0.6, elbowL: 0.6, nod: -0.85 }); B.upright(this.basket, Math.PI / 2);
-    } else if (id === 13) {
-      const B = this.baker; B.root.visible = true; B.root.rotation.order = "YXZ";
-      const u = (t - 29.6) / 1.55;
-      const p = baker13(t);
-      B.root.position.copy(p); B.root.rotation.set(1.0, Math.atan2(13, -1.4) - 0.35, -0.2);
-      const wave = Math.sin(t * 9) * 0.5;
-      B.pose({ t, fly: 1, face: "laugh", blink: blink(1), fwdR: 2.9, armL: 1.3 + wave, fwdL: 0.3, elbowL: 0.4, nod: -0.8 }); B.upright(this.basket, Math.atan2(13, -1.4) - 0.35);
-    } else if (id === 14 || id === 16) {
-      // o dino morando no prédio: o pescoço sai pela janela
-      const D = this.dino; D.root.visible = true; D.root.position.copy(DINO_HOME); D.root.rotation.set(0, Math.PI / 2, 0);
-      D.root.updateMatrixWorld(true);
-      const hw = DINO_WIN.clone().add(V(Math.sin(t * 1.4) * 0.12, Math.sin(t * 2) * 0.1, Math.sin(t * 0.9) * 0.3));
-      D.pose(t, undefined, D.root.worldToLocal(hw), blink(13), t > T.dino2 && t < T.morador + 0.4 ? 1 : 0, dinoFace, D.root.worldToLocal(cam.position.clone()));
-      if (id === 14) {
-        const N = this.neighbor; N.root.visible = true; N.root.position.set(-16.3, 4.85, -2.2); N.root.rotation.set(0, Math.PI / 2 - 0.5, 0);
-        N.pose({ t, face: "laugh", blink: blink(5), armR: 2.4 + Math.sin(t * 10) * 0.35, elbowR: 0.3, armL: 0.3 });
+      const grow = eo((t - (T.sonhou - 0.05)) / 0.55) * (1 + 0.06 * Math.sin(t * 2.4));
+      const cB = Q_(-0.45, 2.45 + Math.sin(t * 1.6) * 0.04, -1.25);
+      this.dreamC.show(cB, 0.62 * grow, cam, head, clamp01((t - T.sonhou + 0.35) / 0.45));
+      const mg = this.miniGirl; mg.root.visible = t > T.menina - 0.04;
+      const wave = Math.sin(t * 8) * 0.35;
+      mg.pose({ t, face: t > T.sonhos ? "laugh" : "smile", blink: blink(4), armR: 2.3 + wave, elbowR: 0.4, armL: 0.25, hop: Math.abs(Math.sin(t * 5)) * 0.06, tilt: 0.1 });
+      mg.root.position.y += Math.sin(t * 2) * 0.02;
+      burst(cB, T.menina - 0.03, 0, 18, 1.2, 0.3);
+      heartsUp(cB.clone().add(V(0, 0.3, 0)), T.sonhos, 0, 6, 0.6, 0.18);
+    } else if (id >= 4 && id <= 7) {
+      // primeiro dia
+      if (id !== 7) street(false); else street(true);
+      // a menina
+      if (id === 7) {
+        place(G, R_(BENCH2.x - X0 - 0.15, STEP_H - 0.36 + 0.45 - 0.62 * 0.94 + 0.06, BENCH2.z - 0.05), Math.PI);
+        this.bookG.visible = true;
+        const look = t > T.oi + 0.08 ? 1 : 0;
+        G.pose({ t, sit: 1, face: look ? "smile" : "neutral", blink: blink(4), fwdR: 0.95, elbowR: 1.1, armR: 0.25, fwdL: 0.9, elbowL: 1.1, armL: 0.3, nod: 0.3 - look * 0.3, yaw: look * -0.15 });
+        G.upright(this.bookG, Math.PI, -0.7);
+      } else {
+        place(G, GIRL, Math.PI);
+        const wv = id === 5 && t > T.ela - 0.1 ? Math.sin((t - T.ela) * 9) * 0.35 : 0;
+        G.pose({ t, face: id === 5 && t > T.ela - 0.1 ? "laugh" : "smile", blink: blink(4), armR: id === 5 && t > T.ela - 0.1 ? 2.3 + wv : 0.2, elbowR: 0.4, armL: 0.25, fwdL: 0.25, elbowL: 0.6, tilt: 0.12 });
       }
-    }
-    if (id === 15) {
-      const L = this.leo; L.root.visible = true; L.root.position.set(BENCH.x - 0.3, 0.45 - 0.62 * 0.66 + 0.06, BENCH.z + 0.05); L.root.rotation.set(0, 0, 0);
-      const lick = Math.max(0, Math.sin((t - 32.6) * 4.5));
-      const yk = t > T.jilo2 - 0.05 && t < T.jilo2 + 0.55;
-      L.pose({ t, sit: 1, face: yk ? "yuck" : lick > 0.4 ? "talk" : "neutral", mouth: lick, blink: blink(3), fwdR: 0.75 + lick * 0.35, elbowR: 1.25 + lick * 0.35, armR: 0.35, armL: 0.3, tilt: yk ? Math.sin(t * 36) * 0.1 : -0.05, nod: 0.1, squash: yk ? 0.06 : 0 });
-      L.upright(this.leoCone, 0);
-      this.walkers.forEach((w, i) => { if (i > 2) return; w.root.visible = true; w.root.position.set(BENCH.x - 6 + i * 3 + (t - 32.55) * 1.1 * (i % 2 ? 1 : -1), 0, BENCH.z - 5 - i); w.root.rotation.y = i % 2 ? Math.PI / 2 : -Math.PI / 2; w.pose({ t: t + i, walk: t * 1.7, face: "smile", blink: blink(i) }); });
-    }
-    if (id === 16) {
-      // todo mundo na praça acenando; o padeiro dá voltas no céu; brilhos subindo
-      const wv = (i: number) => Math.sin(t * 9 + i) * 0.4;
-      const group: [Char, number, number][] = [[this.cida, -2.6, 3.2], [this.leo, -1.0, 4.0], [this.tiaoD, 0.6, 3.4], [this.rope[0], 2.2, 3.0], [this.rope[1], -4.2, 2.4], [this.rope[2], 3.8, 2.3], [this.rope[3], -0.2, 1.8], [this.neighbor, 1.6, 1.6]];
-      group.forEach(([ch, x, z], i) => {
-        ch.root.visible = true; ch.root.position.set(x, 0, z); ch.root.rotation.set(0, faceTo(ch.root, 0, 12) , 0);
-        const hop = Math.abs(Math.sin(t * 6 + i * 0.9));
-        ch.pose({ t: t + i, face: i % 3 === 1 ? "laugh" : "cheer", blink: blink(i + 2), armR: 2.4 + wv(i), elbowR: 0.3, armL: i % 2 ? 2.3 - wv(i) : 0.3, hop: hop * 0.07, squash: (hop - 0.5) * 0.06 });
+      // o Caio
+      if (id === 4) {
+        this.door.rotation.y = 1.9 * sm((t - 8.95) / 0.45);
+        if (t > 9.12) {
+          const u = clamp01((t - 9.12) / 1.05), z = lerp(-7.4, CAIO_OUT.z, u);
+          const y = z < -FAC + 0.68 ? STEP_H : STEP_H * (1 - clamp01((z - (-FAC + 0.68)) / 0.25));
+          place(C, R_(0, y, z), 0);
+          const stretch = sm((t - 9.55) / 0.2) * (1 - sm((t - 9.95) / 0.2));
+          C.pose({ t, walk: u < 1 ? t * 1.9 : undefined, face: stretch > 0.3 ? "laugh" : "smile", blink: blink(1), armL: 0.2 + stretch * 2.5, armR: 0.2 + stretch * 2.5, elbowL: 0.3 + stretch * 0.6, elbowR: 0.3 + stretch * 0.6, lean: stretch * 0.15 });
+        }
+      } else if (id === 5) {
+        place(C, CAIO_OUT, 0);
+        const sk = t > T.ela - 0.05 ? 1 : 0;
+        C.pose({ t, face: sk ? "shock" : "smile", blink: blink(1), hop: sk ? Math.max(0, Math.sin((t - T.ela) / 0.3 * Math.PI)) * 0.12 * (t < T.ela + 0.3 ? 1 : 0) : 0, armL: 0.2 + sk * 0.5, armR: 0.2 + sk * 0.5, lean: sk * 0.08 });
+      } else if (id === 6) {
+        place(C, CAIO_OUT, 0);
+        const lv = t > 11.82, k = pop(11.82, 0.35);
+        C.pose({ t, face: lv ? "love" : "shock", blink: lv ? 0 : blink(1), hop: lv ? Math.max(0, Math.sin((t - 11.82) / 0.32 * Math.PI)) * 0.1 * (t < 12.14 ? 1 : 0) : 0, armL: 0.2 + k * 0.35, armR: 0.2 + k * 0.35, fwdL: k * 0.9, fwdR: k * 0.9, elbowL: 0.3 + k * 1.5, elbowR: 0.3 + k * 1.5, tilt: lv ? Math.sin(t * 3) * 0.12 : 0, squash: lv ? -0.05 * (1 - clamp01((t - 11.82) / 0.3)) : 0 });
+        heartsUp(R_(0, 1.9, CAIO_OUT.z + 0.1), 11.82, 0, 8, 0.45, 0.2);
+      } else {
+        // o dia inteiro criando coragem: vai até o meio-fio, volta correndo, se esconde atrás do poste, espia, ensaia o "oi"
+        const kf: [number, number, number][] = [[12.55, 0, -4.9], [13.2, 0.15, -3.75], [13.3, 0.15, -3.75], [13.6, 0, -4.95], [14.25, LAMP_H.x - X0, -4.35], [14.75, LAMP_H.x - X0, -4.35], [15.0, LAMP_H.x - X0 + 0.55, -4.1], [15.55, LAMP_H.x - X0 + 0.55, -4.1]];
+        let i = 0; while (i < kf.length - 2 && t >= kf[i + 1][0]) i++;
+        const [ta, xa, za] = kf[i], [tb, xb, zb] = kf[i + 1], u = sm((t - ta) / (tb - ta));
+        const moving = Math.hypot(xb - xa, zb - za) > 0.05 && u > 0 && u < 1;
+        const backwards = i === 2;
+        place(C, R_(lerp(xa, xb, u), 0, lerp(za, zb, u)), backwards ? 0 : i === 3 ? -Math.PI / 2 : 0);
+        const peek = t > 14.3 && t < 14.8 ? sm((t - 14.3) / 0.2) : 0;
+        const hi = t > T.oi - 0.1 ? pop(T.oi - 0.1, 0.3) * (1 - sm((t - 15.15) / 0.2)) : 0;
+        const scratch = sm((t - 15.15) / 0.2);
+        C.pose({ t, walk: moving ? t * (backwards ? -3.2 : 2.2) : undefined, stride: backwards ? 1.2 : 1, face: i === 2 ? "shock" : scratch > 0.5 ? "worry" : peek > 0.3 || hi > 0.3 ? "grin" : "smile", blink: blink(1),
+          lean: peek * 0.2 * -1 + (i === 2 && moving ? 0.15 : 0), yaw: peek * 0.5, tilt: peek * -0.3, armR: 0.2 + hi * 1.6 + scratch * 0.2, elbowR: 0.3 + hi * 0.3 + scratch * 1.7, fwdR: scratch * 2.6, armL: 0.2 });
+      }
+    } else if (id === 8 || id === 9) {
+      // pôr do sol: o Caio sentado no degrau, cada vez mais triste; a menina lendo no banco do outro lado
+      place(C, R_(0, STEP_H - 0.62 + 0.08, -FAC + 0.55), 0);
+      const sad = t > T.triste - 0.1;
+      const sigh = t > T.triste ? Math.sin(clamp01((t - T.triste) / 0.6) * Math.PI) : 0;
+      C.pose({ t, sit: 1, face: sad ? "sad" : id === 9 ? "worry" : "neutral", blink: blink(1), fwdL: 1.25, fwdR: 1.25, elbowL: 1.6, elbowR: 1.6, armL: 0.1, armR: 0.1, nod: 0.25 + sigh * 0.12, squash: sigh * 0.06, lean: -0.08 });
+      place(G, R_(BENCH2.x - X0 - 0.15, 0.45 - 0.62 * 0.94 + 0.06, BENCH2.z - 0.05), Math.PI);
+      this.bookG.visible = true;
+      G.pose({ t, sit: 1, face: "smile", blink: blink(4), fwdR: 0.95, elbowR: 1.1, armR: 0.25, fwdL: 0.9, elbowL: 1.1, armL: 0.3, nod: 0.25 });
+      G.upright(this.bookG, Math.PI, -0.7);
+    } else if (id === 11) {
+      // ela ia sumir: brilhos em volta, ela pisca transparente
+      place(G, GIRL, Math.PI);
+      const fade = sm((t - (T.sumir - 0.15)) / 0.7);
+      G.setAlpha(1 - fade * (0.45 + 0.25 * (0.5 + 0.5 * Math.sin(t * 23))));
+      G.pose({ t, face: "smile", blink: blink(4), armL: 0.15, armR: 0.15, fwdL: -0.25, fwdR: -0.25, elbowL: 0.4, elbowR: 0.4, tilt: 0.12, nod: 0.05 });
+      for (let i = 0; i < 40; i++) {
+        const tt = t - (T.sumir - 0.25) - hash(i) * 0.8; if (tt < 0) continue;
+        const p = this.sparks[i]; p.visible = true;
+        const a = hash(i + 3) * Math.PI * 2 + tt * 2.2, r = 0.45 + hash(i + 5) * 0.3;
+        p.position.copy(GIRL).add(V(Math.cos(a) * r, 0.2 + ((hash(i + 8) * 1.6 + tt * 0.5) % 1.9), Math.sin(a) * r * 0.6));
+        p.scale.setScalar(0.12 + 0.1 * Math.sin(tt * 7 + i) ** 2); p.material.rotation = t * 2 + i;
+      }
+    } else if (id >= 12 && id <= 18) {
+      // segundo dia
+      if (id === 13 || id === 15) street(false);
+      if (id === 12) {
+        // a porta abre devagar; o Caio espia com medo
+        this.door.rotation.y = 0.95 * sm((t - 22.95) / 1.0);
+        place(C, R_(0.38, 0, -FAC - 0.32), 0);
+        const out = sm((t - 23.35) / 0.6);
+        C.pose({ t, face: t > T.devagar + 0.2 ? "worry" : "neutral", blink: t > T.devagar + 0.4 ? blink(1) : 0, lean: -0.32 * out, tilt: 0.3 * out, yaw: -0.2 * out, armL: 0.2, armR: 0.2 });
+        C.root.visible = out > 0.02;
+      } else if (id === 13) {
+        place(G, GIRL, Math.PI);
+        const wv = t > T.la2 - 0.25 ? Math.sin((t - T.la2) * 9) * 0.35 : 0;
+        G.pose({ t, face: t > T.la2 - 0.25 ? "laugh" : "smile", blink: blink(4), armR: t > T.la2 - 0.25 ? 2.3 + wv : 0.2, elbowR: 0.4, armL: 0.25, tilt: 0.12, hop: t > T.la2 - 0.2 ? Math.abs(Math.sin((t - T.la2) * 6)) * 0.05 : 0 });
+        this.door.rotation.y = 0.95;
+      } else if (id === 14) {
+        // o Caio sai pulando
+        this.door.rotation.y = 0.95 + 0.95 * sm((t - 25.85) / 0.15);
+        const u = clamp01((t - 25.9) / 0.55), z = lerp(-7.2, -5.6, eo(u));
+        place(C, R_(0, (z < -FAC + 0.68 ? STEP_H : 0) + Math.sin(u * Math.PI) * 0.35, z), 0);
+        C.pose({ t, face: "cheer", blink: 0, armL: 2.4, armR: 2.4, elbowL: 0.3, elbowR: 0.3, hop: 0, squash: u > 0.95 ? 0.1 : -0.06 });
+        heartsUp(R_(0, 2.0, -5.5), 26.1, 0, 6, 0.5, 0.2);
+      } else if (id === 15) {
+        // ela atravessa a rua; o Caio espera de costas pra câmera
+        const zc = lerp(-5.6, -4.6, sm((t - 26.55) / 0.5));
+        place(C, R_(0, 0, zc), 0);
+        C.pose({ t, walk: t < 27.05 ? t * 2 : undefined, face: "love", blink: 0, armL: 0.2, armR: 0.2, nod: 0.05 });
+        const gp = girlCross(t), moving = t < 28.15;
+        place(G, gp, Math.PI);
+        G.pose({ t, walk: moving ? t * 2.5 : undefined, stride: 1.05, face: "laugh", blink: blink(4), hop: moving ? Math.abs(Math.sin(t * 2.5 * Math.PI)) * 0.05 : 0, armL: 0.35, armR: 0.35, tilt: 0.1 });
+      } else {
+        // os dois na calçada, de frente um pro outro
+        const cpos = R_(0, 0, -4.4), gpos = R_(0.85, 0, -4.3);
+        place(C, cpos, Math.PI / 2 - 0.75); place(G, gpos, -Math.PI / 2 + 0.75);
+        const talk = t > T.eu - 0.05 && t < T.voce + 0.35;
+        const hold = id === 18 ? sm((t - 33.4) / 0.5) : 0;
+        if (id === 16) {
+          G.pose({ t, face: talk ? "talk" : "smile", mouth: talk ? Math.abs(Math.sin(t * 13)) : 0, blink: blink(4), fwdL: -0.35, fwdR: -0.35, armL: 0.15, armR: 0.15, elbowL: 0.6, elbowR: 0.6, tilt: talk ? 0.1 + Math.sin(t * 4) * 0.05 : 0.16, nod: -0.06 });
+          C.pose({ t, face: t > T.voce + 0.1 ? "shock" : "love", blink: t > T.voce + 0.1 ? blink(1) : 0, armL: 0.2, armR: 0.2, nod: -0.04 });
+        } else if (id === 17) {
+          const got = t > T.entendeu - 0.1;
+          C.pose({ t, face: got ? "grin" : "shock", blink: got ? blink(1) : 0, yaw: 0.2, armL: 0.2 + pop(T.entendeu, 0.35) * 0.5, armR: 0.2, nod: got ? -0.08 : 0, hop: got && t < T.entendeu + 0.3 ? Math.sin((t - T.entendeu) / 0.3 * Math.PI) * 0.08 : 0 });
+          G.pose({ t, face: "smile", blink: blink(4), fwdL: -0.35, fwdR: -0.35, armL: 0.15, armR: 0.15, elbowL: 0.6, elbowR: 0.6, tilt: 0.16 });
+        } else {
+          C.pose({ t, face: t > T.sonho ? "laugh" : "love", blink: 0, armL: 0.2, fwdL: hold * 0.75, elbowL: 0.3 + hold * 0.25, armR: 0.2, hop: t > T.sonho && t < T.sonho + 0.35 ? Math.sin((t - T.sonho) / 0.35 * Math.PI) * 0.07 : 0 });
+          G.pose({ t, face: t > T.sonho ? "laugh" : "love", blink: 0, fwdR: hold * 0.75, elbowR: 0.3 + hold * 0.25, armR: 0.15, armL: 0.2, tilt: 0.12, hop: t > T.sonho && t < T.sonho + 0.35 ? Math.sin((t - T.sonho) / 0.35 * Math.PI) * 0.07 : 0 });
+        }
+        // as bolhas: a dela (com o Caio dentro), a dele (com a menina), e depois uma só
+        const gTop = gpos.clone().add(V(0.05, 1.75, 0)), cTop = cpos.clone().add(V(-0.05, 1.85, 0));
+        const gC = gpos.clone().add(V(0.12, 2.55, 0.05)), cC = cpos.clone().add(V(-0.12, 2.6, 0.05));
+        const mid = cpos.clone().lerp(gpos, 0.5).add(V(0, 2.75, 0.05));
+        const showG = t > T.sonhei - 0.05, showC = id >= 17 && t > T.entendeu - 0.08;
+        const merge = id === 18 ? sm((t - 33.5) / (T.sonho - 33.5)) : 0;
+        const wob = (k: number) => 1 + 0.05 * Math.sin(t * 2.6 + k);
+        if (showG && merge < 1) {
+          const r = 0.5 * eo((t - T.sonhei + 0.05) / 0.4) * wob(0);
+          this.dreamG.show(gC.clone().lerp(mid, merge), r * (1 - merge * 0.3), cam, merge > 0.2 ? null : gTop, clamp01((t - T.sonhei + 0.3) / 0.35) * (1 - merge));
+          this.miniCaio.pose({ t, face: "laugh", blink: blink(7), armR: 2.3 + Math.sin(t * 8) * 0.35, armL: 0.25, hop: Math.abs(Math.sin(t * 5)) * 0.06 });
+        }
+        if (showC && merge < 1) {
+          const r = 0.5 * eo((t - T.entendeu + 0.08) / 0.4) * wob(2);
+          this.dreamC.show(cC.clone().lerp(mid, merge), r * (1 - merge * 0.3), cam, merge > 0.2 ? null : cTop, clamp01((t - T.entendeu + 0.2) / 0.35) * (1 - merge));
+          this.miniGirl.pose({ t, face: "laugh", blink: blink(8), armR: 2.3 + Math.sin(t * 8 + 1) * 0.35, armL: 0.25, hop: Math.abs(Math.sin(t * 5 + 1)) * 0.06 });
+        }
+        if (id === 16) burst(gC, T.sonhei, 0, 16, 1.0, 0.25);
+        if (id === 17) burst(cC, T.entendeu - 0.05, 20, 16, 1.0, 0.25);
+        if (merge >= 1) {
+          const r = 0.72 * (1 + 0.15 * back(clamp01((t - T.sonho) / 0.4)) - 0.15) * wob(1);
+          this.dreamM.show(mid.clone().add(V(0, 0.15 * clamp01((t - T.sonho) / 0.6), 0)), r, cam, null, 0);
+          this.posePair(t, blink);
+          burst(mid, T.sonho, 0, 30, 1.8, 0.4);
+          heartsUp(mid.clone().add(V(0, 0.4, 0)), T.sonho + 0.15, 0, 8, 0.8, 0.18);
+        }
+      }
+    } else if (id === 10) {
+      // só o relógio
+    } else if (id === 19) {
+      // pra sempre: os dois atravessando a praça de mãos dadas, a bolha em cima, as bolhas da cidade subindo de novo
+      stroll(7.5, -3.5);
+      const z = 6.6 - 1.05 * (t - 34.95), wph = t * 1.6;
+      place(C, V(0.36, 0, z), Math.PI); place(G, V(-0.36, 0, z), Math.PI);
+      C.pose({ t, walk: wph, stride: 0.8, face: "laugh", blink: blink(1), armR: 0.62, elbowR: 0.15, yaw: -0.25 });
+      G.pose({ t, walk: wph + 0.5, stride: 0.8, face: "laugh", blink: blink(4), armL: 0.62, elbowL: 0.15, yaw: 0.25, tilt: 0.1 });
+      const rise = Math.max(0, t - 37.2);
+      const bc = V(0, 2.9 + rise * rise * 0.5 + rise * 0.8 + Math.sin(t * 1.6) * 0.06, z + 0.1 - rise * 1.5);
+      this.dreamM.show(bc, 0.72 * (1 + rise * 0.25), cam, null, 0);
+      this.posePair(t, blink);
+      this.bubbles.forEach((b, i) => {
+        const x0 = (hash(i) - 0.5) * 40, z0 = -18 + hash(i + 50) * 22, side = hash(i + 9);
+        const bx = side < 0.25 ? -16.5 : side < 0.5 ? 16.5 : x0 * 0.6, bz = side < 0.5 ? z0 : -18.5 + hash(i + 31) * 10;
+        const tt = t - 36.3 - hash(i + 3) * 1.6; if (tt < 0) return;
+        b.visible = true;
+        b.position.set(bx + Math.sin(tt * 2 + i) * 0.4, 4 + (i % 4) * 1.5 + tt * 2.4, bz);
+        b.scale.setScalar(1.6 + hash(i + 7) * 2.0);
       });
-      this.leo.upright(this.leoCone, 0);
-      const B = this.baker; B.root.visible = true; B.root.rotation.order = "YXZ";
-      const a = (t - 34.35) * 1.0;
-      B.root.position.set(Math.cos(a) * 6, 6.5 + Math.sin(t * 2.5) * 0.3, -2 + Math.sin(a) * 4);
-      const yaw = Math.atan2(-6 * Math.sin(a), 4 * Math.cos(a)); B.root.rotation.set(1.05, yaw, 0.3);
-      B.pose({ t, fly: 1, face: "laugh", blink: blink(1), fwdR: 2.9, armL: 1.4 + wv(9), nod: -0.8 }); B.upright(this.basket, yaw);
       this.sparks.forEach((p, i) => {
-        const tt = t - 34.6 - hash(i) * 3;
-        if (tt < 0) return;
+        const tt = t - 35.6 - hash(i) * 3.5; if (tt < 0) return;
         p.visible = true;
         p.position.set((hash(i + 3) - 0.5) * 30, 1 + tt * (2 + hash(i + 4) * 2), -10 + (hash(i + 8) - 0.5) * 24);
         p.scale.setScalar(0.5 + 0.4 * Math.sin(tt * 3 + i) ** 2); p.material.rotation = t * 2 + i;
@@ -687,64 +842,44 @@ export class CidadeWorld {
     }
     return focus;
   }
-}
-
-/** cilindro fino ligando a -> b (a guia) */
-function segment(m: THREE.Mesh, a: THREE.Vector3, b: THREE.Vector3) {
-  const d = b.clone().sub(a), L = Math.max(0.01, d.length());
-  m.position.copy(a).addScaledVector(d, 0.5);
-  m.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize());
-  m.scale.set(1, L, 1);
-}
-
-// rosto do dino: olhos grandes e um sorrisão
-const dinoCache = new Map<string, THREE.Texture>();
-function dinoFace(blink: number, open: number) {
-  const key = `${blink}|${open}`;
-  const hit = dinoCache.get(key); if (hit) return hit;
-  const tex = canvasTex(512, 512, (g) => {
-    const INK = "#241726"; g.fillStyle = INK; g.strokeStyle = INK; g.lineCap = "round"; g.lineWidth = 16;
-    for (const x of [150, 362]) {
-      if (blink >= 1) { g.beginPath(); g.moveTo(x - 40, 170); g.quadraticCurveTo(x, 130, x + 40, 170); g.stroke(); continue; }
-      g.fillStyle = "#fffaf0"; g.beginPath(); g.ellipse(x, 160, 52, blink > 0 ? 26 : 62, 0, 0, Math.PI * 2); g.fill(); g.stroke();
-      g.fillStyle = INK; g.beginPath(); g.ellipse(x + (x < 256 ? 10 : -10), 168, 26, blink > 0 ? 14 : 32, 0, 0, Math.PI * 2); g.fill();
-      g.fillStyle = "#ffffff"; g.beginPath(); g.arc(x + 2, 154, 10, 0, Math.PI * 2); g.fill();
-    }
-    g.fillStyle = INK;
-    if (open) { g.beginPath(); g.moveTo(170, 330); g.quadraticCurveTo(256, 470, 342, 330); g.closePath(); g.fill(); g.fillStyle = "#e05a62"; g.beginPath(); g.ellipse(256, 392, 40, 22, 0, 0, Math.PI * 2); g.fill(); }
-    else { g.beginPath(); g.moveTo(160, 340); g.quadraticCurveTo(256, 420, 352, 340); g.stroke(); }
-  });
-  dinoCache.set(key, tex);
-  return tex;
+  /** os dois miniatura de mãos dadas dentro da bolha grande */
+  posePair(t: number, blink: (i: number) => number) {
+    const k = Math.abs(Math.sin(t * 4));
+    this.miniCaio2.pose({ t, face: "laugh", blink: blink(7), armR: 0.75, elbowR: 0.1, armL: 2.2 + Math.sin(t * 8) * 0.3, hop: k * 0.05 });
+    this.miniGirl2.pose({ t, face: "laugh", blink: blink(8), armL: 0.75, elbowL: 0.1, armR: 2.2 + Math.sin(t * 8 + 1) * 0.3, hop: k * 0.05 });
+  }
 }
 
 // ------------------------------------------------------------------ câmera
 type Cam = { pos: THREE.Vector3; look: THREE.Vector3; fov: number; roll: number };
-type Key = { t: number; pos: [number, number, number]; look: [number, number, number]; fov: number; roll?: number };
-const bakerZ = (t: number) => 10 - 4.2 * (t - 5.15);
-const baker13 = (t: number) => { const u = (t - 29.6) / 1.55; return V(lerp(-4.5, 8.5, u), lerp(2.7, 3.9, u) + Math.sin(t * 3) * 0.15, lerp(7.6, 6.2, u)); };
+type V3 = [number, number, number];
+type Key = { t: number; pos: V3; look: V3; fov: number; roll?: number };
+const r3 = (x: number, y: number, z: number): V3 => [X0 + x, y, z];
+const q3 = (x: number, y: number, z: number): V3 => [X1 + x, y, z];
 const KEYS = (id: number): Key[] => {
   switch (id) {
     case 1: return [{ t: 0, pos: [0, 19, 40], look: [0, 9, -12], fov: 40 }, { t: 3.05, pos: [0, 8, 23], look: [0, 10.5, -14], fov: 38 }];
-    case 2: return [{ t: 3.05, pos: [3.2, 10.0, -4.6], look: [0.2, 14.0, -11.2], fov: 38, roll: -0.04 }, { t: 5.15, pos: [2.0, 10.9, -6.2], look: [0.1, 13.9, -11.2], fov: 33, roll: -0.07 }];
-    case 3: return [{ t: 5.15, pos: [7.0, 4.0, 12.5], look: [12.4, 4.7, 9.4], fov: 40 }, { t: 7.4, pos: [7.4, 4.3, bakerZ(7.4) + 3.0], look: [12.4, 4.8, bakerZ(7.4) - 0.3], fov: 40 },
-      { t: 8.75, pos: [9.0, 4.4, -0.8], look: [15.8, 5.3, -4.5], fov: 38 }];
-    case 4: return [{ t: 8.75, pos: [cidaX(8.75) + 1.3, 1.3, 10.4], look: [cidaX(8.75) + 0.25, 1.3, 7], fov: 40 }, { t: 9.95, pos: [cidaX(9.95) + 1.4, 1.35, 10.5], look: [cidaX(9.95) + 0.35, 1.35, 7], fov: 40 }, { t: 11.0, pos: [cidaX(11) + 1.9, 1.75, 11.6], look: [cidaX(11) + 0.6, 1.7, 7], fov: 44 }];
-    case 5: return [{ t: 11.0, pos: [cidaX(11) + 6.8, 2.5, 18.2], look: [cidaX(11) + 2.3, 2.5, 7], fov: 56 }, { t: 13.42, pos: [cidaX(13.42) + 6.2, 2.4, 17.2], look: [cidaX(13.42) + 2.3, 2.5, 7], fov: 54 }];
-    case 6: return [{ t: 13.42, pos: [3.5, 0.42, 6.0], look: [3.0, 2.9, 1.5], fov: 54 }, { t: 15.2, pos: [3.4, 0.45, 5.6], look: [3.0, 2.6, 1.8], fov: 50 }];
-    case 7: return [{ t: 15.2, pos: [3.7, 1.0, 6.4], look: [3.0, 0.95, 3.0], fov: 32 }, { t: 18.1, pos: [3.55, 0.97, 5.8], look: [3.0, 0.9, 3.0], fov: 30 }, { t: 18.8, pos: [3.5, 0.96, 5.6], look: [3.0, 0.9, 3.0], fov: 29, roll: 0.04 }];
-    case 8: return [{ t: 18.8, pos: [2.5, 5.5, 20], look: [0, 7.5, -12], fov: 46 }, { t: 21.7, pos: [-0.4, 1.7, -6.0], look: [-2.1, 1.1, -10.4], fov: 40 }];
-    case 9: return [{ t: 21.7, pos: [1.4, 7.0, -1.0], look: [0, 13.0, -11.0], fov: 36 }, { t: 24.9, pos: [0.7, 9.4, -4.6], look: [0, 13.3, -11.0], fov: 31 }];
-    case 10: return [{ t: 24.9, pos: [-0.75, 1.4, -5.4], look: [-1.6, 1.5, -8.6], fov: 38 }, { t: 26.2, pos: [-0.8, 1.38, -5.7], look: [-1.6, 1.5, -8.6], fov: 35 }];
-    case 11: return [{ t: 26.2, pos: [0.9, 11.0, -6.0], look: [0, 13.5, -11.2], fov: 30 }, { t: 27.4, pos: [0.7, 11.4, -6.6], look: [0, 13.5, -11.2], fov: 27 }];
-    case 12: return [{ t: 27.4, pos: [-0.9, 1.35, -6.5], look: [-1.6, 1.45, -8.6], fov: 34 }, { t: 28.4, pos: [-0.9, 1.33, -6.3], look: [-1.6, 1.45, -8.6], fov: 34 }, { t: 29.6, pos: [-0.8, 1.4, -5.2], look: [-1.6, 1.6, -8.6], fov: 42 }];
-    case 13: return [{ t: 29.6, pos: [1.6, 2.0, 12.6], look: [0, 3.4, 5], fov: 46 }, { t: 31.15, pos: [2.6, 2.2, 12.4], look: [12, 5.3, -3], fov: 46 }];
-    case 14: return [{ t: 31.15, pos: [-11.2, 6.6, -1.6], look: [-15.7, 8.3, -5.8], fov: 38 }, { t: 32.55, pos: [-11.8, 7.0, -2.4], look: [-15.7, 8.4, -5.9], fov: 34 }];
-    case 15: return [{ t: 32.55, pos: [BENCH.x - 0.1, 0.95, BENCH.z + 2.8], look: [BENCH.x - 0.3, 0.8, BENCH.z], fov: 36 }, { t: 34.35, pos: [BENCH.x - 0.2, 0.92, BENCH.z + 2.4], look: [BENCH.x - 0.3, 0.8, BENCH.z], fov: 34 }];
-    default: return [{ t: 34.35, pos: [0, 1.5, 9.5], look: [0, 1.6, 2.5], fov: 42 }, { t: 36.2, pos: [0, 3.2, 13], look: [0, 3.2, 0], fov: 44 }, { t: 40.0, pos: [0, 16, 36], look: [0, 8.5, -10], fov: 44 }];
+    case 2: return [{ t: 3.05, pos: [3.2, 10.0, -4.6], look: [0.2, 14.0, -11.2], fov: 38, roll: -0.04 }, { t: 5.25, pos: [2.0, 10.9, -6.2], look: [0.1, 13.9, -11.2], fov: 33, roll: -0.07 }];
+    case 3: return [{ t: 5.25, pos: q3(1.4, 1.5, 2.7), look: q3(-0.75, 1.35, -1.35), fov: 44 }, { t: 8.5, pos: q3(0.75, 1.95, 2.0), look: q3(-0.65, 1.95, -1.35), fov: 44 }];
+    case 4: return [{ t: 8.5, pos: r3(1.5, 1.4, -1.4), look: r3(0, 1.2, -6.8), fov: 42 }, { t: 10.2, pos: r3(1.3, 1.45, -1.9), look: r3(0, 1.25, -5.9), fov: 40 }];
+    case 5: return [{ t: 10.2, pos: r3(-0.85, 1.75, -6.55), look: r3(1.2, 1.05, 4.3), fov: 34 }, { t: 11.45, pos: r3(-0.75, 1.72, -6.25), look: r3(1.2, 1.05, 4.3), fov: 30 }];
+    case 6: return [{ t: 11.45, pos: r3(0.55, 1.55, -2.5), look: r3(0, 1.62, -4.9), fov: 36 }, { t: 12.55, pos: r3(0.45, 1.55, -2.85), look: r3(0, 1.65, -4.9), fov: 34 }];
+    case 7: return [{ t: 12.55, pos: r3(2.0, 8.6, 6.5), look: r3(0.6, 0, 0.4), fov: 60 }, { t: 15.55, pos: r3(1.7, 8.0, 6.3), look: r3(0.3, 0, -0.1), fov: 58 }];
+    case 8: return [{ t: 15.55, pos: r3(5.6, 1.2, -5.2), look: r3(-14, 2.8, -7.4), fov: 44 }, { t: 17.7, pos: r3(4.6, 1.15, -5.4), look: r3(-14, 2.6, -7.4), fov: 42 }];
+    case 9: return [{ t: 17.7, pos: r3(0.95, 1.0, -4.1), look: r3(0, 1.15, -6.4), fov: 38 }, { t: 18.95, pos: r3(0.8, 1.0, -4.5), look: r3(0, 1.15, -6.4), fov: 36 }];
+    case 10: return [{ t: 18.95, pos: [1.4, 7.0, -1.0], look: [0, 13.0, -11.0], fov: 36 }, { t: 20.15, pos: [0.9, 8.6, -3.6], look: [0, 13.3, -11.0], fov: 31 }];
+    case 11: return [{ t: 20.15, pos: r3(0.5, 1.3, -1.6), look: r3(1.2, 1.15, 4.3), fov: 36 }, { t: 21.95, pos: r3(0.8, 1.25, 0.2), look: r3(1.2, 1.1, 4.3), fov: 34 }];
+    case 12: return [{ t: 21.95, pos: r3(1.1, 1.4, -3.4), look: r3(0.1, 1.3, -7.0), fov: 40 }, { t: 24.65, pos: r3(0.85, 1.42, -4.3), look: r3(0.2, 1.35, -7.0), fov: 38 }];
+    case 13: return [{ t: 24.65, pos: r3(0.2, 1.6, -6.0), look: r3(1.2, 1.1, 4.3), fov: 32 }, { t: 25.85, pos: r3(0.25, 1.58, -5.6), look: r3(1.2, 1.1, 4.3), fov: 30 }];
+    case 14: return [{ t: 25.85, pos: r3(0.9, 1.4, -2.6), look: r3(0, 1.5, -6.0), fov: 42 }, { t: 26.55, pos: r3(0.8, 1.45, -2.9), look: r3(0, 1.55, -5.8), fov: 42 }];
+    case 15: return [{ t: 26.55, pos: r3(1.6, 1.65, 6.5), look: r3(0.3, 1.1, -4.6), fov: 32 }, { t: 28.25, pos: r3(1.1, 1.6, 3.2), look: r3(0.35, 1.15, -4.6), fov: 32 }];
+    case 16: return [{ t: 28.25, pos: r3(0.5, 1.5, 1.2), look: r3(0.42, 1.8, -4.35), fov: 44 }, { t: 30.35, pos: r3(0.5, 1.55, 0.6), look: r3(0.42, 1.85, -4.35), fov: 42 }];
+    case 17: return [{ t: 30.35, pos: r3(1.7, 1.75, -1.3), look: r3(0.05, 1.95, -4.4), fov: 44 }, { t: 32.6, pos: r3(1.55, 1.8, -1.6), look: r3(0.05, 2.0, -4.4), fov: 42 }];
+    case 18: return [{ t: 32.6, pos: r3(0.45, 1.6, 1.4), look: r3(0.42, 2.0, -4.35), fov: 44 }, { t: 34.95, pos: r3(0.45, 1.7, 0.7), look: r3(0.42, 2.15, -4.35), fov: 44 }];
+    default: return [{ t: 34.95, pos: [0.3, 1.6, 11.2], look: [0, 1.9, 3.5], fov: 42 }, { t: 36.4, pos: [0, 2.8, 12.6], look: [0, 2.8, 1.5], fov: 44 }, { t: 40.0, pos: [0, 19, 40], look: [0, 9, -12], fov: 40 }];
   }
 };
-const KICKS = [T.dino, 16.35, T.jilo, T.parou];
+const KICKS = [25.9, T.sonho];
 export const camAt = (f: number): Cam => {
   const t = f / FPS, s = shotAt(f), ks = KEYS(s.id);
   let i = 0;
@@ -752,42 +887,35 @@ export const camAt = (f: number): Cam => {
   const a = ks[i], b = ks[Math.min(i + 1, ks.length - 1)];
   const u = b.t > a.t ? (t - a.t) / (b.t - a.t) : 0;
   const w = ks.length > 2 ? sm(u) : lerp(u, sm(u), 0.6);
-  const L = (x: [number, number, number], y: [number, number, number]) => V(lerp(x[0], y[0], w), lerp(x[1], y[1], w), lerp(x[2], y[2], w));
-  // shot 4/5/3: acompanha o personagem que anda
-  const kick = KICKS.reduce((acc, k) => { const d = t - k; return d >= 0 && d < 0.23 ? acc + (1 - d / 0.23) * (k === T.parou || k === T.jilo ? 0.05 : 0.03) * (Math.round(d * FPS) % 2 ? 1 : -1) : acc; }, 0);
+  const L = (x: V3, y: V3) => V(lerp(x[0], y[0], w), lerp(x[1], y[1], w), lerp(x[2], y[2], w));
+  const kick = KICKS.reduce((acc, k) => { const d = t - k; return d >= 0 && d < 0.23 ? acc + (1 - d / 0.23) * 0.03 * (Math.round(d * FPS) % 2 ? 1 : -1) : acc; }, 0);
   const pos = L(a.pos, b.pos); pos.x += kick; pos.y += kick * 0.5;
-  let look = s.id === 13 ? baker13(t).add(V(0, -0.3, 0)) : L(a.look, b.look);
-  if (s.id === 3) {
-    const k = sm((t - 7.7) / 0.7);
-    look = V(12.4, 4.8, bakerZ(t) - 0.6).lerp(V(15.8, 5.3, -4.5), k);
-    pos.copy(V(7.0, 4.2, bakerZ(t) + 3.4).lerp(V(9.4, 4.5, -0.4), k)); pos.x += kick;
-  }
+  let look = L(a.look, b.look);
   return { pos, look, fov: lerp(a.fov, b.fov, w), roll: lerp(a.roll ?? 0, b.roll ?? 0, w) };
 };
 /** foco da lente por cena */
 export const focusAt = (f: number, w: CidadeWorld): THREE.Vector3 => {
   const id = shotAt(f).id, t = f / FPS;
   switch (id) {
-    case 2: case 9: case 11: return CLOCK.clone();
-    case 3: return w.baker.root.position.clone();
-    case 4: return w.cida.root.position.clone().add(V(0, 1.3, 0));
-    case 5: return w.cida.root.position.clone().add(V(0, 1.3, 0));
-    case 6: case 7: return LEO.clone().add(V(0, 0.9, 0));
-    case 8: return t > 20.5 ? CHAIR.clone().add(V(0, 1.2, 0)) : CLOCK.clone();
-    case 10: case 12: return TIAO_D.clone().add(V(0, 1.4, 0));
-    case 13: return w.baker.root.position.clone();
-    case 14: return DINO_WIN.clone();
-    case 15: return BENCH.clone().add(V(0, 0.9, 0));
-    default: return t < 36 && id === 16 ? V(0, 1.4, 3) : TOWER.clone().add(V(0, 8, 0));
+    case 2: case 10: return CLOCK.clone();
+    case 3: return t > T.sonhou ? Q_(-0.7, 1.9, -1.3) : Q_(-1.1, 1.0, -1.4);
+    case 5: case 11: case 13: return GIRL.clone().add(V(0, 1.2, 0));
+    case 7: case 8: return w.caio.root.position.clone().add(V(0, 1.0, 0));
+    case 15: return R_(0.2, 1.2, -4.4);
+    case 16: case 18: return R_(0.42, 1.8, -4.35);
+    case 4: return R_(0, 1.3, -6.2);
+    case 6: case 9: case 12: case 14: case 17: return w.caio.root.position.clone().add(V(0, 1.4, 0));
+    default: return t < 37 && id === 19 ? w.caio.root.position.clone().add(V(-0.36, 1.4, 0)) : TOWER.clone().add(V(0, 8, 0));
   }
 };
 /** tamanho do desfoque (px a 1080) por cena */
 export const lensAt = (f: number) => {
   const id = shotAt(f).id, t = f / FPS;
-  if (id === 1) return 0;
-  if (id === 16) return t < 36 ? 8 * (1 - clamp01((t - 34.35) / 1.6)) : 0;
-  if (id === 2 || id === 9 || id === 11) return 5;
-  if (id === 8) return t > 20.5 ? 7 : 0;
-  if (id === 3 || id === 13 || id === 14 || id === 5) return 7;
+  if (id === 1 || id === 7) return 0;
+  if (id === 19) return 9 * (1 - clamp01((t - 35.6) / 1.6));
+  if (id === 2 || id === 10) return 5;
+  if (id === 8) return 6;
+  if (id === 4 || id === 15 || id === 18) return 10;
+  if (id === 6 || id === 9 || id === 14 || id === 17) return 14;
   return 12;
 };

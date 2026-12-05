@@ -7,18 +7,17 @@ SPEED = 1.05
 # (frase, pausa depois em s)
 FR = [
  ("Nessa cidade, tudo que você sonha vira realidade.", 0.12),
- ("Mas só por vinte e quatro horas.", 0.35),
- ("O padeiro sonhou que voava, e passou o dia entregando pão pela janela.", 0.25),
- ("A dona Cida sonhou com um dinossauro, e o prédio inteiro teve que levar ele pra passear.", 0.25),
- ("O Léo sonhou que chovia sorvete.", 0.12),
- ("Por sorte, ele tava com fome.", 0.1),
- ("Por azar, era sorvete de jiló.", 0.4),
- ("Até que uma noite, o seu Tião, o relojoeiro da praça, sonhou que o relógio da torre parava.", 0.25),
- ("E parou.", 0.45),
- ("Sabe o que isso quer dizer?", 0.08),
- ("Se o relógio não anda, as vinte e quatro horas nunca acabam.", 0.3),
- ("Agora o padeiro voa pra sempre, o dinossauro virou morador, e o Léo continua comendo jiló.", 0.3),
- ("E é por isso que ninguém nunca vai embora dessa cidade.", 0.6),
+ ("Mas só por vinte e quatro horas.", 0.45),
+ ("Uma noite, o Caio sonhou com a menina dos sonhos dele.", 0.4),
+ ("E quando abriu a porta de manhã, lá estava ela, do outro lado da rua.", 0.5),
+ ("Ele passou o dia inteiro criando coragem pra dar oi.", 0.45),
+ ("Mas quando o sol começou a ir embora, o Caio ficou triste.", 0.3),
+ ("Vinte e quatro horas. Ela ia sumir.", 0.9),
+ ("No dia seguinte, ele abriu a porta devagar.", 0.5),
+ ("E ela continuava lá.", 0.6),
+ ("Aí ela atravessou a rua e disse: eu sonhei com você.", 0.6),
+ ("E foi aí que o Caio entendeu.", 0.6),
+ ("Quando duas pessoas sonham o mesmo sonho, ele dura pra sempre.", 0.6),
 ]
 voice = PiperVoice.load(f"{M}/pt_BR-faber-medium.onnx", config_path=f"{M}/pt_BR-faber-medium.onnx.json")
 SC = SynthesisConfig(length_scale=1/SPEED, noise_scale=0.6, noise_w_scale=0.7)
@@ -34,11 +33,11 @@ for i, (txt, gap) in enumerate(FR):
     env = np.abs(x) > 0.01
     idx = np.where(env)[0]; x = x[max(0, idx[0]-int(.02*sr)): idx[-1]+int(.04*sr)]
     dur = len(x)/sr
-    ws = txt.split(); wt = [vowels(w) + (0.6 if re.search(r"[,.?]$", w) else 0) for w in ws]
+    ws = txt.split(); wt = [vowels(w) + (0.6 if re.search(r"[,.?:]$", w) else 0) for w in ws]
     tot = sum(wt); c = t
     for w, k in zip(ws, wt):
         d = dur * k / tot
-        words.append({"w": re.sub(r"[,.?]", "", w), "s": round(c, 3), "e": round(c + d, 3), "frase": i}); c += d
+        words.append({"w": re.sub(r"[,.?:]", "", w), "s": round(c, 3), "e": round(c + d, 3), "frase": i}); c += d
     pieces.append(x); pieces.append(np.zeros(int(gap*sr), np.float32)); t += dur + gap
 pieces[0] = np.zeros(int(0.25*sr), np.float32)
 y = np.concatenate(pieces); y = y / np.max(np.abs(y)) * 0.89

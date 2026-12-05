@@ -19,7 +19,7 @@ export const toon = (c: string) => {
 };
 export const GRADMAP = GRAD;
 
-export type Face = "smile" | "grin" | "laugh" | "shock" | "proud" | "neutral" | "cheer" | "talk" | "yuck" | "sleep" | "worry";
+export type Face = "smile" | "grin" | "laugh" | "shock" | "proud" | "neutral" | "cheer" | "talk" | "yuck" | "sleep" | "worry" | "sad" | "love" | "dream";
 const INKC = "#241726";
 const faceCache = new Map<string, THREE.CanvasTexture>();
 /** rosto no estilo dos bonecos da Pisa: olhos ovais pretos com brilho, sobrancelha grossa, boca expressiva */
@@ -43,7 +43,15 @@ export const faceTex = (expr: Face, mustache: boolean, blink: number, mouth = 0)
   if (expr === "yuck") {
     g.lineWidth = 18;
     for (const [x, d] of [[190, 1], [322, -1]] as [number, number][]) { g.beginPath(); g.moveTo(x - 26 * d, ey - 24); g.lineTo(x + 22 * d, ey); g.lineTo(x - 26 * d, ey + 24); g.stroke(); }
-  } else if (expr === "sleep") {
+  } else if (expr === "love") {
+    for (const x of [190, 322]) {
+      g.fillStyle = "#ff3f66"; g.lineWidth = 9; g.beginPath(); const y = ey + 4, k = 1.25;
+      g.moveTo(x, y + 30 * k); g.bezierCurveTo(x - 46 * k, y + 2 * k, x - 34 * k, y - 34 * k, x - 14 * k, y - 30 * k); g.bezierCurveTo(x - 6 * k, y - 28 * k, x, y - 20 * k, x, y - 14 * k);
+      g.bezierCurveTo(x, y - 20 * k, x + 6 * k, y - 28 * k, x + 14 * k, y - 30 * k); g.bezierCurveTo(x + 34 * k, y - 34 * k, x + 46 * k, y + 2 * k, x, y + 30 * k); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = "#ffffff"; g.beginPath(); g.ellipse(x - 16, y - 18, 8, 6, -0.5, 0, Math.PI * 2); g.fill();
+    }
+    g.fillStyle = INKC;
+  } else if (expr === "sleep" || expr === "dream") {
     g.lineWidth = 15;
     for (const x of [190, 322]) { g.beginPath(); g.moveTo(x - 28, ey); g.quadraticCurveTo(x, ey + 26, x + 28, ey); g.stroke(); }
   } else if (expr === "proud") {
@@ -58,6 +66,9 @@ export const faceTex = (expr: Face, mustache: boolean, blink: number, mouth = 0)
   else if (expr === "proud") { bro(156, 182, 222, 174); bro(290, 164, 358, 152); }
   else if (expr === "laugh" || expr === "cheer") { bro(156, 162, 222, 150); bro(290, 150, 356, 162); }
   else if (expr === "worry") { bro(156, 160, 222, 146); bro(290, 146, 356, 160); }
+  else if (expr === "sad") { bro(152, 176, 222, 142); bro(290, 142, 360, 176); }
+  else if (expr === "love") { bro(156, 150, 222, 138); bro(290, 138, 356, 150); }
+  else if (expr === "dream") { bro(160, 180, 222, 176); bro(290, 176, 352, 180); }
   else if (expr === "yuck") { bro(152, 166, 222, 184); bro(290, 184, 360, 166); }
   else if (expr === "sleep") { bro(160, 182, 222, 182); bro(290, 182, 352, 182); }
   else { bro(156, 172, 222, 166); bro(290, 166, 356, 172); }
@@ -70,8 +81,12 @@ export const faceTex = (expr: Face, mustache: boolean, blink: number, mouth = 0)
     g.fillStyle = "#e05a62"; g.beginPath(); g.ellipse(262, my + 34, 26, 30, 0.15, 0, Math.PI * 2); g.fill(); g.stroke(); g.fillStyle = INKC;
     g.beginPath(); g.moveTo(262, my + 14); g.lineTo(264, my + 46); g.lineWidth = 6; g.stroke(); g.lineWidth = 16;
   } else if (expr === "sleep") { g.beginPath(); g.ellipse(256, my + 10, 16, 20, 0, 0, Math.PI * 2); g.fill(); }
+  else if (expr === "sad") {
+    g.beginPath(); g.moveTo(206, my + 28); g.quadraticCurveTo(256, my - 18, 306, my + 28); g.stroke();
+    g.fillStyle = "#7fc4ff"; g.beginPath(); g.moveTo(176, ey + 40); g.quadraticCurveTo(160, ey + 72, 176, ey + 80); g.quadraticCurveTo(192, ey + 72, 176, ey + 40); g.fill(); g.fillStyle = INKC;
+  } else if (expr === "dream") { g.beginPath(); g.moveTo(214, my - 6); g.quadraticCurveTo(256, my + 34, 298, my - 6); g.stroke(); }
   else if (expr === "worry") { g.beginPath(); g.moveTo(214, my + 22); g.quadraticCurveTo(256, my - 8, 298, my + 22); g.stroke(); }
-  else if (expr === "laugh" || expr === "cheer") {
+  else if (expr === "laugh" || expr === "cheer" || expr === "love") {
     g.beginPath(); g.moveTo(188, my - 16); g.quadraticCurveTo(256, my + 118, 324, my - 16); g.closePath(); g.fill();
     g.fillStyle = "#e05a62"; g.beginPath(); g.ellipse(256, my + 44, 32, 18, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = INKC;
   } else if (open > 0) {
@@ -95,8 +110,8 @@ export const faceTex = (expr: Face, mustache: boolean, blink: number, mouth = 0)
   return t;
 };
 
-export type Hat = "none" | "panama" | "cap" | "top" | "bowler" | "bun" | "hair" | "curly" | "chef" | "nightcap";
-export type Look = { glasses?: boolean; apron?: string; shirt: string; skin?: string; hat?: Hat; hatCol?: string; hair?: string; mustache?: boolean; tie?: string; skirt?: boolean; scale?: number; pants?: string; collar?: boolean };
+export type Hat = "none" | "panama" | "cap" | "top" | "bowler" | "bun" | "hair" | "curly" | "chef" | "nightcap" | "long";
+export type Look = { glasses?: boolean; apron?: string; shirt: string; skin?: string; hat?: Hat; hatCol?: string; hair?: string; mustache?: boolean; tie?: string; skirt?: boolean; scale?: number; pants?: string; collar?: boolean; flower?: string };
 
 const LIMB = "#241726";
 // corpo de feijão: mais largo embaixo, ombro arredondado
@@ -250,6 +265,18 @@ export class Char {
         }
         break;
       }
+      case "long": {
+        cap(hair, Math.PI * 0.5, -0.3);
+        const back = add(new THREE.Mesh(new THREE.SphereGeometry(0.3, 28, 20), toon(hair)), this.head);
+        back.position.set(0, -0.1, -0.11); back.scale.set(1.12, 1.45, 0.85);
+        for (const sx of [-1, 1]) { const lock = add(new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.32, 4, 10), toon(hair)), this.head); lock.position.set(0.25 * sx, -0.16, 0.06); lock.rotation.z = -0.12 * sx; }
+        const fr = add(new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 10), toon(hair)), this.head); fr.position.set(-0.06, 0.2, 0.2); fr.scale.set(2.0, 0.55, 0.8); fr.rotation.z = 0.25;
+        if (look.flower) {
+          for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; const p = add(new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), toon(look.flower)), this.head); p.position.set(0.21 + Math.cos(a) * 0.05, 0.2 + Math.sin(a) * 0.05, 0.17); }
+          const c = add(new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), toon("#fffaf0")), this.head); c.position.set(0.21, 0.2, 0.2);
+        }
+        break;
+      }
       case "hair": default: {
         cap(hair, Math.PI * 0.4, -0.22);
         const fringe = add(new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 10), toon(hair)), this.head);
@@ -292,6 +319,20 @@ export class Char {
     this.root.scale.setScalar(look.scale ?? 1);
   }
 
+  /** materiais próprios, pra poder ficar transparente (sumindo) */
+  fadeMats: THREE.Material[] = [];
+  makeFadeable() {
+    this.root.traverse((o) => {
+      const m = o as THREE.Mesh; if (!m.isMesh) return;
+      if (m.material === this.faceMat) { this.fadeMats.push(this.faceMat); return; }
+      m.material = (m.material as THREE.Material).clone(); this.fadeMats.push(m.material as THREE.Material);
+    });
+  }
+  setAlpha(a: number) {
+    for (const m of this.fadeMats) { const tr = a < 0.999 || m === this.faceMat; if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; } m.opacity = a; }
+  }
+  /** tudo na camada sem contorno do mundo (bonecos miniatura dentro das bolhas) */
+  noInk() { this.root.traverse((o) => o.layers.set(NOINK)); }
   /** deixa o objeto da mão de pé no mundo (girado só pelo yaw dado) */
   upright(g: THREE.Object3D, yaw = 0, pitch = 0) {
     this.root.updateMatrixWorld(true);

@@ -1,35 +1,41 @@
-# Cidade dos sonhos — som
+# Cidade dos sonhos (v2: o Caio e a menina) — som
 
 Tudo original, sintetizado por código. Voz: Piper pt_BR (faber), só ganho.
 
-- mix: 40.000 s, 48 kHz, integrado -15.1 LUFS, pico -1.2 dBFS
-- voz -15.3 LUFS, trilha -25.8 LUFS, efeitos -27.8 LUFS
+- mix: 40.000 s, 48 kHz, integrado -15.3 LUFS, pico -1.2 dBFS
+- voz -15.1 LUFS, trilha -25.4 LUFS, efeitos -27.6 LUFS
 
 | s | som |
 |---|---|
-| 2.31 | realidade |
+| 2.34 | realidade |
 | 3.05 | spin0 |
-| 5.15 | spin1 |
-| 5.15 | baker |
-| 7.72 | pao |
-| 8.13 | janela |
-| 8.75 | cida |
-| 10.12 | dino |
-| 11.00 | predio |
-| 13.42 | leo |
-| 14.25 | chovia |
-| 16.35 | catch |
-| 18.16 | jilo |
-| 18.80 | night |
-| 23.23 | parava |
-| 24.14 | parou |
-| 24.90 | day |
-| 26.25 | se |
-| 28.57 | nunca |
-| 29.60 | golden |
-| 30.18 | padeiro2 |
-| 31.15 | dino2 |
-| 32.55 | leo2 |
-| 33.75 | jilo2 |
-| 34.35 | final |
+| 5.25 | spin1 |
+| 5.25 | night |
+| 6.34 | sonhou |
+| 6.94 | menina |
+| 7.53 | sonhos |
+| 8.50 | day1 |
+| 8.95 | door1 |
+| 9.12 | out1 |
+| 10.75 | ela |
+| 11.82 | love |
+| 12.55 | lapse |
+| 14.98 | oi |
+| 15.55 | sunset |
+| 18.35 | triste |
+| 18.95 | clock |
+| 20.15 | dusk |
+| 20.73 | sumir |
+| 21.95 | day2 |
+| 22.95 | door2 |
+| 25.76 | la2 |
+| 25.85 | burst |
+| 25.95 | cross |
+| 28.15 | arrive |
+| 28.90 | sonhei |
+| 31.49 | entendeu |
+| 33.50 | merge0 |
+| 34.26 | sonho |
+| 34.95 | plaza |
+| 37.60 | final |
 | 40.00 | end |

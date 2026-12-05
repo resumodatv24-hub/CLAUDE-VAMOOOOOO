@@ -57,7 +57,7 @@ const Inner: React.FC = () => {
   fx.lens.focus = Math.max(0.3, fp.sub(cam.position).dot(fwd));
   const s = shotAt(f);
   fx.lens.cInf = lensAt(f);
-  gradeFor(fx.grade, s.light === "golden" ? "golden" : "day");
+  gradeFor(fx.grade, s.light === "golden" || s.light === "dusk" ? "golden" : "day");
   return <primitive object={world.root} dispose={null} />;
 };
 

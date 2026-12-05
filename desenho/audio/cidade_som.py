@@ -1,23 +1,24 @@
-# Som da "Cidade dos sonhos" (40 s): trilha original + efeitos sintetizados + voz, tudo por código.
+# Som da "Cidade dos sonhos" v2 (40 s): o Caio e a menina dos sonhos. Trilha original + efeitos sintetizados + voz.
 # Uso: python cidade_som.py ../voz/voice_raw.wav ../voz/words.json ../out/cidade/
 # Saída: mix.wav (48 kHz, 40,000 s), stem_voice/music/sfx.wav, cues.md
 import json, os, sys
 import numpy as np
 from scipy import signal
 from dsp import SR, ns, rng, lp, hp, bp, colored, fades, place, pan, st, widen, make_ir, convolve_st, integrated, true_peak, dbg, write_wav, read_wav
-from instruments import m2f, pluck, glock, vibes, musicbox, pad, brass, timpani, triangle, brush, snare
-from sfx_gen import whoosh, bird_chirps, crickets, breeze, applause, hurrah, clink, hammer_hit
+from instruments import m2f, pluck, glock, vibes, musicbox, pad, brass, timpani, triangle, brush
+from sfx_gen import whoosh, bird_chirps, crickets, breeze, clink, creak, stroll_step, bubbles, hammer_hit
 
 VOICE, WORDS, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 DUR = 40.0
 N = ns(DUR)
-R = rng(7)
+R = rng(11)
 
 # ------------------------------------------------------------------ tempos da imagem (= scene.ts)
-T = dict(realidade=2.31, spin0=3.05, spin1=5.15, baker=5.15, pao=7.72, janela=8.13, cida=8.75, dino=10.12, predio=11.0,
-         leo=13.42, chovia=14.25, catch=16.35, jilo=18.16, night=18.8, parava=23.23, parou=24.14, day=24.9,
-         se=26.25, nunca=28.57, golden=29.6, padeiro2=30.18, dino2=31.15, leo2=32.55, jilo2=33.75, final=34.35, end=40.0)
-FLASHES = [5.15, 18.8, 24.9]
+T = dict(realidade=2.339, spin0=3.05, spin1=5.25, night=5.25, sonhou=6.339, menina=6.937, sonhos=7.534,
+         day1=8.5, door1=8.95, out1=9.12, ela=10.754, love=11.82, lapse=12.55, oi=14.981, sunset=15.55, triste=18.352,
+         clock=18.95, dusk=20.15, sumir=20.725, day2=21.95, door2=22.95, la2=25.756, burst=25.85, cross=25.95, arrive=28.15,
+         sonhei=28.904, entendeu=31.486, merge0=33.5, sonho=34.263, plaza=34.95, final=37.6, end=40.0)
+FLASHES = [5.25, 8.5, 21.95]
 
 # ------------------------------------------------------------------ voz (Piper 22,05 kHz -> 48 kHz, sem efeito)
 v, sr = read_wav(VOICE)
@@ -28,30 +29,21 @@ words = json.load(open(WORDS))
 
 # ------------------------------------------------------------------ música
 mus = np.zeros((2, N))
-BPM = 112.0
+BPM = 100.0
 beat = 60 / BPM
-C, Am, F, G, Dm, E7 = [60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62], [50, 53, 57], [52, 56, 59]
-PROG = [C, Am, F, G]
-MEL = [  # (beat, semitone, length em beats) — tema de 2 compassos
-    (0, 76, 1), (1, 79, 0.5), (1.5, 81, 0.5), (2, 79, 1), (3, 76, 1),
-    (4, 74, 1), (5, 76, 0.5), (5.5, 77, 0.5), (6, 76, 1.5), (7.5, 72, 0.5),
-]
+Cc, Am, F, G, Dm, E7, Bb = [60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62], [50, 53, 57], [52, 56, 59], [58, 62, 65]
+MEL = [(0, 76, 1), (1, 79, 0.5), (1.5, 81, 0.5), (2, 79, 1), (3, 76, 1), (4, 74, 1), (5, 77, 0.5), (5.5, 76, 0.5), (6, 74, 1.5), (7.5, 72, 0.5)]
 
-def bar_chord(k):
-    return PROG[k % 4]
-
-def groove(t0, t1, vel=0.7, mel=True, horns=False, drums=True, tri=False):
-    """tema saltitante entre t0 e t1"""
-    k = 0
-    t = t0
+def groove(t0, t1, prog, vel=0.7, mel=True, horns=False, drums=True, tri=False, bpm=BPM):
+    bt = 60 / bpm
+    k, t = 0, t0
     while t < t1 - 0.05:
-        ch = bar_chord(k)
+        ch = prog[k % len(prog)]
         for b in range(4):
-            tb = t + b * beat
+            tb = t + b * bt
             if tb >= t1: break
             if b in (0, 2):
-                root = ch[0] - 24 + (7 if b == 2 else 0)
-                place(mus, pan(pluck(m2f(root), 0.9 * vel, R, dur=0.5, bright=0.35), -0.1), tb, 0.9)
+                place(mus, pan(pluck(m2f(ch[0] - 24 + (7 if b == 2 else 0)), 0.9 * vel, R, dur=0.5, bright=0.35), -0.1), tb, 0.9)
             else:
                 for i, n in enumerate(ch):
                     place(mus, pan(pluck(m2f(n), 0.42 * vel, R, dur=0.28, bright=0.6), 0.25), tb + i * 0.006, 0.55)
@@ -59,76 +51,106 @@ def groove(t0, t1, vel=0.7, mel=True, horns=False, drums=True, tri=False):
             if drums and b in (0, 2): place(mus, pan(brush(0.22 * vel, R, dur=0.2), -0.2), tb, 0.4)
         if horns and k % 2 == 0:
             for i, n in enumerate(ch):
-                place(mus, pan(brass(m2f(n), beat * 1.6, 0.45 * vel, R, kind="horn"), -0.3 + 0.3 * i), t + 2 * beat, 0.35)
+                place(mus, pan(brass(m2f(n), bt * 1.6, 0.45 * vel, R, kind="horn"), -0.3 + 0.3 * i), t + 2 * bt, 0.35)
         if tri: place(mus, pan(triangle(0.35 * vel, R, dur=1.2), 0.5), t, 0.5)
-        k += 1
-        t += 4 * beat
+        k += 1; t += 4 * bt
     if mel:
         t, rep = t0, 0
         while t < t1 - 0.05:
             for (b, m, L) in MEL:
-                tb = t + b * beat
+                tb = t + b * bt
                 if tb >= t1 - 0.05: break
-                mm = m + (2 if rep % 2 else 0) * (1 if b >= 4 else 0)
-                place(mus, pan(glock(m2f(mm), 0.55 * vel, R, dur=1.2), 0.2), tb, 0.55)
-            t += 8 * beat; rep += 1
+                place(mus, pan(glock(m2f(m + (2 if rep % 2 and b >= 4 else 0)), 0.55 * vel, R, dur=1.2), 0.2), tb, 0.55)
+            t += 8 * bt; rep += 1
 
-# A: abertura sonhadora (caixinha de música + pad)
+def sparkle(t0, notes=(84, 88, 91, 96), g=0.6, step=0.05, inst=glock, dur=1.6):
+    for i, n in enumerate(notes):
+        place(mus, pan(inst(m2f(n), 0.6, R, dur=dur), 0.3 - 0.2 * i), t0 + i * step, g)
+
+def cut_after(t, fade=0.25):
+    a = ns(t); b = a + ns(fade)
+    mus[:, a:b] *= np.linspace(1, 0, b - a); mus[:, b:] = 0
+
+# A: abertura sonhadora (igual à primeira versão)
 place(mus, pad([m2f(n) for n in (48, 60, 64, 67, 71)], 3.4, 0.35, R, att=0.4, rel=0.8), 0.0, 0.8)
 for i, n in enumerate([72, 76, 79, 83, 84, 83, 79, 76, 72, 76, 79, 84]):
     place(mus, pan(musicbox(m2f(n), 0.5, R), (i % 3 - 1) * 0.4), 0.05 + i * 0.24, 0.7)
-# brilho no "realidade"
-for i, n in enumerate([84, 88, 91, 96]):
-    place(mus, pan(glock(m2f(n), 0.6, R, dur=1.6), 0.3 - 0.2 * i), T["realidade"] - 0.03 + i * 0.05, 0.6)
-# o relógio girando: escala que acelera e sobe
-tt0 = T["spin0"]
+sparkle(T["realidade"] - 0.03)
 notes = list(range(60, 96, 2))
 for i, n in enumerate(notes):
     u = i / len(notes)
-    place(mus, pan(vibes(m2f(n), 0.4, R, dur=0.5), np.sin(i) * 0.4), tt0 + 0.1 + 1.85 * (u ** 0.7), 0.5)
-place(mus, pad([m2f(n) for n in (48, 55, 60, 64)], 2.2, 0.3, R, att=0.8, rel=0.4), tt0, 0.6)
-# B: tema (padeiro, dino, sorvete)
-groove(T["baker"], T["night"] - 0.05, vel=0.75, mel=True)
-# trombone triste no "jiló"
-for i, (m, d) in enumerate([(55, 0.22), (54, 0.22), (53, 0.22), (52, 0.7)]):
-    place(mus, pan(brass(m2f(m), d, 0.75, R, kind="tuba", fall=-60 if i == 3 else 0), 0), T["jilo"] + 0.02 + i * 0.24, 0.5)
-# noite: canção de ninar (vibes + pad), devagar, para no "parou"
+    place(mus, pan(vibes(m2f(n), 0.4, R, dur=0.5), np.sin(i) * 0.4), T["spin0"] + 0.1 + 1.85 * (u ** 0.7), 0.5)
+place(mus, pad([m2f(n) for n in (48, 55, 60, 64)], 2.3, 0.3, R, att=0.8, rel=0.4), T["spin0"], 0.6)
+seg = mus.copy(); mus[:] = 0
+mus[:, : ns(T["night"])] = seg[:, : ns(T["night"])]
+mus[:, ns(T["night"]): ns(T["night"]) + ns(0.6)] = seg[:, ns(T["night"]): ns(T["night"]) + ns(0.6)] * np.linspace(1, 0, ns(0.6))
+
+# B: noite, o sonho: canção de ninar em Fá (caixinha + pad), harpa de glock quando a menina aparece
 nt = T["night"]
-place(mus, pad([m2f(n) for n in (45, 57, 60, 64)], T["parou"] - nt, 0.32, R, att=1.0, rel=0.05, warm=700), nt, 0.7)
-lull = [76, 72, 74, 71, 72, 69, 71, 67, 69, 72, 76, 74]
+place(mus, pad([m2f(n) for n in (41, 53, 57, 60, 64)], T["day1"] - nt + 0.3, 0.3, R, att=0.6, rel=0.4, warm=800), nt, 0.7)
+lull = [72, 69, 70, 72, 74, 72, 70, 69, 67, 69, 72, 77]
 for i, n in enumerate(lull):
-    tb = nt + 0.2 + i * 0.42
-    if tb > T["parava"] + 0.4: break
-    place(mus, pan(musicbox(m2f(n), 0.45, R, dur=1.4), 0.2), tb, 0.7)
-# o relógio desacelera: últimas notas espaçando
-for i, d in enumerate([0.0, 0.25, 0.55, 0.9]):
-    tb = T["parava"] + 0.45 + d
-    if tb < T["parou"] - 0.05: place(mus, pan(musicbox(m2f(71 - 2 * i), 0.4, R, dur=0.8), 0.2), tb, 0.6)
-# corta tudo no "parou" (fade de 30 ms)
-cut = ns(T["parou"])
-mus[:, cut: cut + ns(0.03)] *= np.linspace(1, 0, ns(0.03))
-mus[:, cut + ns(0.03):] = 0
-# C: dia seguinte, pizzicato curioso (Am - E7), clareia no "nunca"
-t = T["day"] + 0.05
-for k, ch in enumerate([Am, E7, Am, E7, Dm, E7]):
-    for b in range(2):
-        tb = t + (k * 2 + b) * beat * 0.5 * 2
-        if tb > T["nunca"] - 0.1: break
-        place(mus, pan(pluck(m2f(ch[0] - 12), 0.6, R, dur=0.25, bright=0.5), -0.2), tb, 0.6)
-        place(mus, pan(pluck(m2f(ch[2] + (b * 3)), 0.45, R, dur=0.2, bright=0.7), 0.3), tb + beat * 0.5, 0.5)
-for i, n in enumerate([72, 76, 79, 84, 88]):
-    place(mus, pan(glock(m2f(n), 0.65, R, dur=1.4), 0.4 - 0.2 * i), T["nunca"] + i * 0.07, 0.6)
-place(mus, pan(timpani(m2f(43), 0.6, R), 0), T["nunca"], 0.6)
-# D: final feliz completo, acorde final segurando até o fim
-groove(T["golden"], 36.9, vel=0.9, mel=True, horns=True, tri=True)
-fin = 36.9
-for n in (48, 60, 64, 67, 72):
-    place(mus, pan(brass(m2f(n), 1.6, 0.55, R, kind="horn"), (n - 60) / 24), fin, 0.4)
-place(mus, pad([m2f(n) for n in (48, 60, 64, 67, 72, 76)], 3.0, 0.4, R, att=0.05, rel=1.2), fin, 0.8)
-for i, n in enumerate([84, 88, 91, 96, 100]):
-    place(mus, pan(glock(m2f(n), 0.55, R, dur=2.2), 0.4 - 0.2 * i), fin + i * 0.08, 0.6)
-place(mus, pan(timpani(m2f(36), 0.8, R, dur=2.6), 0), fin, 0.7)
-place(mus, pan(triangle(0.5, R, dur=2.5), 0.5), fin, 0.6)
+    place(mus, pan(musicbox(m2f(n), 0.45, R, dur=1.4), 0.25 * np.sin(i)), nt + 0.15 + i * 0.27, 0.6)
+for i, n in enumerate([65, 69, 72, 77, 81, 84, 89]):
+    place(mus, pan(glock(m2f(n), 0.5, R, dur=1.4), -0.4 + 0.13 * i), T["menina"] - 0.05 + i * 0.045, 0.55)
+place(mus, pan(vibes(m2f(77), 0.5, R, dur=1.8), 0), T["sonhos"], 0.5)
+
+# C: primeiro dia, groove leve; acorde de "uau" quando ela aparece; o coração dele
+groove(T["day1"] + 0.05, T["lapse"], [F, Dm, Bb, Cc], vel=0.5, mel=False)
+place(mus, pad([m2f(n) for n in (53, 60, 64, 69, 72)], 1.6, 0.35, R, att=0.05, rel=0.9), T["ela"] - 0.05, 0.7)
+sparkle(T["ela"] - 0.04, (77, 81, 84, 89), 0.5)
+sparkle(T["love"], (84, 81, 84, 88, 91), 0.45, 0.08, vibes, 1.2)
+
+# D: o dia passando depressa: pizzicato correndo (dobro da velocidade) + glock no "oi"
+for i in range(int((T["sunset"] - T["lapse"]) / (beat / 4))):
+    tb = T["lapse"] + i * beat / 4
+    ch = [F, Dm, Bb, Cc][(i // 8) % 4]
+    n = ch[i % 3] + (12 if i % 4 == 3 else 0)
+    place(mus, pan(pluck(m2f(n), 0.5, R, dur=0.16, bright=0.7), 0.3 if i % 2 else -0.3), tb, 0.45)
+    if i % 4 == 0: place(mus, pan(pluck(m2f(ch[0] - 24), 0.8, R, dur=0.3, bright=0.3), -0.1), tb, 0.8)
+place(mus, pan(brass(m2f(48), 0.3, 0.5, R, kind="tuba", fall=-30), 0), T["oi"] + 0.25, 0.4)
+
+# E: pôr do sol, triste: Am - F - Dm - E, caixinha devagar
+sd = T["sunset"]
+for k, ch in enumerate([Am, F, Dm, E7]):
+    place(mus, pad([m2f(n - 12) for n in ch] + [m2f(ch[0] - 24)], 0.95 * 2 + 0.3, 0.3, R, att=0.4, rel=0.5, warm=700), sd + k * 0.86 * 1.0, 0.55)
+sad = [(0, 76), (0.43, 72), (0.86, 74), (1.29, 72), (1.72, 69), (2.15, 71), (2.58, 68), (3.1, 69)]
+for d, n in sad:
+    place(mus, pan(musicbox(m2f(n), 0.45, R, dur=1.6), 0.2), sd + 0.1 + d, 0.65)
+place(mus, pad([m2f(n) for n in (45, 57, 60, 64)], 2.0, 0.3, R, att=0.5, rel=0.8, warm=600), 17.2, 0.5)
+# F: anoitecendo; "ela ia sumir": brilho descendo devagar
+place(mus, pad([m2f(n) for n in (40, 52, 55, 59, 64)], T["day2"] - T["clock"] + 0.2, 0.28, R, att=0.7, rel=0.3, warm=500), T["clock"], 0.55)
+for i, n in enumerate([96, 93, 91, 88, 84, 81, 79, 76, 72]):
+    place(mus, pan(glock(m2f(n), 0.4, R, dur=1.5), 0.5 - 0.12 * i), T["sumir"] - 0.1 + i * 0.13, 0.45)
+cut_after(T["day2"] - 0.02, 0.05)
+
+# G: dia seguinte, na ponta dos pés (pizzicato hesitante) até o "lá"
+tip = [(0.25, 60), (0.55, 64), (1.0, 62), (1.3, 65), (1.9, 64), (2.2, 67), (2.75, 65), (3.05, 69)]
+for d, n in tip:
+    tb = T["day2"] + d
+    place(mus, pan(pluck(m2f(n), 0.55, R, dur=0.22, bright=0.6), 0.25), tb, 0.55)
+    place(mus, pan(pluck(m2f(n - 12), 0.4, R, dur=0.22, bright=0.4), -0.25), tb, 0.4)
+place(mus, pad([m2f(n) for n in (48, 55, 62, 65)], 1.2, 0.22, R, att=0.6, rel=0.2), 24.0, 0.5)
+# no "lá": acorde aberto de alegria, e o groove volta
+place(mus, pad([m2f(n) for n in (53, 60, 65, 69, 72, 77)], 1.4, 0.4, R, att=0.03, rel=0.9), T["la2"] - 0.05, 0.75)
+sparkle(T["la2"] - 0.05, (77, 81, 84, 89, 93), 0.55)
+groove(T["burst"], T["merge0"], [F, Dm, Bb, Cc], vel=0.62, mel=True)
+sparkle(T["sonhei"] - 0.02, (79, 84, 88, 91), 0.45, 0.06, vibes, 1.3)
+sparkle(T["entendeu"] - 0.02, (81, 84, 89, 93), 0.45, 0.06, vibes, 1.3)
+# H: os dois sonhos viram um: subida até o encontro + final completo
+for i, n in enumerate(range(65, 89, 2)):
+    place(mus, pan(vibes(m2f(n), 0.4, R, dur=0.6), np.sin(i) * 0.3), T["merge0"] + 0.05 + i * (T["sonho"] - T["merge0"] - 0.1) / 12, 0.5)
+place(mus, pad([m2f(n) for n in (53, 60, 65, 69)], T["sonho"] - T["merge0"] + 0.2, 0.3, R, att=0.6, rel=0.1), T["merge0"], 0.55)
+sparkle(T["sonho"] - 0.02, (77, 81, 84, 89, 93, 96), 0.6, 0.05)
+place(mus, pan(timpani(m2f(41), 0.6, R, dur=1.6), 0), T["sonho"], 0.5)
+groove(T["sonho"] + 0.1, T["final"], [F, Cc, Dm, Bb], vel=0.85, mel=True, horns=True, tri=True)
+fin = T["final"]
+for n in (41, 53, 57, 60, 65):
+    place(mus, pan(brass(m2f(n), 1.8, 0.55, R, kind="horn"), (n - 55) / 24), fin, 0.4)
+place(mus, pad([m2f(n) for n in (41, 53, 60, 65, 69, 72)], 2.4, 0.4, R, att=0.05, rel=1.0), fin, 0.8)
+sparkle(fin, (84, 89, 93, 96, 101), 0.55, 0.08, glock, 2.2)
+place(mus, pan(timpani(m2f(29), 0.8, R, dur=2.4), 0), fin, 0.7)
+place(mus, pan(triangle(0.5, R, dur=2.4), 0.5), fin, 0.6)
 
 # ------------------------------------------------------------------ efeitos
 fx = np.zeros((2, N))
@@ -138,82 +160,91 @@ def bed(x, t0, t1, g, fin=0.4, fout=0.5):
     e = np.ones(n); a, b = ns(fin), ns(fout)
     e[:a] = np.linspace(0, 1, a); e[-b:] *= np.linspace(1, 0, b)
     place(fx, x * e, t0, g)
-# ambiente: passarinhos e brisa de dia, grilos à noite
-for (a, b) in [(0, T["night"]), (T["day"], T["end"])]:
-    bed(bird_chirps(b - a, R, density=0.45), a, b, 0.22)
-    bed(breeze(b - a, R, level=0.6), a, b, 0.35)
-bed(crickets(T["day"] - T["night"], R, voices=4), T["night"], T["day"] + 0.3, 0.35)
-# bolhas subindo ("bloop") e estourando no "realidade"
-for i in range(10):
-    tb = 0.5 + i * 0.17
-    n = ns(0.12); tt = np.arange(n) / SR
-    f = 300 + 900 * tt / 0.12 + 60 * i
-    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt / 0.05)
-    place(fx, pan(x, R.uniform(-0.6, 0.6)), tb, 0.12)
-for i in range(6):
-    place(fx, pan(clink(R, f0=2400 + 500 * i, dur=0.25, bright=1.4), R.uniform(-0.8, 0.8)), T["realidade"] + i * 0.03, 0.2)
-# relógio girando: tique-taque acelerando + vento
-ts = T["spin0"] + 0.05
-k = 0
-while ts < T["spin1"] - 0.05:
+def bloop(t0, f0=300, f1=1200, d=0.12, g=0.12, p=0.0):
+    n = ns(d); tt = np.arange(n) / SR
+    x = np.sin(2 * np.pi * np.cumsum(f0 + (f1 - f0) * tt / d) / SR) * np.exp(-tt / (d * 0.4))
+    place(fx, pan(x, p), t0, g)
+def chimes(t0, n=6, g=0.2, f=2400, step=0.03):
+    for i in range(n): place(fx, pan(clink(R, f0=f + 450 * i, dur=0.3, bright=1.3), R.uniform(-0.8, 0.8)), t0 + i * step, g)
+def steps(t0, t1, rate, g, light=False):
+    tb = t0
+    while tb < t1:
+        x = stroll_step(R, scuff=0.3 if light else 0.6)
+        if light: x = hp(x, 300)
+        place(fx, pan(x, R.uniform(-0.2, 0.2)), tb, g); tb += 1 / rate
+def heart_thump(t0, g=0.5):
+    for d, a in ((0, 1.0), (0.2, 0.7)):
+        place(fx, pan(timpani(m2f(33), a, R, dur=0.35), 0), t0 + d, g)
+
+# ambiente: praça, quarto (grilos lá fora), rua de dia, pôr do sol, anoitecer
+bed(bird_chirps(T["night"], R, density=0.45), 0, T["night"], 0.22); bed(breeze(T["night"], R, level=0.6), 0, T["night"], 0.35)
+bed(crickets(T["day1"] - T["night"], R, voices=3), T["night"], T["day1"] + 0.2, 0.2)
+bed(bird_chirps(T["clock"] - T["day1"], R, density=0.5), T["day1"], T["clock"], 0.22, fout=1.2)
+bed(breeze(T["clock"] - T["day1"], R, level=0.6), T["day1"], T["clock"], 0.35)
+bed(breeze(T["day2"] - T["clock"], R, level=0.8), T["clock"], T["day2"], 0.4)
+bed(crickets(T["day2"] - T["dusk"], R, voices=4), T["dusk"] + 0.3, T["day2"], 0.3, fin=1.0)
+bed(bird_chirps(T["end"] - T["day2"], R, density=0.55), T["day2"], T["end"], 0.22)
+bed(breeze(T["end"] - T["day2"], R, level=0.6), T["day2"], T["end"], 0.35)
+# abertura: bolhas subindo e estourando no "realidade"; relógio girando
+for i in range(10): bloop(0.5 + i * 0.17, 300 + 60 * i, 1200 + 60 * i, p=R.uniform(-0.6, 0.6))
+chimes(T["realidade"], 6, 0.2)
+ts, k = T["spin0"] + 0.05, 0
+while ts < T["spin1"] - 0.25:
     place(fx, pan(clink(R, f0=1800 if k % 2 else 1400, dur=0.05), 0.1), ts, 0.25)
-    gap = max(0.035, 0.22 * (1 - (ts - T["spin0"]) / 1.2))
-    ts += gap; k += 1
+    ts += max(0.035, 0.22 * (1 - (ts - T["spin0"]) / 1.2)); k += 1
 place(fx, widen(whoosh(2.0, R, peak=1.2, f_lo=200, f_hi=1800, tail=0.4), R), T["spin0"], 0.35)
-# flashes (troca de lugar/tempo)
-for f in FLASHES:
-    place(fx, widen(whoosh(0.6, R, peak=0.08, f_lo=600, f_hi=3500, tail=0.15), R), f - 0.08, 0.3)
-# padeiro voando, pão jogado e pego
-place(fx, widen(whoosh(3.4, R, peak=1.6, f_lo=250, f_hi=1200, width=1.0, tail=0.8), R), T["baker"] + 0.1, 0.4)
-place(fx, pan(whoosh(0.45, R, peak=0.12, f_lo=900, f_hi=2600, tail=0.1), 0.5), T["pao"] - 0.05, 0.35)
-place(fx, pan(lp(colored(ns(0.08), R, 0.5), 900) * np.exp(-np.arange(ns(0.08)) / SR / 0.02), 0.6), T["janela"], 0.6)
-# dinossauro: passos pesados + bufada carinhosa no "dinossauro"
-for i in range(12):
-    tb = T["cida"] + 0.25 + i * 0.67 * 0.5 / 0.75 * 0.75 * 1.33
-    if tb > T["leo"] - 0.1: break
-    place(fx, pan(timpani(m2f(31), 0.5, R, dur=0.6), 0.2), tb, 0.35)
-n = ns(0.5); tt = np.arange(n) / SR
-snort = bp(colored(n, R, 0.3), 200, 900) * np.exp(-((tt - 0.12) / 0.09) ** 2)
-place(fx, pan(snort, 0.3), T["dino"] - 0.1, 0.8)
-place(fx, widen(whoosh(0.7, R, peak=0.25, f_lo=300, f_hi=1400, tail=0.2), R), T["dino"] - 0.35, 0.3)
-# sorvete caindo: assobios descendo + "splat"
-for i in range(14):
-    tb = T["chovia"] - 0.2 + i * 0.3
-    if tb > T["jilo"] - 0.3: break
-    n = ns(0.35); tt = np.arange(n) / SR
-    f = 2200 - 1500 * tt / 0.35
-    whis = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.clip(tt / 0.05, 0, 1) * np.clip((0.35 - tt) / 0.05, 0, 1)
-    place(fx, pan(whis, R.uniform(-0.6, 0.6)), tb, 0.05)
-    m = ns(0.12); t2 = np.arange(m) / SR
-    splat = lp(colored(m, R, 0.4), 1400) * np.exp(-t2 / 0.03)
-    place(fx, pan(splat, R.uniform(-0.6, 0.6)), tb + 0.35, 0.45)
-# a bola caindo na casquinha: "plop"
-n = ns(0.15); tt = np.arange(n) / SR
-plop = np.sin(2 * np.pi * np.cumsum(500 + 700 * tt / 0.15) / SR) * np.exp(-tt / 0.04)
-place(fx, pan(plop, 0), T["catch"], 0.35)
-# lambida e "eca" (tremidinha)
+for f in FLASHES: place(fx, widen(whoosh(0.6, R, peak=0.08, f_lo=600, f_hi=3500, tail=0.15), R), f - 0.08, 0.3)
+# quarto: respiração de sono, bolinhas saindo da cabeça, a bolha abrindo, coraçõezinhos
 for i in range(3):
-    place(fx, pan(bp(colored(ns(0.12), R, 0.2), 1500, 5000) * np.hanning(ns(0.12)), 0), 16.75 + i * 0.36, 0.08)
-# noite: tique-taque do relógio desacelerando e o "TUNC" no "parou"
-tk, k = T["night"] + 0.15, 0
-while tk < T["parou"] - 0.02:
-    slow = 1 + 3.0 * max(0, (tk - T["parava"]) / (T["parou"] - T["parava"]))
-    place(fx, pan(clink(R, f0=1500 if k % 2 else 1150, dur=0.06, bright=0.7), 0), tk, 0.18)
-    tk += 0.5 * slow; k += 1
-place(fx, pan(hammer_hit(R, big=1.4), 0), T["parou"], 0.45)
-place(fx, pan(timpani(m2f(31), 0.9, R, dur=1.6), 0), T["parou"], 0.4)
-# seu Tião rindo: "boing"
-n = ns(0.4); tt = np.arange(n) / SR
-boing = np.sin(2 * np.pi * np.cumsum(180 + 120 * np.sin(tt * 40) * np.exp(-tt / 0.15) + 200 * tt) / SR) * np.exp(-tt / 0.15)
-place(fx, pan(boing, 0), T["nunca"] + 0.02, 0.3)
-# final: padeiro passando, gente vibrando, brilhos
-place(fx, widen(whoosh(1.4, R, peak=0.6, f_lo=300, f_hi=1600, tail=0.3), R), T["padeiro2"] - 0.6, 0.45)
-for i in range(6):
-    place(fx, pan(hurrah(R, R.uniform(120, 230), R.uniform(0.95, 1.15), kid=i == 2), R.uniform(-0.7, 0.7)), T["final"] + 0.2 + i * 0.25, 0.08)
-env = np.clip(np.linspace(0, 4, ns(4.5)), 0, 1) * np.clip(np.linspace(4.5, 0, ns(4.5)) / 1.5, 0, 1)
-place(fx, applause(4.5, R, people=24, env=env), T["final"] + 0.4, 0.12)
-for i in range(10):
-    place(fx, pan(clink(R, f0=2600 + 300 * (i % 5), dur=0.3, bright=1.2), R.uniform(-0.8, 0.8)), 34.8 + i * 0.4, 0.07)
+    n = ns(1.0); tt = np.arange(n) / SR
+    br = bp(colored(n, R, 0.3), 250, 1200) * np.sin(np.pi * np.clip(tt / 0.9, 0, 1)) ** 2
+    place(fx, pan(br, -0.1), nt + 0.1 + i * 1.15, 0.08)
+for i in range(3): bloop(T["sonhou"] - 0.2 + i * 0.13, 400 + 150 * i, 900 + 200 * i, 0.1, 0.12)
+bloop(T["menina"] - 0.08, 250, 900, 0.25, 0.2)
+chimes(T["menina"], 5, 0.12, 2800)
+for i in range(4): bloop(T["sonhos"] + 0.15 + i * 0.16, 900, 1600, 0.07, 0.06, R.uniform(-0.5, 0.5))
+# dia 1: porta abrindo, passos, espreguiçada; o coração dele
+place(fx, pan(creak(0.55, R, rate0=90, rate1=150), 0.1), T["door1"], 0.35)
+place(fx, pan(lp(colored(ns(0.1), R, 0.5), 700) * np.exp(-np.arange(ns(0.1)) / SR / 0.025), 0.1), T["door1"] - 0.03, 0.3)
+steps(T["out1"] + 0.1, 10.15, 3.8, 0.25)
+heart_thump(T["ela"] + 0.05, 0.35)
+heart_thump(T["love"], 0.45); heart_thump(T["love"] + 0.5, 0.35)
+for i in range(6): bloop(T["love"] + 0.1 + i * 0.13, 700, 1400, 0.06, 0.06, R.uniform(-0.6, 0.6))
+# o dia passando depressa: gente passando zunindo, tique-taque rápido, passos dele indo e voltando
+for i in range(9): place(fx, pan(whoosh(0.35, R, peak=0.12, f_lo=500, f_hi=2500, tail=0.1), R.uniform(-0.8, 0.8)), T["lapse"] + 0.15 + i * 0.33, 0.18)
+tk = T["lapse"]
+while tk < T["sunset"] - 0.05:
+    place(fx, pan(clink(R, f0=1600, dur=0.04, bright=0.6), 0.3), tk, 0.08); tk += 0.125
+steps(12.6, 13.2, 4.5, 0.18); steps(13.3, 13.6, 7.0, 0.2); steps(13.65, 14.25, 4.5, 0.18)
+place(fx, pan(whoosh(0.3, R, peak=0.1, f_lo=800, f_hi=3000, tail=0.08), -0.3), 13.25, 0.25)
+# pôr do sol: suspiro (vento), e o relógio tiquetaqueando alto
+n = ns(1.0); tt_ = np.arange(n) / SR
+place(fx, pan(bp(colored(n, R, 0.2), 300, 1500) * np.sin(np.pi * np.clip(tt_ / 0.9, 0, 1)) ** 2, 0), T["triste"], 0.1)
+for k in range(5):
+    place(fx, pan(clink(R, f0=1500 if k % 2 else 1150, dur=0.07, bright=0.7), 0), T["clock"] + k * 0.3, 0.3)
+    place(fx, pan(lp(colored(ns(0.05), R, 0.5), 800) * np.exp(-np.arange(ns(0.05)) / SR / 0.01), 0), T["clock"] + k * 0.3, 0.2)
+# ela ia sumir: brilho cintilando
+bed(bubbles(1.6, R, 18, f_lo=1800, f_hi=5200, tau=(0.004, 0.012)), T["sumir"] - 0.1, T["day2"] - 0.05, 0.08, fin=0.3, fout=0.4)
+# dia 2: porta rangendo devagar, o "lá", a porta batendo aberta, o pulo, os passos dela
+place(fx, pan(creak(1.0, R, rate0=50, rate1=80, shape_pts=[(0, 0), (0.2, 1), (0.8, 0.9), (1, 0)]), 0.1), T["door2"] + 0.05, 0.4)
+place(fx, pan(lp(colored(ns(0.12), R, 0.5), 700) * np.exp(-np.arange(ns(0.12)) / SR / 0.03), 0.1), T["burst"], 0.55)
+place(fx, pan(creak(0.25, R, rate0=160, rate1=220), 0.1), T["burst"] - 0.02, 0.3)
+n = ns(0.4); tt_ = np.arange(n) / SR
+boing = np.sin(2 * np.pi * np.cumsum(220 + 140 * np.sin(tt_ * 40) * np.exp(-tt_ / 0.15) + 260 * tt_) / SR) * np.exp(-tt_ / 0.15)
+place(fx, pan(boing, 0), T["burst"] + 0.05, 0.3)
+for i in range(5): bloop(26.1 + i * 0.13, 700, 1400, 0.06, 0.06, R.uniform(-0.6, 0.6))
+steps(T["cross"], T["arrive"], 5.0, 0.16, light=True)
+# as bolhas: abrindo (ela), abrindo (ele), juntando, e o "plim" do encontro
+for t0 in (T["sonhei"], T["entendeu"]):
+    bloop(t0 - 0.12, 260, 1000, 0.25, 0.2); chimes(t0, 4, 0.1, 3000)
+place(fx, widen(whoosh(0.8, R, peak=0.6, f_lo=500, f_hi=2600, tail=0.1), R), T["sonho"] - 0.75, 0.3)
+bloop(T["sonho"] - 0.05, 180, 700, 0.35, 0.3)
+chimes(T["sonho"], 8, 0.18, 2600, 0.035)
+for i in range(6): bloop(T["sonho"] + 0.2 + i * 0.13, 700, 1400, 0.06, 0.06, R.uniform(-0.6, 0.6))
+# final na praça: passos dos dois, gente feliz, bolhas da cidade subindo de novo, brilhos
+steps(T["plaza"] + 0.1, T["end"] - 1.0, 3.3, 0.12, light=True)
+for i in range(10): bloop(36.3 + i * 0.2, 300 + 50 * i, 1200 + 50 * i, 0.12, 0.08, R.uniform(-0.6, 0.6))
+for i in range(10): place(fx, pan(clink(R, f0=2600 + 300 * (i % 5), dur=0.3, bright=1.2), R.uniform(-0.8, 0.8)), 35.8 + i * 0.4, 0.07)
 
 # ------------------------------------------------------------------ reverb leve na música
 ir = make_ir(1.2, 3)
@@ -231,23 +262,18 @@ for a, b in spans(words):
     i0, i1 = ns(max(0, a - 0.08)), ns(b + 0.12)
     duck[i0:i1] = np.minimum(duck[i0:i1], dbg(-3.0))
 duck = signal.filtfilt(*signal.butter(1, 4 / (SR / 2)), duck)
-vlufs = integrated(st(voice))
-gv = dbg(-15.0 - vlufs)
-V = st(voice) * gv
+V = st(voice) * dbg(-15.0 - integrated(st(voice)))
 M = mus * dbg(-23.5 - integrated(mus)) * duck   # trilha um pouco acima do padrão (+3 dB)
 X = fx * dbg(-27.5 - integrated(fx))           # efeitos
-# final: música sem duck depois da última fala
 mix = V + M + X
-peak = np.max(np.abs(mix))
-lim = min(1.0, dbg(-1.2) / peak)
+lim = min(1.0, dbg(-1.2) / np.max(np.abs(mix)))
 mix *= lim; V *= lim; M *= lim; X *= lim
-# fade final curtinho
 fo = ns(0.6); mix[:, -fo:] *= np.linspace(1, 0, fo); M[:, -fo:] *= np.linspace(1, 0, fo); X[:, -fo:] *= np.linspace(1, 0, fo)
 os.makedirs(OUT, exist_ok=True)
 write_wav(os.path.join(OUT, "mix.wav"), mix)
 write_wav(os.path.join(OUT, "stem_voice.wav"), V); write_wav(os.path.join(OUT, "stem_music.wav"), M); write_wav(os.path.join(OUT, "stem_sfx.wav"), X)
 with open(os.path.join(OUT, "cues.md"), "w") as f:
-    f.write("# Cidade dos sonhos — som\n\nTudo original, sintetizado por código. Voz: Piper pt_BR (faber), só ganho.\n\n")
+    f.write("# Cidade dos sonhos (v2: o Caio e a menina) — som\n\nTudo original, sintetizado por código. Voz: Piper pt_BR (faber), só ganho.\n\n")
     f.write(f"- mix: {mix.shape[1] / SR:.3f} s, 48 kHz, integrado {integrated(mix):.1f} LUFS, pico {20*np.log10(np.max(np.abs(mix))):.1f} dBFS\n")
     f.write(f"- voz {integrated(V):.1f} LUFS, trilha {integrated(M):.1f} LUFS, efeitos {integrated(X):.1f} LUFS\n\n")
     f.write("| s | som |\n|---|---|\n")
