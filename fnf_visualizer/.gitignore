@@ -1,0 +1,5 @@
+Audio/*.ogg
+Imagens/*.png
+output/
+*.zip
+__pycache__/
