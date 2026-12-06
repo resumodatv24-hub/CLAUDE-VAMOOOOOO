@@ -4,7 +4,7 @@ História do usuário: "Nessa cidade, tudo que você sonha vira realidade por 24
 É ficção, então não tem fato pesquisado. As piadas são da própria história (v1: padeiro, dinossauro, sorvete de jiló, relógio parado — trocada a pedido;
 v2: o Caio e a menina dos sonhos).
 
-## Roteiro v2 (narração, voz Piper pt_BR "faber", 1,05x)
+## Roteiro v2 (narração final: voz do ElevenLabs gerada pelo usuário; o vídeo foi cronometrado na voz Piper pt_BR "faber", 1,05x)
 O começo ficou igual; o meio e o final foram refeitos com um protagonista, o Caio, e a menina dos sonhos dele.
 
 | s | fala | cena |
@@ -23,7 +23,9 @@ O começo ficou igual; o meio e o final foram refeitos com um protagonista, o Ca
 | 32,70 | Quando duas pessoas sonham o mesmo sonho, ele dura pra sempre. | as duas bolhas se juntam numa só, os dois de mãos dadas; na praça, eles atravessam de mãos dadas com a bolha em cima, e a câmera sobe até o mesmo plano do começo |
 
 ## Arquivos
-- `voz/tts.py`: gera `voice_raw.wav` e `words.json` (tempo de cada palavra estimado por sílabas dentro de cada frase).
+- `voz/tts.py`: gera a voz-guia Piper `voice_raw.wav` e os tempos `words_piper.json` (estimados por sílabas). O vídeo foi cronometrado nela.
+- `voz/narracao_elevenlabs.mp3`: a narração do usuário. `voz/encaixa.py` corta os silêncios (silencedetect -40 dB, 0,18 s),
+  acha os 17 trechos falados e põe cada um no instante que melhor casa com as palavras da voz-guia → `voice_el.wav` + `words.json`.
 - `src/videos/cidade/scene.ts`: três lugares num mundo só (praça na origem, rua do Caio em x = 1000, quarto em
   x = 2000), bolhas de sonho com bonecos miniatura, coreografia, câmera, foco e desfoque por cena.
 - `src/videos/cidade/chars.ts`: bonecos 3D (cópia do Santos Dumont + chapéu de cozinheiro, touca de dormir, óculos,
@@ -34,8 +36,9 @@ O começo ficou igual; o meio e o final foram refeitos com um protagonista, o Ca
 
 ## Como refazer
 ```
-python voz/tts.py <pasta do modelo pt_BR-faber-medium> voz
-python audio/cidade_som.py voz/voice_raw.wav voz/words.json out/cidade/
+python voz/tts.py <pasta do modelo pt_BR-faber-medium> voz   # voz-guia (renomeie words.json -> words_piper.json)
+python voz/encaixa.py voz/narracao_elevenlabs.mp3 voz/words_piper.json voz
+python audio/cidade_som.py voz/voice_el.wav voz/words.json out/cidade/
 bash scripts/render3.sh   # 3 partes em paralelo -> out/cidade/video.mp4
 ffmpeg -i out/cidade/video.mp4 -i out/cidade/mix.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 256k -shortest cidade-dos-sonhos.mp4
 ```
