@@ -276,11 +276,10 @@ export class Char {
     this.armR.root.rotation.set(-(p.fwdR ?? 0) - aw, 0, p.armR ?? 0.18);
     this.armL.mid.rotation.x = -(p.elbowL ?? 0.25) - (w === undefined ? 0 : Math.max(0, -Math.sin(ph)) * 0.4);
     this.armR.mid.rotation.x = -(p.elbowR ?? 0.25) - (w === undefined ? 0 : Math.max(0, Math.sin(ph)) * 0.4);
-    // cabeça: inclina, acena; chapéu atrasa um pouco o movimento
+    // cabeça: inclina, acena
     this.head.rotation.z = (p.tilt ?? 0) + Math.sin(t * 1.7 + 1) * 0.02;
     this.head.rotation.x = (p.nod ?? 0) + (w === undefined ? 0 : Math.cos(ph * 2) * 0.03);
-    this.hat.rotation.x = w === undefined ? 0 : Math.cos(ph * 2 - 0.9) * 0.05;
-    this.hat.position.y = this.hat.position.y; // (o chapéu fica preso; só balança)
+    // o chapéu (e todo acessório preso) segue a cabeça: não balança sozinho nem fica torto
     this.faceMat.map = faceTex(p.face ?? "smile", !!this.look.mustache, p.blink ?? 0, Math.round((p.mouth ?? 0) * 3) / 3);
   }
 }

@@ -1,6 +1,6 @@
 ---
 name: desenho-animado
-description: Faz um short vertical de 60 s contando uma história em dois estilos, à escolha do usuário - 2D ("bonecos 2D chapados num mundo 3D colorido", como a Torre de Pisa) ou 3D (bonecos 3D de verdade, com volume, luz, sombra e a câmera girando em volta, como o Santos Dumont) - com mundo 3D pintado com contorno preto, céu saturado, fundo levemente desfocado, câmera deslizando, narração, sons e música feitos por código, renderizado com three.js dentro do Remotion. Manda o roteiro em .txt pro usuário gravar no ElevenLabs e encaixa a voz dele no vídeo, revisa tudo antes do render (objetos atravessando, sombras, objetos faltando, boneco duro) e entrega um pacote ZIP com o vídeo, a skill e os textos pra postar nas redes. Exemplos prontos: a Torre de Pisa (templates/pisa, 2D), a ponte (templates/bridge, 2D), o Santos Dumont no aeroporto (templates/dumont3d, 3D) e a Cidade dos Sonhos (templates/cidade3d, 3D). Use quando pedirem "faz um desenho animado contando a história de…", "um short animado nesse estilo", "igual ao da Torre de Pisa", uma história de história/ciência com bonecos em 3D, ou "usa a skill de desenho animado".
+description: Faz um short vertical de 60 s contando uma história em dois estilos, à escolha do usuário - 2D ("bonecos 2D chapados num mundo 3D colorido", como a Torre de Pisa) ou 3D (bonecos 3D de verdade, com volume, luz, sombra e a câmera girando em volta, como o Santos Dumont) - com mundo 3D pintado com contorno preto, céu saturado, fundo levemente desfocado, câmera deslizando, narração, sons e música feitos por código, renderizado com three.js dentro do Remotion. Manda o roteiro em .txt pro usuário gravar no ElevenLabs e encaixa a voz dele no vídeo, revisa tudo antes do render (objetos e braços atravessando paredes, acessórios tortos ou entrando em outros objetos, fundo preto, sombras, objetos faltando, boneco duro) e entrega um pacote ZIP com o vídeo, a skill e os textos pra postar nas redes. Exemplos prontos: a Torre de Pisa (templates/pisa, 2D), a ponte (templates/bridge, 2D), o Santos Dumont no aeroporto (templates/dumont3d, 3D) e a Cidade dos Sonhos (templates/cidade3d, 3D). Use quando pedirem "faz um desenho animado contando a história de…", "um short animado nesse estilo", "igual ao da Torre de Pisa", uma história de história/ciência com bonecos em 3D, ou "usa a skill de desenho animado".
 ---
 
 # Desenho animado 2D/3D (three.js + Remotion)
@@ -50,6 +50,28 @@ Regras padrão (o usuário pode mudar):
   - `new LensBlur({ maxCoC: 8, nearScale: 0.6 })`: o limite segura qualquer exagero, inclusive o objeto da frente.
   - Teste na conferência: se não dá pra reconhecer o que tem no fundo (janela, porta, cartaz, outro boneco), está demais.
 - **Revisão antes do render é obrigatória** (passo 9): nada de render de 40 minutos com boneco atravessando parede.
+- **Ritmo 10 % mais calmo** (pedido do usuário depois do "O Meia-Noite", que ficou corrido):
+  - roteiro de 60 s com **145 a 155 palavras** (antes eram 160-175);
+  - voz-guia com `--vel 0.95` (antes 1,05); no ElevenLabs, velocidade 1,0 ou menos, **nunca acelerar a voz** pra caber:
+    se passar de 57 s, corte palavras do roteiro;
+  - câmera, caminhadas e gestos 10 % mais devagar: deslizes de câmera de 20-44 quadros (antes 18-40), passo da
+    caminhada 10 % mais lento (`walkTo` com 10 % mais tempo pro mesmo caminho), `gest(t0, d)` com `d` 10 % maior, esperas
+    com zoom 10 % mais lento.
+- **Na voz do ElevenLabs, corte só 85 % de cada silêncio** (o `encaixa.py` já faz: `--corta 0.85`). Sobra 15 % de cada
+  pausa gravada (nunca menos de 0,08 s): cortar 100 % deixa a fala grudada e o vídeo acelerado demais.
+- **Acessórios obedecem à física** (chapéu, touca, óculos, relógio, colar, pulseira, bolsa, bengala, objeto na mão):
+  - o que é **preso** segue a peça onde está (chapéu na cabeça, relógio no pulso, colar no pescoço) e **não balança
+    sozinho nem fica torto**: nada de `hat.rotation` mexendo por conta própria; o chapéu só sai do lugar quando uma mão
+    tira (e aí a mão segura ele);
+  - o que é **pendurado** (pingente, chaveiro, alça) aponta pra baixo pela gravidade e só balança um pouco atrasado;
+  - **nenhum acessório entra** em parede, teto, móvel, lâmpada, outro boneco ou no próprio corpo. Em lugar fechado, o
+    teto fica pelo menos 0,6 m acima do boneco mais alto com chapéu, e a lâmpada pendurada longe de onde ele passa.
+- **Fundo nunca preto.** Todo lugar tem fundo de verdade em todo quadro: céu, parede, rua, paisagem. O fundo vazio da
+  cena sai preto, então lugar fechado tem as quatro paredes e o teto onde a câmera olha, e porta ou janela aberta mostra
+  o lado de fora (rua, céu), nunca o vazio. Também nada de objeto quase preto grande tapando o fundo (porta, buraco,
+  sombra pintada): use marrom, azul ou roxo escuros, nunca preto. Preto só de propósito (tela apagando na história).
+- **Nada colidindo com parede:** nem o corpo, nem o braço ou a perna inteiros (mão do outro lado da parede também
+  conta), nem acessório, nem a câmera (a câmera fica a mais de 30 cm de qualquer parede na frente dela).
 - **Entrega em pacote ZIP** (passo 12): o vídeo, a capa, os textos pra postar nas redes, a legenda .srt, o roteiro e a
   skill.
 - **O primeiro quadro é a capa no feed** (no feed ninguém vê a capa: o short já começa tocando). Ele abre sempre com um
@@ -85,8 +107,8 @@ Regras padrão (o usuário pode mudar):
 1. **Tema e fatos.** Uma história verdadeira e surpreendente, com causa e efeito físicos (precisa ser visual), e uma
    comparação do dia a dia que explique.
    - Escreva os fatos com a fonte no topo de `SCRIPT.md`. Confira cada data e número antes de escrever.
-2. **Roteiro de 60 s: 160 a 175 palavras** (a voz do ElevenLabs fala ~3 palavras/s com as pausas; a fala termina em
-   ~57 s). Fórmula das batidas, com o tempo de cada uma:
+2. **Roteiro de 60 s: 145 a 155 palavras** (ritmo 10 % mais calmo; a voz do ElevenLabs fala ~3 palavras/s, e com
+   15 % das pausas guardadas a fala termina em ~57 s). Fórmula das batidas, com o tempo de cada uma:
    - **Gancho (0-4 s):** sempre "Nessa cidade, …" + a regra (na ficção) ou o fato absurdo (na história real), numa frase ("A torre mais famosa da Itália só tá de pé porque uma guerra parou
      a obra."). Numa ficção: a regra do mundo ("Nessa cidade, tudo que você sonha vira realidade.").
    - **Cenário (4-10 s):** ano, lugar, orgulho; ou quem é o protagonista e o que ele quer.
@@ -105,11 +127,12 @@ Regras padrão (o usuário pode mudar):
      por extenso ("vinte e quatro"), sem marcação de cena, sem emoji, sem aspas. **Mande pro usuário na hora** (com
      SendUserFile) dizendo: cole no ElevenLabs, gere a voz e me mande o mp3; o vídeo segue enquanto isso.
    - Dicas que vão junto: deixar a pontuação como está (as pausas do ElevenLabs caem nos pontos e vírgulas e o encaixe
-     usa isso); se a voz passar de 57 s, aumentar a velocidade no ElevenLabs em vez de cortar palavras.
+     usa isso); velocidade 1,0 no ElevenLabs (nunca acelerar); se a voz passar de 57 s, corte palavras do roteiro.
    - Voz-guia pra cronometrar as cenas: `python voz/voz_guia.py <modelo Piper> roteiros/<nome>-narracao.txt voz --dur 60`
      → `voz/voice_guia.wav` + `voz/words_guia.json`. As cenas (`T`, `SHOTS`) são cronometradas nessas palavras.
    - **Quando o mp3 chegar:** `python voz/encaixa.py narracao.mp3 roteiros/<nome>-narracao.txt voz/words_guia.json voz
-     --dur 60 [--depois "Frase que abre a cena=21.98"]`. Ele corta os silêncios, descobre sozinho que frase cada trecho
+     --dur 60 [--depois "Frase que abre a cena=21.98"]`. Ele corta 85 % de cada silêncio (sobra 15 % da pausa gravada,
+     `--corta 0.85`; nunca corte 100 %), descobre sozinho que frase cada trecho
      fala e põe cada trecho no tempo da voz-guia; segura os picos (sem isso a mixagem fica baixa). Saída
      `voz/voice_el.wav` + `voz/words.json` (tempos novos, pro som). Confira a tabela que ele imprime: trecho com ⚠ ficou
      mais de 0,35 s fora do lugar; se for numa ação importante, mude o tempo da cena ou use `--depois`.
@@ -150,8 +173,17 @@ Regras padrão (o usuário pode mudar):
    - **Automática:** `COMP=<Composição> node scripts/revisao.mjs out/<nome>/rev` passa por todos os quadros sem desenhar
      (precisa de `revisar()` ligado no componente, veja "Modo 3D") e escreve `out/<nome>/rev/revisao.md` com uma foto do
      pior quadro de cada problema:
-     - **atravessando:** cabeça, corpo, mão ou pé dentro de objeto (porta, poste, árvore, parede, mesa) ou dentro de outro
-       boneco;
+     - **atravessando:** cabeça, corpo, cotovelo, joelho, mão ou pé dentro de objeto (porta, poste, árvore, parede, mesa)
+       ou dentro de outro boneco; braço ou perna cruzando uma parede inteira ("braço direito atravessa parede");
+     - **acessório-atravessando:** chapéu, óculos, relógio, colar ou objeto na mão dentro de parede, teto, móvel, lâmpada,
+       outro boneco ou do próprio corpo;
+     - **acessório-torto / acessório-solto:** acessório preso que girou mais de 6° ou escorregou mais de 3 cm de onde está
+       (chapéu balançando sozinho, touca torta); pendurado que não aponta pra baixo. O chapéu e o que está nas mãos entram
+       sozinhos; relógio, colar e outros: `atorDeChar("Ana", w.ana, { acessorios: [{ nome: "relógio", obj: relogio,
+       preso: w.ana.armL.mid }] })`;
+     - **fundo-preto:** pedaço da tela onde não tem nada desenhado (o vazio sai preto) ou objeto quase preto grande;
+       o relatório diz em que parte da tela;
+     - **câmera-raspando:** câmera a menos de 30 cm de uma parede na frente dela;
      - **flutuando / afundado:** pé no ar ou enterrado no chão;
      - **sem-sombra:** boneco em quadro fora da área da sombra do sol (ou com a sombra desligada);
      - **tapado:** rosto escondido atrás de um objeto; **cabeça-cortada:** corpo no quadro e cabeça fora;
@@ -169,6 +201,8 @@ Regras padrão (o usuário pode mudar):
      - boneco vivo: gestos com impulso, cotovelo e joelho dobrando, olhar pra quem fala, piscadas; ninguém parado como
        estátua;
      - rosto de quem fala visível; ninguém cortado na borda; câmera nunca dentro de parede;
+     - acessórios no lugar: chapéu reto na cabeça, nada torto, nada entrando em teto, parede ou outro boneco;
+     - fundo de verdade em todo quadro: nenhum pedaço preto (atrás de porta aberta, acima da parede, fora da janela);
      - desfoque leve: o fundo de cada foto dá pra reconhecer (janela, porta, cartaz); no gancho, nada desfocado.
    - Conserte, rode a revisão de novo e repita até só sobrar o que é de propósito (boneco deitado debaixo do cobertor,
      escondido atrás da coluna, dois bonecos dentro da mesma bolha). Anote em `SCRIPT.md` o que ficou de propósito.
@@ -260,7 +294,7 @@ story.ts, no layout do build.ts/world.ts e nos papéis do cast.ts.
 - **Bonecos:** cabeça h/w .94, contorno ameixa #241726, olhos .26 W de distância, sem blush, 14 expressões; adultos com
   3,5 cabeças de altura; balanço da caminhada 5 %, inclinação 1-7°, passo de 0,8 m; piscadas a cada 0,5-2,3 s; sombra de
   contato ~.5 sob os pés.
-- **Câmera:** corta nos saltos grandes, desliza 18-40 quadros (smootherstep), toda espera avança devagar (nenhuma parada
+- **Câmera:** corta nos saltos grandes, desliza 20-44 quadros (smootherstep; ritmo 10 % mais calmo), toda espera avança devagar (nenhuma parada
   ≥ 4 quadros), tremida que troca de lado a cada quadro e some em 7 quadros nos impactos, rolagens de 4-4,6°.
 
 ## Metas medidas na referência (detalhes em references/reports/)
@@ -375,6 +409,10 @@ Parta de `templates/dumont3d/` (composição `Dumont3D`). O mundo, a luz, o cont
   o boneco atrás de algo grosso (coluna de cartazes, 1 m de diâmetro), 0,9 m atrás, e faça ele espiar deslizando pro lado.
 - **Figurantes atravessando árvores da calçada**: a copa fica na altura da cabeça; desvie a faixa de caminhada perto de
   cada árvore. Dois figurantes na mesma faixa em sentidos opostos se atravessam: uma faixa por sentido.
+- **Touca do Meia-Noite dentro do teto da padaria** (o boneco tem ~3 m com a touca; o teto estava em 3,2 m e a lâmpada
+  pendurada bem onde ele se debruçava): teto a 3,9 m e lâmpada mudada de lugar. A revisão nova acusa isso como
+  "acessório-atravessando". Na mesma revisão: as pernas dele cruzavam o tampo do balcão ("perna atravessa"), consertado
+  pondo ele 40 cm mais longe; e a touca balançava sozinha (`hat.rotation.z` com seno), tirado.
 - **Boneco estátua ouvindo ou triste**: só a respiração parece congelado. Some balanço de cabeça (`tilt`, `nod`, `yaw`)
   com senos de 1,7-2,7 rad/s e amplitude 0,05-0,12; mais lento que isso não aparece em 1 s.
 - **Primeira frase sumindo da narração**: gravação que começa falando no segundo 0 não tem silêncio inicial; o

@@ -7,7 +7,14 @@
 //   cabeça-cortada - corpo no quadro e a cabeça fora
 //   parado        - boneco em quadro sem mexer nada por mais de 1,2 s (parece estátua) / braço reto de robô
 //   câmera-dentro / câmera-colada / câmera-parada - câmera dentro de objeto, a < 0,8 m de uma cabeça, sem andar ≥ 4 quadros
+//   câmera-raspando - câmera a menos de 30 cm de uma parede que está na frente dela (corta a parede na lente)
 //   faltando      - boneco que a cena devia mostrar (opção `elenco`) e não aparece
+//   acessório-torto / acessório-solto - chapéu, óculos, relógio, colar... girado ou descolado de onde está preso
+//                   (acessório preso não balança: segue a cabeça/o pulso; pendurado, como pingente, aponta pra baixo)
+//   acessório-atravessando - acessório (ou objeto na mão) dentro de parede, móvel, outro boneco ou do próprio corpo
+//   fundo-preto   - pedaço da tela sem nada desenhado (o fundo vazio sai preto) ou objeto preto grande tapando o fundo
+// Braços e pernas são conferidos inteiros (ombro→cotovelo→mão, quadril→joelho→pé): braço que passa pela parede com a
+// mão do outro lado também aparece em "atravessando".
 // Uso (no componente da composição, com a prop {"revisao": {"passo": 1}}):
 //   revisar({ raiz: world.root, cam, atualiza: (f) => world.update(f, cam, scene), total: TOTAL, fps: FPS, cenaDe: (f) => shotAt(f).id,
 //             atores: [atorDeChar("Caio", world.caio), ...], sol: world.sun })
@@ -15,6 +22,9 @@
 import * as THREE from "three";
 
 export type Esfera = { parte: string; c: THREE.Vector3; r: number };
+/** acessório: `preso` segue a peça onde está (chapéu na cabeça, relógio no pulso, óculos), sem girar nem escorregar;
+ *  `pendurado` cai pra baixo pela gravidade (pingente, chaveiro); `segurado` é objeto na mão (só confere se atravessa). */
+export type Acessorio = { nome: string; obj: THREE.Object3D; preso: THREE.Object3D; modo?: "preso" | "pendurado" | "segurado"; graus?: number };
 export type Ator = {
   nome: string;
   obj: THREE.Object3D;
@@ -24,11 +34,13 @@ export type Ator = {
   voa?: boolean;                    // não procura pé no chão (boneco voando / dentro de bolha)
   fundo?: boolean;                  // figurante: não acusa parado/tapado
   junto?: THREE.Object3D[];         // o que o boneco carrega fora do root (mala de rodinha...): não conta como obstáculo dele
+  ossos?: () => [THREE.Vector3, THREE.Vector3, string][];   // braços e pernas (ombro→cotovelo, cotovelo→mão...)
+  acessorios?: () => Acessorio[];
 };
 export type Problema = { tipo: string; quem: string; oque: string; onde: string; cena: number; de: number; ate: number; pior: number; medida: number };
 
 type CharLike = {
-  root: THREE.Object3D; hips: THREE.Object3D; body: THREE.Object3D; head: THREE.Object3D;
+  root: THREE.Object3D; hips: THREE.Object3D; body: THREE.Object3D; head: THREE.Object3D; hat?: THREE.Object3D; hold?: THREE.Object3D; holdL?: THREE.Object3D;
   armL: { root: THREE.Object3D; mid: THREE.Object3D; tip: THREE.Object3D }; armR: { root: THREE.Object3D; mid: THREE.Object3D; tip: THREE.Object3D };
   legL: { root: THREE.Object3D; mid: THREE.Object3D; tip: THREE.Object3D }; legR: { root: THREE.Object3D; mid: THREE.Object3D; tip: THREE.Object3D };
 };
@@ -53,17 +65,38 @@ const capsula = (m: THREE.Mesh, parte: string, encolhe = 0.85): Esfera[] => {
 };
 const primeiraMalha = (o: THREE.Object3D) => { let r: THREE.Mesh | null = null; o.traverse((x) => { if (!r && (x as THREE.Mesh).isMesh) r = x as THREE.Mesh; }); return r as THREE.Mesh | null; };
 
-/** boneco 3D da skill (Char): cabeça, corpo, mãos e pés */
-export const atorDeChar = (nome: string, c: CharLike, op: { voa?: boolean; fundo?: boolean; junto?: THREE.Object3D[] } = {}): Ator => {
+const temMalhaVisivel = (o: THREE.Object3D) => { let r = false; o.traverseVisible((x) => { if ((x as THREE.Mesh).isMesh) r = true; }); return r; };
+
+/** boneco 3D da skill (Char): cabeça, corpo, mãos e pés; o chapéu e o que está nas mãos entram como acessórios.
+ *  Acessórios a mais (relógio, colar, óculos em grupo...): op.acessorios = [{ nome: "relógio", obj, preso: c.armL.mid }] */
+export const atorDeChar = (nome: string, c: CharLike, op: { voa?: boolean; fundo?: boolean; junto?: THREE.Object3D[]; acessorios?: Acessorio[] } = {}): Ator => {
   const corpo = primeiraMalha(c.body), cabeca = primeiraMalha(c.head);
+  const { acessorios: extra = [], ...resto } = op;
   return {
-    nome, obj: c.root, ...op,
+    nome, obj: c.root, ...resto,
+    ossos: () => {
+      const out: [THREE.Vector3, THREE.Vector3, string][] = [];
+      for (const [l, n] of [[c.armL, "braço esquerdo"], [c.armR, "braço direito"], [c.legL, "perna esquerda"], [c.legR, "perna direita"]] as const) {
+        const a = l.root.getWorldPosition(v()), m = l.mid.getWorldPosition(v()), t = l.tip.getWorldPosition(v());
+        out.push([a, m, n], [m, t, n]);
+      }
+      return out;
+    },
+    acessorios: () => {
+      const out: Acessorio[] = [];
+      if (c.hat && c.hat.visible && temMalhaVisivel(c.hat)) out.push({ nome: "chapéu", obj: c.hat, preso: c.head, modo: "preso" });
+      for (const [h, lado] of [[c.hold, "direita"], [c.holdL, "esquerda"]] as const)
+        if (h) for (const o of h.children) if (o.visible && temMalhaVisivel(o)) out.push({ nome: o.name || `objeto na mão ${lado}`, obj: o, preso: h, modo: "segurado" });
+      return out.concat(extra.filter((x) => x.obj.visible));
+    },
     esferas: () => {
       const s = escala(c.root), out: Esfera[] = [];
       if (cabeca) { cabeca.geometry.computeBoundingSphere(); out.push({ parte: "cabeça", c: cabeca.localToWorld(cabeca.geometry.boundingSphere!.center.clone()), r: cabeca.geometry.boundingSphere!.radius * escala(cabeca) * 0.88 }); }
       if (corpo) out.push(...capsula(corpo, "corpo", 0.8));
       out.push({ parte: "mão esquerda", c: c.armL.tip.getWorldPosition(v()), r: 0.05 * s }, { parte: "mão direita", c: c.armR.tip.getWorldPosition(v()), r: 0.05 * s });
       out.push({ parte: "pé esquerdo", c: c.legL.tip.getWorldPosition(v()), r: 0.05 * s }, { parte: "pé direito", c: c.legR.tip.getWorldPosition(v()), r: 0.05 * s });
+      out.push({ parte: "cotovelo esquerdo", c: c.armL.mid.getWorldPosition(v()), r: 0.035 * s }, { parte: "cotovelo direito", c: c.armR.mid.getWorldPosition(v()), r: 0.035 * s });
+      out.push({ parte: "joelho esquerdo", c: c.legL.mid.getWorldPosition(v()), r: 0.04 * s }, { parte: "joelho direito", c: c.legR.mid.getWorldPosition(v()), r: 0.04 * s });
       return out;
     },
     juntas: () => {
@@ -139,6 +172,7 @@ export const revisar = (o: {
   ignorar?: (m: THREE.Mesh) => boolean;           // objetos que podem ser atravessados (fumaça, brilho, bolha...)
   elenco?: Record<number, string[]>;              // quem tem que aparecer em cada cena
   tolerancia?: number;                            // m de penetração aceitos (padrão 0,03)
+  fundo?: boolean;                                // procura fundo preto (padrão: sim)
 }) => {
   const { raiz, cam, atualiza, total, fps, cenaDe, atores, sol } = o;
   const passo = o.passo ?? 1, tol = o.tolerancia ?? 0.03;
@@ -166,6 +200,26 @@ export const revisar = (o: {
   const naCena = new Map<number, Map<string, number>>(), quadrosCena = new Map<number, number>();
   ray.layers.enableAll();
   let camAnt: THREE.Vector3 | null = null, quatAnt: THREE.Quaternion | null = null;
+  // todas as malhas visíveis (céu e chão inclusive), pro teste de fundo preto
+  let cenaRaiz: THREE.Object3D = raiz; while (cenaRaiz.parent) cenaRaiz = cenaRaiz.parent;
+  const bg = (cenaRaiz as THREE.Scene).background, nevoa = (cenaRaiz as THREE.Scene).fog as THREE.Fog | null;
+  const lum = (c: THREE.Color) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+  const vazioPreto = !bg || ((bg as THREE.Color).isColor && lum(bg as THREE.Color) < 0.02);
+  const pretoDe = (m: THREE.Mesh, dist: number) => {
+    const mat = (Array.isArray(m.material) ? m.material[0] : m.material) as THREE.MeshBasicMaterial;
+    if (!mat || !mat.color || mat.map || (mat as unknown as THREE.ShaderMaterial).isShaderMaterial) return false;
+    if (nevoa && nevoa.isFog && dist > nevoa.near + 0.5 * (nevoa.far - nevoa.near)) return false;
+    const em = (mat as unknown as THREE.MeshStandardMaterial).emissive;
+    return lum(mat.color) < 0.012 && (!em || lum(em) < 0.012);
+  };
+  // pose de descanso dos acessórios presos (como o boneco foi montado)
+  const descanso = new Map<THREE.Object3D, { q: THREE.Quaternion; p: THREE.Vector3 }>();
+  const relDe = (a: Acessorio) => {
+    const m = new THREE.Matrix4().copy(a.preso.matrixWorld).invert().multiply(a.obj.matrixWorld);
+    const p = v(), q = new THREE.Quaternion(), sc = v(); m.decompose(p, q, sc); return { q, p };
+  };
+  raiz.updateMatrixWorld(true);
+  for (const a of atores) for (const x of a.acessorios?.() ?? []) if ((x.modo ?? "preso") === "preso") descanso.set(x.obj, relDe(x));
   const g = globalThis as unknown as { __revisado?: boolean };
   if (g.__revisado) return [];
   g.__revisado = true;
@@ -182,7 +236,36 @@ export const revisar = (o: {
     const perto = (c: THREE.Vector3, r: number) => sol_.filter((_, i) => esf[i].center.distanceTo(c) < esf[i].radius + r + 0.05);
     // câmera
     const cp = cam.getWorldPosition(v());
-    for (const m of perto(cp, 0.3)) { const d = penetra(m, cp, 0.15); if (d > 0.1) marca("câmera-dentro", "câmera", nomeDe(m, raiz), f, d, ondeDe(m)); }
+    const camDir = cam.getWorldDirection(v());
+    for (const m of perto(cp, 0.5)) {
+      const d = penetra(m, cp, 0.15);
+      if (d > 0.1) { marca("câmera-dentro", "câmera", nomeDe(m, raiz), f, d, ondeDe(m)); continue; }
+      const d2 = penetra(m, cp, 0.3);   // _q = ponto mais perto da malha
+      if (d2 > 0 && _q.clone().sub(cp).dot(camDir) > 0) marca("câmera-raspando", "câmera", `a menos de 30 cm de ${nomeDe(m, raiz)}`, f, d2, ondeDe(m));
+    }
+    // fundo preto: raios por uma grade da tela; raio que não acerta nada (vazio = preto) ou acerta objeto preto
+    if (o.fundo !== false && (passo > 1 || f % 3 === 0)) {
+      const todas: THREE.Object3D[] = [];
+      raiz.traverseVisible((x) => { const m = x as THREE.Mesh; if (m.isMesh && !(x as unknown as THREE.Sprite).isSprite) todas.push(m); });
+      let pretos = 0, sx = 0, sy = 0; const NX = 5, NY = 9;
+      ray.camera = cam;
+      for (let ix = 0; ix < NX; ix++) for (let iy = 0; iy < NY; iy++) {
+        const nx = -0.9 + (1.8 * ix) / (NX - 1), ny = -0.92 + (1.84 * iy) / (NY - 1);
+        ray.setFromCamera(new THREE.Vector2(nx, ny), cam); ray.near = cam.near; ray.far = cam.far;
+        const hit = ray.intersectObjects(todas, false).find((h) => {
+          const mt = (Array.isArray((h.object as THREE.Mesh).material) ? ((h.object as THREE.Mesh).material as THREE.Material[])[0] : (h.object as THREE.Mesh).material) as THREE.Material;
+          return !(mt.transparent && mt.opacity < 0.5) && mt.visible !== false;
+        });
+        const preto = hit ? !dosAtores.has(hit.object) && pretoDe(hit.object as THREE.Mesh, hit.distance) : vazioPreto;
+        if (preto) { pretos++; sx += nx; sy += ny; }
+      }
+      ray.near = 0;
+      if (pretos >= 3) {
+        const mx = sx / pretos, my = sy / pretos;
+        const onde = `${my > 0.33 ? "em cima" : my < -0.33 ? "embaixo" : "no meio"}${mx < -0.33 ? ", à esquerda" : mx > 0.33 ? ", à direita" : ""}`;
+        marca("fundo-preto", "cenário", `fundo preto (${onde} da tela)`, f, +(pretos / (NX * NY)).toFixed(2));
+      }
+    }
     if (passo === 1 && camAnt && quatAnt && camAnt.distanceTo(cp) < 1e-4 && quatAnt.angleTo(cam.quaternion) < 1e-5 && cam.fov === (cam.userData.fovAnt ?? -1)) marca("câmera-parada", "câmera", "câmera sem andar", f, 0);
     camAnt = cp.clone(); quatAnt = cam.quaternion.clone(); cam.userData.fovAnt = cam.fov;
     // bonecos
@@ -204,6 +287,17 @@ export const revisar = (o: {
         for (const m of perto(s.c, s.r)) {
           const d = penetra(m, s.c, s.r);
           if (d > tol + (pe ? 0.06 : 0) + s.r * 0.15) marca("atravessando", a.nome, `${s.parte} dentro de ${nomeDe(m, raiz)}`, f, d, ondeDe(m));
+        }
+      }
+      // braços e pernas inteiros: o osso não pode cruzar uma parede (mão do outro lado)
+      for (const [p0, p1, parte] of a.ossos?.() ?? []) {
+        const len = p0.distanceTo(p1); if (len < 0.05) continue;
+        const mid = p0.clone().lerp(p1, 0.5);
+        const alvos = perto(mid, len / 2); if (!alvos.length) continue;
+        for (const [x0, x1] of [[p0, p1], [p1, p0]]) {
+          ray.set(x0, x1.clone().sub(x0).normalize()); ray.far = len;
+          const h = ray.intersectObjects(alvos, false).find((q) => q.distance > 0.02 && q.distance < len - 0.04);
+          if (h) { marca("atravessando", a.nome, `${parte} atravessa ${nomeDe(h.object, raiz)}`, f, +Math.min(h.distance, len - h.distance).toFixed(3), ondeDe(h.object)); break; }
         }
       }
       // pé no chão
@@ -246,6 +340,38 @@ export const revisar = (o: {
         ray.near = 0;
       }
     }
+    // acessórios: tortos, soltos, atravessando
+    for (const { a, e } of emQuadro) {
+      for (const x of a.acessorios?.() ?? []) {
+        const modo = x.modo ?? "preso";
+        if (modo === "preso") {
+          const r = relDe(x); let d0 = descanso.get(x.obj); if (!d0) { d0 = r; descanso.set(x.obj, r); }
+          const graus = THREE.MathUtils.radToDeg(r.q.angleTo(d0.q)), mov = r.p.distanceTo(d0.p) * escala(x.preso);
+          if (graus > (x.graus ?? 6)) marca("acessório-torto", a.nome, `${x.nome} torto (girou em relação a onde está preso)`, f, +graus.toFixed(1));
+          if (mov > 0.03) marca("acessório-solto", a.nome, `${x.nome} descolado de onde está preso`, f, +mov.toFixed(3));
+        } else if (modo === "pendurado") {
+          const baixo = v().set(0, -1, 0).transformDirection(x.obj.matrixWorld);
+          const graus = THREE.MathUtils.radToDeg(baixo.angleTo(v().set(0, -1, 0)));
+          if (graus > (x.graus ?? 20)) marca("acessório-torto", a.nome, `${x.nome} não cai pra baixo (gravidade)`, f, +graus.toFixed(1));
+        }
+        // atravessando: mundo, outros bonecos e o próprio corpo (menos a peça onde está preso)
+        const esfA: Esfera[] = [];
+        x.obj.traverseVisible((m) => { if ((m as THREE.Mesh).isMesh) esfA.push(...capsula(m as THREE.Mesh, x.nome, 0.8)); });
+        const pp = x.preso.getWorldPosition(v());
+        const ancora = e.reduce((b, s) => (s.c.distanceTo(pp) < b.c.distanceTo(pp) ? s : b), e[0]);
+        const corpos = emQuadro.flatMap((q) => q.e.filter((s) => (s.parte === "cabeça" || s.parte === "corpo") && !(q.a === a && (s === ancora || s.parte === ancora.parte))).map((s) => ({ s, dono: q.a })));
+        for (const s of esfA) {
+          for (const m of perto(s.c, s.r)) {
+            const d = penetra(m, s.c, s.r);
+            if (d > tol + s.r * 0.15) marca("acessório-atravessando", a.nome, `${x.nome} dentro de ${nomeDe(m, raiz)}`, f, +d.toFixed(3), ondeDe(m));
+          }
+          for (const { s: b, dono } of corpos) {
+            const d = s.r + b.r - s.c.distanceTo(b.c);
+            if (d > tol + 0.02) marca("acessório-atravessando", a.nome, `${x.nome} dentro do ${b.parte} de ${dono === a ? "próprio boneco" : dono.nome}`, f, +d.toFixed(3));
+          }
+        }
+      }
+    }
     // bonecos um dentro do outro (só cabeça e corpo)
     for (let i = 0; i < emQuadro.length; i++) for (let k = i + 1; k < emQuadro.length; k++) {
       const A = emQuadro[i].e.filter((s) => s.parte === "cabeça" || s.parte === "corpo"), B = emQuadro[k].e.filter((s) => s.parte === "cabeça" || s.parte === "corpo");
@@ -279,7 +405,7 @@ export const revisar = (o: {
   }
   // ------------------------------------------------------------ junta quadros seguidos em trechos
   const out: Problema[] = [];
-  const minDur: Record<string, number> = { "flutuando": 15, "afundado": 4, "câmera-parada": 4, "sem-sombra": 3, "tapado": 4 };
+  const minDur: Record<string, number> = { "flutuando": 15, "afundado": 4, "câmera-parada": 4, "sem-sombra": 3, "tapado": 4, "câmera-raspando": 3, "acessório-torto": 2 };
   for (const h of hits.values()) {
     let a = 0;
     for (let i = 1; i <= h.fr.length; i++) {

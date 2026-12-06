@@ -440,7 +440,7 @@ export class MeiaNoiteWorld {
     // ================= a padaria por dentro (x = 2000)
     const tiles = canvasTex(128, 128, (g) => { g.fillStyle = "#efe4d0"; g.fillRect(0, 0, 128, 128); g.fillStyle = "#c86a4a"; g.fillRect(0, 0, 64, 64); g.fillRect(64, 64, 64, 64); }, [8, 8]);
     R.add(mesh(new THREE.PlaneGeometry(6.2, 6.2).rotateX(-Math.PI / 2), toonMap(tiles), C_(0, 0, 0), { cast: false }));
-    const wallIn = toon("#f2dcb4"), CE = 3.2;
+    const wallIn = toon("#f2dcb4"), CE = 3.9;   // pé-direito alto: o Meia-Noite tem ~3 m com a touca
     const IW = (g: THREE.BufferGeometry, at: THREE.Vector3, ry = 0) => { const m = mesh(g, wallIn, at, { cast: false }); m.rotation.y = ry; m.name = "parede"; R.add(m); return m; };
     IW(new THREE.PlaneGeometry(6.2, CE), C_(0, CE / 2, -3.1));
     IW(new THREE.PlaneGeometry(6.2, CE), C_(-3.1, CE / 2, 0), Math.PI / 2);
@@ -462,9 +462,10 @@ export class MeiaNoiteWorld {
       R.add(mesh(box(4.6, 0.06, 0.4), toon("#8a5a3a"), C_(0, y, -2.88)));
       for (let k = 0; k < 7; k++) { const l = loaf(["#d99a52", "#c9843a", "#e8b070"][k % 3]); l.position.copy(C_(-1.9 + k * 0.64, y + 0.1, -2.88)); R.add(l); }
     }
-    R.add(mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.6, 4), toon("#2a2f3a"), C_(-0.6, 2.9, -0.4)));
-    R.add(mesh(new THREE.ConeGeometry(0.3, 0.25, 14, 1, true), toon("#2f5a4a"), C_(-0.6, 2.55, -0.4)));
-    R.add(mesh(new THREE.SphereGeometry(0.1, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.0, 1.6, 1.0) }), C_(-0.6, 2.45, -0.4), { cast: false }));
+    // lâmpada longe de onde o Meia-Noite se debruça (x -1.15)
+    R.add(mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.9, 4), toon("#2a2f3a"), C_(1.2, CE - 0.45, -1.4)));
+    R.add(mesh(new THREE.ConeGeometry(0.3, 0.25, 14, 1, true), toon("#2f5a4a"), C_(1.2, CE - 0.95, -1.4)));
+    R.add(mesh(new THREE.SphereGeometry(0.1, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.0, 1.6, 1.0) }), C_(1.2, CE - 1.05, -1.4), { cast: false }));
     this.bakeryLight.position.copy(C_(-0.4, 2.2, 0.2));
 
     // ---- bonecos
@@ -688,7 +689,6 @@ export class MeiaNoiteWorld {
       // esse ano: de pijama, andando pela praça
       const ph = walkTo(MN, V(4.6, 0, 3.6), V(1.2, 0, 0.6), 18.0, 20.2, 0.95);
       MN.pose({ t, walk: ph, stride: 0.6, armL: 0.25, armR: 0.25, elbowL: 0.4, elbowR: 0.4, tilt: 0.14, face: "creep" });
-      MN.hat.rotation.z = Math.sin(t * 4) * 0.1;
     }
     if (id === 10) {
       // de dia: a mãe abre o esconderijo e o Davi e a irmã descem
@@ -736,7 +736,7 @@ export class MeiaNoiteWorld {
       D.pose({ t: t * 3, floor: 1, fwdL: 1.1, fwdR: 1.1, elbowL: 1.4, elbowR: 1.4, armL: 0.35, armR: 0.35, nod: 0.12 + Math.sin(t * 40) * 0.015, face: t > T.achou - 0.1 ? "shock" : "worry", blink: blink(2) });
       D.root.position.x += Math.sin(t * 47) * 0.004;
       const lean = sm((t - 27.85) / 0.5);
-      place(MN, C_(-1.15, 0, 0.55), Math.PI);
+      place(MN, C_(-1.15, 0, 0.95), Math.PI);
       MN.pose({ t, lean: -0.62 * lean, nod: 0.55 * lean + Math.sin(t * 1.3) * 0.05, tilt: 0.25 + Math.sin(t * 0.9) * 0.1, yaw: Math.sin(t * 0.7) * 0.12, armL: 0.3, armR: 0.3, fwdR: 1.25 * lean, fwdL: 1.15 * lean, elbowL: 0.3 + 1.3 * lean, elbowR: 0.3 + 1.4 * lean, face: "creep" });
       MN.root.visible = lean > 0.01;
       this.shopDoor.rotation.y = -1.2 * sm((t - 27.6) / 0.3);

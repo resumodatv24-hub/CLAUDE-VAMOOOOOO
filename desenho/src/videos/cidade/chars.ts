@@ -240,7 +240,7 @@ export class Char {
       case "chef": {
         const band = add(new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.26, 32), toon("#fbfaf6")), this.hat); band.position.y = 0.1;
         const puff = add(new THREE.Mesh(new THREE.SphereGeometry(0.29, 28, 18), toon("#fbfaf6")), this.hat); puff.position.y = 0.33; puff.scale.set(1, 0.72, 1);
-        this.hat.position.y = 0.2; this.hat.rotation.z = 0.08;
+        this.hat.position.y = 0.2;
         break;
       }
       case "nightcap": {
@@ -369,12 +369,11 @@ export class Char {
     this.armR.root.rotation.set(-(p.fwdR ?? 0) - aw, 0, p.armR ?? 0.18);
     this.armL.mid.rotation.x = -(p.elbowL ?? 0.25) - (w === undefined ? 0 : Math.max(0, -Math.sin(ph)) * 0.4);
     this.armR.mid.rotation.x = -(p.elbowR ?? 0.25) - (w === undefined ? 0 : Math.max(0, Math.sin(ph)) * 0.4);
-    // cabeça: inclina, acena; chapéu atrasa um pouco o movimento
+    // cabeça: inclina, acena
     this.head.rotation.z = (p.tilt ?? 0) + Math.sin(t * 1.7 + 1) * 0.02;
     this.head.rotation.y = p.yaw ?? 0;
     this.head.rotation.x = (p.nod ?? 0) + (w === undefined ? 0 : Math.cos(ph * 2) * 0.03);
-    this.hat.rotation.x = w === undefined ? 0 : Math.cos(ph * 2 - 0.9) * 0.05;
-    this.hat.position.y = this.hat.position.y; // (o chapéu fica preso; só balança)
+    // o chapéu (e todo acessório preso) segue a cabeça: não balança sozinho nem fica torto
     this.faceMat.map = faceTex(p.face ?? "smile", !!this.look.mustache, p.blink ?? 0, Math.round((p.mouth ?? 0) * 3) / 3);
   }
 }

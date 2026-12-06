@@ -1,5 +1,6 @@
 # Encaixa a narração gravada pelo usuário (ElevenLabs ou qualquer outra) no vídeo cronometrado na voz-guia:
-#   1. acha os trechos de fala pelos silêncios (ffmpeg silencedetect) e corta os silêncios;
+#   1. acha os trechos de fala pelos silêncios (ffmpeg silencedetect) e corta 85 % de cada silêncio (sobra 15 % da
+#      pausa original: cortar tudo deixa a fala corrida e o vídeo acelerado demais);
 #   2. descobre sozinho quais frases do roteiro cada trecho fala (programação dinâmica: duração do trecho x sílabas);
 #   3. põe cada trecho no instante em que a voz-guia falava as mesmas palavras (melhor encaixe palavra a palavra);
 #   4. segura os picos da voz (vozes do ElevenLabs têm picos muito altos: sem isso a mixagem fica baixa).
@@ -19,6 +20,7 @@ ap.add_argument("--dur", type=float, default=60.0)
 ap.add_argument("--depois", action="append", default=[])
 ap.add_argument("--silencio", type=float, default=0.18, help="pausa mínima (s) que separa trechos")
 ap.add_argument("--db", type=float, default=-40, help="nível de silêncio (dB)")
+ap.add_argument("--corta", type=float, default=0.85, help="quanto de cada pausa entre frases é cortado (0,85 = sobra 15 %%)")
 A = ap.parse_args()
 SR = 48000
 
@@ -85,7 +87,7 @@ for _ in range(3):
     x = x * uniform_filter1d(minimum_filter1d(need, int(0.012 * SR)), int(0.006 * SR))
 
 y = np.zeros(int(A.dur * SR), np.float32)
-words, k, prev_end, rows = [], 0, 0.0, []
+words, k, prev_end, rows, fim_orig = [], 0, 0.0, [], None
 for (s, e_), ws in grupos:
     ref = W[k:k + len(ws)]; k += len(ws)
     d = e_ - s; wt = [sil(w) for w in ws]; tot = sum(wt); c = 0.0; est = []
@@ -93,7 +95,8 @@ for (s, e_), ws in grupos:
     off = float(np.mean([r["s"] - a for r, (a, b) in zip(ref, est)]))   # melhor encaixe nas palavras da guia
     chave = " ".join(norm(w) for w in ws)
     mn = max([v for kk, v in depois.items() if chave.startswith(kk)] or [0])
-    t0 = max(off, prev_end + 0.08, 0.05, mn)
+    pausa = 0.08 if fim_orig is None else max(0.08, (1 - A.corta) * (s - fim_orig))   # sobra 15 % da pausa gravada
+    t0 = max(off, prev_end + pausa, 0.05, mn)
     a0, a1 = int(max(0, s - 0.03) * SR), int((e_ + 0.08) * SR)
     piece = x[a0:a1].copy(); f = int(0.01 * SR)
     piece[:f] *= np.linspace(0, 1, f); piece[-int(0.04 * SR):] *= np.linspace(1, 0, int(0.04 * SR))
@@ -101,7 +104,7 @@ for (s, e_), ws in grupos:
     if p0 >= len(y): sys.exit(f"a fala passou do fim do vídeo ({A.dur} s): grave mais rápido ou aumente --dur")
     y[p0:p0 + len(piece)] += piece[: len(y) - p0]
     for w, (a, b) in zip(ws, est): words.append({"w": w, "s": round(t0 + a, 3), "e": round(t0 + b, 3), "frase": len(rows)})
-    rows.append((" ".join(ws), ref[0]["s"], t0, d)); prev_end = t0 + d
+    rows.append((" ".join(ws), ref[0]["s"], t0, d)); prev_end = t0 + d; fim_orig = e_
 y = y / (np.max(np.abs(y)) + 1e-9) * 0.89
 sf.write(f"{A.saida}/voice_el.wav", y, SR)
 json.dump(words, open(f"{A.saida}/words.json", "w", encoding="utf-8"), ensure_ascii=False, indent=0)

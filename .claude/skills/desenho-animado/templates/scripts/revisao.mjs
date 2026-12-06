@@ -44,7 +44,7 @@ for (const p of probs.sort((a, b) => a.de - b.de)) {
   else juntos.push({ ...p, alvo, partes: parte ? [parte] : [] });
 }
 probs = juntos.map(({ alvo, partes, ...p }) => ({ ...p, oque: partes.length ? `${partes.join(", ")} ${alvo}` : p.oque }));
-const ordem = ["atravessando", "câmera-dentro", "afundado", "flutuando", "tapado", "cabeça-cortada", "sem-sombra", "câmera-colada", "parado", "câmera-parada", "faltando", "posição-inválida"];
+const ordem = ["atravessando", "acessório-atravessando", "acessório-torto", "acessório-solto", "fundo-preto", "câmera-dentro", "câmera-raspando", "afundado", "flutuando", "tapado", "cabeça-cortada", "sem-sombra", "câmera-colada", "parado", "câmera-parada", "faltando", "posição-inválida"];
 probs.sort((a, b) => ordem.indexOf(a.tipo) - ordem.indexOf(b.tipo) || a.de - b.de);
 probs.forEach((p, i) => (p.n = i + 1));
 let md = `# Revisão antes do render: ${id}\n\n${probs.length} problemas. Cada um tem uma foto do pior quadro (rev_<n>_<quadro>.jpg).\n` +

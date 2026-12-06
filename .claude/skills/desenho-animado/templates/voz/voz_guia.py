@@ -1,7 +1,7 @@
 # Voz-guia: lê o roteiro (o mesmo .txt mandado pro ElevenLabs) com o Piper pt_BR e tira o tempo de cada palavra.
 # O vídeo é cronometrado nessa voz enquanto a narração de verdade não chega; depois o encaixa.py põe a voz do
 # ElevenLabs nesses mesmos tempos.
-# uso: python voz_guia.py <pasta do modelo pt_BR-faber-medium> roteiro.txt <saida> [--dur 60] [--vel 1.05]
+# uso: python voz_guia.py <pasta do modelo pt_BR-faber-medium> roteiro.txt <saida> [--dur 60] [--vel 0.95]  (10 % mais lenta que a 1,05 de antes: o ritmo do vídeo ficou 10 % mais calmo)
 #   cada linha do roteiro é uma frase; linha em branco = pausa maior (troca de bloco).
 # saída: <saida>/voice_guia.wav e <saida>/words_guia.json  [{"w", "s", "e", "frase"}]
 import sys, json, re, argparse
@@ -10,7 +10,7 @@ from piper_tts import PiperVoice, SynthesisConfig
 
 ap = argparse.ArgumentParser()
 ap.add_argument("modelo"); ap.add_argument("roteiro"); ap.add_argument("saida")
-ap.add_argument("--dur", type=float, default=60.0); ap.add_argument("--vel", type=float, default=1.05)
+ap.add_argument("--dur", type=float, default=60.0); ap.add_argument("--vel", type=float, default=0.95)
 ap.add_argument("--pausa", type=float, default=0.45); ap.add_argument("--pausa-bloco", type=float, default=0.8)
 A = ap.parse_args()
 
