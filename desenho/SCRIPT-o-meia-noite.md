@@ -96,7 +96,7 @@ ElevenLabs (com a mesma voz), ela entra em 58,35 s e o som é refeito com `audio
 Depois da entrega, a revisão ganhou acessórios, braços e pernas inteiros, fundo preto e câmera raspando em parede.
 Ela achou no Meia-Noite: a touca entrando no teto e na lâmpada da padaria (cena 13), as pernas dele cruzando o tampo do
 balcão (cena 13) e a touca balançando sozinha (cena 9). Consertado no código: teto a 3,9 m, lâmpada em x 1,2,
-Meia-Noite 40 cm mais longe do balcão, sem balanço na touca e em nenhum chapéu. Fundo preto: nenhum. O vídeo entregue
-(`videos/o-meia-noite.mp4`) é do render anterior a esses consertos.
+Meia-Noite 40 cm mais longe do balcão, sem balanço na touca e em nenhum chapéu. Fundo preto: nenhum. O vídeo foi
+renderizado de novo com esses consertos (versão 2 de `videos/o-meia-noite.mp4`).
 Fica de propósito: o senhor tirando o chapéu (cena 16, a mão levanta junto) e o chapéu dele dentro do Meia-Noite velho
 na transformação (cena 23).
