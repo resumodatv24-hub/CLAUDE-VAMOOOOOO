@@ -98,8 +98,22 @@ const ROOFS = ["#c0583a", "#b4503c", "#a5473a", "#c86a3f", "#8f4a3a"];
 const shutterCols = ["#2f7f8a", "#3f6fb5", "#2f8a5a", "#a8452f", "#6a4a8a"];
 const house = (w: number, h: number, d: number, col: string, i: number, opts: { roof?: boolean; balconyCol?: number; openDoor?: boolean } = {}) => {
   const g = new THREE.Group();
-  g.add(mesh(box(w, h, d), toon(col), V(0, h / 2, 0)));
-  g.add(mesh(box(w + 0.08, 0.7, d + 0.08), toon(shade(col, 0.78)), V(0, 0.35, 0)));
+  if (opts.openDoor) {
+    // vão de porta de verdade (1,1 x 2,1 m, 1,2 m de fundo), forrado de escuro, com a porta abrindo pra dentro dele
+    const CD = 1.2, DW = 1.1, DH = 2.1, sw = (w - DW) / 2, pc = toon(shade(col, 0.78));
+    g.add(mesh(box(w, h, d - CD), toon(col), V(0, h / 2, -CD / 2)));
+    g.add(mesh(box(w + 0.08, 0.7, d - CD + 0.04), pc, V(0, 0.35, -CD / 2 - 0.02)));
+    for (const sd of [-1, 1]) {
+      g.add(mesh(box(sw, h, CD), toon(col), V(sd * (DW / 2 + sw / 2), h / 2, d / 2 - CD / 2)));
+      g.add(mesh(box(sw + 0.04, 0.7, CD + 0.04), pc, V(sd * (DW / 2 + sw / 2 + 0.02), 0.35, d / 2 - CD / 2 + 0.02)));
+    }
+    g.add(mesh(box(DW, h - DH, CD), toon(col), V(0, DH + (h - DH) / 2, d / 2 - CD / 2)));
+    g.add(mesh(box(DW - 0.02, DH - 0.01, CD - 0.02), new THREE.MeshBasicMaterial({ color: "#231a2a", side: THREE.BackSide }), V(0, DH / 2, d / 2 - CD / 2 - 0.01), { cast: false }));
+    g.add(mesh(box(DW - 0.02, STEP_H, CD - 0.02), darkWin, V(0, STEP_H / 2, d / 2 - CD / 2 - 0.01), { cast: false }));
+  } else {
+    g.add(mesh(box(w, h, d), toon(col), V(0, h / 2, 0)));
+    g.add(mesh(box(w + 0.08, 0.7, d + 0.08), toon(shade(col, 0.78)), V(0, 0.35, 0)));
+  }
   g.add(mesh(box(w + 0.3, 0.28, d + 0.3), toon(shade(col, 0.85)), V(0, h - 0.14, 0)));
   if (opts.roof !== false) {
     const rh = Math.min(2.6, w * 0.32);
@@ -114,8 +128,7 @@ const house = (w: number, h: number, d: number, col: string, i: number, opts: { 
   for (let k = 0; k < floors; k++) for (let c = 0; c < n; c++) {
     const x = -w / 2 + (w * (c + 0.5)) / n, y = 1.7 + k * 3.1;
     if (k === 0 && c === Math.floor(n / 2)) {
-      if (opts.openDoor) g.add(mesh(new THREE.PlaneGeometry(1.1, 2.1), darkWin, V(x, 1.05, d / 2 + 0.02), { cast: false }));
-      else g.add(mesh(box(1.1, 2.1, 0.1), toon("#5a3424"), V(x, 1.05, d / 2 + 0.03)));
+      if (!opts.openDoor) g.add(mesh(box(1.1, 2.1, 0.1), toon("#5a3424"), V(x, 1.05, d / 2 + 0.03)));
       g.add(mesh(box(1.4, 0.16, 0.25), toon(shade(col, 0.75)), V(x, 2.2, d / 2 + 0.1)));
       continue;
     }
@@ -233,7 +246,7 @@ const STEP_H = 0.36;               // degrau da porta do Caio
 const CAIO_OUT = R_(0, 0, -4.9);   // onde o Caio para na calçada
 const GIRL = R_(1.2, 0, 4.3);      // a menina do outro lado da rua
 const BENCH2 = R_(3.4, 0, 4.25);
-const LAMP_H = R_(-1.7, 0, -3.85); // o poste onde o Caio se esconde
+const LAMP_H = R_(-1.7, 0, -4.15); // a coluna de cartazes onde o Caio se esconde
 // a menina atravessando a rua (a faixa de pedestre fica em x = 1)
 const girlCross = (t: number) => { const u = clamp01((t - 25.95) / 2.2); const w = (u + sm(u)) / 2; return R_(lerp(1.2, 0.85, w), 0, lerp(4.3, -3.75, w)); };
 
@@ -455,8 +468,23 @@ export class CidadeWorld {
     for (const y of [0.6, 1.5]) this.door.add(mesh(box(0.78, 0.6, 0.03), toon("#a8442c"), V(0.55, y, 0.05)));
     this.door.add(mesh(new THREE.SphereGeometry(0.06, 10, 8), toon("#f2c14e"), V(0.95, 1.0, 0.08)));
     R.add(this.door);
+    // coluna de cartazes onde o Caio se esconde (grossa o bastante pra esconder ele todo)
+    {
+      const col = new THREE.Group(); col.position.copy(LAMP_H);
+      col.add(mesh(new THREE.CylinderGeometry(0.52, 0.56, 0.25, 24), toon("#2f5a4a"), V(0, 0.125, 0)));
+      col.add(mesh(new THREE.CylinderGeometry(0.48, 0.48, 2.1, 24), toon("#f1e3c4"), V(0, 1.3, 0)));
+      const posters = ["#e2453c", "#3f6fb5", "#f2c14e", "#4f9a3c", "#e27aa0"];
+      for (let k = 0; k < 5; k++) {
+        const a0 = (k / 5) * Math.PI * 2 + 0.2;
+        col.add(mesh(new THREE.CylinderGeometry(0.49, 0.49, 0.75 + (k % 2) * 0.3, 16, 1, true, a0, 0.85), toon(posters[k]), V(0, 1.25 + (k % 3) * 0.12, 0)));
+      }
+      col.add(mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.12, 24), toon("#2f5a4a"), V(0, 2.41, 0)));
+      col.add(mesh(new THREE.SphereGeometry(0.5, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), toon("#2f5a4a"), V(0, 2.47, 0)));
+      col.add(mesh(new THREE.SphereGeometry(0.08, 10, 8), toon("#f2c14e"), V(0, 2.99, 0)));
+      R.add(col);
+    }
     R.add(mesh(box(1.8, STEP_H, 0.7), toon("#d8cbb0"), R_(0, STEP_H / 2, -FAC + 0.35)));
-    for (const [x, z] of [[LAMP_H.x - X0, LAMP_H.z], [9, -3.85], [-11, -3.85], [19, -3.85], [-21, -3.85], [-5.5, 3.85], [8.5, 3.85], [-16, 3.85], [18, 3.85]]) { const l = lampPost(); l.position.copy(R_(x, 0, z)); R.add(l); }
+    for (const [x, z] of [[9, -3.85], [-11, -3.85], [19, -3.85], [-21, -3.85], [-5.5, 3.85], [8.5, 3.85], [-16, 3.85], [18, 3.85]]) { const l = lampPost(); l.position.copy(R_(x, 0, z)); R.add(l); }
     for (const [x, z, sc] of [[5.4, -6.1, 0.8], [-6.8, 6.1, 0.85], [13, 6.1, 0.8], [-13, -6.1, 0.85]]) { const tr = tree(sc); tr.position.copy(R_(x, 0, z)); R.add(tr); }
     const b3 = bench(); b3.position.copy(BENCH2); b3.rotation.y = Math.PI; R.add(b3);
     towerLite(R, R_(-82, 0, 0), this.clockFace);
@@ -684,7 +712,7 @@ export class CidadeWorld {
       }
       // o Caio
       if (id === 4) {
-        this.door.rotation.y = 1.9 * sm((t - 8.95) / 0.45);
+        this.door.rotation.y = 1.55 * sm((t - 8.95) / 0.45);
         if (t > 9.12) {
           const u = clamp01((t - 9.12) / 1.05), z = lerp(-7.4, CAIO_OUT.z, u);
           const y = z < -FAC + 0.68 ? STEP_H : STEP_H * (1 - clamp01((z - (-FAC + 0.68)) / 0.25));
@@ -703,17 +731,17 @@ export class CidadeWorld {
         heartsUp(R_(0, 1.9, CAIO_OUT.z + 0.1), 11.82, 0, 8, 0.45, 0.2);
       } else {
         // o dia inteiro criando coragem: vai até o meio-fio, volta correndo, se esconde atrás do poste, espia, ensaia o "oi"
-        const kf: [number, number, number][] = [[12.55, 0, -4.9], [13.2, 0.15, -3.75], [13.3, 0.15, -3.75], [13.6, 0, -4.95], [14.25, LAMP_H.x - X0, -4.35], [14.75, LAMP_H.x - X0, -4.35], [15.0, LAMP_H.x - X0 + 0.55, -4.1], [15.55, LAMP_H.x - X0 + 0.55, -4.1]];
+        const kf: [number, number, number][] = [[12.55, 0, -4.9], [13.2, 0.15, -3.75], [13.3, 0.15, -3.75], [13.6, 0, -4.95], [14.25, LAMP_H.x - X0, -5.05], [14.75, LAMP_H.x - X0, -5.05], [15.0, LAMP_H.x - X0 + 0.9, -4.45], [15.55, LAMP_H.x - X0 + 0.9, -4.45]];
         let i = 0; while (i < kf.length - 2 && t >= kf[i + 1][0]) i++;
         const [ta, xa, za] = kf[i], [tb, xb, zb] = kf[i + 1], u = sm((t - ta) / (tb - ta));
         const moving = Math.hypot(xb - xa, zb - za) > 0.05 && u > 0 && u < 1;
         const backwards = i === 2;
-        place(C, R_(lerp(xa, xb, u), 0, lerp(za, zb, u)), backwards ? 0 : i === 3 ? -Math.PI / 2 : 0);
-        const peek = t > 14.3 && t < 14.8 ? sm((t - 14.3) / 0.2) : 0;
+        const peek = sm((t - 14.3) / 0.2) * (1 - sm((t - 14.75) / 0.25));
+        place(C, R_(lerp(xa, xb, u) + peek * 0.42, 0, lerp(za, zb, u)), backwards ? 0 : i === 3 ? -Math.PI / 2 : 0);
         const hi = t > T.oi - 0.1 ? pop(T.oi - 0.1, 0.3) * (1 - sm((t - 15.15) / 0.2)) : 0;
         const scratch = sm((t - 15.15) / 0.2);
         C.pose({ t, walk: moving ? t * (backwards ? -3.2 : 2.2) : undefined, stride: backwards ? 1.2 : 1, face: i === 2 ? "shock" : scratch > 0.5 ? "worry" : peek > 0.3 || hi > 0.3 ? "grin" : "smile", blink: blink(1),
-          lean: peek * 0.2 * -1 + (i === 2 && moving ? 0.15 : 0), yaw: peek * 0.5, tilt: peek * -0.3, armR: 0.2 + hi * 1.6 + scratch * 0.2, elbowR: 0.3 + hi * 0.3 + scratch * 1.7, fwdR: scratch * 2.6, armL: 0.2 });
+          lean: i === 2 && moving ? 0.15 : 0, yaw: peek * 0.5, tilt: peek * -0.3, armR: 0.2 + hi * 1.6 + scratch * 0.2, elbowR: 0.3 + hi * 0.3 + scratch * 1.7, fwdR: scratch * 2.6, armL: 0.2 });
       }
     } else if (id === 8 || id === 9) {
       // pôr do sol: o Caio sentado no degrau, cada vez mais triste; a menina lendo no banco do outro lado
@@ -744,7 +772,7 @@ export class CidadeWorld {
       if (id === 12) {
         // a porta abre devagar; o Caio espia com medo
         this.door.rotation.y = 0.95 * sm((t - 22.95) / 1.0);
-        place(C, R_(0.38, 0, -FAC - 0.32), 0);
+        place(C, R_(0.24, STEP_H, -FAC - 0.4), 0);
         const out = sm((t - 23.35) / 0.6);
         C.pose({ t, face: t > T.devagar + 0.2 ? "worry" : "neutral", blink: t > T.devagar + 0.4 ? blink(1) : 0, lean: -0.32 * out, tilt: 0.3 * out, yaw: -0.2 * out, armL: 0.2, armR: 0.2 });
         C.root.visible = out > 0.02;
@@ -755,7 +783,7 @@ export class CidadeWorld {
         this.door.rotation.y = 0.95;
       } else if (id === 14) {
         // o Caio sai pulando
-        this.door.rotation.y = 0.95 + 0.95 * sm((t - 25.85) / 0.15);
+        this.door.rotation.y = 0.95 + 0.6 * sm((t - 25.85) / 0.15);
         const u = clamp01((t - 25.9) / 0.55), z = lerp(-7.2, -5.6, eo(u));
         place(C, R_(0, (z < -FAC + 0.68 ? STEP_H : 0) + Math.sin(u * Math.PI) * 0.35, z), 0);
         C.pose({ t, face: "cheer", blink: 0, armL: 2.4, armR: 2.4, elbowL: 0.3, elbowR: 0.3, hop: 0, squash: u > 0.95 ? 0.1 : -0.06 });
