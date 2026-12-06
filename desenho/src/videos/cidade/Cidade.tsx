@@ -9,7 +9,8 @@ import { BlendFunction, BloomEffect, EffectComposer, EffectPass, RenderPass, Ton
 import { InkPass, noInkFallback } from "../pisa/ink";
 import { LensBlur } from "../pisa/lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "../pisa/grade";
-import { CidadeWorld, TOTAL, FLASHES, shotAt, focusAt, lensAt } from "./scene";
+import { CidadeWorld, TOTAL, FPS, FLASHES, shotAt, focusAt, lensAt } from "./scene";
+import { revisar, atorDeChar } from "./revisao";
 
 export const CIDADE_FRAMES = TOTAL;
 
@@ -26,6 +27,17 @@ const Inner: React.FC = () => {
   const f = useCurrentFrame();
   const { camera, scene } = useThree();
   const world = useMemo(() => new CidadeWorld(), []);
+  // revisão antes do render (scripts/revisao.mjs passa a prop {"revisao": {"passo": 1}}): roda todos os quadros sem desenhar
+  const rv = (getInputProps() as { revisao?: { passo?: number } }).revisao;
+  useMemo(() => {
+    if (!rv) return;
+    const cam = camera as THREE.PerspectiveCamera, w = world;
+    revisar({ raiz: w.root, cam, atualiza: (f) => w.update(f, cam, scene), total: TOTAL, fps: FPS, cenaDe: (f) => shotAt(f).id, sol: w.sun, passo: rv.passo,
+      ignorar: (m) => m.name === "cobertor" || m.parent?.name === "cobertor",   // o Caio dorme debaixo do cobertor
+      atores: [atorDeChar("Caio", w.caio), atorDeChar("menina", w.girl),
+        ...[w.miniGirl, w.miniCaio, w.miniGirl2, w.miniCaio2].map((c, i) => atorDeChar(`mini ${i + 1} (bolha)`, c, { voa: true, fundo: true })),
+        ...w.walkers.map((c, i) => atorDeChar(`figurante ${i + 1}`, c, { fundo: true }))] });
+  }, [rv, world, camera, scene]);
   const fx = useMemo(() => ({
     ink: new InkPass(scene, camera as THREE.PerspectiveCamera),
     lens: new LensBlur({ maxCoC: 24, nearScale: 1.2 }),

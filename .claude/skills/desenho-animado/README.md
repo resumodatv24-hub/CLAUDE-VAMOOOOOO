@@ -19,7 +19,9 @@ dentro do Remotion), no seu computador, sem gerador de vídeo de IA.
 3. Peça o vídeo:
    > usa a skill de desenho animado e faz um short de 20 segundos, com bonecos em 3D, contando essa história: …
 
-O Claude escreve a história, monta o mundo, anima os bonecos, confere foto por foto e te entrega o vídeo.
+O Claude escreve a história (60 s), te manda o roteiro em .txt pra você gravar a voz no ElevenLabs, monta o mundo, anima
+os bonecos, revisa tudo antes do render (nada atravessando nada, sombras, boneco duro), encaixa a sua voz e te entrega
+um ZIP com o vídeo, a capa e os textos pra postar.
 
 Você precisa de: um computador, o **Claude Code**, o **Node** e o **ffmpeg**.
 
@@ -30,6 +32,10 @@ Você precisa de: um computador, o **Claude Code**, o **Node** e o **ffmpeg**.
 | `templates/pisa/` | O desenho da Torre de Pisa inteiro (mundo, torre andar por andar, bonecos, câmera, tempos da narração) |
 | `templates/bridge/` | O primeiro exemplo do estilo (a ponte), já com o conserto da tela em branco |
 | `templates/dumont3d/` | O desenho 3D do Santos Dumont: bonecos 3D com cotovelo e joelho, aeroporto, Paris 1906, 14-Bis, câmera |
+| `templates/cidade3d/` | A Cidade dos Sonhos (3D, 40 s): bolhas de sonho com bonecos miniatura, porta com vão, narração do ElevenLabs |
+| `templates/voz/` | `voz_guia.py` (voz-guia pra cronometrar as cenas) e `encaixa.py` (encaixa a narração do ElevenLabs no vídeo) |
+| `templates/scripts/revisao.mjs` + `revisao.ts` | A revisão antes do render: objetos atravessando, pé no ar, sem sombra, rosto tapado, boneco parado, câmera dentro de objeto |
+| `templates/scripts/pacote.py` + `templates/redes_modelo.md` | O pacote ZIP de entrega: vídeo, capa, título/descrição/hashtags pra cada rede, legenda .srt, roteiro e a skill |
 | `references/3d/` | Fotos do 3D: o erro de manequim, o resultado consertado, o aeroporto e o 14-Bis |
 | `templates/projeto/` | Um projeto Remotion pronto pra rodar (`package.json`, `src/index.ts`, `src/Root.tsx`, script de fotos) |
 | `templates/audio/` | Os sons e a música feitos por código, com a mixagem |

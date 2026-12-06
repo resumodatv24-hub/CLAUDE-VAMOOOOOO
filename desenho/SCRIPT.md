@@ -37,9 +37,19 @@ O começo ficou igual; o meio e o final foram refeitos com um protagonista, o Ca
 ## Como refazer
 ```
 python voz/tts.py <pasta do modelo pt_BR-faber-medium> voz   # voz-guia (renomeie words.json -> words_piper.json)
-python voz/encaixa.py voz/narracao_elevenlabs.mp3 voz/words_piper.json voz
+python voz/encaixa.py voz/narracao_elevenlabs.mp3 ../roteiros/cidade-dos-sonhos-narracao.txt voz/words_piper.json voz --dur 40 --depois "No dia seguinte=21.98"
+COMP=CidadeSonhos node scripts/revisao.mjs out/rev   # revisão antes do render
 python audio/cidade_som.py voz/voice_el.wav voz/words.json out/cidade/
 bash scripts/render3.sh   # 3 partes em paralelo -> out/cidade/video.mp4
+python scripts/pacote.py --nome cidade-dos-sonhos --video ../videos/cidade-dos-sonhos.mp4 --redes redes/cidade-dos-sonhos.md --roteiro ../roteiros/cidade-dos-sonhos-narracao.txt --words voz/words.json --capa 34.3 --script SCRIPT.md --skill ../.claude/skills/desenho-animado --saida ../entregas
 ffmpeg -i out/cidade/video.mp4 -i out/cidade/mix.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 256k -shortest cidade-dos-sonhos.mp4
 ```
 Obs.: `--scale 1.3333` dá 2559,9 px de altura e o Remotion recusa; use 4/3 com todas as casas.
+
+## Revisão antes do render (o que ficou de propósito)
+`COMP=CidadeSonhos node scripts/revisao.mjs out/rev`. Consertado: figurantes atravessando as árvores da calçada (desviam),
+dois figurantes se atravessando na mesma faixa, a porta passando pelo Caio (ele só aparece com a porta aberta), bonecos
+parados nas cenas 7, 8, 11, 15, 16 e 17 (balanço de cabeça). Fica de propósito: o Caio deitado debaixo do cobertor
+(cena 3), escondido atrás da coluna (cena 7), a mão dele no batente da porta (cena 12) e os dois bonecos miniatura
+entrando na mesma bolha (cena 18).
+A narração do ElevenLabs começa falando no segundo 0; a versão antiga do encaixa.py pulava o "Nessa cidade". Consertado.

@@ -2,8 +2,8 @@
 
 Tudo original, sintetizado por código. Voz: narração gravada no ElevenLabs, silêncios cortados e trechos encaixados no vídeo (voz/encaixa.py), só ganho.
 
-- mix: 40.000 s, 48 kHz, integrado -16.0 LUFS, pico -1.2 dBFS
-- voz -15.9 LUFS, trilha -26.2 LUFS, efeitos -28.4 LUFS
+- mix: 40.000 s, 48 kHz, integrado -15.0 LUFS, pico -1.2 dBFS
+- voz -15.0 LUFS, trilha -25.4 LUFS, efeitos -27.5 LUFS
 
 | s | som |
 |---|---|

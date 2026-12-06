@@ -9,7 +9,8 @@ import { BlendFunction, BloomEffect, EffectComposer, EffectPass, RenderPass, Ton
 import { InkPass, noInkFallback } from "../pisa/ink";
 import { LensBlur } from "../pisa/lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "../pisa/grade";
-import { DumontWorld, TOTAL, FLASHES, shotAt, focusAt, warpF } from "./scene";
+import { DumontWorld, TOTAL, FPS, FLASHES, shotAt, focusAt, warpF } from "./scene";
+import { revisar, atorDeChar } from "./revisao";
 
 export const DUMONT_FRAMES = TOTAL;
 
@@ -26,6 +27,16 @@ const Inner: React.FC = () => {
   const f = warpF(useCurrentFrame());
   const { camera, scene } = useThree();
   const world = useMemo(() => new DumontWorld(), []);
+  // revisão antes do render (scripts/revisao.mjs passa a prop {"revisao": {"passo": 1}}): roda todos os quadros sem desenhar
+  const rv = (getInputProps() as { revisao?: { passo?: number } }).revisao;
+  useMemo(() => {
+    if (!rv) return;
+    const cam = camera as THREE.PerspectiveCamera, w = world;
+    revisar({ raiz: w.root, cam, atualiza: (f) => w.update(f, cam, scene), total: TOTAL, fps: FPS, cenaDe: (f) => shotAt(f).id, sol: w.sun, passo: rv.passo,
+      atores: [atorDeChar("Santos Dumont", w.dumont), atorDeChar("agente", w.agent), atorDeChar("guarda", w.guard), atorDeChar("jovem", w.young),
+        ...w.queue.map((c, i) => atorDeChar(`fila ${i + 1}`, c, { fundo: true })), ...w.crowd.map((c, i) => atorDeChar(`multidão ${i + 1}`, c, { fundo: true })),
+        ...w.walkers.map((x, i) => atorDeChar(`passante ${i + 1}`, x.c, { fundo: true, junto: [x.bag] }))] });
+  }, [rv, world, camera, scene]);
   const fx = useMemo(() => ({
     ink: new InkPass(scene, camera as THREE.PerspectiveCamera),
     lens: new LensBlur({ maxCoC: 24, nearScale: 1.2 }),

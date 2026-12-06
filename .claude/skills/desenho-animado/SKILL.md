@@ -1,6 +1,6 @@
 ---
 name: desenho-animado
-description: Faz um short vertical de ~15-70 s contando uma história em dois estilos, à escolha do usuário - 2D ("bonecos 2D chapados num mundo 3D colorido", como a Torre de Pisa) ou 3D (bonecos 3D de verdade, com volume, luz, sombra e a câmera girando em volta, como o Santos Dumont) - com mundo 3D pintado com contorno preto, céu saturado, fundo desfocado, câmera deslizando, narração, sons e música feitos por código, renderizado com three.js dentro do Remotion. Exemplos prontos: a Torre de Pisa (templates/pisa, 2D), a ponte (templates/bridge, 2D) e o Santos Dumont no aeroporto (templates/dumont3d, 3D). Use quando pedirem "faz um desenho animado contando a história de…", "um short animado nesse estilo", "igual ao da Torre de Pisa", uma história de história/ciência com bonecos em 3D, ou "usa a skill de desenho animado".
+description: Faz um short vertical de 60 s contando uma história em dois estilos, à escolha do usuário - 2D ("bonecos 2D chapados num mundo 3D colorido", como a Torre de Pisa) ou 3D (bonecos 3D de verdade, com volume, luz, sombra e a câmera girando em volta, como o Santos Dumont) - com mundo 3D pintado com contorno preto, céu saturado, fundo desfocado, câmera deslizando, narração, sons e música feitos por código, renderizado com three.js dentro do Remotion. Manda o roteiro em .txt pro usuário gravar no ElevenLabs e encaixa a voz dele no vídeo, revisa tudo antes do render (objetos atravessando, sombras, objetos faltando, boneco duro) e entrega um pacote ZIP com o vídeo, a skill e os textos pra postar nas redes. Exemplos prontos: a Torre de Pisa (templates/pisa, 2D), a ponte (templates/bridge, 2D), o Santos Dumont no aeroporto (templates/dumont3d, 3D) e a Cidade dos Sonhos (templates/cidade3d, 3D). Use quando pedirem "faz um desenho animado contando a história de…", "um short animado nesse estilo", "igual ao da Torre de Pisa", uma história de história/ciência com bonecos em 3D, ou "usa a skill de desenho animado".
 ---
 
 # Desenho animado 2D/3D (three.js + Remotion)
@@ -21,6 +21,9 @@ Exemplos prontos:
 - **A ponte** (`templates/bridge/`, composição `BridgeShort`): 67 s, o primeiro exemplo do estilo.
 - **O Santos Dumont em 3D** (`templates/dumont3d/`, composição `Dumont3D`): ~20 s, bonecos 3D, aeroporto de Guarulhos →
   Paris 1906 → de volta ao balcão. Fotos em `references/3d/`.
+- **A Cidade dos Sonhos em 3D** (`templates/cidade3d/`, composição `CidadeSonhos`): 40 s, ficção do usuário, três
+  lugares num mundo só (praça, rua, quarto), bolhas de sonho com bonecos miniatura dentro, porta com vão de verdade,
+  menina que fica transparente, narração do ElevenLabs encaixada (`audio/cidade_som.py`). Já vem ligada na revisão.
 - Estudo do estilo: `references/` (STYLE_BIBLE.md, reports/*.md, frames/, sheets/).
 
 As referências são material de estudo.
@@ -29,40 +32,66 @@ As referências são material de estudo.
 - Nunca diga o nome do canal de referência na narração ou na descrição.
 
 Regras padrão (o usuário pode mudar):
+- **Todo vídeo tem 60 segundos** (1800 quadros a 30 fps). A fala termina por volta de 57 s; os últimos 3 s são a
+  imagem final com a música fechando.
+- **A voz é do usuário, gravada no ElevenLabs.** Assim que o roteiro estiver pronto, mande o roteiro em .txt pra ele
+  (passo 3) e siga o trabalho com a voz-guia; quando o mp3 chegar, encaixe com `voz/encaixa.py`.
+- **Revisão antes do render é obrigatória** (passo 9): nada de render de 40 minutos com boneco atravessando parede.
+- **Entrega em pacote ZIP** (passo 12): o vídeo, a capa, os textos pra postar nas redes, a legenda .srt, o roteiro e a
+  skill.
 - Sem legenda nem etiqueta dentro do desenho.
 - Português do Brasil.
 - Voz num tom só, firme e rápida.
-- Piadas são fatos reais pesquisados.
+- Piadas são fatos reais pesquisados (numa ficção do usuário, as piadas saem da própria história).
 - Mixagem: música +3 dB, efeitos -6 dB, voz intocada.
 - Final vertical 2K: 1440x2560 (`--scale 1.3333`).
 - Salvar depois de cada etapa.
 
 ## Instalação (primeira vez)
 1. Copie esta pasta para `~/.claude/skills/desenho-animado/`.
-2. Crie o projeto: copie `templates/projeto/` para uma pasta nova, depois `templates/pisa/`, `templates/bridge/` e
-   `templates/dumont3d/` para `src/videos/pisa/`, `src/videos/bridge/` e `src/videos/dumont3d/` dela, e rode
-   `npm install`. (O 3D usa o contorno, a lente e a cor de `src/videos/pisa/`, então a pasta da Pisa precisa existir.)
-3. Confira que o Node, o ffmpeg e o Google Chrome estão instalados.
+2. Crie o projeto: copie `templates/projeto/` para uma pasta nova, depois `templates/pisa/`, `templates/bridge/`,
+   `templates/dumont3d/` e `templates/cidade3d/` para `src/videos/pisa/`, `src/videos/bridge/`, `src/videos/dumont3d/` e
+   `src/videos/cidade3d/` dela, `templates/scripts/*` para `scripts/`, `templates/voz/*` para `voz/` e
+   `templates/audio/*` para `audio/`, e rode `npm install`. (O 3D usa o contorno, a lente e a cor de
+   `src/videos/pisa/`, então a pasta da Pisa precisa existir.)
+3. Confira que o Node, o ffmpeg, o Python (numpy, scipy, soundfile, Pillow) e o Google Chrome estão instalados. Pra
+   voz-guia: `pip install piper-tts` e o modelo `pt_BR-faber-medium` (ou qualquer TTS que dê o tempo de cada palavra).
 
 ## Passo a passo
 1. **Tema e fatos.** Uma história verdadeira e surpreendente, com causa e efeito físicos (precisa ser visual), e uma
    comparação do dia a dia que explique.
    - Escreva os fatos com a fonte no topo de `SCRIPT.md`. Confira cada data e número antes de escrever.
-2. **Roteiro** (~3,7 palavras/s). Fórmula das batidas:
-   - **Gancho:** o fato absurdo numa frase ("A torre mais famosa da Itália só tá de pé porque uma guerra parou a obra.").
-   - **Cenário:** ano, lugar, orgulho.
-   - **Ação:** a coisa vai subindo em três ou quatro batidas, cada uma um pouco maior.
-   - **O estalo:** o momento em que dá errado.
-   - **Linha dupla seca:** "Por sorte… / Por azar…".
-   - **Explicação:** uma ideia física através de uma comparação do dia a dia, começando com "Sabe por quê?".
-   - **Consequência** e **virada final**.
+2. **Roteiro de 60 s: 160 a 175 palavras** (a voz do ElevenLabs fala ~3 palavras/s com as pausas; a fala termina em
+   ~57 s). Fórmula das batidas, com o tempo de cada uma:
+   - **Gancho (0-4 s):** o fato absurdo numa frase ("A torre mais famosa da Itália só tá de pé porque uma guerra parou
+     a obra."). Numa ficção: a regra do mundo ("Nessa cidade, tudo que você sonha vira realidade.").
+   - **Cenário (4-10 s):** ano, lugar, orgulho; ou quem é o protagonista e o que ele quer.
+   - **Ação (10-30 s):** a coisa vai subindo em quatro ou cinco batidas, cada uma um pouco maior.
+   - **O estalo (30-36 s):** o momento em que dá errado.
+   - **Linha dupla seca (36-40 s):** "Por sorte… / Por azar…".
+   - **Explicação (40-50 s):** uma ideia física através de uma comparação do dia a dia, começando com "Sabe por quê?".
+     Numa ficção: o momento em que o protagonista entende.
+   - **Consequência e virada final (50-57 s)**, e 3 s de imagem final.
    - Nunca descreva o que a pessoa já está vendo.
-   - Curto também funciona: a Torre de Pisa tem 5 frases e 12,6 s.
-3. **Voz.** Grave ou gere `voice.wav` e tire o tempo de cada palavra (`words.json`, qualquer transcrição com tempo por
-   palavra). Corrija os tempos à mão. Tudo é sincronizado no words.json.
+   - Escreva no `SCRIPT.md` uma tabela fala → cena, com o segundo em que cada frase começa.
+3. **Roteiro pro ElevenLabs + voz-guia.**
+   - Escreva `roteiros/<nome>-narracao.txt`: só as falas, uma frase por linha, linha em branco entre os blocos, números
+     por extenso ("vinte e quatro"), sem marcação de cena, sem emoji, sem aspas. **Mande pro usuário na hora** (com
+     SendUserFile) dizendo: cole no ElevenLabs, gere a voz e me mande o mp3; o vídeo segue enquanto isso.
+   - Dicas que vão junto: deixar a pontuação como está (as pausas do ElevenLabs caem nos pontos e vírgulas e o encaixe
+     usa isso); se a voz passar de 57 s, aumentar a velocidade no ElevenLabs em vez de cortar palavras.
+   - Voz-guia pra cronometrar as cenas: `python voz/voz_guia.py <modelo Piper> roteiros/<nome>-narracao.txt voz --dur 60`
+     → `voz/voice_guia.wav` + `voz/words_guia.json`. As cenas (`T`, `SHOTS`) são cronometradas nessas palavras.
+   - **Quando o mp3 chegar:** `python voz/encaixa.py narracao.mp3 roteiros/<nome>-narracao.txt voz/words_guia.json voz
+     --dur 60 [--depois "Frase que abre a cena=21.98"]`. Ele corta os silêncios, descobre sozinho que frase cada trecho
+     fala e põe cada trecho no tempo da voz-guia; segura os picos (sem isso a mixagem fica baixa). Saída
+     `voz/voice_el.wav` + `voz/words.json` (tempos novos, pro som). Confira a tabela que ele imprime: trecho com ⚠ ficou
+     mais de 0,35 s fora do lugar; se for numa ação importante, mude o tempo da cena ou use `--depois`.
+   - O render do vídeo não depende da voz (só a mixagem): se o mp3 ainda não chegou na hora do render, renderize e
+     faça a mixagem quando ele chegar.
 4. **Plano das cenas** em `story.ts`: copie `templates/pisa/` (ou `templates/bridge/`) para `src/videos/<nome>/`,
    registre a composição nova em `src/Root.tsx` e renomeie.
-   - `TOTAL`: duração em quadros. Os tempos das palavras (`T_SINK`, `T_WAR`… na Pisa) ficam no topo.
+   - `TOTAL`: duração em quadros (60 s = 1800). Os tempos das palavras (`T_SINK`, `T_WAR`… na Pisa) ficam no topo.
    - `SHOTS`: id, quadros a/b, luz day/golden, modo da multidão.
    - `XFADE`: fusões nas trocas de lugar/tempo. `FLASH_AT`: um flash branco depois do gancho.
    - `CAMS`: chaves por cena `{f, dur?, cut?, s: f => {pos, look, fov, roll}}`.
@@ -86,19 +115,51 @@ Regras padrão (o usuário pode mudar):
    - Todo parâmetro em pixel escala com a altura de saída / 1920.
    - Use o `EffectComposer` do próprio `postprocessing` montado à mão (veja "Consertos"), nunca o `<EffectComposer>` do
      `@react-three/postprocessing`.
-8. **Som** (`templates/audio/`: timeline.py, sfx_gen.py, sfx.py, music.py, instruments.py, dsp.py, mix.py).
+8. **Som** (`templates/audio/`: timeline.py, sfx_gen.py, sfx.py, music.py, instruments.py, dsp.py, mix.py; exemplo
+   completo com voz do ElevenLabs em `audio/cidade_som.py`).
    - Tabela de eventos → efeitos sintetizados + trilha original abaixando sob a voz.
    - Saída: mix.wav (48 kHz, duração exata), stems e cues.md.
    - Trave os tempos da imagem antes de fazer o som. Mudou o tempo depois, refaça o som.
-9. **Conferência do visual.** `node scripts/bridge-stills.mjs out/<nome>/x_ 100,400 0.5` (use `COMP=<Composição>`).
-   - Compare lado a lado com os quadros de referência: `python scripts/sbs_sheet.py out.jpg --ours ... --ref ...`.
-   - Confira foto por foto: câmera dentro de parede, boneco cortado na borda, boneco sumido, cor errada.
-10. **Render final.**
-    - `npx remotion render src/index.ts <Comp> out/<nome>/video.mp4 --codec h264 --crf 16 --scale 1.3333 --gl=angle`
-    - Junte o som com `-map 0:v:0 -map 1:a:0` (o Remotion grava uma faixa de áudio muda).
-    - QA: `python scripts/short_qa.py final.mp4 out/<nome>/qa shots.json` procura quadro preto, branco, congelado e pulo,
-      além do volume e das folhas.
-11. **Entrega.** Mande o mp4 final e anote o que foi feito.
+9. **Revisão antes do render (obrigatória).** O render final leva ~40 min; a revisão leva 1 minuto. Duas partes:
+   - **Automática:** `COMP=<Composição> node scripts/revisao.mjs out/<nome>/rev` passa por todos os quadros sem desenhar
+     (precisa de `revisar()` ligado no componente, veja "Modo 3D") e escreve `out/<nome>/rev/revisao.md` com uma foto do
+     pior quadro de cada problema:
+     - **atravessando:** cabeça, corpo, mão ou pé dentro de objeto (porta, poste, árvore, parede, mesa) ou dentro de outro
+       boneco;
+     - **flutuando / afundado:** pé no ar ou enterrado no chão;
+     - **sem-sombra:** boneco em quadro fora da área da sombra do sol (ou com a sombra desligada);
+     - **tapado:** rosto escondido atrás de um objeto; **cabeça-cortada:** corpo no quadro e cabeça fora;
+     - **parado:** boneco em quadro sem mexer nada por mais de 1,2 s (estátua), ou braço reto de robô a cena inteira;
+     - **câmera-dentro / câmera-colada / câmera-parada:** câmera dentro de objeto, a menos de 0,8 m de uma cabeça, ou
+       sem andar por 4 quadros ou mais;
+     - **faltando:** boneco que a cena devia mostrar e não aparece (passe `elenco: {cena: ["Caio", "menina"]}`); a tabela
+       "quem aparece em cada cena" no fim do relatório serve pra conferir com o roteiro.
+   - **Com os olhos:** fotos a cada 0,5 s (`node scripts/bridge-stills.mjs out/<nome>/v_ 0,15,30,... 0.3`, folhas com
+     `python scripts/sheet.py`) e a lista:
+     - nada atravessando nada (inclusive porta abrindo por dentro do boneco, cabelo dentro da parede);
+     - sombra no chão embaixo de cada boneco e objeto; nada flutuando sem sombra; sombra que não corta no meio;
+     - nenhum objeto faltando: o que a narração cita aparece (porta, relógio, livro); o que estava na mão continua na mão;
+       continuidade entre cenas (roupa, porta aberta/fechada, lugar de cada um, luz);
+     - boneco vivo: gestos com impulso, cotovelo e joelho dobrando, olhar pra quem fala, piscadas; ninguém parado como
+       estátua;
+     - rosto de quem fala visível; ninguém cortado na borda; câmera nunca dentro de parede.
+   - Conserte, rode a revisão de novo e repita até só sobrar o que é de propósito (boneco deitado debaixo do cobertor,
+     escondido atrás da coluna, dois bonecos dentro da mesma bolha). Anote em `SCRIPT.md` o que ficou de propósito.
+   - Compare também lado a lado com os quadros de referência: `python scripts/sbs_sheet.py out.jpg --ours ... --ref ...`.
+10. **Render final.** `bash scripts/render3.sh <Composição> out/<nome> 1800` (3 partes em paralelo, 1440x2560).
+    - Junte o som: `ffmpeg -i out/<nome>/video.mp4 -i out/<nome>/mix.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 256k
+      -shortest -movflags +faststart <nome>.mp4` (o Remotion grava uma faixa de áudio muda).
+11. **Conferência do arquivo.** `python scripts/short_qa.py final.mp4 out/<nome>/qa shots.json` procura quadro preto,
+    branco, congelado e pulo, além do volume e das folhas. Confira também as emendas das 3 partes.
+12. **Pacote ZIP e entrega.**
+    - Escreva `redes/<nome>.md` a partir de `templates/redes_modelo.md`: 3 títulos pro YouTube Shorts, descrição,
+      hashtags e tags; legenda e hashtags do TikTok; legenda, hashtags e texto da capa do Instagram Reels; comentário
+      fixado; o segundo da capa. Sem citar o canal de referência.
+    - `python scripts/pacote.py --nome <nome> --video <nome>.mp4 --redes redes/<nome>.md --roteiro
+      roteiros/<nome>-narracao.txt --words voz/words.json --capa <s> --script SCRIPT.md --skill
+      ~/.claude/skills/desenho-animado --saida entregas` → `entregas/<nome>/<nome>_pacote.zip` com o vídeo, a capa, a
+      postagem, a legenda .srt, o roteiro e a skill (sem os quadros dos vídeos de referência). Resolva todo AVISO.
+    - Mande o ZIP e o mp4 pro usuário (SendUserFile) e anote o que foi feito.
 
 ## Consertos (o que deu errado no vídeo da Torre de Pisa e como resolver)
 - **Vídeo todo em branco, só o céu.** Com React 19 + @react-three/fiber 9, o `<EffectComposer>` do
@@ -200,6 +261,29 @@ Parta de `templates/dumont3d/` (composição `Dumont3D`). O mundo, a luz, o cont
   - Dois lugares num mundo só: o aeroporto fica na origem e Paris em `x + 1000` (`PX`). Use o mesmo truque pra mudar de
     lugar sem recarregar nada.
 - `Dumont.tsx`: a composição (mesma cadeia de acabamento da Torre de Pisa).
+- `revisao.ts`: a revisão antes do render (passo 9). Já vem ligada em `Dumont.tsx` e `Cidade.tsx`; num desenho novo,
+  ligue assim no componente, logo depois de criar o mundo:
+  ```tsx
+  const rv = (getInputProps() as { revisao?: { passo?: number } }).revisao;
+  useMemo(() => {
+    if (!rv) return;
+    const cam = camera as THREE.PerspectiveCamera;
+    revisar({ raiz: world.root, cam, atualiza: (f) => world.update(f, cam, scene), total: TOTAL, fps: FPS,
+      cenaDe: (f) => shotAt(f).id, sol: world.sun, passo: rv.passo,
+      atores: [atorDeChar("Caio", world.caio), ...world.walkers.map((c, i) => atorDeChar(`figurante ${i + 1}`, c, { fundo: true }))],
+      // ignorar: (m) => m.name === "cobertor",   elenco: { 3: ["Caio"] }
+    });
+  }, [rv, world, camera, scene]);
+  ```
+  `fundo: true` pros figurantes (não acusa parado/tapado), `voa: true` pra quem não pisa no chão (voando, dentro de
+  bolha), `junto: [mala]` pro que o boneco carrega fora do `root`. **Dê `name` aos grupos do mundo** (`g.name = "poste"`):
+  o relatório usa o nome ("mão dentro de porta do Caio" em vez de "Box 1,1×2,1×0,1 m").
+  No 2D (cartões), copie `revisao.ts` pra pasta do desenho e use `atorDeCartao(nome, cartão, altura)` no lugar de
+  `atorDeChar`; ligue do mesmo jeito em `Pisa.tsx`/`Bridge.tsx`.
+- A Cidade dos Sonhos (`templates/cidade3d/`) mostra: bolhas de sonho com bonecos miniatura (`Dream`), boneco que fica
+  transparente (`makeFadeable`/`setAlpha`), rostos "triste" com lágrima, "apaixonado" e "sonhando", cabelo comprido com
+  flor, porta com vão de verdade (`house(..., { openDoor: true })`), coluna de cartazes, três lugares em `x + 0`,
+  `x + 1000` e `x + 2000`.
 
 **Conferência**: `COMP=Dumont3D node scripts/bridge-stills.mjs out/<nome>/x_ 30,120,200,290,375,520 0.4`.
 **Render**: `npx remotion render src/index.ts Dumont3D out/<nome>/video.mp4 --codec h264 --crf 16 --gl=angle`
@@ -216,6 +300,20 @@ Parta de `templates/dumont3d/` (composição `Dumont3D`). O mundo, a luz, o cont
 - **Avião antigo parecendo um monte de caixas**: faça o 14-Bis como pipa de pano e bambu - células abertas com pano
   translúcido, varas finas em todas as arestas, asas em V, hélice atrás (veja `bis14()`).
 - **Figurante cruzando na frente da câmera** ou **planta tapando o plano**: tire do caminho da linha de visão.
+
+**Consertos do 3D (o que deu errado na Cidade dos Sonhos e como resolver)** — todos achados pela revisão do passo 9
+- **Porta aberta pintada na parede**: um retângulo preto na fachada de uma casa maciça faz o boneco sair de dentro da
+  parede e o rodapé cortar as pernas dele. Faça um vão de verdade (blocos em volta, fundo de 1,2 m forrado de escuro)
+  e a porta abrindo pra dentro dele, no máximo 90°.
+- **Porta passando por dentro do boneco**: o boneco só aparece no vão depois que a porta passou de ~1,3 rad.
+- **Cabeça atravessando o poste**: espiar inclinando pra frente atrás de um poste fino joga a cabeça dentro dele. Esconda
+  o boneco atrás de algo grosso (coluna de cartazes, 1 m de diâmetro), 0,9 m atrás, e faça ele espiar deslizando pro lado.
+- **Figurantes atravessando árvores da calçada**: a copa fica na altura da cabeça; desvie a faixa de caminhada perto de
+  cada árvore. Dois figurantes na mesma faixa em sentidos opostos se atravessam: uma faixa por sentido.
+- **Boneco estátua ouvindo ou triste**: só a respiração parece congelado. Some balanço de cabeça (`tilt`, `nod`, `yaw`)
+  com senos de 1,7-2,7 rad/s e amplitude 0,05-0,12; mais lento que isso não aparece em 1 s.
+- **Primeira frase sumindo da narração**: gravação que começa falando no segundo 0 não tem silêncio inicial; o
+  `encaixa.py` já trata, mas confira na tabela dele que a primeira frase está lá.
 
 **Personagem do canal**: crie um `Char` com o cabelo, a roupa e o jeito da pessoa (cachos = várias esferas de cabelo
 sobrepostas na cabeça) e mostre de frente, de lado e de costas antes de usar na história.

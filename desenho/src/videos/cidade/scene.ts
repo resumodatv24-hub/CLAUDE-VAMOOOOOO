@@ -97,7 +97,7 @@ const darkWin = new THREE.MeshBasicMaterial({ color: "#231a2a" });
 const ROOFS = ["#c0583a", "#b4503c", "#a5473a", "#c86a3f", "#8f4a3a"];
 const shutterCols = ["#2f7f8a", "#3f6fb5", "#2f8a5a", "#a8452f", "#6a4a8a"];
 const house = (w: number, h: number, d: number, col: string, i: number, opts: { roof?: boolean; balconyCol?: number; openDoor?: boolean } = {}) => {
-  const g = new THREE.Group();
+  const g = new THREE.Group(); g.name = "casa";
   if (opts.openDoor) {
     // vão de porta de verdade (1,1 x 2,1 m, 1,2 m de fundo), forrado de escuro, com a porta abrindo pra dentro dele
     const CD = 1.2, DW = 1.1, DH = 2.1, sw = (w - DW) / 2, pc = toon(shade(col, 0.78));
@@ -144,21 +144,21 @@ const HOUSE_COLS = ["#e9c48a", "#e28a6a", "#f1dcb0", "#d9a75a", "#c97a5a", "#efd
 
 // ------------------------------------------------------------------ objetos
 const tree = (s = 1) => {
-  const g = new THREE.Group();
+  const g = new THREE.Group(); g.name = "árvore";
   g.add(mesh(new THREE.CylinderGeometry(0.16 * s, 0.24 * s, 2.2 * s, 8), toon("#6b4a32"), V(0, 1.1 * s, 0)));
   g.add(mesh(new THREE.SphereGeometry(1.3 * s, 16, 12), toon("#4f9a3c"), V(0, 2.9 * s, 0)));
   g.add(mesh(new THREE.SphereGeometry(0.9 * s, 14, 10), toon("#5fae44"), V(0.5 * s, 3.6 * s, 0.3 * s)));
   return g;
 };
 const lampPost = () => {
-  const g = new THREE.Group();
+  const g = new THREE.Group(); g.name = "poste";
   g.add(mesh(new THREE.CylinderGeometry(0.07, 0.1, 3.4, 8), toon("#2a2f3a"), V(0, 1.7, 0)));
   g.add(mesh(new THREE.SphereGeometry(0.26, 14, 10), lampMat, V(0, 3.55, 0), { cast: false }));
   g.add(mesh(new THREE.ConeGeometry(0.34, 0.25, 8), toon("#2a2f3a"), V(0, 3.85, 0)));
   return g;
 };
 const bench = () => {
-  const g = new THREE.Group();
+  const g = new THREE.Group(); g.name = "banco";
   g.add(mesh(box(1.8, 0.1, 0.5), toon("#b0703a"), V(0, 0.45, 0)));
   g.add(mesh(box(1.8, 0.4, 0.08), toon("#b0703a"), V(0, 0.8, -0.24)));
   for (const x of [-0.75, 0.75]) g.add(mesh(box(0.08, 0.45, 0.45), toon("#2a2f3a"), V(x, 0.22, 0)));
@@ -246,6 +246,7 @@ const STEP_H = 0.36;               // degrau da porta do Caio
 const CAIO_OUT = R_(0, 0, -4.9);   // onde o Caio para na calçada
 const GIRL = R_(1.2, 0, 4.3);      // a menina do outro lado da rua
 const BENCH2 = R_(3.4, 0, 4.25);
+const STREET_TREES: [number, number, number][] = [[5.4, -6.1, 0.8], [-6.8, 6.1, 0.85], [13, 6.1, 0.8], [-13, -6.1, 0.85]];
 const LAMP_H = R_(-1.7, 0, -4.15); // a coluna de cartazes onde o Caio se esconde
 // a menina atravessando a rua (a faixa de pedestre fica em x = 1)
 const girlCross = (t: number) => { const u = clamp01((t - 25.95) / 2.2); const w = (u + sm(u)) / 2; return R_(lerp(1.2, 0.85, w), 0, lerp(4.3, -3.75, w)); };
@@ -467,10 +468,10 @@ export class CidadeWorld {
     this.door.add(mesh(box(1.1, 2.1, 0.08), toon("#c8573a"), V(0.55, 1.05, 0)));
     for (const y of [0.6, 1.5]) this.door.add(mesh(box(0.78, 0.6, 0.03), toon("#a8442c"), V(0.55, y, 0.05)));
     this.door.add(mesh(new THREE.SphereGeometry(0.06, 10, 8), toon("#f2c14e"), V(0.95, 1.0, 0.08)));
-    R.add(this.door);
+    this.door.name = "porta do Caio"; R.add(this.door);
     // coluna de cartazes onde o Caio se esconde (grossa o bastante pra esconder ele todo)
     {
-      const col = new THREE.Group(); col.position.copy(LAMP_H);
+      const col = new THREE.Group(); col.name = "coluna de cartazes"; col.position.copy(LAMP_H);
       col.add(mesh(new THREE.CylinderGeometry(0.52, 0.56, 0.25, 24), toon("#2f5a4a"), V(0, 0.125, 0)));
       col.add(mesh(new THREE.CylinderGeometry(0.48, 0.48, 2.1, 24), toon("#f1e3c4"), V(0, 1.3, 0)));
       const posters = ["#e2453c", "#3f6fb5", "#f2c14e", "#4f9a3c", "#e27aa0"];
@@ -485,7 +486,7 @@ export class CidadeWorld {
     }
     R.add(mesh(box(1.8, STEP_H, 0.7), toon("#d8cbb0"), R_(0, STEP_H / 2, -FAC + 0.35)));
     for (const [x, z] of [[9, -3.85], [-11, -3.85], [19, -3.85], [-21, -3.85], [-5.5, 3.85], [8.5, 3.85], [-16, 3.85], [18, 3.85]]) { const l = lampPost(); l.position.copy(R_(x, 0, z)); R.add(l); }
-    for (const [x, z, sc] of [[5.4, -6.1, 0.8], [-6.8, 6.1, 0.85], [13, 6.1, 0.8], [-13, -6.1, 0.85]]) { const tr = tree(sc); tr.position.copy(R_(x, 0, z)); R.add(tr); }
+    for (const [x, z, sc] of STREET_TREES) { const tr = tree(sc); tr.position.copy(R_(x, 0, z)); R.add(tr); }
     const b3 = bench(); b3.position.copy(BENCH2); b3.rotation.y = Math.PI; R.add(b3);
     towerLite(R, R_(-82, 0, 0), this.clockFace);
 
@@ -515,8 +516,8 @@ export class CidadeWorld {
     R.add(mesh(box(0.14, 0.8, 1.36), wood, Q_(0.55, 0.4, -1.45)));
     R.add(mesh(box(2.3, 0.2, 1.2), toon("#f3efe4"), Q_(-0.7, 0.5, -1.45)));
     const pil = mesh(new THREE.SphereGeometry(0.4, 20, 12), toon("#fbfaf6"), Q_(-1.5, 0.72, -1.45)); pil.scale.set(0.75, 0.34, 1.3); R.add(pil);
-    const blanket = mesh(new THREE.CapsuleGeometry(0.34, 1.35, 6, 16), toon("#e8a23c"), Q_(-0.1, 0.8, -1.42)); blanket.rotation.z = Math.PI / 2; blanket.scale.set(0.8, 1, 1.75); R.add(blanket);
-    for (let k = 0; k < 4; k++) { const st = mesh(new THREE.CapsuleGeometry(0.06, 1.35, 4, 8), toon("#c8573a"), Q_(-0.1, 0.8 + 0.25, -1.42 - 0.45 + k * 0.3)); st.rotation.z = Math.PI / 2; st.scale.set(1, 1, 0.3); R.add(st); }
+    const blanket = mesh(new THREE.CapsuleGeometry(0.34, 1.35, 6, 16), toon("#e8a23c"), Q_(-0.1, 0.8, -1.42)); blanket.name = "cobertor"; blanket.rotation.z = Math.PI / 2; blanket.scale.set(0.8, 1, 1.75); R.add(blanket);
+    for (let k = 0; k < 4; k++) { const st = mesh(new THREE.CapsuleGeometry(0.06, 1.35, 4, 8), toon("#c8573a"), Q_(-0.1, 0.8 + 0.25, -1.42 - 0.45 + k * 0.3)); st.name = "cobertor"; st.rotation.z = Math.PI / 2; st.scale.set(1, 1, 0.3); R.add(st); }
     R.add(mesh(box(0.65, 0.7, 0.55), wood, Q_(-2.6, 0.35, -1.7)));
     R.add(mesh(new THREE.CylinderGeometry(0.05, 0.09, 0.35, 10), toon("#2a2f3a"), Q_(-2.6, 0.88, -1.7)));
     R.add(mesh(new THREE.CylinderGeometry(0.16, 0.26, 0.3, 16), lampMat, Q_(-2.6, 1.15, -1.7), { cast: false }));
@@ -641,13 +642,16 @@ export class CidadeWorld {
     // gente na rua do Caio: lá longe, indo e voltando (fast = dia passando depressa)
     const street = (fast: boolean) => this.walkers.forEach((w, i) => {
       w.root.visible = true;
-      const lanes = fast ? [-5.9, -2.0, 1.8, -2.0, 1.8, -5.9] : [5.6, 5.9, 2.2, 5.6, 2.2, 5.9];
+      const lanes = fast ? [-5.9, -2.0, 1.8, -2.0, 1.8, -1.0] : [5.6, 5.9, 2.2, 5.6, 2.2, 5.9];
       const sp = fast ? 13 : 1.25, d = i % 2 ? 1 : -1;
       let x: number;
       if (fast) { x = (((t * sp * d + i * 11) % 56) + 56) % 56 - 28; }
       else { const span = 9, ph = (t * sp + i * 5.3) % (2 * span); x = (i < 3 ? 7 : -16) + (ph < span ? ph : 2 * span - ph); }
       const dirx = fast ? d : (((t * sp + i * 5.3) % 18) < 9 ? 1 : -1);
-      w.root.position.copy(R_(x, 0, lanes[i])); w.root.rotation.y = dirx > 0 ? Math.PI / 2 : -Math.PI / 2;
+      // desvia das árvores da calçada (sem isso a cabeça atravessa a copa)
+      let z = lanes[i];
+      for (const [tx, tz] of STREET_TREES) if (Math.sign(tz) === Math.sign(z) && Math.abs(z) > 5) { const k = clamp01(1 - Math.abs(x - tx) / 1.8); z -= Math.sign(z) * 1.1 * k * k * (3 - 2 * k); }
+      w.root.position.copy(R_(x, 0, z)); w.root.rotation.y = dirx > 0 ? Math.PI / 2 : -Math.PI / 2;
       w.pose({ t: t + i, walk: t * (fast ? 6 : 1.6) + i * 0.3, stride: fast ? 1.2 : 0.9, face: "smile", blink: blink(i + 9) });
     });
 
@@ -703,7 +707,7 @@ export class CidadeWorld {
         place(G, R_(BENCH2.x - X0 - 0.15, STEP_H - 0.36 + 0.45 - 0.62 * 0.94 + 0.06, BENCH2.z - 0.05), Math.PI);
         this.bookG.visible = true;
         const look = t > T.oi + 0.08 ? 1 : 0;
-        G.pose({ t, sit: 1, face: look ? "smile" : "neutral", blink: blink(4), fwdR: 0.95, elbowR: 1.1, armR: 0.25, fwdL: 0.9, elbowL: 1.1, armL: 0.3, nod: 0.3 - look * 0.3, yaw: look * -0.15 });
+        G.pose({ t, sit: 1, face: look ? "smile" : "neutral", blink: blink(4), fwdR: 0.95, elbowR: 1.1, armR: 0.25, fwdL: 0.9, elbowL: 1.1, armL: 0.3, nod: 0.3 - look * 0.3 + Math.sin(t * 2.1) * 0.04, yaw: look * -0.15 + Math.sin(t * 1.6) * 0.1 });   // lendo: os olhos correm a linha
         G.upright(this.bookG, Math.PI, -0.7);
       } else {
         place(G, GIRL, Math.PI);
@@ -713,8 +717,8 @@ export class CidadeWorld {
       // o Caio
       if (id === 4) {
         this.door.rotation.y = 1.55 * sm((t - 8.95) / 0.45);
-        if (t > 9.12) {
-          const u = clamp01((t - 9.12) / 1.05), z = lerp(-7.4, CAIO_OUT.z, u);
+        if (t > 9.3) {
+          const u = clamp01((t - 9.3) / 0.9), z = lerp(-7.4, CAIO_OUT.z, u);
           const y = z < -FAC + 0.68 ? STEP_H : STEP_H * (1 - clamp01((z - (-FAC + 0.68)) / 0.25));
           place(C, R_(0, y, z), 0);
           const stretch = sm((t - 9.55) / 0.2) * (1 - sm((t - 9.95) / 0.2));
@@ -748,7 +752,7 @@ export class CidadeWorld {
       place(C, R_(0, STEP_H - 0.62 + 0.08, -FAC + 0.55), 0);
       const sad = t > T.triste - 0.1;
       const sigh = t > T.triste ? Math.sin(clamp01((t - T.triste) / 0.6) * Math.PI) : 0;
-      C.pose({ t, sit: 1, face: sad ? "sad" : id === 9 ? "worry" : "neutral", blink: blink(1), fwdL: 1.25, fwdR: 1.25, elbowL: 1.6, elbowR: 1.6, armL: 0.1, armR: 0.1, nod: 0.25 + sigh * 0.12, squash: sigh * 0.06, lean: -0.08 });
+      C.pose({ t, sit: 1, face: sad ? "sad" : id === 9 ? "worry" : "neutral", blink: blink(1), fwdL: 1.25, fwdR: 1.25, elbowL: 1.6, elbowR: 1.6, armL: 0.1, armR: 0.1, nod: 0.25 + sigh * 0.12, squash: sigh * 0.06, lean: -0.08, tilt: Math.sin(t * 2.7) * 0.07, yaw: Math.sin(t * 1.7 + 2) * 0.1 });
       place(G, R_(BENCH2.x - X0 - 0.15, 0.45 - 0.62 * 0.94 + 0.06, BENCH2.z - 0.05), Math.PI);
       this.bookG.visible = true;
       G.pose({ t, sit: 1, face: "smile", blink: blink(4), fwdR: 0.95, elbowR: 1.1, armR: 0.25, fwdL: 0.9, elbowL: 1.1, armL: 0.3, nod: 0.25 });
@@ -758,7 +762,7 @@ export class CidadeWorld {
       place(G, GIRL, Math.PI);
       const fade = sm((t - (T.sumir - 0.15)) / 0.7);
       G.setAlpha(1 - fade * (0.45 + 0.25 * (0.5 + 0.5 * Math.sin(t * 23))));
-      G.pose({ t, face: "smile", blink: blink(4), armL: 0.15, armR: 0.15, fwdL: -0.25, fwdR: -0.25, elbowL: 0.4, elbowR: 0.4, tilt: 0.12, nod: 0.05 });
+      G.pose({ t, face: "smile", blink: blink(4), armL: 0.15, armR: 0.15, fwdL: -0.25, fwdR: -0.25, elbowL: 0.4, elbowR: 0.4, tilt: 0.12 + Math.sin(t * 2.7) * 0.07, nod: 0.05 + Math.sin(t * 2.1 + 1) * 0.05, yaw: Math.sin(t * 1.7 + 2) * 0.12 });
       for (let i = 0; i < 40; i++) {
         const tt = t - (T.sumir - 0.25) - hash(i) * 0.8; if (tt < 0) continue;
         const p = this.sparks[i]; p.visible = true;
@@ -771,19 +775,19 @@ export class CidadeWorld {
       if (id === 13 || id === 15) street(false);
       if (id === 12) {
         // a porta abre devagar; o Caio espia com medo
-        this.door.rotation.y = 0.95 * sm((t - 22.95) / 1.0);
-        place(C, R_(0.24, STEP_H, -FAC - 0.4), 0);
-        const out = sm((t - 23.35) / 0.6);
+        this.door.rotation.y = 1.45 * sm((t - 22.95) / 1.0);
+        place(C, R_(0.3, STEP_H, -FAC - 0.4), 0);
+        const out = sm((t - 23.6) / 0.5);
         C.pose({ t, face: t > T.devagar + 0.2 ? "worry" : "neutral", blink: t > T.devagar + 0.4 ? blink(1) : 0, lean: -0.32 * out, tilt: 0.3 * out, yaw: -0.2 * out, armL: 0.2, armR: 0.2 });
         C.root.visible = out > 0.02;
       } else if (id === 13) {
         place(G, GIRL, Math.PI);
         const wv = t > T.la2 - 0.25 ? Math.sin((t - T.la2) * 9) * 0.35 : 0;
         G.pose({ t, face: t > T.la2 - 0.25 ? "laugh" : "smile", blink: blink(4), armR: t > T.la2 - 0.25 ? 2.3 + wv : 0.2, elbowR: 0.4, armL: 0.25, tilt: 0.12, hop: t > T.la2 - 0.2 ? Math.abs(Math.sin((t - T.la2) * 6)) * 0.05 : 0 });
-        this.door.rotation.y = 0.95;
+        this.door.rotation.y = 1.45;
       } else if (id === 14) {
         // o Caio sai pulando
-        this.door.rotation.y = 0.95 + 0.6 * sm((t - 25.85) / 0.15);
+        this.door.rotation.y = 1.45 + 0.1 * sm((t - 25.85) / 0.15);
         const u = clamp01((t - 25.9) / 0.55), z = lerp(-7.2, -5.6, eo(u));
         place(C, R_(0, (z < -FAC + 0.68 ? STEP_H : 0) + Math.sin(u * Math.PI) * 0.35, z), 0);
         C.pose({ t, face: "cheer", blink: 0, armL: 2.4, armR: 2.4, elbowL: 0.3, elbowR: 0.3, hop: 0, squash: u > 0.95 ? 0.1 : -0.06 });
@@ -792,7 +796,7 @@ export class CidadeWorld {
         // ela atravessa a rua; o Caio espera de costas pra câmera
         const zc = lerp(-5.6, -4.6, sm((t - 26.55) / 0.5));
         place(C, R_(0, 0, zc), 0);
-        C.pose({ t, walk: t < 27.05 ? t * 2 : undefined, face: "love", blink: 0, armL: 0.2, armR: 0.2, nod: 0.05 });
+        C.pose({ t, walk: t < 27.05 ? t * 2 : undefined, face: "love", blink: 0, armL: 0.2, armR: 0.2, nod: 0.05 + Math.sin(t * 2.3) * 0.05, tilt: Math.sin(t * 2.7) * 0.08 });
         const gp = girlCross(t), moving = t < 28.15;
         place(G, gp, Math.PI);
         G.pose({ t, walk: moving ? t * 2.5 : undefined, stride: 1.05, face: "laugh", blink: blink(4), hop: moving ? Math.abs(Math.sin(t * 2.5 * Math.PI)) * 0.05 : 0, armL: 0.35, armR: 0.35, tilt: 0.1 });
@@ -804,11 +808,11 @@ export class CidadeWorld {
         const hold = id === 18 ? sm((t - 33.4) / 0.5) : 0;
         if (id === 16) {
           G.pose({ t, face: talk ? "talk" : "smile", mouth: talk ? Math.abs(Math.sin(t * 13)) : 0, blink: blink(4), fwdL: -0.35, fwdR: -0.35, armL: 0.15, armR: 0.15, elbowL: 0.6, elbowR: 0.6, tilt: talk ? 0.1 + Math.sin(t * 4) * 0.05 : 0.16, nod: -0.06 });
-          C.pose({ t, face: t > T.voce + 0.1 ? "shock" : "love", blink: t > T.voce + 0.1 ? blink(1) : 0, armL: 0.2, armR: 0.2, nod: -0.04 });
+          C.pose({ t, face: t > T.voce + 0.1 ? "shock" : "love", blink: t > T.voce + 0.1 ? blink(1) : 0, armL: 0.2, armR: 0.2, nod: -0.04 + Math.sin(t * 2.3) * 0.05, tilt: Math.sin(t * 2.7 + 1) * 0.07 });
         } else if (id === 17) {
           const got = t > T.entendeu - 0.1;
           C.pose({ t, face: got ? "grin" : "shock", blink: got ? blink(1) : 0, yaw: 0.2, armL: 0.2 + pop(T.entendeu, 0.35) * 0.5, armR: 0.2, nod: got ? -0.08 : 0, hop: got && t < T.entendeu + 0.3 ? Math.sin((t - T.entendeu) / 0.3 * Math.PI) * 0.08 : 0 });
-          G.pose({ t, face: "smile", blink: blink(4), fwdL: -0.35, fwdR: -0.35, armL: 0.15, armR: 0.15, elbowL: 0.6, elbowR: 0.6, tilt: 0.16 });
+          G.pose({ t, face: "smile", blink: blink(4), fwdL: -0.35, fwdR: -0.35, armL: 0.15, armR: 0.15, elbowL: 0.6, elbowR: 0.6, tilt: 0.16 + Math.sin(t * 2.7) * 0.07, nod: Math.sin(t * 2.1) * 0.05 });
         } else {
           C.pose({ t, face: t > T.sonho ? "laugh" : "love", blink: 0, armL: 0.2, fwdL: hold * 0.75, elbowL: 0.3 + hold * 0.25, armR: 0.2, hop: t > T.sonho && t < T.sonho + 0.35 ? Math.sin((t - T.sonho) / 0.35 * Math.PI) * 0.07 : 0 });
           G.pose({ t, face: t > T.sonho ? "laugh" : "love", blink: 0, fwdR: hold * 0.75, elbowR: 0.3 + hold * 0.25, armR: 0.15, armL: 0.2, tilt: 0.12, hop: t > T.sonho && t < T.sonho + 0.35 ? Math.sin((t - T.sonho) / 0.35 * Math.PI) * 0.07 : 0 });
