@@ -52,7 +52,18 @@ Regras padrão (o usuário pode mudar):
 - **Revisão antes do render é obrigatória** (passo 9): nada de render de 40 minutos com boneco atravessando parede.
 - **Entrega em pacote ZIP** (passo 12): o vídeo, a capa, os textos pra postar nas redes, a legenda .srt, o roteiro e a
   skill.
-- Sem legenda nem etiqueta dentro do desenho.
+- **O primeiro quadro é a capa no feed** (no feed ninguém vê a capa: o short já começa tocando). Ele abre sempre com um
+  **rosto enchendo a tela** (~40 % da altura do quadro), **já reagindo** (susto, choque, riso), com o **título escrito em
+  cima** nas primeiras ~1,5 s. Nunca abrir num plano aberto sem rosto. (O plano aberto da cidade vem logo depois.)
+- **No fim, um pedido de comentário de uma palavra só** ("Comenta meia-noite."), falado na última linha da narração e
+  escrito na imagem final. É fácil de responder e comentário é o sinal mais claro de que alguém reagiu. **Nunca "se
+  inscreve" no meio do vídeo** (derruba a curva de retenção no segundo em que aparece).
+- **Teste do vídeo substituível**, antes de começar: se esse vídeo pudesse sair no canal de outra pessoa sem ninguém
+  notar, ele é substituível. Os bonecos são nossos, cada história é nova, e o roteiro é lido (pelo usuário e por você)
+  antes de qualquer cena ser feita. O YouTube não derruba vídeo feito com IA; a regra de "conteúdo inautêntico" (julho de
+  2025) mira vídeo feito em massa, quase igual um ao outro.
+- Sem legenda nem etiqueta dentro do desenho, com as duas exceções acima (o título no primeiro quadro e o pedido de
+  comentário no fim).
 - Português do Brasil.
 - Voz num tom só, firme e rápida.
 - Piadas são fatos reais pesquisados (numa ficção do usuário, as piadas saem da própria história).
@@ -84,9 +95,11 @@ Regras padrão (o usuário pode mudar):
    - **Linha dupla seca (36-40 s):** "Por sorte… / Por azar…".
    - **Explicação (40-50 s):** uma ideia física através de uma comparação do dia a dia, começando com "Sabe por quê?".
      Numa ficção: o momento em que o protagonista entende.
-   - **Consequência e virada final (50-57 s)**, e 3 s de imagem final.
+   - **Consequência e virada final (50-55 s)**, e a **última linha: "Comenta <uma palavra>."** (a palavra sai da
+     história: "Comenta meia-noite.", "Comenta dez."), com 2-3 s de imagem final e a palavra escrita na tela.
    - Nunca descreva o que a pessoa já está vendo.
    - Escreva no `SCRIPT.md` uma tabela fala → cena, com o segundo em que cada frase começa.
+   - Escreva junto o **título** (regras em "Postar do jeito certo"): ele vai escrito em cima do primeiro quadro.
 3. **Roteiro pro ElevenLabs + voz-guia.**
    - Escreva `roteiros/<nome>-narracao.txt`: só as falas, uma frase por linha, linha em branco entre os blocos, números
      por extenso ("vinte e quatro"), sem marcação de cena, sem emoji, sem aspas. **Mande pro usuário na hora** (com
@@ -165,15 +178,51 @@ Regras padrão (o usuário pode mudar):
       -shortest -movflags +faststart <nome>.mp4` (o Remotion grava uma faixa de áudio muda).
 11. **Conferência do arquivo.** `python scripts/short_qa.py final.mp4 out/<nome>/qa shots.json` procura quadro preto,
     branco, congelado e pulo, além do volume e das folhas. Confira também as emendas das 3 partes.
-12. **Pacote ZIP e entrega.**
+12. **Capa feita** (não um quadro qualquer do vídeo): a capa da série, sempre com a mesma cara (veja "Postar do jeito
+    certo"). Faça uma composição `<Nome>Capa` de 1 quadro (1080x1920) com o boneco em choque em close e as duas linhas
+    de texto, e renderize com `npx remotion still src/index.ts <Nome>Capa out/<nome>/capa.png --scale 1.3333`.
+13. **Pacote ZIP e entrega.**
     - Escreva `redes/<nome>.md` a partir de `templates/redes_modelo.md`: 3 títulos pro YouTube Shorts, descrição,
       hashtags e tags; legenda e hashtags do TikTok; legenda, hashtags e texto da capa do Instagram Reels; comentário
-      fixado; o segundo da capa. Sem citar o canal de referência.
+      fixado; o segundo da capa. Sem citar o canal de referência. Siga "Postar do jeito certo" pro YouTube.
     - `python scripts/pacote.py --nome <nome> --video <nome>.mp4 --redes redes/<nome>.md --roteiro
-      roteiros/<nome>-narracao.txt --words voz/words.json --capa <s> --script SCRIPT.md --skill
+      roteiros/<nome>-narracao.txt --words voz/words.json --capa-img out/<nome>/capa.png --script SCRIPT.md --skill
       ~/.claude/skills/desenho-animado --saida entregas` → `entregas/<nome>/<nome>_pacote.zip` com o vídeo, a capa, a
       postagem, a legenda .srt, o roteiro e a skill (sem os quadros dos vídeos de referência). Resolva todo AVISO.
     - Mande o ZIP e o mp4 pro usuário (SendUserFile) e anote o que foi feito.
+
+## Postar do jeito certo (antes, na hora e depois de publicar)
+Vale pra todo vídeo da série. Vai no `redes/<nome>.md` (seção YouTube) e no `LEIA-ME` do pacote como lista de conferir.
+
+**Antes (dentro do vídeo)**: um vídeo que só a gente faria (teste do substituível), o primeiro quadro como capa (rosto
+reagindo + título escrito) e o pedido de comentário de uma palavra no fim. Tudo isso está nas regras padrão lá em cima.
+
+**Na hora (YouTube Studio, pelo computador)**:
+- **Título:** as primeiras palavras são as que aparecem no feed, então carregam tudo. Comece com "E se", "Quem" ou a
+  ideia direto; quando der, **uma** palavra em MAIÚSCULA ("E se o MEIA-NOITE te achasse?"); **até 50 caracteres**;
+  **nenhuma hashtag no título**. É o mesmo título escrito no primeiro quadro.
+- **Capa:** no feed ela não aparece, mas aparece na aba Shorts do canal, na busca e nos sugeridos, que é onde a pessoa
+  decide ver o próximo. Todo short tem **capa feita**, com **a mesma cara em todos** (quem viu uma reconhece a próxima).
+  A capa da série "Nessa cidade": **fundo laranja forte com raios, duas linhas de texto branco grosso com contorno
+  preto em cima, o protagonista em choque em close grande embaixo** (e quem assusta, se tiver, aparecendo atrás). Sobe
+  no Studio no campo **Miniatura** (1080x1920).
+- **Descrição em branco, sem hashtag, sem tags.** Short de história vive do feed (no exemplo estudado, 146 mil de 152
+  mil views vieram do feed); descrição e tags só contam em short de tutorial, que vive da busca.
+- **Vídeo relacionado:** preencha sempre, apontando pra outro vídeo do canal (de preferência o anterior da série), pra
+  quem gostou ter pra onde ir.
+- **Uso de IA:** leia a pergunta com calma; ela fala de coisa **realista** (uma pessoa real dizendo o que não disse, um
+  lugar real alterado, uma cena que parece de verdade, imagem ou som realista). Desenho animado de ficção, com bonecos
+  que ninguém confunde com gente: **Não**. Se o vídeo tiver algo realista, marque **Sim**: é regra, e não muda alcance.
+- **Programe, não publique na hora:** sempre no **mesmo horário** (ex.: **8h da manhã**). O YouTube tem tempo de
+  processar em alta qualidade e o canal ganha um horário fixo.
+
+**Depois (48 horas depois, no Studio)** — anote os números no `SCRIPT.md` do vídeo e use no próximo:
+1. **Continuaram assistindo** (em vez de deslizar): meta **75 %**.
+2. **Duração média** da visualização (perto de 60 s = as pessoas viram até o fim).
+3. **A curva de retenção:** ache o **segundo exato em que ela cai** e o que tem nesse segundo (foi assim que se achou o
+   "se inscreve" que derrubava os vídeos). Mude isso no próximo.
+4. **Não apague short que travou:** quando um estoura, ele puxa os antigos.
+5. Frequência importa menos que isso: postar mais não salva; o que salva é mudar o vídeo e olhar esses números a cada um.
 
 ## Consertos (o que deu errado no vídeo da Torre de Pisa e como resolver)
 - **Vídeo todo em branco, só o céu.** Com React 19 + @react-three/fiber 9, o `<EffectComposer>` do

@@ -2,26 +2,32 @@
 
 Regras pra escrever (apague esta seção no arquivo final):
 - Português do Brasil, tom de quem conta uma história, sem clickbait mentiroso: o título promete o que o vídeo entrega.
-- O gancho do título é o mesmo da primeira frase da narração (ou a pergunta que ela levanta).
 - Nunca cite o canal de referência, nem "estilo de" alguém. A história e os bonecos são do usuário.
-- Se a história é real, ponha 1 fato com a fonte na descrição do YouTube. Se é ficção, não invente fato.
-- Hashtags: 3 a 5 no YouTube (#shorts primeiro), 3 a 5 no TikTok, 5 a 10 no Instagram. Nada de hashtag genérica demais
-  sozinha (#fyp só junto de temas).
-- Comprimentos: título do YouTube até 70 caracteres (cabe inteiro no celular); legenda do TikTok até 150 caracteres
-  antes das hashtags; primeira linha do Instagram até 125 caracteres (o resto fica escondido no "mais").
+- **YouTube (veja "Postar do jeito certo" no SKILL.md):** título até 50 caracteres, começando com "E se", "Quem" ou a
+  ideia direto, uma palavra em MAIÚSCULA, sem hashtag; descrição em branco; sem tags; vídeo relacionado preenchido;
+  capa feita da série; uso de IA respondido; programado no horário fixo.
+- TikTok e Instagram: hashtags 3 a 5 no TikTok, 5 a 10 no Instagram; legenda do TikTok até 150 caracteres antes das
+  hashtags; primeira linha do Instagram até 125 caracteres.
+- O comentário fixado pede a MESMA palavra que o vídeo pede no fim ("Comenta <palavra>").
 
-## YouTube Shorts
-**Título** (escolha 1; o primeiro é o recomendado):
-1. <preencher>
-2. <preencher>
-3. <preencher>
+## YouTube Shorts (pelo YouTube Studio, no computador)
+**Título** (o mesmo escrito no primeiro quadro; até 50 caracteres, sem hashtag): <preencher>
 
-**Descrição:**
-<preencher: 2 ou 3 linhas que contam o começo da história sem dar o final + uma pergunta pro público>
+Outras opções (pra testar depois): <preencher> / <preencher>
 
-**Hashtags:** #shorts <preencher>
+**Descrição:** (deixe em branco)
 
-**Tags** (campo de tags do YouTube Studio): <preencher, separadas por vírgula>
+**Tags:** nenhuma
+
+**Miniatura:** suba `capa.png` (a capa feita da série, 1080x1920)
+
+**Vídeo relacionado:** <preencher: o vídeo anterior da série>
+
+**Uso de IA ("conteúdo alterado ou sintético"):** <preencher: Não / Sim, e por quê>
+
+**Programar:** <preencher: dia>, às 8h (sempre o mesmo horário)
+
+**Depois de 48 h:** continuaram assistindo (meta 75 %), duração média, o segundo em que a curva cai. Anote no SCRIPT.md.
 
 ## TikTok
 **Legenda:** <preencher>
@@ -30,14 +36,12 @@ Regras pra escrever (apague esta seção no arquivo final):
 
 ## Instagram Reels
 **Legenda:**
-<preencher: primeira linha forte; depois 1 ou 2 linhas; chamada pra marcar alguém ou salvar>
+<preencher: primeira linha forte; depois 1 ou 2 linhas; chamada pra comentar a palavra>
 
 **Hashtags:** <preencher>
 
-**Texto da capa** (se for pôr texto na capa do Reels; o vídeo não tem texto): <preencher, até 5 palavras>
-
 ## Comentário fixado
-<preencher: uma pergunta que faça o público responder, ligada à virada final>
+<preencher: pede a mesma palavra do fim do vídeo>
 
 ## Capa
-Quadro de <preencher> s: <preencher: o que aparece nele e por que chama atenção>.
+`capa.png`: <preencher: as duas linhas de texto e o que aparece nela>.

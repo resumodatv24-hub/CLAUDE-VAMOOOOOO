@@ -6,7 +6,8 @@
 #
 # Conteúdo do ZIP:
 #   <nome>.mp4                 o vídeo final (1440x2560)
-#   capa.jpg / capa_1080.jpg   o quadro da capa (--capa em segundos), sem texto por cima
+#   capa.png                   a capa feita da série (--capa-img), pra subir no campo Miniatura do YouTube Studio
+#   capa.jpg / capa_1080.jpg   sem --capa-img: o quadro da capa (--capa em segundos)
 #   redes/postagem.md          título, descrição, legendas e hashtags de cada rede (escrito pelo Claude, ver redes_modelo.md)
 #   redes/legenda.srt          a narração em legenda, pra subir como legenda da plataforma (o desenho continua sem legenda)
 #   roteiro/                   o texto da narração (o mesmo do ElevenLabs) e o SCRIPT.md
@@ -18,7 +19,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--nome", required=True); ap.add_argument("--video", required=True); ap.add_argument("--redes", required=True)
 ap.add_argument("--roteiro", required=True); ap.add_argument("--words"); ap.add_argument("--capa", type=float, default=None)
 ap.add_argument("--skill", default=os.path.expanduser("~/.claude/skills/desenho-animado")); ap.add_argument("--saida", default="entregas")
-ap.add_argument("--script"); ap.add_argument("--com-referencias", action="store_true")
+ap.add_argument("--script"); ap.add_argument("--com-referencias", action="store_true"); ap.add_argument("--capa-img")
 A = ap.parse_args()
 
 def probe(path):
@@ -32,16 +33,24 @@ w, h, dur = probe(A.video)
 if (w, h) != (1440, 2560): avisos.append(f"o vídeo é {w}x{h}, não 1440x2560")
 if abs(dur - 60) > 0.6: avisos.append(f"o vídeo tem {dur:.1f} s (o padrão é 60 s)")
 redes = open(A.redes, encoding="utf-8").read()
-for chave in ["YouTube", "TikTok", "Instagram", "Título", "Descrição", "Hashtags", "Comentário fixado"]:
+for chave in ["YouTube", "TikTok", "Instagram", "Título", "Descrição", "Vídeo relacionado", "Uso de IA", "Programar", "Comentário fixado"]:
     if chave.lower() not in redes.lower(): avisos.append(f"redes: falta a parte '{chave}'")
-if re.search(r"\{\{|<preencher>|TODO", redes): avisos.append("redes: ainda tem campo do modelo sem preencher")
+if re.search(r"\{\{|<preencher|TODO", redes): avisos.append("redes: ainda tem campo do modelo sem preencher")
+m = re.search(r"\*\*Título\*\*[^:]*:\s*(.+)", redes)
+if m:
+    tit = m.group(1).strip()
+    if len(tit) > 50: avisos.append(f"título do YouTube com {len(tit)} caracteres (máximo 50): {tit}")
+    if "#" in tit: avisos.append("título do YouTube com hashtag (tire)")
+if not A.capa_img: avisos.append("sem --capa-img: a capa vai ser um quadro do vídeo; faça a capa da série")
 
 base = os.path.join(A.saida, A.nome); pasta = os.path.join(base, "pacote")
 shutil.rmtree(pasta, ignore_errors=True); os.makedirs(os.path.join(pasta, "redes")); os.makedirs(os.path.join(pasta, "roteiro"))
 shutil.copy2(A.video, os.path.join(pasta, f"{A.nome}.mp4"))
 # capa
 t = A.capa if A.capa is not None else dur * 0.6
-for nome, esc in [("capa.jpg", None), ("capa_1080.jpg", "1080:1920")]:
+if A.capa_img:
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", A.capa_img, "-vf", "scale=1080:1920", os.path.join(pasta, "capa.png")], check=True)
+for nome, esc in ([] if A.capa_img else [("capa.jpg", None), ("capa_1080.jpg", "1080:1920")]):
     cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{t:.2f}", "-i", A.video, "-frames:v", "1", "-q:v", "2"]
     if esc: cmd += ["-vf", f"scale={esc}"]
     subprocess.run(cmd + [os.path.join(pasta, nome)], check=True)
@@ -71,11 +80,20 @@ with open(os.path.join(pasta, "LEIA-ME.txt"), "w", encoding="utf-8") as f:
     f.write(f"""{A.nome}
 {'=' * len(A.nome)}
 {A.nome}.mp4           o vídeo ({w}x{h}, {dur:.1f} s), pronto pra postar
-capa.jpg / capa_1080.jpg  a capa (quadro de {t:.1f} s)
-redes/postagem.md       título, descrição, legendas e hashtags pro YouTube Shorts, TikTok e Instagram Reels
+{"capa.png                a capa feita da série (1080x1920): suba no campo Miniatura do YouTube Studio" if A.capa_img else f"capa.jpg / capa_1080.jpg  a capa (quadro de {t:.1f} s)"}
+redes/postagem.md       título, legendas e hashtags pro YouTube Shorts, TikTok e Instagram Reels
 redes/legenda.srt       legenda da narração pra subir na plataforma (opcional)
 roteiro/                o texto da narração e o roteiro com as cenas
 skill/                  a skill de desenho animado usada pra fazer o vídeo (instale em ~/.claude/skills/)
+
+Pra postar no YouTube (pelo YouTube Studio, no computador)
+- Título: o de redes/postagem.md (até 50 caracteres, sem hashtag).
+- Miniatura: capa.png.   Descrição: em branco.   Tags: nenhuma.
+- Vídeo relacionado: o vídeo anterior da série.
+- Uso de IA: a resposta está em redes/postagem.md.
+- Programe pras 8h (sempre o mesmo horário), não publique na hora.
+- 48 horas depois: continuaram assistindo (meta 75 %), duração média e o segundo em que a curva cai.
+  Não apague short que travou.
 """)
 zp = os.path.join(base, f"{A.nome}_pacote.zip")
 with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:

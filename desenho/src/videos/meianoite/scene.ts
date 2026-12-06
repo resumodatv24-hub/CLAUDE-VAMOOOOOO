@@ -27,8 +27,9 @@ export type Light = "night" | "day" | "inN" | "inG" | "gray" | "memo";
 export type Shot = { id: number; a: number; b: number; light: Light };
 const S = (id: number, a: number, b: number, light: Light): Shot => ({ id, a: Math.round(a * FPS), b: Math.round(b * FPS), light });
 export const SHOTS: Shot[] = [
-  S(1, 0, 2.3, "night"),          // a cidade de Halloween vista de cima
-  S(2, 2.3, 4.0, "night"),        // o nevoeiro entrando pela rua
+  S(0, 0, 1.6, "night"),          // primeiro quadro = capa no feed: o rosto do Davi em choque, o sorriso atrás (+ título)
+  S(1, 1.6, 3.0, "night"),        // a cidade de Halloween vista de cima
+  S(2, 3.0, 4.0, "night"),        // o nevoeiro entrando pela rua
   S(3, 4.0, 5.0, "night"),        // a silhueta saindo do nevoeiro
   S(4, 5.0, 8.9, "night"),        // de baixo pra cima: alto, magro, pálido, o sorriso
   S(5, 8.9, 12.95, "night"),      // contando na parede da igreja
@@ -279,7 +280,7 @@ const HATCH = V(-11.5, 0, 3);                                        // o escond
 const HW = 2.4, HD = 2.2, PIT = 1.7;
 const CLOCK = V(0, 11.6, -11.78);
 const BELL = V(0, 15.4, -14);
-const COUNT = V(-1.55, 0, -11.28);                                   // onde ele conta (na parede da torre)
+const COUNT = V(-1.55, 0, -10.95);                                   // onde ele conta (na parede da torre)
 const BAKERY_DOOR = V(13.95, 0, 1.4);
 export const TALL = { legK: 2.2, armK: 1.9, bodyH: 1.35, bodyW: 0.72, headY: 1.15, skin: "#e4e6ee", scale: 1.08 };
 
@@ -297,7 +298,7 @@ export class MeiaNoiteWorld {
   davi: Char; sister: Char; mom: Char; senhor: Char; senhora: Char; teacher: Char;
   grayFolk: Char[] = []; kids: Char[] = [];
   fogs: THREE.Sprite[] = []; notes: THREE.Sprite[] = []; rings: THREE.Sprite[] = []; sparks: THREE.Sprite[] = [];
-  lampGlows: THREE.Sprite[] = []; goldStar: THREE.Sprite;
+  lampGlows: THREE.Sprite[] = []; goldStar: THREE.Sprite; rays: THREE.Mesh;
 
   constructor() {
     const R = this.root;
@@ -407,7 +408,7 @@ export class MeiaNoiteWorld {
       this.bakeryDoor.position.set(1.6 - 0.575, 0, 4.06); g.add(this.bakeryDoor);
     }
     // postes (com luz quente), árvores secas, bancos e abóboras
-    for (const [x, z] of [[-7, -6], [7, -6], [-7, 8], [7, 8], [-3.6, 20], [3.6, 32]] as [number, number][]) {
+    for (const [x, z] of [[-7, -6], [7, -6], [-9.0, 11.0], [7, 8], [-3.6, 20], [3.6, 32]] as [number, number][]) {
       const l = lampPost(); l.position.set(x, 0, z); R.add(l);
       const g = sprite(glowTex, 2.2); (g.material as THREE.SpriteMaterial).color.setRGB(1.0, 0.7, 0.35); g.position.set(x, 3.55, z); this.lampGlows.push(g); R.add(g);
       const p = new THREE.PointLight("#ffb35a", 0, 13, 1.6); p.position.set(x, 3.3, z); this.lamps.push(p); R.add(p);
@@ -488,6 +489,8 @@ export class MeiaNoiteWorld {
       { shirt: "#2f9a8a", skin: "#f1c7a0", hat: "hair" as const, hair: "#5a3b2a", scale: 0.8 },
     ];
     kLooks.forEach((l) => { const c = new Char(l); this.kids.push(c); R.add(c.root); });
+    // chapéu não faz sombra no próprio rosto (o gorro do pijama deixava a cara toda escura)
+    for (const ch of [this.mn, this.mnOld, this.mnDavi, this.davi, this.senhor]) ch.hat.traverse((o) => { (o as THREE.Mesh).castShadow = false; });
     this.caneMn = cane(1.0); this.mnOld.hold.add(this.caneMn);
     this.caneSr = cane(0.66); this.senhor.hold.add(this.caneSr);
     this.teddyG = teddy(); R.add(this.teddyG);
@@ -499,6 +502,27 @@ export class MeiaNoiteWorld {
     for (let i = 0; i < 4; i++) { const s = sprite(ringTex, 1); s.renderOrder = 7; this.rings.push(s); R.add(s); }
     for (let i = 0; i < 24; i++) { const s = sprite(sparkTex, 0.3); (s.material as THREE.SpriteMaterial).color.setRGB(2.2, 2.0, 1.2); s.renderOrder = 7; this.sparks.push(s); R.add(s); }
     this.goldStar = sprite(starTex, 0.6); this.goldStar.renderOrder = 8; R.add(this.goldStar);
+    // fundo da capa da série "Nessa cidade": laranja forte com raios
+    const raysTex = canvasTex(512, 512, (g) => {
+      const gr = g.createRadialGradient(256, 300, 20, 256, 300, 380); gr.addColorStop(0, "#ffb347"); gr.addColorStop(1, "#ff6a00"); g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
+      g.fillStyle = "rgba(255,230,150,.28)";
+      for (let k = 0; k < 18; k++) { const a = (k / 18) * Math.PI * 2; g.beginPath(); g.moveTo(256, 300); g.lineTo(256 + Math.cos(a) * 800, 300 + Math.sin(a) * 800); g.lineTo(256 + Math.cos(a + 0.12) * 800, 300 + Math.sin(a + 0.12) * 800); g.closePath(); g.fill(); }
+    });
+    this.rays = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: raysTex, fog: false }));
+    this.rays.layers.set(NOINK); this.rays.visible = false; R.add(this.rays);
+  }
+
+  /** a capa feita da série: o Davi em choque em close, o Meia-Noite atrás, fundo laranja com raios (o texto vem por cima no React) */
+  capa(cam: THREE.PerspectiveCamera, scene: THREE.Scene) {
+    this.update(24, cam, scene);
+    this.fogs.forEach((x) => (x.visible = false)); this.moon.visible = false; this.sky.visible = false;
+    cam.position.set(0.56, 1.0, 7.3); cam.up.set(0, 1, 0); cam.lookAt(0.64, 1.62, 5.6); cam.fov = 46; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    const fw = new THREE.Vector3(); cam.getWorldDirection(fw);
+    this.rays.visible = true; this.rays.position.copy(cam.position).addScaledVector(fw, 7.5); this.rays.quaternion.copy(cam.quaternion);
+    const hgt = 2 * 7.5 * Math.tan((cam.fov * Math.PI) / 360); this.rays.scale.set(hgt * 0.7, hgt * 1.05, 1);
+    this.hemi.color.set("#fff4e6"); this.hemi.groundColor.set("#a08070"); this.hemi.intensity = 1.25; this.sun.color.set("#fff0dc"); this.sun.intensity = 2.0;
+    this.lamps.forEach((p) => (p.intensity = 0));
+    scene.fog = null;
   }
 
   /** pose de tudo no quadro f */
@@ -513,7 +537,7 @@ export class MeiaNoiteWorld {
     const night = L === "night" || L === "memo", gray = L === "gray" || L === "inG", inside = L === "inN" || L === "inG";
     const sky = (a: string, b: string, st: number) => { (skyMat.uniforms.top.value as THREE.Color).set(a); (skyMat.uniforms.hor.value as THREE.Color).set(b); skyMat.uniforms.stars.value = st; };
     if (L === "day") sky("#3e7fd2", "#b8d0ec", 0); else if (gray) sky("#76767c", "#a6a6aa", 0); else sky("#0b1230", "#3a3a6e", 1);
-    this.sky.position.copy(cam.position);
+    this.sky.position.copy(cam.position); this.sky.visible = true; this.rays.visible = false;
     if (L === "day") { this.hemi.color.set("#dcecff"); this.hemi.groundColor.set("#b49a78"); this.hemi.intensity = 1.05; this.sun.color.set("#fff3e0"); this.sun.intensity = 2.3; }
     else if (L === "inN") { this.hemi.color.set("#ffe6c4"); this.hemi.groundColor.set("#6a5040"); this.hemi.intensity = 1.1; this.sun.color.set("#a8b8ff"); this.sun.intensity = 0.6; }
     else if (gray) { this.hemi.color.set("#e8e8e8"); this.hemi.groundColor.set("#8a8a8a"); this.hemi.intensity = 1.35; this.sun.color.set("#ffffff"); this.sun.intensity = 0.9; }
@@ -526,8 +550,8 @@ export class MeiaNoiteWorld {
     const foggy = [2, 3, 6, 7, 8, 18, 19, 20, 21, 23, 24].includes(id);
     if (L === "day") { this.fog.color.set("#b8d0ec"); this.fog.near = 50; this.fog.far = 300; }
     else if (inside) { this.fog.color.set(gray ? "#a6a6aa" : "#3a3a6e"); this.fog.near = 30; this.fog.far = 120; }
-    else if (gray) { this.fog.color.set("#a6a6aa"); this.fog.near = foggy ? 5 : 9; this.fog.far = foggy ? 34 : 48; }
-    else { this.fog.color.set("#3a3a6e"); this.fog.near = foggy ? 9 : 18; this.fog.far = foggy ? 55 : 110; }
+    else if (gray) { this.fog.color.set("#a6a6aa"); this.fog.near = foggy ? 10 : 14; this.fog.far = foggy ? 60 : 80; }
+    else { this.fog.color.set("#3a3a6e"); this.fog.near = foggy ? 16 : 22; this.fog.far = foggy ? 85 : 120; }
     scene.fog = this.fog; scene.background = null;
     winMat.color.setRGB(...((L === "day" ? [1, 1, 1] : gray ? [0.45, 0.45, 0.45] : [1.7, 1.25, 0.6]) as [number, number, number]));
     jackMat.color.setRGB(...((L === "day" ? [0.3, 0.2, 0.12] : gray ? [0.22, 0.22, 0.22] : [2.2, 1.4, 0.5]) as [number, number, number]));
@@ -537,7 +561,7 @@ export class MeiaNoiteWorld {
     this.lampGlows.forEach((g) => (g.visible = night));
     this.bakeryLight.intensity = L === "inN" ? 9 : 0;
     // a lua: sempre no céu atrás do assunto, nos planos de noite que olham pra cima
-    this.moon.visible = night && [1, 2, 3, 4, 9, 21, 25, 26, 27].includes(id);
+    this.moon.visible = night && [0, 1, 2, 3, 4, 9, 21, 25, 26, 27].includes(id);
     { const fw = new THREE.Vector3(); cam.getWorldDirection(fw); fw.y = 0; fw.normalize(); const rt = V(-fw.z, 0, fw.x);
       const up = id === 4 ? 0.95 : id === 26 ? 2.6 : id === 27 ? 0.75 : 0.55, side = id === 27 ? -0.25 : id === 4 ? 0.12 : 0.32;
       this.moon.position.copy(cam.position).addScaledVector(fw.add(rt.multiplyScalar(side)).add(V(0, up, 0)).normalize(), 600); }
@@ -576,7 +600,7 @@ export class MeiaNoiteWorld {
         const x = (hash(k * 3 + 1) - 0.5) * w + Math.sin(t * 0.35 + k) * drift, z = (hash(k * 5 + 2) - 0.5) * d + dz, y = 0.4 + hash(k * 7 + 3) * size * 0.35;
         sp.position.set(cx.x + x, cx.y + y, cx.z + z);
         sp.scale.setScalar(size * (0.8 + hash(k + 11) * 0.5));
-        const m = sp.material as THREE.SpriteMaterial; m.opacity = op; m.rotation = k + t * 0.05 * (k % 2 ? 1 : -1);
+        const m = sp.material as THREE.SpriteMaterial; m.opacity = op * 0.42; m.rotation = k + t * 0.05 * (k % 2 ? 1 : -1);
         if (gray) m.color.setRGB(1.05, 1.05, 1.05); else if (L === "day") m.color.setRGB(1, 1, 1); else m.color.setRGB(0.78, 0.84, 1.05);
       }
     };
@@ -598,17 +622,26 @@ export class MeiaNoiteWorld {
       }
     };
     // o Meia-Noite parado: mão comprida meio aberta, balanço lento e torto, sem piscar
-    const creepIdle = (ch: Char, k: number, extra: Parameters<Char["pose"]>[0] = {}) => ch.pose({ t, armL: 0.22 + Math.sin(t * 1.3 + k) * 0.05, armR: 0.22 + Math.sin(t * 1.1 + k) * 0.05, elbowL: 0.35, elbowR: 0.35, tilt: 0.16 + Math.sin(t * 0.9 + k) * 0.06, face: "creep", ...extra });
+    const creepIdle = (ch: Char, k: number, extra: Parameters<Char["pose"]>[0] = {}) => ch.pose({ t, armL: 0.22 + Math.sin(t * 1.3 + k) * 0.1, armR: 0.22 + Math.sin(t * 1.1 + k) * 0.1, elbowL: 0.35 + Math.sin(t * 1.7 + k) * 0.15, elbowR: 0.35, tilt: 0.16 + Math.sin(t * 0.9 + k) * 0.12, yaw: Math.sin(t * 0.7 + k) * 0.18, face: "creep", ...extra });
     // mancar: pulinho desigual e corpo caindo pro lado da perna ruim
     const limp = (ph: number) => ({ hop: Math.max(0, Math.sin(ph * Math.PI * 2)) * 0.03, lean: -0.12, tilt: 0.12 + Math.sin(ph * Math.PI * 2) * 0.1 });
 
     // ================= cenas
+    if (id === 0) {
+      // o gancho: o Davi olha pra gente em choque; atrás dele, no nevoeiro, o sorriso grande demais chegando perto
+      fogBank(V(0.2, 0, 1.5), 8, 4, 12, 5, 0.22, 0.3);
+      place(D, V(0.5, 0, 6.0), 0.12);
+      D.pose({ t, fwdL: 1.45 + Math.sin(t * 3) * 0.08, fwdR: 1.45, elbowL: 2.05, elbowR: 2.05 + Math.sin(t * 2.6) * 0.1, armL: 0.42, armR: 0.42, nod: -0.06 + Math.sin(t * 2.2) * 0.05, tilt: Math.sin(t * 30) * 0.015 + Math.sin(t * 1.5) * 0.06, face: "shock" });
+      D.root.position.x += Math.sin(t * 41) * 0.003;
+      place(MN, V(1.45, 0, 2.6 + 0.3 * sm(t / 1.6)), -0.25);
+      MN.pose({ t, lean: -0.42, nod: 0.3, tilt: -0.25, yaw: -0.1, armL: 0.3, armR: 0.3, fwdR: 0.9, fwdL: 0.5, elbowR: 0.5, face: "creep" });
+    }
     if (id === 1) {
-      fogBank(V(0, 0, 30), 10, 30, 14, 7, 0.55, 0.4, -16 * sm((t - 0.2) / 2.2));
+      fogBank(V(0, 0, 30), 10, 30, 14, 7, 0.3, 0.4, -16 * sm((t - 1.6) / 1.4));
     }
     if (id === 2) {
       // o nevoeiro rolando pela rua do sul em direção à praça
-      const adv = (t - 2.3) * 2.2;
+      const adv = (t - 3.0) * 2.6;
       fogBank(V(0, 0, 30 - adv), 9, 22, 30, 5.5, 0.62, 0.5);
     }
     if (id === 3) {
@@ -621,14 +654,15 @@ export class MeiaNoiteWorld {
       fogBank(V(0, 0, 16), 12, 8, 18, 5, 0.5, 0.4);
       place(MN, V(0, 0, 11.6), Math.PI);
       const k = sm((t - 7.2) / 0.9);
-      creepIdle(MN, 0, { tilt: 0.08 + 0.22 * k, nod: -0.06 - 0.1 * k, yaw: 0.05 });
+      creepIdle(MN, 0, { tilt: 0.08 + 0.22 * k + Math.sin(t * 1.2) * 0.06, nod: -0.06 - 0.1 * k, yaw: 0.05 + Math.sin(t * 0.8) * 0.12 });
     }
     if (id === 5) {
       // encostado na parede da torre, braço tampando os olhos, contando; no "procurar" vira a cabeça com o sorriso
       place(MN, COUNT, Math.PI);
-      const turn = sm((t - (T.procurar - 0.35)) / 0.6), cnt = Math.max(0, Math.sin((t - T.conta) * 9)) * 0.06 * (t > T.conta && t < T.procurar ? 1 : 0);
-      MN.pose({ t, lean: -0.08 * (1 - turn), fwdR: 2.75 * (1 - turn * 0.8), armR: 0.25, elbowR: 1.55 * (1 - turn * 0.7), armL: 0.2, elbowL: 0.3,
-        nod: 0.18 * (1 - turn) + cnt, yaw: -1.25 * turn, tilt: 0.2 * turn, face: "creep" });
+      const turn = sm((t - (T.procurar - 0.35)) / 0.6), cnt = Math.max(0, Math.sin((t - T.encosta) * 7)) * 0.12 * (t > T.encosta + 0.2 && t < T.procurar ? 1 : 0);
+      const sway = Math.sin(t * 2.3) * 0.05 * (1 - turn);
+      MN.pose({ t, lean: -0.06 * (1 - turn) + sway, fwdR: 1.95 * (1 - turn * 0.8), armR: 0.25, elbowR: 1.9 * (1 - turn * 0.7), armL: 0.2 + 0.14 * Math.sin(t * 2.3), elbowL: 0.3 + 0.25 * cnt / 0.12, fwdL: 0.25 * cnt / 0.12,
+        nod: 0.18 * (1 - turn) + cnt, yaw: -1.25 * turn + 0.1 * turn * Math.sin(t * 1.7), tilt: 0.2 * turn + 0.06 * Math.sin(t * 1.1), face: "creep" });
     }
     if (id === 6) {
       // os três, um de cada ano, de pé no nevoeiro
@@ -660,16 +694,16 @@ export class MeiaNoiteWorld {
       // de dia: a mãe abre o esconderijo e o Davi e a irmã descem
       const op = sm((t - 20.15) / 0.7);
       this.hatchL.rotation.z = 1.9 * op; this.hatchR.rotation.z = -1.9 * op;
-      place(Mo, V(HATCH.x + 0.3, 0, HATCH.z + 1.9), Math.PI + 0.3);
-      Mo.pose({ t, armR: 0.6 + 0.3 * sm((t - 21.4) / 0.4), fwdR: 0.9, elbowR: 0.3, armL: 0.2, nod: 0.15, yaw: -0.3, face: "talk", mouth: flap(21.3, 23.0) });
+      place(Mo, V(HATCH.x + 2.15, 0, HATCH.z + 1.0), -2.3);
+      Mo.pose({ t, armR: 0.6 + 0.3 * sm((t - 21.4) / 0.4) + Math.sin(t * 2.4) * 0.12, fwdR: 0.9, elbowR: 0.3 + Math.sin(t * 3.1) * 0.2, armL: 0.2, ...sway(2, 0.8), face: "talk", mouth: flap(21.3, 23.0) });
       // o Davi pula pra dentro
       const dj = clamp01((t - 21.55) / 0.55), dd = clamp01((t - 22.1) / 0.35);
-      place(D, V(HATCH.x + 2.2 - 1.9 * sm(dj), 0.45 * Math.sin(dj * Math.PI) - 1.0 * eo(dd), HATCH.z + 0.1), -Math.PI / 2);
+      place(D, V(HATCH.x + 0.25, 0.45 * Math.sin(dj * Math.PI) - 1.0 * eo(dd), HATCH.z + 2.3 - 2.1 * sm(dj)), Math.PI);
       D.pose({ t, walk: dj < 1 ? t * 1.6 : undefined, stride: 0.8, hop: 0, fwdL: 0.6 * dj, fwdR: 0.6 * dj, armL: 0.5, armR: 0.5, face: "grin", blink: blink(1) });
       if (dd >= 1) D.root.visible = false;
       // a irmã logo atrás, com o ursinho
       const sj = clamp01((t - 22.35) / 0.6), sd = clamp01((t - 22.95) / 0.3);
-      place(Si, V(HATCH.x + 2.9 - 2.3 * sm(sj), 0.3 * Math.sin(sj * Math.PI) - 0.8 * eo(sd), HATCH.z - 0.35), -Math.PI / 2 + 0.2);
+      place(Si, V(HATCH.x - 0.4, 0.3 * Math.sin(sj * Math.PI) - 0.8 * eo(sd), HATCH.z + 2.9 - 2.8 * sm(sj)), Math.PI + 0.15);
       Si.pose({ t, walk: sj > 0 && sj < 1 ? t * 1.8 : undefined, fwdR: 0.7, elbowR: 1.2, armL: 0.4, face: "smile", blink: blink(2) });
       Si.hold.add(this.teddyG); this.teddyG.visible = true; this.teddyG.position.set(0, -0.06, 0.05); Si.upright(this.teddyG, 0);
       if (sd >= 1) { Si.root.visible = false; this.teddyG.visible = false; }
@@ -694,7 +728,7 @@ export class MeiaNoiteWorld {
       D.pose({ t, walk: ph * 0.8, stride: 1.25, lean: -0.15, fwdL: 0.3, fwdR: 0.3, armL: 0.35, armR: 0.35, yaw: Math.sin(t * 5) * 0.4, face: "worry", blink: blink(1) });
       const dop = sm((t - 26.75) / 0.25) * (1 - sm((t - 27.35) / 0.2));
       this.bakeryDoor.rotation.y = 1.6 * dop;
-      if (t > 27.2) D.root.visible = false;
+      if (t > 27.05) D.root.visible = false;
     }
     if (id === 13) {
       // dentro: o Davi encolhido atrás do balcão; o sorriso aparece por cima
@@ -703,14 +737,14 @@ export class MeiaNoiteWorld {
       D.root.position.x += Math.sin(t * 47) * 0.004;
       const lean = sm((t - 27.85) / 0.5);
       place(MN, C_(-1.15, 0, 0.55), Math.PI);
-      MN.pose({ t, lean: -0.62 * lean, nod: 0.55 * lean, tilt: 0.25, armL: 0.2, armR: 0.2, fwdR: 0.6 * lean, fwdL: 0.6 * lean, elbowL: 0.6, elbowR: 0.6, face: "creep" });
+      MN.pose({ t, lean: -0.62 * lean, nod: 0.55 * lean + Math.sin(t * 1.3) * 0.05, tilt: 0.25 + Math.sin(t * 0.9) * 0.1, yaw: Math.sin(t * 0.7) * 0.12, armL: 0.3, armR: 0.3, fwdR: 1.25 * lean, fwdL: 1.15 * lean, elbowL: 0.3 + 1.3 * lean, elbowR: 0.3 + 1.4 * lean, face: "creep" });
       MN.root.visible = lean > 0.01;
       this.shopDoor.rotation.y = -1.2 * sm((t - 27.6) / 0.3);
     }
     if (id === 14) {
       // o outro lado: tudo cinza; ele acorda no mesmo lugar, levanta e olha em volta
       const up = sm((t - 30.75) / 0.6);
-      place(D, C_(-1.15, lerp(-0.44 * 0.8, 0, up), -1.35), lerp(0.1, 0.6, up));
+      place(D, C_(-1.15, lerp(-0.44 * 0.8, 0, Math.pow(up, 0.55)), -1.35), lerp(Math.PI / 2, Math.PI / 2 + 0.25, up));
       D.pose({ t, floor: 1 - up, fwdL: 0.6 * (1 - up), fwdR: 0.6 * (1 - up), armL: 0.3, armR: 0.3, yaw: up * Math.sin((t - 31.3) * 1.6) * 0.7, nod: -0.1 * up, face: t < 30.6 ? "sleep" : "worry", blink: blink(3) });
     }
     if (id === 15) {
@@ -718,7 +752,7 @@ export class MeiaNoiteWorld {
     }
     if (id === 16 || id === 18 || id === 19 || id === 20) {
       // gente parada do outro lado (cinza)
-      const spots: [number, number, number][] = id === 19 ? [[-2.4, 1.6, 0], [2.6, 1.2, 0], [-1.1, 3.6, 0], [1.4, 3.8, 0]] : [[-4.2, 1.4, 1.2], [3.6, -4.8, -0.6], [-2.8, -6.0, 0.4], [5.2, 2.6, -1.3]];
+      const spots: [number, number, number][] = id === 19 ? [[-2.4, 1.6, 0], [2.6, 1.2, 0], [-1.1, 3.6, 0], [1.4, 3.8, 0]] : [[-4.2, 1.4, 1.2], [3.6, -4.8, -0.6], [-2.8, -6.0, 0.4], [-6.2, -2.4, 1.3]];
       GF.forEach((g, i) => {
         const [x, z, ry] = spots[i];
         if (id === 19) { place(g, V(x, 0, z), Math.atan2(0 - x, -5 - z)); g.pose({ t, armL: 0.15, armR: 0.15, tilt: 0.1 * (i % 2 ? 1 : -1), face: t > T.sorriu - 0.15 ? "creep" : "neutral" }); }
@@ -731,11 +765,11 @@ export class MeiaNoiteWorld {
       const lp = t < 34.6 ? limp(ph) : { hop: 0, lean: -0.08, tilt: 0.06 };
       place(Sr, Sr.root.position, Math.atan2(1.2 - Sr.root.position.x, 1.5 - Sr.root.position.z));
       const tip = sm((t - 34.4) / 0.35) * (1 - sm((t - 35.25) / 0.35));
-      Sr.pose({ t, walk: t < 34.6 ? ph : undefined, stride: 0.6, ...lp, fwdL: 2.3 * tip, armL: 0.35 + 0.2 * tip, elbowL: 1.6 * tip + 0.2, armR: 0.12, elbowR: 0.2, face: "talk", mouth: flap(35.2, 38.0), blink: blink(4) });
+      Sr.pose({ t, walk: t < 34.6 ? ph : undefined, stride: 0.6, ...lp, ...(t > 35.3 ? { tilt: Math.sin(t * 1.9) * 0.1, yaw: Math.sin(t * 1.3) * 0.15, nod: Math.sin(t * 2.3) * 0.08 } : {}), fwdL: 2.3 * tip + (t > 35.6 ? 0.5 + 0.3 * Math.sin(t * 2.7) : 0), armL: 0.35 + 0.2 * tip, elbowL: 1.6 * tip + 0.2, armR: 0.12, elbowR: 0.2, face: "talk", mouth: flap(35.2, 38.0), blink: blink(4) });
       Sr.upright(this.caneSr);
       Sr.hat.position.y = 0.23 + 0.16 * tip; Sr.hat.rotation.x = -0.4 * tip; Sr.hat.position.z = 0.04 * tip;
       place(D, V(1.2, 0, 1.5), Math.atan2(-0.5 - 1.2, -0.5 - 1.5));
-      D.pose({ t, armL: 0.2, armR: 0.2, nod: -0.12, tilt: Math.sin(t * 1.4) * 0.06, face: t > T.pega - 0.2 ? "shock" : "worry", blink: blink(5) });
+      D.pose({ t, ...sway(5, 1.2), armL: 0.2 + Math.sin(t * 1.6) * 0.1, armR: 0.2, fwdR: t > T.pega - 0.2 ? 0.5 : 0, elbowR: t > T.pega - 0.2 ? 1.6 : 0.25, nod: -0.12, face: t > T.pega - 0.2 ? "shock" : "worry", blink: blink(5) });
       place(Sa, V(-4.0, 0, -7.75), 0); Sa.pose({ t, sit: 1, armL: 0.2, armR: 0.2, tilt: Math.sin(t * 2) * 0.06, face: "whistle", blink: blink(6) });
       Sa.root.position.y = 0.02;
       notesAt(Sa, 0, 3, 0.3);
@@ -756,8 +790,8 @@ export class MeiaNoiteWorld {
     }
     if (id === 19) {
       fogBank(V(0, 0, -9.2), 11, 3.5, 20, 5, 0.6, 0.4);
-      place(Sr, V(0.2, 0, 2.4), Math.atan2(-0.2, -7.4)); Sr.pose({ t, armR: 0.12, elbowR: 0.2, lean: -0.08, face: t > T.sorriu - 0.15 ? "creep" : "smile" }); Sr.upright(this.caneSr);
-      place(Sa, V(-0.9, 0, 4.2), Math.atan2(0.9, -9.2)); Sa.pose({ t, armL: 0.2, armR: 0.2, face: t > T.sorriu ? "creep" : "whistle" });
+      place(Sr, V(0.2, 0, 2.4), Math.atan2(-0.2, -7.4)); Sr.pose({ t, armR: 0.12, elbowR: 0.2, lean: -0.08, tilt: 0.18 * sm((t - T.sorriu) / 0.4) + Math.sin(t * 1.1) * 0.05, yaw: Math.sin(t * 0.9) * 0.1, face: t > T.sorriu - 0.15 ? "creep" : "smile" }); Sr.upright(this.caneSr);
+      place(Sa, V(-0.9, 0, 4.2), Math.atan2(0.9, -9.2)); Sa.pose({ t, armL: 0.2, armR: 0.2, tilt: -0.18 * sm((t - T.sorriu) / 0.4) + Math.sin(t * 1.3) * 0.05, nod: Math.sin(t * 0.8) * 0.06, face: t > T.sorriu ? "creep" : "whistle" });
     }
     if (id === 20) {
       // entra no nevoeiro e some
@@ -774,7 +808,7 @@ export class MeiaNoiteWorld {
     }
     if (id === 22) {
       place(MD, V(0, 0, -6.8), 0);
-      MD.pose({ t, fwdL: 0.9, fwdR: 0.9, elbowL: 1.2, elbowR: 1.2, nod: 0.12, tilt: Math.sin(t * 9) * 0.03, face: "creepfear" });
+      MD.pose({ t, fwdL: 0.9 + Math.sin(t * 2.1) * 0.15, fwdR: 0.9 + Math.sin(t * 1.7) * 0.15, elbowL: 1.2, elbowR: 1.2 + Math.sin(t * 2.3) * 0.2, nod: 0.12 + Math.sin(t * 1.5) * 0.06, yaw: Math.sin(t * 2.0) * 0.15, tilt: Math.sin(t * 9) * 0.03, face: "creepfear" });
     }
     if (id === 23 || id === 24) {
       // a lembrança vira gente do outro lado: o Meia-Noite de antes some e no lugar dele aparece o senhor / a senhora
@@ -835,8 +869,9 @@ const b3 = (x: number, y: number, z: number): V3 => [X0 + x, y, z];
 const c3 = (x: number, y: number, z: number): V3 => [X1 + x, y, z];
 const KEYS = (id: number): Key[] => {
   switch (id) {
-    case 1: return [{ t: 0, pos: [16, 30, 40], look: [0, 4, -4], fov: 46 }, { t: 2.3, pos: [10, 17, 30], look: [0, 3, 0], fov: 44 }];
-    case 2: return [{ t: 2.3, pos: [2.6, 1.5, 7.5], look: [-0.4, 2.2, 24], fov: 48 }, { t: 4.0, pos: [2.2, 1.4, 8.8], look: [-0.3, 2.2, 24], fov: 46 }];
+    case 0: return [{ t: 0, pos: [0.62, 1.0, 7.7], look: [0.63, 1.42, 6.0], fov: 40 }, { t: 1.6, pos: [0.62, 1.01, 7.55], look: [0.63, 1.43, 6.0], fov: 39 }];
+    case 1: return [{ t: 1.6, pos: [16, 30, 40], look: [0, 4, -4], fov: 46 }, { t: 3.0, pos: [10, 17, 30], look: [0, 3, 0], fov: 44 }];
+    case 2: return [{ t: 3.0, pos: [2.6, 1.5, 7.5], look: [-0.4, 2.2, 24], fov: 48 }, { t: 4.0, pos: [2.2, 1.4, 8.8], look: [-0.3, 2.2, 24], fov: 46 }];
     case 3: return [{ t: 4.0, pos: [1.0, 0.9, 5.2], look: [0, 1.9, 13], fov: 44 }, { t: 5.0, pos: [0.9, 0.85, 5.8], look: [0, 2.0, 13], fov: 42 }];
     case 4: return [{ t: 5.0, pos: [0.35, 0.3, 9.0], look: [0, 0.55, 11.6], fov: 46 }, { t: 6.2, pos: [0.35, 0.9, 9.0], look: [0, 1.35, 11.6], fov: 44 }, { t: 7.3, pos: [0.3, 1.9, 9.25], look: [0, 2.35, 11.6], fov: 40 }, { t: 8.9, pos: [0.25, 2.5, 9.85], look: [0, 2.62, 11.6], fov: 36 }];
     case 5: return [{ t: 8.9, pos: [3.4, 1.7, -5.6], look: [-1.2, 1.9, -11.3], fov: 46 }, { t: 11.5, pos: [2.6, 1.8, -7.0], look: [-1.3, 2.1, -11.3], fov: 42 }, { t: 12.95, pos: [2.1, 2.1, -8.0], look: [-1.4, 2.5, -11.3], fov: 38 }];
@@ -848,9 +883,9 @@ const KEYS = (id: number): Key[] => {
     case 11: return [{ t: 23.25, pos: b3(3.0, 1.5, 3.2), look: b3(-0.6, 1.0, -3.2), fov: 50 }, { t: 25.7, pos: b3(2.7, 1.5, 2.6), look: b3(-0.4, 1.1, -3.0), fov: 48 }];
     case 12: return [{ t: 25.7, pos: [5.0, 1.5, -2.6], look: [10.5, 1.1, 2.6], fov: 50 }, { t: 27.6, pos: [7.2, 1.5, -2.4], look: [13.2, 1.2, 1.6], fov: 48 }];
     case 13: return [{ t: 27.6, pos: c3(-0.85, 0.55, -2.6), look: c3(-1.15, 1.35, -0.3), fov: 56 }, { t: 29.2, pos: c3(-0.9, 0.55, -2.45), look: c3(-1.15, 1.55, -0.3), fov: 54 }];
-    case 14: return [{ t: 29.2, pos: c3(0.6, 1.15, -2.55), look: c3(-1.15, 0.55, -1.35), fov: 46 }, { t: 32.5, pos: c3(0.9, 1.4, -2.2), look: c3(-1.0, 1.0, -1.2), fov: 50 }];
+    case 14: return [{ t: 29.2, pos: c3(0.95, 0.85, -1.6), look: c3(-1.15, 0.5, -1.35), fov: 46 }, { t: 32.5, pos: c3(1.05, 1.25, -1.55), look: c3(-1.0, 1.0, -1.35), fov: 50 }];
     case 15: return [{ t: 32.5, pos: [1.2, 9.2, -3.8], look: [0, 11.6, -11.8], fov: 36 }, { t: 33.95, pos: [0.9, 9.6, -5.0], look: [0, 11.6, -11.8], fov: 34 }];
-    case 16: return [{ t: 33.95, pos: [2.5, 1.4, 3.3], look: [-0.6, 1.25, -0.7], fov: 48 }, { t: 37.6, pos: [2.15, 1.35, 2.85], look: [-0.5, 1.3, -0.6], fov: 46 }];
+    case 16: return [{ t: 33.95, pos: [5.6, 1.5, 3.1], look: [0.35, 1.15, 0.45], fov: 42 }, { t: 37.6, pos: [5.1, 1.45, 2.85], look: [0.35, 1.2, 0.45], fov: 40 }];
     case 17: return [{ t: 37.6, pos: [3.2, 12.6, -5.5], look: [0, 15.2, -14], fov: 40 }, { t: 39.6, pos: [2.8, 12.8, -6.5], look: [0, 15.2, -14], fov: 38 }];
     case 18: return [{ t: 39.6, pos: [2.3, 1.5, 4.6], look: [0.2, 1.2, -6], fov: 48 }, { t: 42.65, pos: [1.6, 1.4, 1.2], look: [0.2, 1.2, -8], fov: 48 }];
     case 19: return [{ t: 42.65, pos: [0.2, 1.3, -4.6], look: [0, 1.3, 2.6], fov: 48 }, { t: 44.15, pos: [0.2, 1.35, -3.8], look: [0, 1.4, 2.6], fov: 44 }];
@@ -883,6 +918,7 @@ export const focusAt = (f: number, w: MeiaNoiteWorld): THREE.Vector3 => {
   const id = shotAt(f).id;
   const head = (c: Char) => c.head.getWorldPosition(V(0, 0, 0));
   switch (id) {
+    case 0: return head(w.davi);
     case 4: case 9: case 3: return head(w.mn);
     case 5: return head(w.mn);
     case 7: return head(w.mnOld);
@@ -901,6 +937,7 @@ export const focusAt = (f: number, w: MeiaNoiteWorld): THREE.Vector3 => {
 /** desfoque (px a 1080): leve, fundo sempre legível — 0 no gancho e nos abertos, 3 nos médios, no máximo 5 nos closes */
 export const lensAt = (f: number) => {
   const id = shotAt(f).id;
+  if (id === 0) return 2;   // o rosto nítido, o Meia-Noite lá atrás só um pouquinho mais mole
   if (f / FPS < 12 || [1, 6, 10, 15, 17, 27].includes(id)) return 0;
   if ([13, 22, 26].includes(id)) return 5;
   return 3;
