@@ -61,3 +61,8 @@ quem senta no chão (pose nova `floor`). Também, pelas fotos: enquadramentos da
 Fica de propósito: o Léo em pé na mão da professora (cena 12, "flutuando"); o Bruno atrás da parede/janela da porta
 (cenas 8 e 23, ele está dentro do laboratório); câmera perto da cabeça do Léo nos closes (ele tem 30 cm); crianças do
 fundo saindo do quadro.
+
+## Versão 2: desfoque mais leve
+O usuário achou o desfoque exagerado, principalmente no começo. Agora o gancho (até 12 s) e os planos abertos ficam sem
+desfoque, os planos médios com 3 px e os closes com no máximo 5 px (antes 9-16), com `maxCoC` 8 e `nearScale` 0,6
+(antes 24 e 1,2). A regra foi pra skill (SKILL.md, "Desfoque leve") e pra todos os exemplos.

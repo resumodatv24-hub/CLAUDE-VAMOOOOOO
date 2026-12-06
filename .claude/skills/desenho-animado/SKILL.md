@@ -1,6 +1,6 @@
 ---
 name: desenho-animado
-description: Faz um short vertical de 60 s contando uma história em dois estilos, à escolha do usuário - 2D ("bonecos 2D chapados num mundo 3D colorido", como a Torre de Pisa) ou 3D (bonecos 3D de verdade, com volume, luz, sombra e a câmera girando em volta, como o Santos Dumont) - com mundo 3D pintado com contorno preto, céu saturado, fundo desfocado, câmera deslizando, narração, sons e música feitos por código, renderizado com three.js dentro do Remotion. Manda o roteiro em .txt pro usuário gravar no ElevenLabs e encaixa a voz dele no vídeo, revisa tudo antes do render (objetos atravessando, sombras, objetos faltando, boneco duro) e entrega um pacote ZIP com o vídeo, a skill e os textos pra postar nas redes. Exemplos prontos: a Torre de Pisa (templates/pisa, 2D), a ponte (templates/bridge, 2D), o Santos Dumont no aeroporto (templates/dumont3d, 3D) e a Cidade dos Sonhos (templates/cidade3d, 3D). Use quando pedirem "faz um desenho animado contando a história de…", "um short animado nesse estilo", "igual ao da Torre de Pisa", uma história de história/ciência com bonecos em 3D, ou "usa a skill de desenho animado".
+description: Faz um short vertical de 60 s contando uma história em dois estilos, à escolha do usuário - 2D ("bonecos 2D chapados num mundo 3D colorido", como a Torre de Pisa) ou 3D (bonecos 3D de verdade, com volume, luz, sombra e a câmera girando em volta, como o Santos Dumont) - com mundo 3D pintado com contorno preto, céu saturado, fundo levemente desfocado, câmera deslizando, narração, sons e música feitos por código, renderizado com three.js dentro do Remotion. Manda o roteiro em .txt pro usuário gravar no ElevenLabs e encaixa a voz dele no vídeo, revisa tudo antes do render (objetos atravessando, sombras, objetos faltando, boneco duro) e entrega um pacote ZIP com o vídeo, a skill e os textos pra postar nas redes. Exemplos prontos: a Torre de Pisa (templates/pisa, 2D), a ponte (templates/bridge, 2D), o Santos Dumont no aeroporto (templates/dumont3d, 3D) e a Cidade dos Sonhos (templates/cidade3d, 3D). Use quando pedirem "faz um desenho animado contando a história de…", "um short animado nesse estilo", "igual ao da Torre de Pisa", uma história de história/ciência com bonecos em 3D, ou "usa a skill de desenho animado".
 ---
 
 # Desenho animado 2D/3D (three.js + Remotion)
@@ -44,6 +44,11 @@ Regras padrão (o usuário pode mudar):
   uma cidade diferente, com cores e prédios diferentes; a frase de abertura é a marca da série.
 - **A voz é do usuário, gravada no ElevenLabs.** Assim que o roteiro estiver pronto, mande o roteiro em .txt pra ele
   (passo 3) e siga o trabalho com a voz-guia; quando o mp3 chegar, encaixe com `voz/encaixa.py`.
+- **Desfoque leve, fundo sempre legível** (o usuário reclamou do blur exagerado no começo do "Menor a cada risada"):
+  - `cInf` (px a 1080): **0** no gancho (os primeiros ~12 s) e em todo plano aberto, de estabelecimento ou aéreo;
+    **2-3** nos planos médios; **no máximo 5** nos closes. Nunca mais que isso.
+  - `new LensBlur({ maxCoC: 8, nearScale: 0.6 })`: o limite segura qualquer exagero, inclusive o objeto da frente.
+  - Teste na conferência: se não dá pra reconhecer o que tem no fundo (janela, porta, cartaz, outro boneco), está demais.
 - **Revisão antes do render é obrigatória** (passo 9): nada de render de 40 minutos com boneco atravessando parede.
 - **Entrega em pacote ZIP** (passo 12): o vídeo, a capa, os textos pra postar nas redes, a legenda .srt, o roteiro e a
   skill.
@@ -150,7 +155,8 @@ Regras padrão (o usuário pode mudar):
        continuidade entre cenas (roupa, porta aberta/fechada, lugar de cada um, luz);
      - boneco vivo: gestos com impulso, cotovelo e joelho dobrando, olhar pra quem fala, piscadas; ninguém parado como
        estátua;
-     - rosto de quem fala visível; ninguém cortado na borda; câmera nunca dentro de parede.
+     - rosto de quem fala visível; ninguém cortado na borda; câmera nunca dentro de parede;
+     - desfoque leve: o fundo de cada foto dá pra reconhecer (janela, porta, cartaz); no gancho, nada desfocado.
    - Conserte, rode a revisão de novo e repita até só sobrar o que é de propósito (boneco deitado debaixo do cobertor,
      escondido atrás da coluna, dois bonecos dentro da mesma bolha). Anote em `SCRIPT.md` o que ficou de propósito.
    - Compare também lado a lado com os quadros de referência: `python scripts/sbs_sheet.py out.jpg --ours ... --ref ...`.
@@ -198,8 +204,9 @@ story.ts, no layout do build.ts/world.ts e nos papéis do cast.ts.
   pretas; ferro escuro e dessaturado. Nunca amarelo-limão, nunca rosto lilás.
 - **Contorno** (`ink.ts`): #030303, 5,1 px perto (6 m) → 3,3 px longe (90 m) em 1080x1920, dobras ×0,8 a partir de 35°,
   saltos de profundidade a partir de 1 %; os bonecos ficam na camada `NOINK` (têm o próprio contorno ameixa).
-- **Lente** (`lensblur.ts` + `dofAt`): cInf em px a 1080: closes 12-16, planos médios 10-12, parque 7, golden 5,
-  abertos/aéreos 0. Foco nos olhos da fileira da frente.
+- **Lente** (`lensblur.ts` + `dofAt`/`lensAt`): desfoque LEVE. cInf em px a 1080: closes no máximo 5, planos médios
+  2-3, gancho (primeiros ~12 s) e planos abertos/aéreos 0; `maxCoC: 8`, `nearScale: 0.6`. Foco nos olhos da fileira
+  da frente. (Os valores antigos, closes 12-16, deixavam o fundo virar borrão: não volte pra eles.)
 - **Acabamento:** bloom (thr 1.0, int .5, 6 níveis, raio .6) → tone map NEUTRAL → cor; MSAA 4. Granulação desligada.
 - **Bonecos:** cabeça h/w .94, contorno ameixa #241726, olhos .26 W de distância, sem blush, 14 expressões; adultos com
   3,5 cabeças de altura; balanço da caminhada 5 %, inclinação 1-7°, passo de 0,8 m; piscadas a cada 0,5-2,3 s; sombra de
@@ -212,7 +219,8 @@ story.ts, no layout do build.ts/world.ts e nos papéis do cast.ts.
   profundidade e dobras. Bonecos nunca recebem o contorno do mundo; o deles é ameixa #201628-#2f1d28.
 - **Cor:** luminância mediana de dia ~.57, sem pretos esmagados (p5 ~.23), croma C* p90 ~55, céu #5e93d9.
   Golden: horizonte pêssego #ffd08a, sombras azul-violeta (nunca marrom), sol de contraluz.
-- **Profundidade:** desfoque em ~1/3 do tempo (closes e planos médios), névoa = cor do horizonte, bloom só em emissivos.
+- **Profundidade:** desfoque leve em ~1/3 do tempo (closes e planos médios, fundo ainda legível), névoa = cor do horizonte,
+  bloom só em emissivos.
 - **Câmera:** cortes secos só nos saltos grandes; toda espera avança 0,15-0,35 %/quadro; sem câmera na mão.
 - **Bonecos:** ~3,5 cabeças de altura, pernas 1,4 cabeça, braços finos, cabeça de feijão, rostos com brilho ~.93.
 

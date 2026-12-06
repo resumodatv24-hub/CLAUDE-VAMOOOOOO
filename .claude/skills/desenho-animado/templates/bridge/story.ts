@@ -297,26 +297,26 @@ export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) =
 const eyes = (id: number) => (f: number): V3 => [0, D0 + 1.6, Fz(id, f)];
 const boots = (id: number) => (f: number): V3 => [0, D0 + 0.3, Fz(id, f)];
 export const DOF: Dof[] = [
-  { f: 0, cInf: 15, focus: eyes(1) }, // hook wide: front row sharp, town as soft as the f650 close-up (~13 px)
-  { f: 30, dur: 37, cInf: 15, focus: eyes(1) }, // eye-level MS of the front row
-  { f: 72, dur: 32, cInf: 15, focus: boots(1) }, // boot level
+  { f: 0, cInf: 0, focus: eyes(1) }, // hook wide: front row sharp, town as soft as the f650 close-up (~13 px)
+  { f: 30, dur: 37, cInf: 5, focus: eyes(1) }, // eye-level MS of the front row
+  { f: 72, dur: 32, cInf: 5, focus: boots(1) }, // boot level
   { f: 130, cInf: 0 }, // town aerial (establishing, under the flash)
-  { f: 333, dur: 40, cInf: 14, focus: boots(3) }, // boots CU (ramps with the glide down)
+  { f: 333, dur: 40, cInf: 5, focus: boots(3) }, // boots CU (ramps with the glide down)
   { f: 444, cInf: 0 }, // side views
-  { f: 534, cInf: 10, focus: eyes(5) }, // MS faces "a normal person would slow down"
-  { f: 576, dur: 18, cInf: 12, focus: eyes(5) }, // closer MS "these guys think it's hilarious"
-  { f: 643, cInf: 14 }, // whistler CU, focus = look (his face)
+  { f: 534, cInf: 3, focus: eyes(5) }, // MS faces "a normal person would slow down"
+  { f: 576, dur: 18, cInf: 4, focus: eyes(5) }, // closer MS "these guys think it's hilarious"
+  { f: 643, cInf: 5 }, // whistler CU, focus = look (his face)
   { f: 717, cInf: 0 }, // high wide, low 3/4, wide ahead, chain close-up
-  { f: 925, cInf: 12, focus: eyes(7) }, // MS "nobody wants to be the one who breaks step"
-  { f: 987, cInf: 14 }, // anchor insert, focus = look (the bolt)
-  { f: 1039, cInf: 10 }, // snap insert
+  { f: 925, cInf: 4, focus: eyes(7) }, // MS "nobody wants to be the one who breaks step"
+  { f: 987, cInf: 5 }, // anchor insert, focus = look (the bolt)
+  { f: 1039, cInf: 3 }, // snap insert
   { f: 1062, cInf: 0 }, // aerial + water-level drop: kept readable
-  { f: 1134, cInf: 16, focus: () => [0.6, 0.6, -21.6] }, // river sitters (shots 9-10): first-row faces sharp, quay ~13 px
-  { f: 1303, cInf: 5 }, // golden sway: mild, focus = look (mid-span)
-  { f: 1411, cInf: 7 }, // park: focus = look (the swing plane: kid + parent), bush in front; mild so the facade ink holds
+  { f: 1134, cInf: 5, focus: () => [0.6, 0.6, -21.6] }, // river sitters (shots 9-10): first-row faces sharp, quay ~13 px
+  { f: 1303, cInf: 2 }, // golden sway: mild, focus = look (mid-span)
+  { f: 1411, cInf: 2 }, // park: focus = look (the swing plane: kid + parent), bush in front; mild so the facade ink holds
   { f: 1620, cInf: 0 }, // golden march (riding with the column)
-  { f: 1735, cInf: 8 }, // bank, dazed soldiers behind a foreground cart, focus = look
-  { f: 1770, cInf: 12, focus: () => [3.35, D0 + 1.6, -31.55] }, // officer MS at the sign (his eyes), bush in front
+  { f: 1735, cInf: 3 }, // bank, dazed soldiers behind a foreground cart, focus = look
+  { f: 1770, cInf: 4, focus: () => [3.35, D0 + 1.6, -31.55] }, // officer MS at the sign (his eyes), bush in front
   { f: 1863, cInf: 0 }, // tourists (busy crowd beat, kept sharp), crane out
 ];
 export const dofAt = (f: number) => {

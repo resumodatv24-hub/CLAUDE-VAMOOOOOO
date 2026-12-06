@@ -1037,14 +1037,11 @@ export const focusAt = (f: number, w: EncolheWorld): THREE.Vector3 => {
     default: return w.bruno.root.position.clone().add(V(0.3, 1.2, 0));
   }
 };
-/** tamanho do desfoque (px a 1080) por cena */
+/** tamanho do desfoque (px a 1080) por cena. Regra da skill: desfoque LEVE, o fundo sempre legível.
+ *  0 no gancho e nos planos abertos, 3 nos planos médios, no máximo 5 nos closes. */
 export const lensAt = (f: number) => {
-  const id = shotAt(f).id, t = f / FPS;
-  if (id === 1) return 0;
-  if (id === 26) return 9 * (1 - clamp01((t - 56.0) / 1.5));
-  if (id === 6) return 5;
-  if (id === 3 || id === 4 || id === 15 || id === 16 || id === 20) return 16;
-  if (id === 13) return 10;
-  if (id === 8 || id === 23 || id === 24 || id === 17 || id === 21) return 9;
-  return 12;
+  const id = shotAt(f).id;
+  if (f / FPS < 12 || [1, 6, 7, 24, 25, 26].includes(id)) return id === 3 || id === 4 ? 2 : 0;
+  if (id === 15 || id === 16 || id === 20) return 5;
+  return 3;
 };

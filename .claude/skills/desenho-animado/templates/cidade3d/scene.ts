@@ -940,14 +940,12 @@ export const focusAt = (f: number, w: CidadeWorld): THREE.Vector3 => {
     default: return t < 37 && id === 19 ? w.caio.root.position.clone().add(V(-0.36, 1.4, 0)) : TOWER.clone().add(V(0, 8, 0));
   }
 };
-/** tamanho do desfoque (px a 1080) por cena */
+/** tamanho do desfoque (px a 1080) por cena. Desfoque LEVE: 0 no gancho e nos abertos, 2-3 nos médios, no máximo 5 nos closes. */
 export const lensAt = (f: number) => {
   const id = shotAt(f).id, t = f / FPS;
-  if (id === 1 || id === 7) return 0;
-  if (id === 19) return 9 * (1 - clamp01((t - 35.6) / 1.6));
-  if (id === 2 || id === 10) return 5;
-  if (id === 8) return 6;
-  if (id === 4 || id === 15 || id === 18) return 10;
-  if (id === 6 || id === 9 || id === 14 || id === 17) return 14;
-  return 12;
+  if (t < 12 || id === 1 || id === 7) return 0;
+  if (id === 19) return 4 * (1 - clamp01((t - 35.6) / 1.6));
+  if (id === 2 || id === 10 || id === 8) return 2;
+  if (id === 6 || id === 9 || id === 14 || id === 17) return 5;
+  return 3;
 };

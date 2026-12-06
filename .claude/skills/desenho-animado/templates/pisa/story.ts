@@ -121,13 +121,13 @@ export const camAt = (id: number, f: number): Cam => {
 // ---------------- lens blur per beat (cInf px at 1080; 0 = sharp) ----------------
 export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) => V3 };
 export const DOF: Dof[] = [
-  { f: 0, cInf: 9, focus: () => [0, 1.6, -80.5] },
+  { f: 0, cInf: 0, focus: () => [0, 1.6, -80.5] },
   { f: 58, dur: 26, cInf: 0 },
-  { f: 108, cInf: 10, focus: () => [12.5, 1.5, -28.5] },
-  { f: 163, cInf: 8, focus: () => [-2, 1.5, -34] },
+  { f: 108, cInf: 3, focus: () => [12.5, 1.5, -28.5] },
+  { f: 163, cInf: 3, focus: () => [-2, 1.5, -34] },
   { f: 204, cInf: 0 },
   { f: 242, cInf: 0 },
-  { f: 330, cInf: 7, focus: () => [0, 1.5, -86] },
+  { f: 330, cInf: 2, focus: () => [0, 1.5, -86] },
 ];
 export const dofAt = (f: number) => {
   let i = 0; while (i + 1 < DOF.length && f >= DOF[i + 1].f) i++;

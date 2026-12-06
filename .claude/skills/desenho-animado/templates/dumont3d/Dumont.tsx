@@ -39,7 +39,7 @@ const Inner: React.FC = () => {
   }, [rv, world, camera, scene]);
   const fx = useMemo(() => ({
     ink: new InkPass(scene, camera as THREE.PerspectiveCamera),
-    lens: new LensBlur({ maxCoC: 24, nearScale: 1.2 }),
+    lens: new LensBlur({ maxCoC: 8, nearScale: 0.6 }),
     bloom: makeBloom(),
     tone: new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }),
     grade: new GradeEffect(GRADES.day, GRADE_STRENGTH.day),
@@ -67,7 +67,7 @@ const Inner: React.FC = () => {
   const fp = focusAt(f, world);
   fx.lens.focus = Math.max(0.3, fp.sub(cam.position).dot(fwd));
   const s = shotAt(f);
-  fx.lens.cInf = s.id === 5 && f / 30 < 16.88 ? 4 : s.id === 1 ? 10 : 12;
+  fx.lens.cInf = s.id === 1 ? 0 : s.id === 5 && f / 30 < 16.88 ? 2 : 4; // desfoque leve (ver SKILL.md)
   gradeFor(fx.grade, s.light);
   return <primitive object={world.root} dispose={null} />;
 };

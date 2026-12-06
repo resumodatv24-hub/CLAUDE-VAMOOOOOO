@@ -72,7 +72,7 @@ const PRE: Stage = { taps: 16, spread: 0.287, nearTaps: 0, rot: 0.61 };
 const MAIN: Stage = { taps: 64, spread: 0.958, nearTaps: 32, rot: 0 };
 
 export class LensBlurEffect extends Effect {
-  constructor({ maxCoC = 24, nearScale = 1.2, stage = MAIN }: { maxCoC?: number; nearScale?: number; stage?: Stage } = {}) {
+  constructor({ maxCoC = 8, nearScale = 0.6, stage = MAIN }: { maxCoC?: number; nearScale?: number; stage?: Stage } = {}) {
     super("LensBlurEffect", frag, {
       blendFunction: BlendFunction.NORMAL,
       attributes: EffectAttribute.DEPTH | EffectAttribute.CONVOLUTION,
@@ -94,7 +94,7 @@ export class LensBlurEffect extends Effect {
 export class LensBlur {
   readonly pre: LensBlurEffect;
   readonly main: LensBlurEffect;
-  constructor({ maxCoC = 24, nearScale = 1.2 } = {}) {
+  constructor({ maxCoC = 8, nearScale = 0.6 } = {}) {
     this.pre = new LensBlurEffect({ maxCoC, nearScale, stage: PRE });
     this.main = new LensBlurEffect({ maxCoC, nearScale, stage: MAIN });
   }
