@@ -24,6 +24,11 @@ Exemplos prontos:
 - **A Cidade dos Sonhos em 3D** (`templates/cidade3d/`, composição `CidadeSonhos`): 40 s, ficção do usuário, três
   lugares num mundo só (praça, rua, quarto), bolhas de sonho com bonecos miniatura dentro, porta com vão de verdade,
   menina que fica transparente, narração do ElevenLabs encaixada (`audio/cidade_som.py`). Já vem ligada na revisão.
+- **Menor a cada risada em 3D** (`templates/encolhe3d/`, composição `MenorACadaRisada`): 60 s, o modelo do formato
+  completo (voz do ElevenLabs cronometrando as cenas, 26 cenas, revisão, pacote). Boneco de 30 cm que encolhe e cresce
+  aos pulinhos (`leoScale`), três lugares (cidade com escola, corredor + laboratório com teto, cano de ventilação),
+  bolhas com bonecos de tamanhos diferentes (`Bubble`), sentar no chão (`floor`), risada sintetizada
+  (`audio/encolhe_som.py`).
 - Estudo do estilo: `references/` (STYLE_BIBLE.md, reports/*.md, frames/, sheets/).
 
 As referências são material de estudo.
@@ -34,6 +39,9 @@ As referências são material de estudo.
 Regras padrão (o usuário pode mudar):
 - **Todo vídeo tem 60 segundos** (1800 quadros a 30 fps). A fala termina por volta de 57 s; os últimos 3 s são a
   imagem final com a música fechando.
+- **Todo vídeo começa com "Nessa cidade, …"** e a regra mágica da cidade numa frase só ("Nessa cidade, tudo que você
+  sonha vira realidade."; "Nessa cidade, toda vez que alguém ri de você, você fica um centímetro menor."). Cada vídeo é
+  uma cidade diferente, com cores e prédios diferentes; a frase de abertura é a marca da série.
 - **A voz é do usuário, gravada no ElevenLabs.** Assim que o roteiro estiver pronto, mande o roteiro em .txt pra ele
   (passo 3) e siga o trabalho com a voz-guia; quando o mp3 chegar, encaixe com `voz/encaixa.py`.
 - **Revisão antes do render é obrigatória** (passo 9): nada de render de 40 minutos com boneco atravessando parede.
@@ -50,8 +58,8 @@ Regras padrão (o usuário pode mudar):
 ## Instalação (primeira vez)
 1. Copie esta pasta para `~/.claude/skills/desenho-animado/`.
 2. Crie o projeto: copie `templates/projeto/` para uma pasta nova, depois `templates/pisa/`, `templates/bridge/`,
-   `templates/dumont3d/` e `templates/cidade3d/` para `src/videos/pisa/`, `src/videos/bridge/`, `src/videos/dumont3d/` e
-   `src/videos/cidade3d/` dela, `templates/scripts/*` para `scripts/`, `templates/voz/*` para `voz/` e
+   `templates/dumont3d/`, `templates/cidade3d/` e `templates/encolhe3d/` para `src/videos/pisa/`, `src/videos/bridge/`,
+   `src/videos/dumont3d/`, `src/videos/cidade3d/` e `src/videos/encolhe3d/` dela, `templates/scripts/*` para `scripts/`, `templates/voz/*` para `voz/` e
    `templates/audio/*` para `audio/`, e rode `npm install`. (O 3D usa o contorno, a lente e a cor de
    `src/videos/pisa/`, então a pasta da Pisa precisa existir.)
 3. Confira que o Node, o ffmpeg, o Python (numpy, scipy, soundfile, Pillow) e o Google Chrome estão instalados. Pra
@@ -63,7 +71,7 @@ Regras padrão (o usuário pode mudar):
    - Escreva os fatos com a fonte no topo de `SCRIPT.md`. Confira cada data e número antes de escrever.
 2. **Roteiro de 60 s: 160 a 175 palavras** (a voz do ElevenLabs fala ~3 palavras/s com as pausas; a fala termina em
    ~57 s). Fórmula das batidas, com o tempo de cada uma:
-   - **Gancho (0-4 s):** o fato absurdo numa frase ("A torre mais famosa da Itália só tá de pé porque uma guerra parou
+   - **Gancho (0-4 s):** sempre "Nessa cidade, …" + a regra (na ficção) ou o fato absurdo (na história real), numa frase ("A torre mais famosa da Itália só tá de pé porque uma guerra parou
      a obra."). Numa ficção: a regra do mundo ("Nessa cidade, tudo que você sonha vira realidade.").
    - **Cenário (4-10 s):** ano, lugar, orgulho; ou quem é o protagonista e o que ele quer.
    - **Ação (10-30 s):** a coisa vai subindo em quatro ou cinco batidas, cada uma um pouco maior.
@@ -314,6 +322,29 @@ Parta de `templates/dumont3d/` (composição `Dumont3D`). O mundo, a luz, o cont
   com senos de 1,7-2,7 rad/s e amplitude 0,05-0,12; mais lento que isso não aparece em 1 s.
 - **Primeira frase sumindo da narração**: gravação que começa falando no segundo 0 não tem silêncio inicial; o
   `encaixa.py` já trata, mas confira na tabela dele que a primeira frase está lá.
+
+**Consertos do 3D (o que deu errado no Menor a cada risada e como resolver)**
+- **Personagem fora do quadro**: o vídeo é em pé, então o ângulo de lado é estreito. Com fov 46 (vertical) só cabem
+  ~13° pra cada lado: a 2 m de distância, 0,48 m. Dois bonecos lado a lado a 1 m um do outro não cabem num plano
+  lateral. Ponha os dois **em profundidade** (câmera na diagonal, por cima do ombro de um olhando o outro) ou afaste a
+  câmera até a meia-largura (`dist × tan(fov/2) × 9/16`) cobrir os dois com folga. Confira o quadro de cada cena na
+  folha de fotos antes de mexer em qualquer outra coisa.
+- **Sentado no chão com o pé enterrado**: `sit` é de cadeira (joelho dobrado pra baixo). No chão use `floor: 1`
+  (pernas quase esticadas pra frente) com o `root` em `y = -0,45 × escala`.
+- **Boneco pequeno (30 cm)**: `near` da câmera em 0,04 nos closes dele, câmera na altura do rosto dele (y ≈ 0,2-0,3),
+  sombra do sol com `Rr` pequeno (5-7 m). O aviso "câmera a menos de 0,8 m da cabeça" da revisão vale pra boneco
+  de tamanho normal; num boneco de 30 cm é de propósito.
+- **Boneco segurando outro na mão**: posicione quem segura, chame `pose`, `root.updateMatrixWorld(true)`, leia
+  `armR.tip.getWorldPosition()` e mova quem segura até a mão cair onde você quer; o outro boneco vai na mão.
+- **Parede com buraco** (boca de cano, janela por onde o boneco passa): monte a parede em pedaços em volta do vão, um
+  túnel `BackSide` escuro dentro dele com `name` próprio (e `ignorar` esse nome na revisão), e não deixe o boneco pular
+  ali dentro (a cabeça bate no alto).
+- **Planos de um túnel virados errado**: gire a geometria (`PlaneGeometry(...).rotateX(-π/2).rotateY(π/2)`), não o
+  `mesh.rotation` com dois ângulos (a ordem XYZ do three.js deixa o chão em pé).
+- **Luz vermelha do alarme estourando o plano**: `PointLight` perto da câmera com intensidade 10 deixa tudo rosa;
+  use 1-3 e alcance curto.
+- **Cenas internas**: paredes e teto com `cast: false` (o sol passa e ilumina o cômodo); só móveis e bonecos fazem
+  sombra.
 
 **Personagem do canal**: crie um `Char` com o cabelo, a roupa e o jeito da pessoa (cachos = várias esferas de cabelo
 sobrepostas na cabeça) e mostre de frente, de lado e de costas antes de usar na história.
