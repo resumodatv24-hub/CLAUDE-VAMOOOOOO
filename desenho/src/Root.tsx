@@ -6,12 +6,15 @@ import { DumontShort, DUMONT_FRAMES } from "./videos/dumont3d/Dumont";
 import { CidadeShort, CIDADE_FRAMES } from "./videos/cidade/Cidade";
 import { EncolheShort, ENCOLHE_FRAMES } from "./videos/encolhe/Encolhe";
 import { MeiaNoiteShort, MeiaNoiteCapa, MEIANOITE_FRAMES } from "./videos/meianoite/MeiaNoite";
+import { AmigoShort, AmigoCapa, AMIGO_FRAMES } from "./videos/amigo/Amigo";
 // Cada desenho novo: copie templates/pisa/ (2D) ou templates/dumont3d/ (3D) para src/videos/<nome>/, renomeie e registre aqui.
 export const Root: React.FC = () => (
   <>
     <Composition id="MenorACadaRisada" component={EncolheShort} durationInFrames={ENCOLHE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="OMeiaNoite" component={MeiaNoiteShort} durationInFrames={MEIANOITE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="OMeiaNoiteCapa" component={MeiaNoiteCapa} durationInFrames={1} fps={30} width={1080} height={1920} />
+    <Composition id="OAmigoImaginario" component={AmigoShort} durationInFrames={AMIGO_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="OAmigoImaginarioCapa" component={AmigoCapa} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="CidadeSonhos" component={CidadeShort} durationInFrames={CIDADE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="PisaShort" component={PisaShort} durationInFrames={PISA_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="Dumont3D" component={DumontShort} durationInFrames={DUMONT_FRAMES} fps={30} width={1080} height={1920} />
