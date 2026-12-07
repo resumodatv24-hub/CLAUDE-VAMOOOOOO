@@ -40,6 +40,8 @@ chart: --player1 bf-survivor          icon: images/icons/icon-<healthicon>.png
   Name the sing frames so no prefix is the start of another (`bf LEFT0000` and use the
   prefix `bf LEFT0`, or `bf sing LEFT` vs `bf miss LEFT`). validate_mod.py reports overlaps.
 - The player's voice is `Voices-Player.ogg` unless the json sets `vocals_file`.
+- Health icon: draw it facing RIGHT (mirror the left-facing head crop). The engine mirrors the
+  player's icon, so in game it looks left at the opponent, like base BF's.
 
 ## 3. GF replacement (someone else in GF's spot)
 

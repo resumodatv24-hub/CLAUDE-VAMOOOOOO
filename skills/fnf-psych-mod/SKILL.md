@@ -97,6 +97,11 @@ steps, but still finish with step 7 on whatever folder you touched.
   `getPropertyFromClass('substates.GameOverSubstate', 'instance.boyfriend.x')`.
 - **Sprite shaders read neighbouring atlas frames**: UVs cover the whole atlas, so offsets
   must be in pixels (`1.0 / openfl_TextureSize`) and smaller than the atlas padding.
+- **Shader with an accent fails to compile** ("Unknown preprocessing directive ''" at line 1):
+  `.frag` files must be plain ASCII, comments included. Write their comments in English or
+  without accents even when the rest of the mod is in Portuguese/Spanish.
+- **Player's health icon facing away from the opponent**: icons face RIGHT in the file; the
+  engine mirrors the player's. Mirror a left-facing BF head before making its icon.
 
 ## Tone of the delivery
 

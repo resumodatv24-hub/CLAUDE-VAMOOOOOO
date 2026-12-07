@@ -36,6 +36,11 @@ at world (330, 860): position = (330 - 100 - anchorX, 860 - 100 - anchorY).
 
 Draw the head only at 150x150 twice: normal, and losing (worried eyes, a crack, sweat).
 Recognisable at 75 px: big shapes, strong outline.
+**Every icon faces RIGHT in the file.** The opponent's icon (left of the health bar) is shown
+as is; the player's icon is mirrored by the engine (`flipX = isPlayer`), so both end up facing
+each other. The base `icon-bf.png` faces right too. A player character drawn facing left (as
+BF is) needs its head crop mirrored before it goes into the icon. Check with a mock-up: the
+opponent icon as is, the player icon mirrored, both on a bar.
 
 ## Stage
 

@@ -315,6 +315,22 @@ def main(mod):
     if os.path.exists(img('menuBG.png')) and not os.path.exists(img('menuDesat.png')):
         warn('images/menuBG.png without menuDesat.png: the confirm flash will show the base-game image')
 
+    # ---------------- shaders
+    for sp in sorted(glob.glob(os.path.join(mod, 'shaders', '*'))):
+        if not sp.endswith(('.frag', '.vert')):
+            continue
+        raw = open(sp, 'rb').read()
+        if raw.startswith(b'\xef\xbb\xbf'):
+            err(f'{sp}: starts with a UTF-8 BOM; save it without BOM')
+        bad = sorted({i for i, line in enumerate(raw.split(b'\n'), 1) if any(c > 127 for c in line)})
+        if bad:
+            # hxcpp keeps strings with non-ASCII characters as UTF-16, so the GPU receives "#\0p\0r..."
+            # and fails at line 1 with "Unknown preprocessing directive ''"
+            err(f'{sp}: non-ASCII characters on lines {bad[:8]} (accents count, even in comments): '
+                'the shader fails to compile in Psych. Use plain ASCII')
+        if sp.endswith('.frag') and b'#pragma header' not in raw:
+            warn(f'{sp}: no "#pragma header": openfl_TextureCoordv, bitmap and flixel_texture2D will be undefined')
+
     for m in ERR:
         print('ERROR', m)
     for m in WARN:

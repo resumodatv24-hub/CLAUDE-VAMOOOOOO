@@ -116,9 +116,11 @@ def build_dupla():
 # ---------------------------------------------------------------- ícones
 
 
-def head_tile(im, box, losing=False, sweat=True):
+def head_tile(im, box, losing=False, sweat=True, flip=False):
     h = im.crop(box)
     h = h.crop(h.getbbox())
+    if flip:    # ícones olham para a DIREITA no arquivo; o jogo espelha o ícone do jogador
+        h = h.transpose(Image.FLIP_LEFT_RIGHT)
     s = 146 / max(h.size)
     h = h.resize((int(h.width * s), int(h.height * s)), Image.LANCZOS)
     tile = Image.new('RGBA', (150, 150), (0, 0, 0, 0))
@@ -139,8 +141,10 @@ def icon(name, win, lose):
 
 def build_icons():
     bbox = (B.AX - 200, B.AY - 520, B.AX + 170, B.AY - 300)
-    icon('bf-sobrevivente', head_tile(B.draw_bf('idle0', eyes='determined', mouth='grin'), bbox),
-         head_tile(B.miss_tint(B.draw_bf('idle0', eyes='shut', mouth='teeth')), bbox, True))
+    # o BF é desenhado olhando para a esquerda: espelha para o arquivo olhar para a direita
+    # (HealthIcon do jogador usa flipX = true, então na partida ele volta a olhar para o Pompom)
+    icon('bf-sobrevivente', head_tile(B.draw_bf('idle0', eyes='determined', mouth='grin'), bbox, flip=True),
+         head_tile(B.miss_tint(B.draw_bf('idle0', eyes='shut', mouth='teeth')), bbox, True, flip=True))
     lb = (L.AX - 140, L.AY - 380, L.AX + 140, L.AY - 196)
     icon('lumi', head_tile(L.draw_lumi('danceL0'), lb), head_tile(L.draw_lumi('sad'), lb, True))
     pb = (P.AX - 160, P.AY - 760, P.AX + 220, P.AY - 350)

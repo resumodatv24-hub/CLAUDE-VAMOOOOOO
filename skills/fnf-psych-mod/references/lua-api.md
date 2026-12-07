@@ -129,6 +129,10 @@ end
 
 ## Sprite shaders
 
+**Plain ASCII only** in `.frag`/`.vert`, comments included: Psych (hxcpp) stores a string with
+any accented character as UTF-16, the GPU driver receives `#\0p\0r...` and the compile fails
+at line 1 with `Unknown preprocessing directive ''`. validate_mod.py flags it.
+
 `shaders/<name>.frag`, applied with `initLuaShader('<name>')` (returns false when the player
 turned shaders off: then skip) → `setSpriteShader('dad', '<name>')` → `setShaderFloat('dad',
 'uTime', t)` every frame. Re-apply after a `Change Character` event (new object).
