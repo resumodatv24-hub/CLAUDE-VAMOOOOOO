@@ -1,0 +1,71 @@
+{
+	"dialogue": [
+		{
+			"portrait": "gf",
+			"expression": "talk",
+			"text": "Olha o que eu achei no porão: uma fita velha escrita \"ROLO - Episódio Perdido, 1931\".",
+			"boxState": "normal",
+			"speed": 0.045
+		},
+		{
+			"portrait": "bf",
+			"expression": "talk",
+			"text": "Beep bop?",
+			"boxState": "normal",
+			"speed": 0.045
+		},
+		{
+			"portrait": "gf",
+			"expression": "talk",
+			"text": "Vamos assistir! O que pode dar errado?",
+			"boxState": "normal",
+			"speed": 0.045
+		},
+		{
+			"portrait": "rolo",
+			"expression": "feliz",
+			"text": "Oh! Visitas! Faz tanto tempo que ninguém assiste ao meu desenho...",
+			"boxState": "normal",
+			"speed": 0.045,
+			"sound": "rolo-blip"
+		},
+		{
+			"portrait": "rolo",
+			"expression": "normal",
+			"text": "Eu sou o Rolo! Eu caminho por esta rua todo dia. Toda... santa... vez.",
+			"boxState": "normal",
+			"speed": 0.045,
+			"sound": "rolo-blip"
+		},
+		{
+			"portrait": "bf",
+			"expression": "confused",
+			"text": "Beep?",
+			"boxState": "normal",
+			"speed": 0.045
+		},
+		{
+			"portrait": "rolo",
+			"expression": "normal",
+			"text": "Vocês cantam? Então cantem comigo enquanto a gente caminha. A rua é longa. Bem longa.",
+			"boxState": "normal",
+			"speed": 0.045,
+			"sound": "rolo-blip"
+		},
+		{
+			"portrait": "gf",
+			"expression": "shocked",
+			"text": "...Por que os prédios estão passando de novo? Aquele cinema já passou umas três vezes.",
+			"boxState": "normal",
+			"speed": 0.045
+		},
+		{
+			"portrait": "rolo",
+			"expression": "estranho",
+			"text": "Não liga pra isso, não. Só canta.",
+			"boxState": "normal",
+			"speed": 0.06,
+			"sound": "rolo-blip"
+		}
+	]
+}

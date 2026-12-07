@@ -1,0 +1,13 @@
+{
+	"name": "Vs. Rolo: Episódio Perdido",
+	"description": "Uma fita de desenho de 1931 que ninguém assistiu até o fim. O Rolo caminha pela mesma rua para sempre... e a fita está se desfazendo. 3 músicas originais, Story Mode com diálogos, forma distorcida e Notas Estáticas.",
+	"restart": false,
+	"runsGlobally": false,
+	"color": [
+		120,
+		120,
+		126
+	],
+	"discordRPC": "",
+	"iconFramerate": 10
+}

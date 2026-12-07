@@ -1,0 +1,20 @@
+[
+	{
+		"save": "rolo_primeiro_passo",
+		"name": "Primeiro Passo",
+		"description": "Termine Rua Sem Fim sem errar nenhuma nota.",
+		"hidden": false
+	},
+	{
+		"save": "rolo_sem_estatica",
+		"name": "Sintonia Limpa",
+		"description": "Termine Quadro Final no Normal ou Hard sem apertar nenhuma Nota Estática.",
+		"hidden": false
+	},
+	{
+		"save": "rolo_fim_da_fita",
+		"name": "Fim da Fita",
+		"description": "Assista o Episódio Perdido até o último quadro no Story Mode.",
+		"hidden": false
+	}
+]

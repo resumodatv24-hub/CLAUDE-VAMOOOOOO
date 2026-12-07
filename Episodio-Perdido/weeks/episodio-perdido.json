@@ -1,0 +1,50 @@
+{
+	"songs": [
+		[
+			"Rua Sem Fim",
+			"rolo",
+			[
+				150,
+				150,
+				156
+			]
+		],
+		[
+			"Fita Velha",
+			"rolo",
+			[
+				112,
+				112,
+				118
+			]
+		],
+		[
+			"Quadro Final",
+			"rolo-distorcido",
+			[
+				92,
+				36,
+				40
+			]
+		]
+	],
+	"weekCharacters": [
+		"rolo",
+		"bf",
+		"gf"
+	],
+	"weekBackground": "rua",
+	"weekBefore": "tutorial",
+	"storyName": "O Episódio Perdido (1931)",
+	"weekName": "Vs. Rolo",
+	"freeplayColor": [
+		140,
+		140,
+		146
+	],
+	"startUnlocked": true,
+	"hiddenUntilUnlocked": false,
+	"hideStoryMode": false,
+	"hideFreeplay": false,
+	"difficulties": ""
+}

@@ -1,0 +1,91 @@
+{
+	"vocals_file": "",
+	"no_antialiasing": false,
+	"position": [
+		-230,
+		-29
+	],
+	"flip_x": false,
+	"camera_position": [
+		0,
+		0
+	],
+	"sing_duration": 5,
+	"scale": 0.85,
+	"_editor_isPlayer": false,
+	"image": "characters/Rolo_Distorcido",
+	"healthicon": "rolo-distorcido",
+	"healthbar_colors": [
+		120,
+		30,
+		34
+	],
+	"animations": [
+		{
+			"anim": "idle",
+			"name": "rolo dist idle",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "singLEFT",
+			"name": "rolo dist sing LEFT",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "singDOWN",
+			"name": "rolo dist sing DOWN",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "singUP",
+			"name": "rolo dist sing UP",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "singRIGHT",
+			"name": "rolo dist sing RIGHT",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "glitch",
+			"name": "rolo dist glitch",
+			"fps": 24,
+			"loop": true,
+			"indices": [],
+			"offsets": [
+				0,
+				0
+			]
+		}
+	]
+}

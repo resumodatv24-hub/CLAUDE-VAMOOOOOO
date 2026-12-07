@@ -1,0 +1,50 @@
+{
+	"dialogue": [
+		{
+			"portrait": "rolo",
+			"expression": "triste",
+			"text": "...O último quadro. Então era isso que tinha no final.",
+			"boxState": "normal",
+			"speed": 0.045,
+			"sound": "rolo-blip"
+		},
+		{
+			"portrait": "rolo",
+			"expression": "feliz",
+			"text": "Uma tela escrita FIM. Que coisa boba. E eu com medo disso esse tempo todo.",
+			"boxState": "normal",
+			"speed": 0.045,
+			"sound": "rolo-blip"
+		},
+		{
+			"portrait": "rolo",
+			"expression": "normal",
+			"text": "Obrigado por assistirem até o fim. Agora alguém lembra do meu desenho.",
+			"boxState": "normal",
+			"speed": 0.045,
+			"sound": "rolo-blip"
+		},
+		{
+			"portrait": "gf",
+			"expression": "talk",
+			"text": "Tchau, Rolo. Foi um ótimo episódio.",
+			"boxState": "normal",
+			"speed": 0.045
+		},
+		{
+			"portrait": "bf",
+			"expression": "excited",
+			"text": "Beep bop!",
+			"boxState": "normal",
+			"speed": 0.045
+		},
+		{
+			"portrait": "rolo",
+			"expression": "estranho",
+			"text": "...Só não deixem ninguém apertar REBOBINAR.",
+			"boxState": "normal",
+			"speed": 0.08,
+			"sound": "rolo-blip"
+		}
+	]
+}

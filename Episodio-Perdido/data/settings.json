@@ -1,0 +1,30 @@
+[
+	{
+		"name": "Efeito de Filme Antigo",
+		"description": "Grão, arranhões, vinheta e tremulação de projetor.",
+		"save": "filmeAntigo",
+		"type": "bool",
+		"value": true
+	},
+	{
+		"name": "BF e GF em Preto e Branco",
+		"description": "Deixa o BF e a GF sem cor dentro do desenho (precisa de Shaders ligados).",
+		"save": "pretoEBranco",
+		"type": "bool",
+		"value": true
+	},
+	{
+		"name": "Estática e Tremor",
+		"description": "Estática na tela e câmera tremendo nas Notas Estáticas e na fita rasgada.",
+		"save": "estatica",
+		"type": "bool",
+		"value": true
+	},
+	{
+		"name": "Marca d'água",
+		"description": "Mostra o nome do episódio no canto da tela.",
+		"save": "marca",
+		"type": "bool",
+		"value": true
+	}
+]

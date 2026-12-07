@@ -1,0 +1,77 @@
+{
+	"image": "Rolo_Dialogo",
+	"dialogue_pos": "left",
+	"no_antialiasing": false,
+	"position": [
+		-60,
+		-40
+	],
+	"scale": 0.8,
+	"animations": [
+		{
+			"anim": "normal",
+			"loop_name": "rolo normal talk",
+			"loop_offsets": [
+				0,
+				0
+			],
+			"idle_name": "rolo normal idle",
+			"idle_offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "triste",
+			"loop_name": "rolo triste talk",
+			"loop_offsets": [
+				0,
+				0
+			],
+			"idle_name": "rolo triste idle",
+			"idle_offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "feliz",
+			"loop_name": "rolo feliz talk",
+			"loop_offsets": [
+				0,
+				0
+			],
+			"idle_name": "rolo feliz idle",
+			"idle_offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "estranho",
+			"loop_name": "rolo estranho talk",
+			"loop_offsets": [
+				0,
+				0
+			],
+			"idle_name": "rolo estranho idle",
+			"idle_offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "distorcido",
+			"loop_name": "rolo distorcido talk",
+			"loop_offsets": [
+				0,
+				0
+			],
+			"idle_name": "rolo distorcido idle",
+			"idle_offsets": [
+				0,
+				0
+			]
+		}
+	]
+}

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="Rolo.png">
+	<SubTexture name="rolo idle0000" x="2422" y="0" width="526" height="846" frameX="-213" frameY="-113" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo idle0001" x="2422" y="0" width="526" height="846" frameX="-213" frameY="-113" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo idle0002" x="2489" y="1744" width="525" height="828" frameX="-213" frameY="-131" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo idle0003" x="2489" y="1744" width="525" height="828" frameX="-213" frameY="-131" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo idle0004" x="3018" y="1744" width="523" height="813" frameX="-213" frameY="-146" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo idle0005" x="3018" y="1744" width="523" height="813" frameX="-213" frameY="-146" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo idle0006" x="3018" y="1744" width="523" height="813" frameX="-213" frameY="-146" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo idle0007" x="3018" y="1744" width="523" height="813" frameX="-213" frameY="-146" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo idle0008" x="2489" y="1744" width="525" height="828" frameX="-213" frameY="-131" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo idle0009" x="2489" y="1744" width="525" height="828" frameX="-213" frameY="-131" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo idle0010" x="2489" y="1744" width="525" height="828" frameX="-213" frameY="-131" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo idle0011" x="2422" y="0" width="526" height="846" frameX="-213" frameY="-113" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo idle0012" x="2422" y="0" width="526" height="846" frameX="-213" frameY="-113" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo idle0013" x="2422" y="0" width="526" height="846" frameX="-213" frameY="-113" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo sing LEFT0000" x="543" y="1744" width="596" height="845" frameX="-59" frameY="-120" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo sing LEFT0001" x="543" y="1744" width="596" height="845" frameX="-59" frameY="-120" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo sing LEFT0002" x="1845" y="0" width="573" height="848" frameX="-87" frameY="-116" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo sing LEFT0003" x="1845" y="0" width="573" height="848" frameX="-87" frameY="-116" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo sing LEFT0004" x="1845" y="0" width="573" height="848" frameX="-87" frameY="-116" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo sing LEFT0005" x="1845" y="0" width="573" height="848" frameX="-87" frameY="-116" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo sing LEFT0006" x="1845" y="0" width="573" height="848" frameX="-87" frameY="-116" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo sing LEFT0007" x="1845" y="0" width="573" height="848" frameX="-87" frameY="-116" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo sing DOWN0000" x="0" y="2594" width="523" height="774" frameX="-213" frameY="-185" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo sing DOWN0001" x="0" y="2594" width="523" height="774" frameX="-213" frameY="-185" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo sing DOWN0002" x="3545" y="1744" width="524" height="789" frameX="-213" frameY="-170" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo sing DOWN0003" x="3545" y="1744" width="524" height="789" frameX="-213" frameY="-170" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo sing DOWN0004" x="3545" y="1744" width="524" height="789" frameX="-213" frameY="-170" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo sing DOWN0005" x="3545" y="1744" width="524" height="789" frameX="-213" frameY="-170" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo sing DOWN0006" x="3545" y="1744" width="524" height="789" frameX="-213" frameY="-170" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo sing DOWN0007" x="3545" y="1744" width="524" height="789" frameX="-213" frameY="-170" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo sing UP0000" x="0" y="0" width="613" height="890" frameX="-213" frameY="-69" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo sing UP0001" x="0" y="0" width="613" height="890" frameX="-213" frameY="-69" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo sing UP0002" x="617" y="0" width="607" height="880" frameX="-213" frameY="-79" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo sing UP0003" x="617" y="0" width="607" height="880" frameX="-213" frameY="-79" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo sing UP0004" x="617" y="0" width="607" height="880" frameX="-213" frameY="-79" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo sing UP0005" x="617" y="0" width="607" height="880" frameX="-213" frameY="-79" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo sing UP0006" x="617" y="0" width="607" height="880" frameX="-213" frameY="-79" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo sing UP0007" x="617" y="0" width="607" height="880" frameX="-213" frameY="-79" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo sing RIGHT0000" x="1806" y="1744" width="679" height="839" frameX="-236" frameY="-136" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo sing RIGHT0001" x="1806" y="1744" width="679" height="839" frameX="-236" frameY="-136" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo sing RIGHT0002" x="1143" y="1744" width="659" height="844" frameX="-230" frameY="-127" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo sing RIGHT0003" x="1143" y="1744" width="659" height="844" frameX="-230" frameY="-127" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo sing RIGHT0004" x="1143" y="1744" width="659" height="844" frameX="-230" frameY="-127" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo sing RIGHT0005" x="1143" y="1744" width="659" height="844" frameX="-230" frameY="-127" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo sing RIGHT0006" x="1143" y="1744" width="659" height="844" frameX="-230" frameY="-127" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo sing RIGHT0007" x="1143" y="1744" width="659" height="844" frameX="-230" frameY="-127" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo hey0000" x="1228" y="0" width="613" height="872" frameX="-213" frameY="-87" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo hey0001" x="1228" y="0" width="613" height="872" frameX="-213" frameY="-87" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo hey0002" x="1228" y="0" width="613" height="872" frameX="-213" frameY="-87" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo hey0003" x="1228" y="0" width="613" height="872" frameX="-213" frameY="-87" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo hey0004" x="1228" y="0" width="613" height="872" frameX="-213" frameY="-87" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo hey0005" x="1228" y="0" width="613" height="872" frameX="-213" frameY="-87" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo hey0006" x="1228" y="0" width="613" height="872" frameX="-213" frameY="-87" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo hey0007" x="1228" y="0" width="613" height="872" frameX="-213" frameY="-87" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo hey0008" x="1228" y="0" width="613" height="872" frameX="-213" frameY="-87" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo hey0009" x="1228" y="0" width="613" height="872" frameX="-213" frameY="-87" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo glitch0000" x="2952" y="0" width="526" height="846" frameX="-213" frameY="-113" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo glitch0001" x="3482" y="0" width="525" height="846" frameX="-213" frameY="-113" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo glitch0002" x="0" y="894" width="528" height="846" frameX="-213" frameY="-113" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo glitch0003" x="532" y="894" width="530" height="846" frameX="-213" frameY="-113" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo glitch0004" x="1066" y="894" width="523" height="846" frameX="-213" frameY="-113" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo glitch0005" x="1593" y="894" width="534" height="846" frameX="-213" frameY="-113" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo glitch0006" x="2131" y="894" width="532" height="846" frameX="-213" frameY="-113" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo glitch0007" x="2667" y="894" width="525" height="846" frameX="-213" frameY="-113" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo glitch0008" x="3196" y="894" width="535" height="846" frameX="-213" frameY="-113" frameWidth="1000" frameHeight="1000"/>
+	<SubTexture name="rolo glitch0009" x="0" y="1744" width="539" height="846" frameX="-213" frameY="-113" frameWidth="1000" frameHeight="1000"/>
+</TextureAtlas>

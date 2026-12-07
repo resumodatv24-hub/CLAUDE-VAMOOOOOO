@@ -1,0 +1,3 @@
+Liga ou desliga a fita rasgada (cenário escuro, rua correndo, estática).
+Valor 1: on / off
+Valor 2: duração da transição em segundos

@@ -1,0 +1,57 @@
+{
+	"dialogue": [
+		{
+			"portrait": "rolo",
+			"expression": "feliz",
+			"text": "Vocês cantam bem! Fazia anos que a fita não rodava tanto tempo seguido.",
+			"boxState": "normal",
+			"speed": 0.045,
+			"sound": "rolo-blip"
+		},
+		{
+			"portrait": "gf",
+			"expression": "talk",
+			"text": "Rolo... como é que a gente sai do desenho?",
+			"boxState": "normal",
+			"speed": 0.045
+		},
+		{
+			"portrait": "rolo",
+			"expression": "triste",
+			"text": "Sair? A fita nunca chegou no final. Ela volta pro começo. De novo, e de novo, e de novo.",
+			"boxState": "normal",
+			"speed": 0.045,
+			"sound": "rolo-blip"
+		},
+		{
+			"portrait": "rolo",
+			"expression": "triste",
+			"text": "Ninguém nunca assistiu até o fim. Nem eu sei o que tem lá.",
+			"boxState": "normal",
+			"speed": 0.045,
+			"sound": "rolo-blip"
+		},
+		{
+			"portrait": "bf",
+			"expression": "talk",
+			"text": "Bop beep!",
+			"boxState": "normal",
+			"speed": 0.045
+		},
+		{
+			"portrait": "rolo",
+			"expression": "estranho",
+			"text": "Querem ver o final? ...Então continuem cantando. Mas não reparem no chiado.",
+			"boxState": "normal",
+			"speed": 0.06,
+			"sound": "rolo-blip"
+		},
+		{
+			"portrait": "gf",
+			"expression": "confused",
+			"text": "Que chiado?",
+			"boxState": "normal",
+			"speed": 0.045
+		}
+	]
+}

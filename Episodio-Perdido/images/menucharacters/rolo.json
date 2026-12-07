@@ -1,0 +1,12 @@
+{
+	"image": "Menu_Rolo",
+	"scale": 0.78,
+	"position": [
+		73,
+		7
+	],
+	"idle_anim": "rolo menu idle",
+	"confirm_anim": "rolo menu hey",
+	"flipX": false,
+	"antialiasing": true
+}

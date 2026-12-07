@@ -1,0 +1,32 @@
+{
+	"titlex": -10,
+	"titley": 10,
+	"startx": 50,
+	"starty": 610,
+	"gfx": 600,
+	"gfy": 60,
+	"backgroundSprite": "titleBG",
+	"bpm": 102,
+	"animation": "rolo title dance",
+	"dance_left": [
+		0,
+		1,
+		2,
+		3,
+		4,
+		5,
+		6,
+		7
+	],
+	"dance_right": [
+		8,
+		9,
+		10,
+		11,
+		12,
+		13,
+		14,
+		15
+	],
+	"idle": false
+}

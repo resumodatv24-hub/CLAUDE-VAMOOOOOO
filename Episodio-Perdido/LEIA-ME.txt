@@ -1,0 +1,40 @@
+VS. ROLO: EPISÓDIO PERDIDO  (mod para Psych Engine 1.0.4)
+==========================================================
+
+Uma fita de desenho animado de 1931 que ninguém nunca assistiu até o fim.
+O Rolo, um ratinho de desenho preto e branco, caminha pela mesma rua para sempre...
+e a fita está se desfazendo.
+
+Inspirado na creepypasta "Suicidemouse.avi". O personagem Rolo, as músicas,
+a arte e a história deste mod são originais.
+
+COMO INSTALAR
+1. Copie a pasta "Episodio-Perdido" para dentro da pasta "mods" da Psych Engine 1.0.4.
+2. Abra o jogo, vá em "Mods" e deixe o mod ativado.
+3. Para ver a tela de título e o menu principal do mod, coloque ele em PRIMEIRO
+   lugar na lista de Mods e reinicie o jogo.
+4. Jogue a semana "Vs. Rolo" no Story Mode (com diálogos) ou as músicas no Freeplay.
+
+MÚSICAS
+- Rua Sem Fim   (118 BPM)  — a caminhada começa
+- Fita Velha    (145 BPM)  — a fita começa a falhar
+- Quadro Final  (172 BPM)  — a fita rasga e o Rolo se transforma
+Dificuldades: Easy, Normal e Hard.
+
+MECÂNICAS
+- Nota Estática (escura com contorno vermelho): NÃO aperte! Tira vida e enche a tela de estática.
+  Aparece só no Quadro Final, no Normal e no Hard.
+- Fita Rasgada: na segunda metade do Quadro Final a rua dispara, o cenário escurece e cada nota
+  do Rolo puxa um pouquinho de vida (nunca abaixo de 20%).
+
+OPÇÕES DO MOD (Options > Mod Settings)
+- Efeito de Filme Antigo, BF e GF em Preto e Branco (precisa de Shaders ligados),
+  Estática e Tremor, Marca d'água.
+- Os flashes respeitam a opção "Flashing Lights" do jogo.
+
+CONQUISTAS
+- Primeiro Passo: termine Rua Sem Fim sem errar.
+- Sintonia Limpa: termine Quadro Final (Normal/Hard) sem apertar nenhuma Nota Estática.
+- Fim da Fita: chegue ao último quadro no Story Mode.
+
+Feito por Claude: músicas, charts, desenhos e scripts gerados por código.

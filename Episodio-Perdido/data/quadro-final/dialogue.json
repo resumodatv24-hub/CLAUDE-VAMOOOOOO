@@ -1,0 +1,49 @@
+{
+	"dialogue": [
+		{
+			"portrait": "rolo",
+			"expression": "estranho",
+			"text": "Tá ouvindo? A fita tá gasta. Cada vez que ela passa, o meu rosto fica... diferente.",
+			"boxState": "normal",
+			"speed": 0.06,
+			"sound": "rolo-blip"
+		},
+		{
+			"portrait": "gf",
+			"expression": "shocked",
+			"text": "Rolo, os seus olhos...",
+			"boxState": "normal",
+			"speed": 0.045
+		},
+		{
+			"portrait": "rolo",
+			"expression": "estranho",
+			"text": "Não olha pra minha cara. Olha pras setas.",
+			"boxState": "normal",
+			"speed": 0.07,
+			"sound": "rolo-blip"
+		},
+		{
+			"portrait": "rolo",
+			"expression": "distorcido",
+			"text": "SE A FITA CHEGAR NO FIM, EU SOU ESQUECIDO DE VEZ! VOCÊS VÃO FICAR NA RUA COMIGO!",
+			"boxState": "angry",
+			"speed": 0.03,
+			"sound": "rolo-blip"
+		},
+		{
+			"portrait": "bf",
+			"expression": "pissed",
+			"text": "BEEP!",
+			"boxState": "normal",
+			"speed": 0.045
+		},
+		{
+			"portrait": "gf",
+			"expression": "talk",
+			"text": "Então a gente vai assistir até o último quadro. E cuidado com as notas de estática!",
+			"boxState": "normal",
+			"speed": 0.045
+		}
+	]
+}

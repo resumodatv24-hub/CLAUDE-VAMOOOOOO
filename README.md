@@ -21,3 +21,13 @@ personagem original com forma Overdrive, fase com parallax, note type e eventos 
 - **Instalar:** copie a pasta [`Arcade-Showdown/`](Arcade-Showdown/) para `mods/` da Psych Engine 1.0.4.
 - **Detalhes:** veja [`Arcade-Showdown/LEIA-ME.txt`](Arcade-Showdown/LEIA-ME.txt).
 - **Geradores:** [`gerador/`](gerador/) tem o código que compõe as músicas, cria os charts e desenha a arte.
+
+
+## Vs. Rolo: Episódio Perdido (`Episodio-Perdido/`)
+
+Mod de terror para Psych Engine 1.0.4 inspirado na creepypasta *Suicidemouse.avi*, com
+personagem original (Rolo, um ratinho de desenho P&B de 1931): 3 músicas, charts
+Easy/Normal/Hard, forma distorcida, Nota Estática, Story Mode com diálogos, conquistas,
+tela de título e menu. Gerador em `gerador/episodio-perdido/`
+(`musica.py`, `arte_rolo.py`, `arte_cenario.py`, `dados.py`); charts com
+`skills/fnf-psych-mod/scripts/make_charts.py`.

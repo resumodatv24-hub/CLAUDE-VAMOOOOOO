@@ -1,0 +1,3 @@
+Pisca a tela como um projetor antigo.
+Valor 1: ignorado (o filme é preto e branco)
+Valor 2: duração em segundos (padrão 0.5)

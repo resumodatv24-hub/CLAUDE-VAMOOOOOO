@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="Rolo_Dialogo.png">
+	<SubTexture name="rolo normal idle0000" x="0" y="0" width="404" height="467" frameX="-185" frameY="-103" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="rolo normal talk0000" x="408" y="0" width="404" height="467" frameX="-185" frameY="-103" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="rolo normal talk0001" x="408" y="0" width="404" height="467" frameX="-185" frameY="-103" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="rolo normal talk0002" x="408" y="0" width="404" height="467" frameX="-185" frameY="-103" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="rolo normal talk0003" x="0" y="0" width="404" height="467" frameX="-185" frameY="-103" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="rolo normal talk0004" x="0" y="0" width="404" height="467" frameX="-185" frameY="-103" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="rolo normal talk0005" x="0" y="0" width="404" height="467" frameX="-185" frameY="-103" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="rolo triste idle0000" x="816" y="0" width="404" height="467" frameX="-185" frameY="-103" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="rolo triste talk0000" x="1224" y="0" width="404" height="467" frameX="-185" frameY="-103" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="rolo triste talk0001" x="1224" y="0" width="404" height="467" frameX="-185" frameY="-103" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="rolo triste talk0002" x="1224" y="0" width="404" height="467" frameX="-185" frameY="-103" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="rolo triste talk0003" x="816" y="0" width="404" height="467" frameX="-185" frameY="-103" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="rolo triste talk0004" x="816" y="0" width="404" height="467" frameX="-185" frameY="-103" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="rolo triste talk0005" x="816" y="0" width="404" height="467" frameX="-185" frameY="-103" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="rolo feliz idle0000" x="1632" y="0" width="404" height="467" frameX="-185" frameY="-103" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="rolo feliz talk0000" x="2040" y="0" width="404" height="467" frameX="-185" frameY="-103" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="rolo feliz talk0001" x="2040" y="0" width="404" height="467" frameX="-185" frameY="-103" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="rolo feliz talk0002" x="2040" y="0" width="404" height="467" frameX="-185" frameY="-103" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="rolo feliz talk0003" x="1632" y="0" width="404" height="467" frameX="-185" frameY="-103" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="rolo feliz talk0004" x="1632" y="0" width="404" height="467" frameX="-185" frameY="-103" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="rolo feliz talk0005" x="1632" y="0" width="404" height="467" frameX="-185" frameY="-103" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="rolo estranho idle0000" x="2448" y="0" width="404" height="467" frameX="-182" frameY="-103" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="rolo estranho talk0000" x="2856" y="0" width="407" height="467" frameX="-184" frameY="-103" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="rolo estranho talk0001" x="2856" y="0" width="407" height="467" frameX="-184" frameY="-103" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="rolo estranho talk0002" x="2856" y="0" width="407" height="467" frameX="-184" frameY="-103" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="rolo estranho talk0003" x="2448" y="0" width="404" height="467" frameX="-182" frameY="-103" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="rolo estranho talk0004" x="2448" y="0" width="404" height="467" frameX="-182" frameY="-103" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="rolo estranho talk0005" x="2448" y="0" width="404" height="467" frameX="-182" frameY="-103" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="rolo distorcido idle0000" x="3267" y="0" width="413" height="467" frameX="-171" frameY="-103" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="rolo distorcido talk0000" x="0" y="471" width="422" height="467" frameX="-167" frameY="-103" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="rolo distorcido talk0001" x="0" y="471" width="422" height="467" frameX="-167" frameY="-103" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="rolo distorcido talk0002" x="0" y="471" width="422" height="467" frameX="-167" frameY="-103" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="rolo distorcido talk0003" x="3267" y="0" width="413" height="467" frameX="-171" frameY="-103" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="rolo distorcido talk0004" x="3267" y="0" width="413" height="467" frameX="-171" frameY="-103" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="rolo distorcido talk0005" x="3267" y="0" width="413" height="467" frameX="-171" frameY="-103" frameWidth="700" frameHeight="600"/>
+</TextureAtlas>
