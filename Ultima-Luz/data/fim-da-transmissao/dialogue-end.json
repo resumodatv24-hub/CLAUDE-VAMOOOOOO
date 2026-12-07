@@ -1,0 +1,52 @@
+{
+	"dialogue": [
+		{
+			"portrait": "pompom",
+			"expression": "triste",
+			"text": "...Que claridade é essa? Eu... eu tô enxergando de novo.",
+			"boxState": "normal",
+			"speed": 0.045,
+			"sound": "pompom-blip"
+		},
+		{
+			"portrait": "lumi",
+			"expression": "feliz",
+			"text": "É a minha lanterna. A Escuridão morre de medo dela.",
+			"boxState": "normal",
+			"speed": 0.045,
+			"sound": "lumi-blip"
+		},
+		{
+			"portrait": "pompom",
+			"expression": "feliz",
+			"text": "Vocês cantaram até o sinal voltar. Obrigado, amiguinhos!",
+			"boxState": "normal",
+			"speed": 0.045,
+			"sound": "pompom-blip"
+		},
+		{
+			"portrait": "bf-sobrevivente",
+			"expression": "feliz",
+			"text": "Beep bop!",
+			"boxState": "normal",
+			"speed": 0.045,
+			"sound": "bf-blip"
+		},
+		{
+			"portrait": "pompom",
+			"expression": "normal",
+			"text": "A cidade ainda tá escura lá pra frente... Vão com cuidado. E não deixem a luz apagar.",
+			"boxState": "normal",
+			"speed": 0.045,
+			"sound": "pompom-blip"
+		},
+		{
+			"portrait": "lumi",
+			"expression": "determinada",
+			"text": "Não vamos. Vem, BF: tem mais gente pra salvar.",
+			"boxState": "normal",
+			"speed": 0.045,
+			"sound": "lumi-blip"
+		}
+	]
+}

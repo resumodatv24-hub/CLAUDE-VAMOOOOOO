@@ -1,0 +1,64 @@
+{
+	"image": "Lumi_Dialogo",
+	"dialogue_pos": "center",
+	"no_antialiasing": false,
+	"position": [
+		-80,
+		-86
+	],
+	"scale": 1.1,
+	"animations": [
+		{
+			"anim": "normal",
+			"loop_name": "lumi normal talk",
+			"loop_offsets": [
+				0,
+				0
+			],
+			"idle_name": "lumi normal idle",
+			"idle_offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "feliz",
+			"loop_name": "lumi feliz talk",
+			"loop_offsets": [
+				0,
+				0
+			],
+			"idle_name": "lumi feliz idle",
+			"idle_offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "preocupada",
+			"loop_name": "lumi preocupada talk",
+			"loop_offsets": [
+				0,
+				0
+			],
+			"idle_name": "lumi preocupada idle",
+			"idle_offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "determinada",
+			"loop_name": "lumi determinada talk",
+			"loop_offsets": [
+				0,
+				0
+			],
+			"idle_name": "lumi determinada idle",
+			"idle_offsets": [
+				0,
+				0
+			]
+		}
+	]
+}

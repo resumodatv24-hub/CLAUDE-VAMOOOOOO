@@ -1,0 +1,30 @@
+[
+	{
+		"name": "Glitch nos Personagens",
+		"description": "Efeito de glitch (RGB separado) no Pompom. Precisa de Shaders ligados.",
+		"save": "glitchShader",
+		"type": "bool",
+		"value": true
+	},
+	{
+		"name": "Escuridão nas Bordas",
+		"description": "A Escuridão toma as bordas da tela na parte final.",
+		"save": "escuridao",
+		"type": "bool",
+		"value": true
+	},
+	{
+		"name": "Tremor de Câmera",
+		"description": "Câmera tremendo nas Notas Corrompidas e na tela de morte.",
+		"save": "tremor",
+		"type": "bool",
+		"value": true
+	},
+	{
+		"name": "Marca d'água",
+		"description": "Mostra o nome da música no canto da tela.",
+		"save": "marca",
+		"type": "bool",
+		"value": true
+	}
+]

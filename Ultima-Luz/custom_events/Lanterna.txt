@@ -1,0 +1,3 @@
+A lanterna da Lumi pisca: clarão na tela e um facho de luz na direção do Pompom.
+Valor 1: cor do clarão em hex (padrão FFF6C8)
+Valor 2: duração em segundos (padrão 0.6)

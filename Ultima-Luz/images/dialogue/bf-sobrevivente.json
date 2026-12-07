@@ -1,0 +1,64 @@
+{
+	"image": "BF_Sobrevivente_Dialogo",
+	"dialogue_pos": "right",
+	"no_antialiasing": false,
+	"position": [
+		-52,
+		-86
+	],
+	"scale": 1.1,
+	"animations": [
+		{
+			"anim": "normal",
+			"loop_name": "bf normal talk",
+			"loop_offsets": [
+				0,
+				0
+			],
+			"idle_name": "bf normal idle",
+			"idle_offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "determinado",
+			"loop_name": "bf determinado talk",
+			"loop_offsets": [
+				0,
+				0
+			],
+			"idle_name": "bf determinado idle",
+			"idle_offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "assustado",
+			"loop_name": "bf assustado talk",
+			"loop_offsets": [
+				0,
+				0
+			],
+			"idle_name": "bf assustado idle",
+			"idle_offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "feliz",
+			"loop_name": "bf feliz talk",
+			"loop_offsets": [
+				0,
+				0
+			],
+			"idle_name": "bf feliz idle",
+			"idle_offsets": [
+				0,
+				0
+			]
+		}
+	]
+}

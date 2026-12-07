@@ -1,0 +1,12 @@
+{
+	"image": "Menu_Lumi",
+	"scale": 1,
+	"position": [
+		88,
+		-10
+	],
+	"idle_anim": "lumi menu dance",
+	"confirm_anim": "lumi menu dance",
+	"flipX": false,
+	"antialiasing": true
+}

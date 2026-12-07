@@ -1,0 +1,64 @@
+{
+	"image": "Pompom_Dialogo",
+	"dialogue_pos": "left",
+	"no_antialiasing": false,
+	"position": [
+		69,
+		-86
+	],
+	"scale": 1.1,
+	"animations": [
+		{
+			"anim": "normal",
+			"loop_name": "pompom normal talk",
+			"loop_offsets": [
+				0,
+				0
+			],
+			"idle_name": "pompom normal idle",
+			"idle_offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "feliz",
+			"loop_name": "pompom feliz talk",
+			"loop_offsets": [
+				0,
+				0
+			],
+			"idle_name": "pompom feliz idle",
+			"idle_offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "triste",
+			"loop_name": "pompom triste talk",
+			"loop_offsets": [
+				0,
+				0
+			],
+			"idle_name": "pompom triste idle",
+			"idle_offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "glitch",
+			"loop_name": "pompom glitch talk",
+			"loop_offsets": [
+				0,
+				0
+			],
+			"idle_name": "pompom glitch idle",
+			"idle_offsets": [
+				0,
+				0
+			]
+		}
+	]
+}

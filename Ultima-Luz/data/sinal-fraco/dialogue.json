@@ -1,0 +1,68 @@
+{
+	"dialogue": [
+		{
+			"portrait": "lumi",
+			"expression": "normal",
+			"text": "Tá ouvindo isso, BF? Parece... música de abertura de desenho.",
+			"boxState": "normal",
+			"speed": 0.045,
+			"sound": "lumi-blip"
+		},
+		{
+			"portrait": "bf-sobrevivente",
+			"expression": "normal",
+			"text": "Beep?",
+			"boxState": "normal",
+			"speed": 0.045,
+			"sound": "bf-blip"
+		},
+		{
+			"portrait": "lumi",
+			"expression": "preocupada",
+			"text": "Essa cidade era do Show do Pompom. A Escuridão já comeu metade dela.",
+			"boxState": "normal",
+			"speed": 0.045,
+			"sound": "lumi-blip"
+		},
+		{
+			"portrait": "pompom",
+			"expression": "feliz",
+			"text": "Oláááá, amiguinhos! Bem-vindos ao Show do Pompom!",
+			"boxState": "normal",
+			"speed": 0.045,
+			"sound": "pompom-blip"
+		},
+		{
+			"portrait": "pompom",
+			"expression": "glitch",
+			"text": "Hoje a gente vai aprender a... a... a FICAR NO ESCURO.",
+			"boxState": "normal",
+			"speed": 0.07,
+			"sound": "pompom-blip-glitch"
+		},
+		{
+			"portrait": "lumi",
+			"expression": "determinada",
+			"text": "Ele ainda tá lá dentro! Se a gente cantar com ele, talvez ele lembre quem é.",
+			"boxState": "normal",
+			"speed": 0.045,
+			"sound": "lumi-blip"
+		},
+		{
+			"portrait": "bf-sobrevivente",
+			"expression": "determinado",
+			"text": "Beep bop!",
+			"boxState": "normal",
+			"speed": 0.045,
+			"sound": "bf-blip"
+		},
+		{
+			"portrait": "pompom",
+			"expression": "normal",
+			"text": "Uma batalha de música? Eu ADORO batalha de música! ...Eu acho.",
+			"boxState": "normal",
+			"speed": 0.045,
+			"sound": "pompom-blip"
+		}
+	]
+}

@@ -1,0 +1,13 @@
+{
+	"name": "Última Luz",
+	"description": "A Escuridão está engolindo os desenhos animados. BF (agora um sobrevivente) e a Lumi, a garota da lanterna, encontram o Pompom corrompido e decidem enfrentá-lo. 3 músicas originais, Story Mode com diálogos, Notas Corrompidas e uma tela de morte nova.",
+	"restart": false,
+	"runsGlobally": false,
+	"color": [
+		124,
+		192,
+		238
+	],
+	"discordRPC": "",
+	"iconFramerate": 10
+}

@@ -1,0 +1,113 @@
+{
+	"vocals_file": "",
+	"no_antialiasing": false,
+	"camera_position": [
+		0,
+		0
+	],
+	"sing_duration": 4,
+	"_editor_isPlayer": false,
+	"image": "characters/Lumi",
+	"healthicon": "lumi",
+	"healthbar_colors": [
+		255,
+		206,
+		52
+	],
+	"flip_x": false,
+	"scale": 1.1,
+	"position": [
+		-350,
+		-548
+	],
+	"animations": [
+		{
+			"anim": "danceLeft",
+			"name": "lumi dance left",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "danceRight",
+			"name": "lumi dance right",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "sad",
+			"name": "lumi sad",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "cheer",
+			"name": "lumi cheer",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "singLEFT",
+			"name": "lumi sing LEFT",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "singDOWN",
+			"name": "lumi sing DOWN",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "singUP",
+			"name": "lumi sing UP",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "singRIGHT",
+			"name": "lumi sing RIGHT",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				0
+			]
+		}
+	]
+}

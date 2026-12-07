@@ -1,0 +1,50 @@
+{
+	"songs": [
+		[
+			"Sinal Fraco",
+			"pompom",
+			[
+				124,
+				192,
+				238
+			]
+		],
+		[
+			"Desbotado",
+			"pompom",
+			[
+				96,
+				140,
+				200
+			]
+		],
+		[
+			"Fim da Transmissao",
+			"pompom-corrompido",
+			[
+				86,
+				50,
+				150
+			]
+		]
+	],
+	"weekCharacters": [
+		"pompom",
+		"bf-sobrevivente",
+		"lumi"
+	],
+	"weekBackground": "cidade",
+	"weekBefore": "tutorial",
+	"storyName": "A cidade do Show do Pompom",
+	"weekName": "Última Luz",
+	"freeplayColor": [
+		124,
+		192,
+		238
+	],
+	"startUnlocked": true,
+	"hiddenUntilUnlocked": false,
+	"hideStoryMode": false,
+	"hideFreeplay": false,
+	"difficulties": ""
+}

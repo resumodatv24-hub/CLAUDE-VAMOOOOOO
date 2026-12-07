@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="gfDanceTitle.png">
+	<SubTexture name="gfDance0000" x="0" y="0" width="246" height="355" frameX="-169" frameY="-131" frameWidth="630" frameHeight="630"/>
+	<SubTexture name="gfDance0001" x="0" y="0" width="246" height="355" frameX="-169" frameY="-131" frameWidth="630" frameHeight="630"/>
+	<SubTexture name="gfDance0002" x="500" y="0" width="245" height="351" frameX="-159" frameY="-136" frameWidth="630" frameHeight="630"/>
+	<SubTexture name="gfDance0003" x="500" y="0" width="245" height="351" frameX="-159" frameY="-136" frameWidth="630" frameHeight="630"/>
+	<SubTexture name="gfDance0004" x="999" y="0" width="246" height="348" frameX="-162" frameY="-139" frameWidth="630" frameHeight="630"/>
+	<SubTexture name="gfDance0005" x="999" y="0" width="246" height="348" frameX="-162" frameY="-139" frameWidth="630" frameHeight="630"/>
+	<SubTexture name="gfDance0006" x="999" y="0" width="246" height="348" frameX="-162" frameY="-139" frameWidth="630" frameHeight="630"/>
+	<SubTexture name="gfDance0007" x="999" y="0" width="246" height="348" frameX="-162" frameY="-139" frameWidth="630" frameHeight="630"/>
+	<SubTexture name="gfDance0008" x="500" y="0" width="245" height="351" frameX="-159" frameY="-136" frameWidth="630" frameHeight="630"/>
+	<SubTexture name="gfDance0009" x="500" y="0" width="245" height="351" frameX="-159" frameY="-136" frameWidth="630" frameHeight="630"/>
+	<SubTexture name="gfDance0010" x="500" y="0" width="245" height="351" frameX="-159" frameY="-136" frameWidth="630" frameHeight="630"/>
+	<SubTexture name="gfDance0011" x="0" y="0" width="246" height="355" frameX="-169" frameY="-131" frameWidth="630" frameHeight="630"/>
+	<SubTexture name="gfDance0012" x="0" y="0" width="246" height="355" frameX="-169" frameY="-131" frameWidth="630" frameHeight="630"/>
+	<SubTexture name="gfDance0013" x="0" y="0" width="246" height="355" frameX="-169" frameY="-131" frameWidth="630" frameHeight="630"/>
+	<SubTexture name="gfDance0014" x="0" y="0" width="246" height="355" frameX="-169" frameY="-131" frameWidth="630" frameHeight="630"/>
+	<SubTexture name="gfDance0015" x="250" y="0" width="246" height="355" frameX="-215" frameY="-131" frameWidth="630" frameHeight="630"/>
+	<SubTexture name="gfDance0016" x="250" y="0" width="246" height="355" frameX="-215" frameY="-131" frameWidth="630" frameHeight="630"/>
+	<SubTexture name="gfDance0017" x="749" y="0" width="246" height="351" frameX="-226" frameY="-136" frameWidth="630" frameHeight="630"/>
+	<SubTexture name="gfDance0018" x="749" y="0" width="246" height="351" frameX="-226" frameY="-136" frameWidth="630" frameHeight="630"/>
+	<SubTexture name="gfDance0019" x="1249" y="0" width="246" height="348" frameX="-222" frameY="-139" frameWidth="630" frameHeight="630"/>
+	<SubTexture name="gfDance0020" x="1249" y="0" width="246" height="348" frameX="-222" frameY="-139" frameWidth="630" frameHeight="630"/>
+	<SubTexture name="gfDance0021" x="1249" y="0" width="246" height="348" frameX="-222" frameY="-139" frameWidth="630" frameHeight="630"/>
+	<SubTexture name="gfDance0022" x="1249" y="0" width="246" height="348" frameX="-222" frameY="-139" frameWidth="630" frameHeight="630"/>
+	<SubTexture name="gfDance0023" x="749" y="0" width="246" height="351" frameX="-226" frameY="-136" frameWidth="630" frameHeight="630"/>
+	<SubTexture name="gfDance0024" x="749" y="0" width="246" height="351" frameX="-226" frameY="-136" frameWidth="630" frameHeight="630"/>
+	<SubTexture name="gfDance0025" x="749" y="0" width="246" height="351" frameX="-226" frameY="-136" frameWidth="630" frameHeight="630"/>
+	<SubTexture name="gfDance0026" x="250" y="0" width="246" height="355" frameX="-215" frameY="-131" frameWidth="630" frameHeight="630"/>
+	<SubTexture name="gfDance0027" x="250" y="0" width="246" height="355" frameX="-215" frameY="-131" frameWidth="630" frameHeight="630"/>
+	<SubTexture name="gfDance0028" x="250" y="0" width="246" height="355" frameX="-215" frameY="-131" frameWidth="630" frameHeight="630"/>
+	<SubTexture name="gfDance0029" x="250" y="0" width="246" height="355" frameX="-215" frameY="-131" frameWidth="630" frameHeight="630"/>
+	<SubTexture name="gfDance0030" x="0" y="0" width="246" height="355" frameX="-169" frameY="-131" frameWidth="630" frameHeight="630"/>
+</TextureAtlas>

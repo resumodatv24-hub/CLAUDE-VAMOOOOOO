@@ -1,0 +1,12 @@
+{
+	"image": "Menu_Pompom",
+	"scale": 1,
+	"position": [
+		59,
+		63
+	],
+	"idle_anim": "pompom menu idle",
+	"confirm_anim": "pompom menu idle",
+	"flipX": false,
+	"antialiasing": true
+}

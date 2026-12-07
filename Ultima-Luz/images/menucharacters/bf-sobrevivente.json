@@ -1,0 +1,12 @@
+{
+	"image": "Menu_BF_Sobrevivente",
+	"scale": 1,
+	"position": [
+		30,
+		-6
+	],
+	"idle_anim": "bf sobrevivente menu idle",
+	"confirm_anim": "bf sobrevivente menu hey",
+	"flipX": false,
+	"antialiasing": true
+}

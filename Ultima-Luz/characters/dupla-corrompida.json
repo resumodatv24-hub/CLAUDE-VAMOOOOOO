@@ -1,0 +1,58 @@
+{
+	"vocals_file": "",
+	"no_antialiasing": false,
+	"camera_position": [
+		10,
+		40
+	],
+	"sing_duration": 4,
+	"_editor_isPlayer": true,
+	"image": "characters/Dupla_Corrompida",
+	"healthicon": "bf-sobrevivente",
+	"healthbar_colors": [
+		49,
+		176,
+		209
+	],
+	"flip_x": true,
+	"scale": 1,
+	"position": [
+		-470,
+		-626
+	],
+	"animations": [
+		{
+			"anim": "firstDeath",
+			"name": "dupla firstDeath",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "deathLoop",
+			"name": "dupla deathLoop",
+			"fps": 24,
+			"loop": true,
+			"indices": [],
+			"offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "deathConfirm",
+			"name": "dupla deathConfirm",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				0
+			]
+		}
+	]
+}

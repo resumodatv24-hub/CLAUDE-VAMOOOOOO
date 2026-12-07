@@ -20,8 +20,10 @@ def anim(a, name, fps=24, loop=False):
     return {'anim': a, 'name': name, 'fps': fps, 'loop': loop, 'indices': [], 'offsets': [0, 0]}
 
 
-# o desenho tem 1000x1000 com os pés em (470, 940); escala 0.85 põe os pés em (270, 870) no mundo
-CHAR_BASE = {'vocals_file': '', 'no_antialiasing': False, 'position': [-230, -29], 'flip_x': False,
+# o desenho tem 1000x1000 com os pés em (470, 940); escala 0.85 põe os pés em (270, 870) no mundo.
+# Com escala != 1 o Psych desenha o canto do quadro em x + 1000/2 * (1 - 0.85) = x + 75 (o playAnim
+# troca o offset centralizado do updateHitbox pelo offset da animação): 170 - 470*0.85 - 75 = -305.
+CHAR_BASE = {'vocals_file': '', 'no_antialiasing': False, 'position': [-305, -104], 'flip_x': False,
              'camera_position': [0, 0], 'sing_duration': 4, 'scale': 0.85, '_editor_isPlayer': False}
 
 write('characters/rolo.json', dict(CHAR_BASE, image='characters/Rolo', healthicon='rolo',
@@ -56,8 +58,10 @@ write('images/menucharacters/rolo.json', {'image': 'Menu_Rolo', 'scale': 0.78, '
                                           'idle_anim': 'rolo menu idle', 'confirm_anim': 'rolo menu hey',
                                           'flipX': False, 'antialiasing': True})
 
+# retrato: quadro 700x600, conteúdo em (167, 103)-(591, 570). Tamanho = 0.7 * scale e o canto do desenho
+# cai em x + fw/2 * (1 - s); position põe o centro do busto em x = 330 e a base em y = 505 (atrás do balão)
 write('images/dialogue/rolo.json', {
-    'image': 'Rolo_Dialogo', 'dialogue_pos': 'left', 'no_antialiasing': False, 'position': [-60, -40], 'scale': 0.8,
+    'image': 'Rolo_Dialogo', 'dialogue_pos': 'left', 'no_antialiasing': False, 'position': [18, -63], 'scale': 1.1,
     'animations': [{'anim': e, 'loop_name': f'rolo {e} talk', 'loop_offsets': [0, 0], 'idle_name': f'rolo {e} idle',
                     'idle_offsets': [0, 0]} for e in ('normal', 'triste', 'feliz', 'estranho', 'distorcido')]})
 

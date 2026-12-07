@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="rasgo.png">
+	<SubTexture name="estatica0000" x="0" y="0" width="334" height="690" frameX="0" frameY="-55" frameWidth="334" frameHeight="745"/>
+	<SubTexture name="estatica0001" x="338" y="0" width="334" height="690" frameX="0" frameY="-55" frameWidth="334" frameHeight="745"/>
+	<SubTexture name="estatica0002" x="676" y="0" width="333" height="690" frameX="0" frameY="-55" frameWidth="334" frameHeight="745"/>
+	<SubTexture name="estatica0003" x="1013" y="0" width="334" height="690" frameX="0" frameY="-55" frameWidth="334" frameHeight="745"/>
+</TextureAtlas>

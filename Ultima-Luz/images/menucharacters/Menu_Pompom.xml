@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="Menu_Pompom.png">
+	<SubTexture name="pompom menu idle0000" x="0" y="0" width="147" height="413" frameX="-133" frameY="-27" frameWidth="418" frameHeight="451"/>
+	<SubTexture name="pompom menu idle0001" x="0" y="0" width="147" height="413" frameX="-133" frameY="-27" frameWidth="418" frameHeight="451"/>
+	<SubTexture name="pompom menu idle0002" x="151" y="0" width="154" height="406" frameX="-132" frameY="-34" frameWidth="418" frameHeight="451"/>
+	<SubTexture name="pompom menu idle0003" x="151" y="0" width="154" height="406" frameX="-132" frameY="-34" frameWidth="418" frameHeight="451"/>
+	<SubTexture name="pompom menu idle0004" x="309" y="0" width="167" height="398" frameX="-131" frameY="-42" frameWidth="418" frameHeight="451"/>
+	<SubTexture name="pompom menu idle0005" x="309" y="0" width="167" height="398" frameX="-131" frameY="-42" frameWidth="418" frameHeight="451"/>
+	<SubTexture name="pompom menu idle0006" x="309" y="0" width="167" height="398" frameX="-131" frameY="-42" frameWidth="418" frameHeight="451"/>
+	<SubTexture name="pompom menu idle0007" x="151" y="0" width="154" height="406" frameX="-132" frameY="-34" frameWidth="418" frameHeight="451"/>
+	<SubTexture name="pompom menu idle0008" x="151" y="0" width="154" height="406" frameX="-132" frameY="-34" frameWidth="418" frameHeight="451"/>
+	<SubTexture name="pompom menu idle0009" x="0" y="0" width="147" height="413" frameX="-133" frameY="-27" frameWidth="418" frameHeight="451"/>
+	<SubTexture name="pompom menu idle0010" x="0" y="0" width="147" height="413" frameX="-133" frameY="-27" frameWidth="418" frameHeight="451"/>
+	<SubTexture name="pompom menu idle0011" x="0" y="0" width="147" height="413" frameX="-133" frameY="-27" frameWidth="418" frameHeight="451"/>
+</TextureAtlas>

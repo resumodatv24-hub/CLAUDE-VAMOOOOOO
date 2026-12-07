@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="BF_Sobrevivente_Dialogo.png">
+	<SubTexture name="bf normal idle0000" x="0" y="0" width="440" height="512" frameX="-118" frameY="-88" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="bf normal talk0000" x="444" y="0" width="440" height="512" frameX="-118" frameY="-88" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="bf normal talk0001" x="444" y="0" width="440" height="512" frameX="-118" frameY="-88" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="bf normal talk0002" x="444" y="0" width="440" height="512" frameX="-118" frameY="-88" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="bf normal talk0003" x="0" y="0" width="440" height="512" frameX="-118" frameY="-88" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="bf normal talk0004" x="0" y="0" width="440" height="512" frameX="-118" frameY="-88" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="bf normal talk0005" x="0" y="0" width="440" height="512" frameX="-118" frameY="-88" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="bf determinado idle0000" x="888" y="0" width="440" height="512" frameX="-118" frameY="-88" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="bf determinado talk0000" x="1332" y="0" width="440" height="512" frameX="-118" frameY="-88" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="bf determinado talk0001" x="1332" y="0" width="440" height="512" frameX="-118" frameY="-88" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="bf determinado talk0002" x="1332" y="0" width="440" height="512" frameX="-118" frameY="-88" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="bf determinado talk0003" x="888" y="0" width="440" height="512" frameX="-118" frameY="-88" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="bf determinado talk0004" x="888" y="0" width="440" height="512" frameX="-118" frameY="-88" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="bf determinado talk0005" x="888" y="0" width="440" height="512" frameX="-118" frameY="-88" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="bf assustado idle0000" x="2664" y="0" width="435" height="479" frameX="-201" frameY="-121" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="bf assustado talk0000" x="3103" y="0" width="435" height="479" frameX="-201" frameY="-121" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="bf assustado talk0001" x="3103" y="0" width="435" height="479" frameX="-201" frameY="-121" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="bf assustado talk0002" x="3103" y="0" width="435" height="479" frameX="-201" frameY="-121" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="bf assustado talk0003" x="2664" y="0" width="435" height="479" frameX="-201" frameY="-121" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="bf assustado talk0004" x="2664" y="0" width="435" height="479" frameX="-201" frameY="-121" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="bf assustado talk0005" x="2664" y="0" width="435" height="479" frameX="-201" frameY="-121" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="bf feliz idle0000" x="1776" y="0" width="440" height="512" frameX="-118" frameY="-88" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="bf feliz talk0000" x="2220" y="0" width="440" height="512" frameX="-118" frameY="-88" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="bf feliz talk0001" x="2220" y="0" width="440" height="512" frameX="-118" frameY="-88" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="bf feliz talk0002" x="2220" y="0" width="440" height="512" frameX="-118" frameY="-88" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="bf feliz talk0003" x="1776" y="0" width="440" height="512" frameX="-118" frameY="-88" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="bf feliz talk0004" x="1776" y="0" width="440" height="512" frameX="-118" frameY="-88" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="bf feliz talk0005" x="1776" y="0" width="440" height="512" frameX="-118" frameY="-88" frameWidth="700" frameHeight="600"/>
+</TextureAtlas>

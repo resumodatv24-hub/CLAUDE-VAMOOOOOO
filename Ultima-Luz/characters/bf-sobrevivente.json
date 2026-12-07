@@ -1,0 +1,135 @@
+{
+	"vocals_file": "",
+	"no_antialiasing": false,
+	"camera_position": [
+		0,
+		40
+	],
+	"sing_duration": 4,
+	"_editor_isPlayer": true,
+	"image": "characters/BF_Sobrevivente",
+	"healthicon": "bf-sobrevivente",
+	"healthbar_colors": [
+		49,
+		176,
+		209
+	],
+	"flip_x": true,
+	"scale": 1,
+	"position": [
+		-300,
+		-606
+	],
+	"animations": [
+		{
+			"anim": "idle",
+			"name": "bf sobrevivente idle",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "singLEFT",
+			"name": "bf sobrevivente LEFT0",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "singLEFTmiss",
+			"name": "bf sobrevivente LEFT miss",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "singDOWN",
+			"name": "bf sobrevivente DOWN0",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "singDOWNmiss",
+			"name": "bf sobrevivente DOWN miss",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "singUP",
+			"name": "bf sobrevivente UP0",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "singUPmiss",
+			"name": "bf sobrevivente UP miss",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "singRIGHT",
+			"name": "bf sobrevivente RIGHT0",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "singRIGHTmiss",
+			"name": "bf sobrevivente RIGHT miss",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "hey",
+			"name": "bf sobrevivente hey",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				0
+			]
+		}
+	]
+}

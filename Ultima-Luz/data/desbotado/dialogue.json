@@ -1,0 +1,52 @@
+{
+	"dialogue": [
+		{
+			"portrait": "pompom",
+			"expression": "triste",
+			"text": "As cores... tão sumindo. Eu não lembro mais de que cor eu era.",
+			"boxState": "normal",
+			"speed": 0.045,
+			"sound": "pompom-blip"
+		},
+		{
+			"portrait": "lumi",
+			"expression": "normal",
+			"text": "Azul! Você era azul, Pompom. Azul-céu, com uma estrela vermelha no peito.",
+			"boxState": "normal",
+			"speed": 0.045,
+			"sound": "lumi-blip"
+		},
+		{
+			"portrait": "pompom",
+			"expression": "glitch",
+			"text": "AZUL É SÓ UMA COR. AS CORES ACABAM.",
+			"boxState": "angry",
+			"speed": 0.05,
+			"sound": "pompom-blip-glitch"
+		},
+		{
+			"portrait": "lumi",
+			"expression": "determinada",
+			"text": "BF, segura o ritmo. No meio da música eu entro com a lanterna!",
+			"boxState": "normal",
+			"speed": 0.045,
+			"sound": "lumi-blip"
+		},
+		{
+			"portrait": "bf-sobrevivente",
+			"expression": "feliz",
+			"text": "Bop!",
+			"boxState": "normal",
+			"speed": 0.045,
+			"sound": "bf-blip"
+		},
+		{
+			"portrait": "pompom",
+			"expression": "normal",
+			"text": "Então mostrem. Se a música de vocês for mais forte que o chiado...",
+			"boxState": "normal",
+			"speed": 0.045,
+			"sound": "pompom-blip"
+		}
+	]
+}

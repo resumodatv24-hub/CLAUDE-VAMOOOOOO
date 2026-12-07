@@ -3,10 +3,10 @@
 	"dialogue_pos": "left",
 	"no_antialiasing": false,
 	"position": [
-		-60,
-		-40
+		18,
+		-63
 	],
-	"scale": 0.8,
+	"scale": 1.1,
 	"animations": [
 		{
 			"anim": "normal",

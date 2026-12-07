@@ -31,3 +31,20 @@ Easy/Normal/Hard, forma distorcida, Nota Estática, Story Mode com diálogos, co
 tela de título e menu. Gerador em `gerador/episodio-perdido/`
 (`musica.py`, `arte_rolo.py`, `arte_cenario.py`, `dados.py`); charts com
 `skills/fnf-psych-mod/scripts/make_charts.py`.
+
+## Última Luz (`Ultima-Luz/`)
+
+Mod de "desenho corrompido" para Psych Engine 1.0.4, com personagens originais: o BF
+sobrevivente (moletom rasgado, curativos, mochila, microfone remendado), a Lumi no lugar
+da GF (uma garota com uma lanterna gigante) e o Pompom, mascote de um programa infantil
+sendo comido pela Escuridão. 3 músicas (Sinal Fraco, Desbotado, Fim da Transmissão) com
+charts Easy/Normal/Hard, Nota Corrompida, eventos Lanterna e Escuridão, Pompom corrompido
+na última música, Story Mode com diálogos, conquistas, opções do mod, tela de título e menus.
+
+Game over próprio: a onda de Escuridão passa pelos dois e corrompe o BF e a Lumi; ao
+apertar para recomeçar, a lanterna acende e os dois voltam ao normal
+(`characters/dupla-corrompida.json` + campos `gameOver*` do chart).
+
+Gerador em `gerador/ultima-luz/`: `musica.py` (músicas e sons), `arte_*.py` (personagens,
+dupla da morte, cenário, título e menus), `arte_build.py` (atlas), `dados.py` (jsons, fase,
+diálogos) e `lua_fase.lua` (efeitos da fase).

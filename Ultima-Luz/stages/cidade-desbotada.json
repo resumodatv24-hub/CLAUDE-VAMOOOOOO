@@ -1,0 +1,47 @@
+{
+	"directory": "",
+	"defaultZoom": 0.78,
+	"isPixelStage": false,
+	"stageUI": "normal",
+	"boyfriend": [
+		1080,
+		900
+	],
+	"girlfriend": [
+		680,
+		860
+	],
+	"opponent": [
+		190,
+		900
+	],
+	"hide_girlfriend": false,
+	"camera_boyfriend": [
+		0,
+		0
+	],
+	"camera_opponent": [
+		0,
+		0
+	],
+	"camera_girlfriend": [
+		0,
+		-40
+	],
+	"camera_speed": 1,
+	"preload": {
+		"images/cidade/ceu": 1,
+		"images/cidade/rasgo": 1,
+		"images/cidade/casas": 1,
+		"images/cidade/estudio": 1,
+		"images/cidade/chao": 1,
+		"images/cidade/gosma_frente": 1,
+		"images/cidade/escuridao": 1,
+		"images/cidade/facho": 1
+	},
+	"_editorMeta": {
+		"dad": "pompom",
+		"boyfriend": "bf-sobrevivente",
+		"gf": "lumi"
+	}
+}

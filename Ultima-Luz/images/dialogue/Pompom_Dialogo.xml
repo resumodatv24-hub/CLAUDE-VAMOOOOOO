@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="Pompom_Dialogo.png">
+	<SubTexture name="pompom normal idle0000" x="0" y="0" width="302" height="600" frameX="-172" frameY="0" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="pompom normal talk0000" x="306" y="0" width="302" height="600" frameX="-172" frameY="0" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="pompom normal talk0001" x="306" y="0" width="302" height="600" frameX="-172" frameY="0" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="pompom normal talk0002" x="306" y="0" width="302" height="600" frameX="-172" frameY="0" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="pompom normal talk0003" x="0" y="0" width="302" height="600" frameX="-172" frameY="0" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="pompom normal talk0004" x="0" y="0" width="302" height="600" frameX="-172" frameY="0" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="pompom normal talk0005" x="0" y="0" width="302" height="600" frameX="-172" frameY="0" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="pompom feliz idle0000" x="612" y="0" width="302" height="600" frameX="-172" frameY="0" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="pompom feliz talk0000" x="918" y="0" width="302" height="600" frameX="-172" frameY="0" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="pompom feliz talk0001" x="918" y="0" width="302" height="600" frameX="-172" frameY="0" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="pompom feliz talk0002" x="918" y="0" width="302" height="600" frameX="-172" frameY="0" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="pompom feliz talk0003" x="612" y="0" width="302" height="600" frameX="-172" frameY="0" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="pompom feliz talk0004" x="612" y="0" width="302" height="600" frameX="-172" frameY="0" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="pompom feliz talk0005" x="612" y="0" width="302" height="600" frameX="-172" frameY="0" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="pompom triste idle0000" x="1224" y="0" width="302" height="600" frameX="-172" frameY="0" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="pompom triste talk0000" x="1530" y="0" width="302" height="600" frameX="-172" frameY="0" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="pompom triste talk0001" x="1530" y="0" width="302" height="600" frameX="-172" frameY="0" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="pompom triste talk0002" x="1530" y="0" width="302" height="600" frameX="-172" frameY="0" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="pompom triste talk0003" x="1224" y="0" width="302" height="600" frameX="-172" frameY="0" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="pompom triste talk0004" x="1224" y="0" width="302" height="600" frameX="-172" frameY="0" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="pompom triste talk0005" x="1224" y="0" width="302" height="600" frameX="-172" frameY="0" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="pompom glitch idle0000" x="1836" y="0" width="326" height="600" frameX="-156" frameY="0" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="pompom glitch talk0000" x="2166" y="0" width="335" height="600" frameX="-143" frameY="0" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="pompom glitch talk0001" x="2166" y="0" width="335" height="600" frameX="-143" frameY="0" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="pompom glitch talk0002" x="2166" y="0" width="335" height="600" frameX="-143" frameY="0" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="pompom glitch talk0003" x="1836" y="0" width="326" height="600" frameX="-156" frameY="0" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="pompom glitch talk0004" x="1836" y="0" width="326" height="600" frameX="-156" frameY="0" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="pompom glitch talk0005" x="1836" y="0" width="326" height="600" frameX="-156" frameY="0" frameWidth="700" frameHeight="600"/>
+</TextureAtlas>

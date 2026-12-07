@@ -1,0 +1,20 @@
+[
+	{
+		"save": "luz_primeiro_sinal",
+		"name": "Sinal Recebido",
+		"description": "Termine Sinal Fraco sem errar nenhuma nota.",
+		"hidden": false
+	},
+	{
+		"save": "luz_lanterna_acesa",
+		"name": "Lanterna Acesa",
+		"description": "Termine Desbotado ou Fim da Transmissao (Normal ou Hard) sem apertar nenhuma Nota Corrompida.",
+		"hidden": false
+	},
+	{
+		"save": "luz_fim_da_transmissao",
+		"name": "Fim da Transmissão",
+		"description": "Termine a semana Última Luz no Story Mode.",
+		"hidden": false
+	}
+]

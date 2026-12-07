@@ -1,0 +1,91 @@
+{
+	"vocals_file": "",
+	"no_antialiasing": false,
+	"camera_position": [
+		20,
+		40
+	],
+	"sing_duration": 5,
+	"_editor_isPlayer": false,
+	"image": "characters/Pompom_Corrompido",
+	"healthicon": "pompom-corrompido",
+	"healthbar_colors": [
+		86,
+		50,
+		150
+	],
+	"flip_x": false,
+	"scale": 0.9,
+	"position": [
+		-380,
+		-750
+	],
+	"animations": [
+		{
+			"anim": "idle",
+			"name": "pompom corrompido idle",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "singLEFT",
+			"name": "pompom corrompido sing LEFT",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "singDOWN",
+			"name": "pompom corrompido sing DOWN",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "singUP",
+			"name": "pompom corrompido sing UP",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "singRIGHT",
+			"name": "pompom corrompido sing RIGHT",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "glitch",
+			"name": "pompom corrompido glitch",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				0
+			]
+		}
+	]
+}

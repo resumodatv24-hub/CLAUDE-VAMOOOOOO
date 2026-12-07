@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="Lumi_Dialogo.png">
+	<SubTexture name="lumi normal idle0000" x="0" y="0" width="438" height="519" frameX="-90" frameY="-81" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="lumi normal talk0000" x="442" y="0" width="438" height="519" frameX="-90" frameY="-81" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="lumi normal talk0001" x="442" y="0" width="438" height="519" frameX="-90" frameY="-81" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="lumi normal talk0002" x="442" y="0" width="438" height="519" frameX="-90" frameY="-81" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="lumi normal talk0003" x="0" y="0" width="438" height="519" frameX="-90" frameY="-81" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="lumi normal talk0004" x="0" y="0" width="438" height="519" frameX="-90" frameY="-81" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="lumi normal talk0005" x="0" y="0" width="438" height="519" frameX="-90" frameY="-81" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="lumi feliz idle0000" x="884" y="0" width="437" height="519" frameX="-173" frameY="-81" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="lumi feliz talk0000" x="1325" y="0" width="437" height="519" frameX="-173" frameY="-81" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="lumi feliz talk0001" x="1325" y="0" width="437" height="519" frameX="-173" frameY="-81" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="lumi feliz talk0002" x="1325" y="0" width="437" height="519" frameX="-173" frameY="-81" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="lumi feliz talk0003" x="884" y="0" width="437" height="519" frameX="-173" frameY="-81" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="lumi feliz talk0004" x="884" y="0" width="437" height="519" frameX="-173" frameY="-81" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="lumi feliz talk0005" x="884" y="0" width="437" height="519" frameX="-173" frameY="-81" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="lumi preocupada idle0000" x="2650" y="0" width="436" height="503" frameX="-111" frameY="-97" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="lumi preocupada talk0000" x="3090" y="0" width="436" height="503" frameX="-111" frameY="-97" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="lumi preocupada talk0001" x="3090" y="0" width="436" height="503" frameX="-111" frameY="-97" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="lumi preocupada talk0002" x="3090" y="0" width="436" height="503" frameX="-111" frameY="-97" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="lumi preocupada talk0003" x="2650" y="0" width="436" height="503" frameX="-111" frameY="-97" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="lumi preocupada talk0004" x="2650" y="0" width="436" height="503" frameX="-111" frameY="-97" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="lumi preocupada talk0005" x="2650" y="0" width="436" height="503" frameX="-111" frameY="-97" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="lumi determinada idle0000" x="1766" y="0" width="438" height="519" frameX="-90" frameY="-81" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="lumi determinada talk0000" x="2208" y="0" width="438" height="519" frameX="-90" frameY="-81" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="lumi determinada talk0001" x="2208" y="0" width="438" height="519" frameX="-90" frameY="-81" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="lumi determinada talk0002" x="2208" y="0" width="438" height="519" frameX="-90" frameY="-81" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="lumi determinada talk0003" x="1766" y="0" width="438" height="519" frameX="-90" frameY="-81" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="lumi determinada talk0004" x="1766" y="0" width="438" height="519" frameX="-90" frameY="-81" frameWidth="700" frameHeight="600"/>
+	<SubTexture name="lumi determinada talk0005" x="1766" y="0" width="438" height="519" frameX="-90" frameY="-81" frameWidth="700" frameHeight="600"/>
+</TextureAtlas>

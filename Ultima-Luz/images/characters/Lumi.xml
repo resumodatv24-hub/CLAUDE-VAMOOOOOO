@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="Lumi.png">
+	<SubTexture name="lumi dance left0000" x="1544" y="0" width="273" height="394" frameX="-188" frameY="-146" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi dance left0001" x="1544" y="0" width="273" height="394" frameX="-188" frameY="-146" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi dance left0002" x="2880" y="0" width="271" height="390" frameX="-177" frameY="-151" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi dance left0003" x="2880" y="0" width="271" height="390" frameX="-177" frameY="-151" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi dance left0004" x="379" y="521" width="272" height="386" frameX="-181" frameY="-155" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi dance left0005" x="379" y="521" width="272" height="386" frameX="-181" frameY="-155" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi dance left0006" x="379" y="521" width="272" height="386" frameX="-181" frameY="-155" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi dance left0007" x="379" y="521" width="272" height="386" frameX="-181" frameY="-155" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi dance left0008" x="2880" y="0" width="271" height="390" frameX="-177" frameY="-151" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi dance left0009" x="2880" y="0" width="271" height="390" frameX="-177" frameY="-151" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi dance left0010" x="2880" y="0" width="271" height="390" frameX="-177" frameY="-151" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi dance left0011" x="1544" y="0" width="273" height="394" frameX="-188" frameY="-146" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi dance left0012" x="1544" y="0" width="273" height="394" frameX="-188" frameY="-146" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi dance left0013" x="1544" y="0" width="273" height="394" frameX="-188" frameY="-146" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi dance left0014" x="1544" y="0" width="273" height="394" frameX="-188" frameY="-146" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi dance right0000" x="1821" y="0" width="272" height="394" frameX="-240" frameY="-146" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi dance right0001" x="1821" y="0" width="272" height="394" frameX="-240" frameY="-146" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi dance right0002" x="3155" y="0" width="272" height="390" frameX="-252" frameY="-151" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi dance right0003" x="3155" y="0" width="272" height="390" frameX="-252" frameY="-151" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi dance right0004" x="655" y="521" width="273" height="386" frameX="-247" frameY="-155" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi dance right0005" x="655" y="521" width="273" height="386" frameX="-247" frameY="-155" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi dance right0006" x="655" y="521" width="273" height="386" frameX="-247" frameY="-155" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi dance right0007" x="655" y="521" width="273" height="386" frameX="-247" frameY="-155" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi dance right0008" x="3155" y="0" width="272" height="390" frameX="-252" frameY="-151" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi dance right0009" x="3155" y="0" width="272" height="390" frameX="-252" frameY="-151" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi dance right0010" x="3155" y="0" width="272" height="390" frameX="-252" frameY="-151" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi dance right0011" x="1821" y="0" width="272" height="394" frameX="-240" frameY="-146" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi dance right0012" x="1821" y="0" width="272" height="394" frameX="-240" frameY="-146" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi dance right0013" x="1821" y="0" width="272" height="394" frameX="-240" frameY="-146" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi dance right0014" x="1821" y="0" width="272" height="394" frameX="-240" frameY="-146" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sad0000" x="1208" y="521" width="268" height="377" frameX="-200" frameY="-158" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sad0001" x="1480" y="521" width="268" height="377" frameX="-206" frameY="-158" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sad0002" x="1208" y="521" width="268" height="377" frameX="-200" frameY="-158" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sad0003" x="1480" y="521" width="268" height="377" frameX="-206" frameY="-158" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sad0004" x="932" y="521" width="272" height="381" frameX="-201" frameY="-156" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sad0005" x="932" y="521" width="272" height="381" frameX="-201" frameY="-156" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sad0006" x="932" y="521" width="272" height="381" frameX="-201" frameY="-156" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sad0007" x="932" y="521" width="272" height="381" frameX="-201" frameY="-156" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sad0008" x="932" y="521" width="272" height="381" frameX="-201" frameY="-156" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sad0009" x="932" y="521" width="272" height="381" frameX="-201" frameY="-156" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sad0010" x="932" y="521" width="272" height="381" frameX="-201" frameY="-156" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sad0011" x="932" y="521" width="272" height="381" frameX="-201" frameY="-156" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi cheer0000" x="565" y="0" width="344" height="483" frameX="-225" frameY="-54" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi cheer0001" x="565" y="0" width="344" height="483" frameX="-225" frameY="-54" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi cheer0002" x="565" y="0" width="344" height="483" frameX="-225" frameY="-54" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi cheer0003" x="565" y="0" width="344" height="483" frameX="-225" frameY="-54" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi cheer0004" x="565" y="0" width="344" height="483" frameX="-225" frameY="-54" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi cheer0005" x="565" y="0" width="344" height="483" frameX="-225" frameY="-54" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi cheer0006" x="565" y="0" width="344" height="483" frameX="-225" frameY="-54" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi cheer0007" x="565" y="0" width="344" height="483" frameX="-225" frameY="-54" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi cheer0008" x="565" y="0" width="344" height="483" frameX="-225" frameY="-54" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi cheer0009" x="565" y="0" width="344" height="483" frameX="-225" frameY="-54" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi cheer0010" x="565" y="0" width="344" height="483" frameX="-225" frameY="-54" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi cheer0011" x="565" y="0" width="344" height="483" frameX="-225" frameY="-54" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sing LEFT0000" x="3431" y="0" width="375" height="389" frameX="-55" frameY="-152" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sing LEFT0001" x="3431" y="0" width="375" height="389" frameX="-55" frameY="-152" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sing LEFT0002" x="2097" y="0" width="388" height="393" frameX="-51" frameY="-150" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sing LEFT0003" x="2097" y="0" width="388" height="393" frameX="-51" frameY="-150" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sing LEFT0004" x="2097" y="0" width="388" height="393" frameX="-51" frameY="-150" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sing LEFT0005" x="2097" y="0" width="388" height="393" frameX="-51" frameY="-150" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sing LEFT0006" x="2097" y="0" width="388" height="393" frameX="-51" frameY="-150" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sing LEFT0007" x="2097" y="0" width="388" height="393" frameX="-51" frameY="-150" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sing DOWN0000" x="290" y="0" width="271" height="503" frameX="-217" frameY="-180" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sing DOWN0001" x="290" y="0" width="271" height="503" frameX="-217" frameY="-180" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sing DOWN0002" x="0" y="0" width="286" height="517" frameX="-204" frameY="-171" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sing DOWN0003" x="0" y="0" width="286" height="517" frameX="-204" frameY="-171" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sing DOWN0004" x="0" y="0" width="286" height="517" frameX="-204" frameY="-171" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sing DOWN0005" x="0" y="0" width="286" height="517" frameX="-204" frameY="-171" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sing DOWN0006" x="0" y="0" width="286" height="517" frameX="-204" frameY="-171" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sing DOWN0007" x="0" y="0" width="286" height="517" frameX="-204" frameY="-171" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sing UP0000" x="1236" y="0" width="304" height="434" frameX="-231" frameY="-95" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sing UP0001" x="1236" y="0" width="304" height="434" frameX="-231" frameY="-95" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sing UP0002" x="913" y="0" width="319" height="447" frameX="-229" frameY="-90" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sing UP0003" x="913" y="0" width="319" height="447" frameX="-229" frameY="-90" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sing UP0004" x="913" y="0" width="319" height="447" frameX="-229" frameY="-90" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sing UP0005" x="913" y="0" width="319" height="447" frameX="-229" frameY="-90" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sing UP0006" x="913" y="0" width="319" height="447" frameX="-229" frameY="-90" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sing UP0007" x="913" y="0" width="319" height="447" frameX="-229" frameY="-90" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sing RIGHT0000" x="0" y="521" width="375" height="389" frameX="-270" frameY="-152" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sing RIGHT0001" x="0" y="521" width="375" height="389" frameX="-270" frameY="-152" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sing RIGHT0002" x="2489" y="0" width="387" height="393" frameX="-262" frameY="-150" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sing RIGHT0003" x="2489" y="0" width="387" height="393" frameX="-262" frameY="-150" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sing RIGHT0004" x="2489" y="0" width="387" height="393" frameX="-262" frameY="-150" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sing RIGHT0005" x="2489" y="0" width="387" height="393" frameX="-262" frameY="-150" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sing RIGHT0006" x="2489" y="0" width="387" height="393" frameX="-262" frameY="-150" frameWidth="700" frameHeight="700"/>
+	<SubTexture name="lumi sing RIGHT0007" x="2489" y="0" width="387" height="393" frameX="-262" frameY="-150" frameWidth="700" frameHeight="700"/>
+</TextureAtlas>
