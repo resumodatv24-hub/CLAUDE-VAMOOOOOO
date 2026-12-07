@@ -16,7 +16,3 @@ ficar como está (não apague: short parado pode pegar depois).
 
 Depois de 48 h de cada um: continuaram assistindo (meta 75 %), duração média e o segundo em que a curva cai. Anote no
 SCRIPT do vídeo.
-
-**Atenção:** a Cidade dos Sonhos e o Menor a cada risada estão com a voz-guia provisória (não é a voz do ElevenLabs).
-Quando os dois mp3 do ElevenLabs chegarem, o som é refeito em poucos minutos (a imagem não muda) e esses dois vídeos
-são trocados. Não poste esses dois antes da troca.
