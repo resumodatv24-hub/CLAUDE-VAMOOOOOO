@@ -567,8 +567,13 @@ export class GeloWorld {
       const hgt = 2 * 6 * Math.tan((cam.fov * Math.PI) / 360); this.rays.scale.set(hgt * 0.7, hgt * 1.05, 1);
       this.hemi.color.set("#fff4e6"); this.hemi.groundColor.set("#a08070"); this.hemi.intensity = 1.25;
       scene.fog = null; this.truck.visible = false;
-      this.sun.position.copy(base).add(V(50, 100, 80)); this.sun.target.position.copy(base).add(V(0, 0.5, 0));
     } else { this.sky.visible = true; this.rays.visible = false; }
+    // sombra fina em volta da cabeça: no close o mapa de 12 m vira quadradinhos no rosto
+    // e o sol pela frente, de cima: as mãos levantadas não jogam sombra no rosto
+    this.sun.position.copy(h).addScaledVector(fw.clone().multiplyScalar(0.55).add(V(0, 0.8, 0)).add(V(-fw.z, 0, fw.x).multiplyScalar(0.3)).normalize(), 120); this.sun.target.position.copy(h);
+    const sc = this.sun.shadow.camera; sc.left = -1.3; sc.right = 1.3; sc.top = 1.3; sc.bottom = -1.3; sc.updateProjectionMatrix();
+    this.sun.shadow.normalBias = 0.006;
+    const nz = Tt.head.getObjectByName("nariz"); if (nz) nz.castShadow = false;    // a sombra do nariz vira mancha no queixo
     return h;
   }
 
@@ -587,7 +592,7 @@ export class GeloWorld {
     const focus = c.look.clone();
     this.sun.position.copy(focus).addScaledVector(V(0.45, 0.8, 0.4).normalize(), 120); this.sun.target.position.copy(focus);
     const sc = this.sun.shadow.camera; const Rr = id === 7 || id === 24 ? 30 : [1, 2, 4, 11, 12, 14, 15, 16, 17, 18].includes(id) ? 12 : 8;
-    sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 20; sc.far = 260; sc.updateProjectionMatrix();
+    sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 20; sc.far = 260; sc.updateProjectionMatrix(); this.sun.shadow.normalBias = 0.03; { const nz = this.tito.head.getObjectByName("nariz"); if (nz) nz.castShadow = true; }
     scene.fog = this.fog; scene.background = null;
     // relógio da torre: o ponteiro dos segundos para no gelo
     this.secHand.rotation.z = -w * (Math.PI * 2) / 60; this.minHand.rotation.z = -2.2 - w * 0.002;

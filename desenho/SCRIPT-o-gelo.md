@@ -86,5 +86,9 @@ Fica de propósito (último `out/gelo/rev/revisao.md`):
 - **tapado:** o caminhão passando na frente do Tito e do Rafa (cena 17, 0,3 s) e um pombo parado no ar na frente da
   moça do perfume (cena 7, plano aéreo); a moça atrás da placa por 0,1 s (cena 4).
 - **cabeça-cortada:** gente na borda do quadro por 1-3 quadros enquanto a câmera anda.
+- Depois do render: no gancho e na capa o rosto enche a tela e a sombra do sol (caixa de 12 m) virava quadradinhos e
+  as mãos levantadas jogavam manchas no rosto. No `gancho()` a caixa da sombra fica em 1,3 m em volta da cabeça, o sol
+  vem pela frente e de cima, e o nariz não joga sombra (virava mancha no queixo). Só os 48 quadros do gancho foram
+  renderizados de novo (`parts/p0_gancho.mp4`) e emendados no lugar dos antigos.
 - A bola congelada do pátio passava rente à câmera num quadro da cena 24: mudei a bola de lugar depois da última
   passada.
