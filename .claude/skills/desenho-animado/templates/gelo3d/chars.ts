@@ -213,12 +213,14 @@ export class Char {
     // cabeça (cor de pele) + rosto + cabelo
     const head = add(new THREE.Mesh(G.head, toon(skin)), this.head);
     head.scale.set(1, 0.95, 0.94);
+    // a pele da cabeça não recebe sombra: no close, cabelo, nariz e braços viravam manchas no rosto (mapa de sombra grosso)
+    head.receiveShadow = false;
     this.faceMat = new THREE.MeshBasicMaterial({ map: faceTex("smile", !!look.mustache, 0), transparent: true, depthWrite: false });
     const face = new THREE.Mesh(G.face, this.faceMat);
     face.position.set(0, -0.015, 0.286); face.layers.set(NOINK); face.renderOrder = 2;
     this.head.add(face);
     // nariz vermelho de alérgico (preso na cabeça)
-    if (look.nose) { const n = add(new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 12), toon(look.nose)), this.head); n.position.set(0, -0.045, 0.29); n.scale.set(1.1, 0.9, 0.8); n.name = "nariz"; }
+    if (look.nose) { const n = add(new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 12), toon(look.nose)), this.head); n.position.set(0, -0.045, 0.29); n.scale.set(1.1, 0.9, 0.8); n.name = "nariz"; n.castShadow = false; }
     const hair = look.hair ?? "#3a2418";
     const hc = look.hatCol ?? "#2a2730";
     const cap = (col: string, theta: number, tilt = -0.2) => { const m = add(new THREE.Mesh(new THREE.SphereGeometry(0.31, 40, 20, 0, Math.PI * 2, 0, theta), toon(col)), this.head); m.position.y = 0.04; m.rotation.x = tilt; return m; };

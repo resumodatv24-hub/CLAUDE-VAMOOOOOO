@@ -212,7 +212,8 @@ Regras padrão (o usuário pode mudar):
        continuidade entre cenas (roupa, porta aberta/fechada, lugar de cada um, luz);
      - boneco vivo: gestos com impulso, cotovelo e joelho dobrando, olhar pra quem fala, piscadas; ninguém parado como
        estátua;
-     - rosto de quem fala visível; ninguém cortado na borda; câmera nunca dentro de parede;
+     - rosto de quem fala visível e limpo (nenhuma mancha de sombra na cara); ninguém cortado na borda; câmera nunca
+       dentro de parede;
      - acessórios no lugar: chapéu reto na cabeça, nada torto, nada entrando em teto, parede ou outro boneco;
      - fundo de verdade em todo quadro: nenhum pedaço preto (atrás de porta aberta, acima da parede, fora da janela);
      - desfoque leve: o fundo de cada foto dá pra reconhecer (janela, porta, cartaz); no gancho, nada desfocado.
@@ -470,6 +471,11 @@ Parta de `templates/dumont3d/` (composição `Dumont3D`). O mundo, a luz, o cont
   `mesh.rotation` com dois ângulos (a ordem XYZ do three.js deixa o chão em pé).
 - **Luz vermelha do alarme estourando o plano**: `PointLight` perto da câmera com intensidade 10 deixa tudo rosa;
   use 1-3 e alcance curto.
+- **Manchas marrons no rosto** (no close e no plano médio, sobretudo com a câmera olhando pro lado do sol): é a sombra
+  do cabelo, do nariz e dos braços caindo na cabeça com o mapa de sombra grosso. No `Char`, a pele da cabeça **não
+  recebe sombra** (`head.receiveShadow = false`) e o nariz **não faz sombra** (`castShadow = false`); o corpo e o chão
+  continuam com sombra. Já vem assim em `templates/gelo3d/chars.ts`. No gancho e na capa (rosto enchendo a tela),
+  aperte também a caixa da sombra em volta da cabeça (±1,3 m) e ponha o sol pela frente e de cima.
 - **Cenas internas**: paredes e teto com `cast: false` (o sol passa e ilumina o cômodo); só móveis e bonecos fazem
   sombra.
 

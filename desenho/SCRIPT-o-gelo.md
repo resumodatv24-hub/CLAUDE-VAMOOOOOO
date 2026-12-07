@@ -89,6 +89,9 @@ Fica de propósito (último `out/gelo/rev/revisao.md`):
 - Depois do render: no gancho e na capa o rosto enche a tela e a sombra do sol (caixa de 12 m) virava quadradinhos e
   as mãos levantadas jogavam manchas no rosto. No `gancho()` a caixa da sombra fica em 1,3 m em volta da cabeça, o sol
   vem pela frente e de cima, e o nariz não joga sombra (virava mancha no queixo). Só os 48 quadros do gancho foram
-  renderizados de novo (`parts/p0_gancho.mp4`) e emendados no lugar dos antigos.
+  renderizados de novo.
+- Na conferência do primeiro render apareceram manchas marrons no rosto em vários planos (portão, pátio, "saúde",
+  flores): a sombra do cabelo, do nariz e dos braços caindo na cabeça. Agora a pele da cabeça não recebe sombra e o
+  nariz não faz sombra (`chars.ts`); o vídeo inteiro foi renderizado de novo.
 - A bola congelada do pátio passava rente à câmera num quadro da cena 24: mudei a bola de lugar depois da última
   passada.

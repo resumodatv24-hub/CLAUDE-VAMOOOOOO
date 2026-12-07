@@ -592,7 +592,7 @@ export class GeloWorld {
     const focus = c.look.clone();
     this.sun.position.copy(focus).addScaledVector(V(0.45, 0.8, 0.4).normalize(), 120); this.sun.target.position.copy(focus);
     const sc = this.sun.shadow.camera; const Rr = id === 7 || id === 24 ? 30 : [1, 2, 4, 11, 12, 14, 15, 16, 17, 18].includes(id) ? 12 : 8;
-    sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 20; sc.far = 260; sc.updateProjectionMatrix(); this.sun.shadow.normalBias = 0.03; { const nz = this.tito.head.getObjectByName("nariz"); if (nz) nz.castShadow = true; }
+    sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 20; sc.far = 260; sc.updateProjectionMatrix(); this.sun.shadow.normalBias = 0.03;
     scene.fog = this.fog; scene.background = null;
     // relógio da torre: o ponteiro dos segundos para no gelo
     this.secHand.rotation.z = -w * (Math.PI * 2) / 60; this.minHand.rotation.z = -2.2 - w * 0.002;
