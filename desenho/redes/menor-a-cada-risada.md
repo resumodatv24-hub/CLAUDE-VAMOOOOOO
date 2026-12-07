@@ -1,38 +1,44 @@
-# Postagem: Menor a cada risada
+# Postagem: Menor a cada risada (v3, 60 s)
 
-## YouTube Shorts
-**Título** (escolha 1; o primeiro é o recomendado):
-1. Nessa cidade, cada vez que riem de você, você encolhe 1 cm
-2. Ele tinha 30 cm porque o valentão sempre ria dele
-3. A regra fala de rir DE você. Não de rir COM você
+## YouTube Shorts (pelo YouTube Studio, no computador)
+**Título** (o mesmo escrito no primeiro quadro; 31 caracteres, sem hashtag): E se RIR de você te encolhesse?
 
-**Descrição:**
-Nessa cidade, toda vez que alguém ri de você, você fica um centímetro menor. O Léo tinha só 30 centímetros, culpa do Bruno, o valentão da escola.
-Aí, no teste de incêndio, o Bruno ficou preso no laboratório, e só o Léo cabia no cano de ventilação.
-Você já fez alguém rir COM você em vez de rir DE você?
+Outras opções (pra testar depois): Ele tinha 30 CM por causa do valentão / Rir DE você ou rir com você?
 
-**Hashtags:** #shorts #animacao #desenho3d #bullying
+**Descrição:** (deixe em branco)
 
-**Tags** (campo de tags do YouTube Studio): animação, desenho animado, animação 3d, curta animado, short animado, bullying, amizade, escola, valentão, história com moral
+**Tags:** nenhuma
+
+**Miniatura:** suba `capa.png` (a capa feita da série: fundo laranja com raios, "ELE TEM / 30 CM?!", o Léo em choque
+em primeiro plano e o Bruno rindo atrás)
+
+**Vídeo relacionado:** Cidade dos Sonhos (o vídeo anterior da série "Nessa cidade")
+
+**Uso de IA ("conteúdo alterado ou sintético"):** Não. É desenho animado de ficção, ninguém real aparece nem é imitado.
+(A voz do narrador é do ElevenLabs, mas narrando uma história inventada em desenho; a regra do YouTube pede "Sim" só
+quando o conteúdo parece real: pessoa real, lugar real ou acontecimento real.)
+
+**Programar:** quinta-feira, 10 de dezembro, às 8h (sempre o mesmo horário)
+
+**Depois de 48 h:** continuaram assistindo (meta 75 %), duração média, o segundo em que a curva cai. Anote no
+`SCRIPT-menor-a-cada-risada.md`. Short parado não se apaga: ele pode pegar depois.
 
 ## TikTok
-**Legenda:** Cada risada DE você te deixa 1 cm menor… mas e a risada COM você? 😂📏
+**Legenda:** Nessa cidade, cada vez que riem de você, você fica 1 cm menor 📏 Comenta CENTÍMETRO
 
 **Hashtags:** #animacao #desenho3d #amizade #escola #fyp
 
 ## Instagram Reels
 **Legenda:**
-Nessa cidade, cada vez que riem de você, você encolhe 1 cm. 📏
-O Léo tinha 30 cm. Aí o valentão ficou preso, e só o Léo cabia no cano.
-Marca aquele amigo que te faz rir COM você 😂💚
+Nessa cidade, toda vez que alguém ri de você, você fica um centímetro menor. 📏
+O Léo tinha trinta centímetros. Aí o valentão ficou preso, e só o Léo cabia no cano.
+Se você gostou da história, comenta CENTÍMETRO 😂💚
 
 **Hashtags:** #animacao #animacao3d #desenhoanimado #amizade #bullying #escola #curtaanimado #reelsbrasil
 
-**Texto da capa** (se for pôr texto na capa do Reels; o vídeo não tem texto): Rir DE ou rir COM?
-
 ## Comentário fixado
-Se essa regra valesse aqui, quantos centímetros você já teria perdido? E quantos ganhado? 👇
+Se essa regra valesse aqui, quantos centímetros você já teria perdido? Comenta CENTÍMETRO se o Léo mereceu crescer 📏
 
 ## Capa
-Quadro de 44,6 s: o Léo crescendo aos pulinhos, cheio de brilho, os dois rindo juntos no laboratório. É o momento
-da virada: mostra que ele cresce e pergunta "como?", sem entregar a porta abrindo.
+`capa.png` (1440x2560): fundo laranja com raios, duas linhas brancas e amarelas com contorno preto "ELE TEM /
+30 CM?!", o Léo em choque em primeiro plano, o Bruno rindo atrás.

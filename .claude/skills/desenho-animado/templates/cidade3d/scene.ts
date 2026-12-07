@@ -1,4 +1,7 @@
-// "Nessa cidade, tudo que você sonha vira realidade por 24 horas" — short de 40 s em 3D (v2: o Caio e a menina dos sonhos).
+// "Nessa cidade, tudo que você sonha vira realidade por 24 horas" — short de 60 s em 3D (v3: o Caio e a menina dos sonhos).
+// v3 (regras atuais): 60 s, gancho com o rosto do Caio + título, cenas novas (espelho, meio da rua, a noite sem dormir,
+// os dois sonhando juntos). As cenas antigas continuam no tempo da coreografia v2 (T abaixo); as novas moram em
+// 100-135 s de coreografia; warp.ts leva o tempo real da voz nova pra coreografia.
 // Três lugares num mundo só: a praça com a torre do relógio na origem (começo e final), a rua do Caio em x = 1000
 // (a casa dele de um lado, a menina do outro lado da rua) e o quarto do Caio em x = 2000. Tempos de voz/words.json.
 import * as THREE from "three";
@@ -6,7 +9,7 @@ import { Char, toon, GRADMAP } from "./chars";
 import { NOINK } from "../pisa/ink";
 
 export const FPS = 30;
-export const TOTAL = 40 * FPS;
+export const TOTAL = 60 * FPS;
 
 // palavras (s) — voz/words.json
 export const T = {
@@ -22,7 +25,7 @@ export const T = {
   entendeu: 31.486,
   duas: 33.013, mesmo: 33.95, sonho: 34.263, dura: 34.981, sempre: 35.45,
 };
-export type Light = "day" | "golden" | "night" | "cycle" | "dusk";
+export type Light = "day" | "golden" | "night" | "cycle" | "dusk" | "room";
 export type Shot = { id: number; a: number; b: number; light: Light };
 const S = (id: number, a: number, b: number, light: Light): Shot => ({ id, a: Math.round(a * FPS), b: Math.round(b * FPS), light });
 export const SHOTS: Shot[] = [
@@ -45,6 +48,11 @@ export const SHOTS: Shot[] = [
   S(17, 30.35, 32.6, "day"),     // o Caio entende
   S(18, 32.6, 34.95, "day"),     // os dois sonhos viram um só
   S(19, 34.95, 40.01, "day"),    // pra sempre: os dois na praça, a câmera sobe
+  // cenas novas da v3 (tempo de coreografia separado)
+  S(20, 100, 101.5, "room"),     // ensaiou no espelho (a câmera é o espelho)
+  S(21, 110, 114.2, "day"),      // chegou até o meio da rua, e voltou correndo
+  S(22, 120, 124.4, "night"),    // nem dormiu: olhando o despertador a noite inteira
+  S(23, 130, 133.2, "night"),    // e agora os dois sonham juntos, toda noite
 ];
 export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
 export const FLASHES = [5.25, 8.5, 21.95].map((x) => Math.round(x * FPS));
@@ -327,6 +335,7 @@ export class CidadeWorld {
   caio: Char; girl: Char; miniGirl: Char; miniCaio: Char; miniGirl2: Char; miniCaio2: Char; walkers: Char[] = [];
   dreamC: Dream; dreamG: Dream; dreamM: Dream;
   bubbles: THREE.Sprite[] = []; sparks: THREE.Sprite[] = []; zz: THREE.Sprite[] = []; hearts: THREE.Sprite[] = [];
+  mirrorFrame!: THREE.Mesh; rays!: THREE.Mesh; alarmMin = new THREE.Group(); alarmHour = new THREE.Group();
 
   constructor() {
     const R = this.root;
@@ -556,6 +565,84 @@ export class CidadeWorld {
     for (let i = 0; i < 70; i++) { const s = sprite(star, 0.5); (s.material as THREE.SpriteMaterial).color.setRGB(2.2, 2.0, 1.2); s.renderOrder = 7; this.sparks.push(s); R.add(s); }
     for (let i = 0; i < 3; i++) { const z = sprite(zt, 0.3); this.zz.push(z); R.add(z); }
     for (let i = 0; i < 14; i++) { const h = sprite(heartTex, 0.3); h.renderOrder = 7; this.hearts.push(h); R.add(h); }
+    this.buildV3();
+  }
+
+  /** peças da v3: a moldura do espelho, o despertador do quarto e o fundo da capa */
+  buildV3() {
+    const R = this.root;
+    const frameTex = canvasTex(288, 512, (g) => {
+      g.fillStyle = "#8a5a34"; g.fillRect(0, 0, 288, 512);
+      g.fillStyle = "#a8743f"; g.fillRect(10, 10, 268, 492);
+      g.globalCompositeOperation = "destination-out"; g.beginPath(); g.ellipse(144, 256, 122, 222, 0, 0, Math.PI * 2); g.fill();
+      g.globalCompositeOperation = "source-over";
+      g.save(); g.beginPath(); g.ellipse(144, 256, 122, 222, 0, 0, Math.PI * 2); g.clip();
+      g.strokeStyle = "rgba(255,255,255,0.22)"; g.lineWidth = 26;
+      for (const k of [0, 46]) { g.beginPath(); g.moveTo(40 + k, 520); g.lineTo(300 + k, 40); g.stroke(); }
+      g.restore();
+      g.strokeStyle = "#f2c14e"; g.lineWidth = 12; g.beginPath(); g.ellipse(144, 256, 128, 228, 0, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = "#241726"; g.lineWidth = 5; g.beginPath(); g.ellipse(144, 256, 134, 234, 0, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.ellipse(144, 256, 122, 222, 0, 0, Math.PI * 2); g.stroke();
+    });
+    this.mirrorFrame = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: frameTex, transparent: true, depthTest: false, depthWrite: false, fog: false }));
+    this.mirrorFrame.name = "moldura do espelho"; this.mirrorFrame.renderOrder = 30; this.mirrorFrame.layers.set(NOINK); this.mirrorFrame.visible = false; R.add(this.mirrorFrame);
+    // o despertador no criado-mudo do quarto
+    const faceTex = canvasTex(128, 128, (g) => {
+      g.fillStyle = "#fffaf0"; g.beginPath(); g.arc(64, 64, 62, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#241726"; for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2; g.beginPath(); g.arc(64 + Math.cos(a) * 50, 64 + Math.sin(a) * 50, k % 3 ? 3 : 6, 0, Math.PI * 2); g.fill(); }
+    });
+    const al = new THREE.Group(); al.name = "despertador"; al.position.copy(Q_(-2.72, 0.86, -1.48)); al.rotation.y = 0.55;
+    const body = mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.08, 28), toon("#3f8fd2"), V(0, 0, 0)); body.rotation.x = Math.PI / 2; al.add(body);
+    const fc = mesh(new THREE.CircleGeometry(0.11, 28), new THREE.MeshBasicMaterial({ map: faceTex, color: new THREE.Color(1.3, 1.25, 1.1) }), V(0, 0, 0.042), { cast: false }); al.add(fc);
+    for (const sx of [-1, 1]) {
+      al.add(mesh(new THREE.SphereGeometry(0.05, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), toon("#f2c14e"), V(sx * 0.08, 0.12, 0)));
+      al.add(mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.06, 6), toon("#2a2f3a"), V(sx * 0.08, -0.14, 0)));
+    }
+    this.alarmMin.position.set(0, 0, 0.05); this.alarmHour.position.set(0, 0, 0.048);
+    this.alarmMin.add(mesh(box(0.012, 0.085, 0.006), toon("#241726"), V(0, 0.038, 0), { cast: false }));
+    this.alarmHour.add(mesh(box(0.016, 0.055, 0.006), toon("#c8323f"), V(0, 0.024, 0), { cast: false }));
+    al.add(this.alarmMin, this.alarmHour); R.add(al);
+    // fundo da capa da série "Nessa cidade": laranja forte com raios
+    const raysTex = canvasTex(512, 512, (g) => {
+      const gr2 = g.createRadialGradient(256, 300, 20, 256, 300, 380); gr2.addColorStop(0, "#ffb347"); gr2.addColorStop(1, "#ff6a00"); g.fillStyle = gr2; g.fillRect(0, 0, 512, 512);
+      g.fillStyle = "rgba(255,230,150,.28)";
+      for (let k = 0; k < 18; k++) { const a = (k / 18) * Math.PI * 2; g.beginPath(); g.moveTo(256, 300); g.lineTo(256 + Math.cos(a) * 800, 300 + Math.sin(a) * 800); g.lineTo(256 + Math.cos(a + 0.12) * 800, 300 + Math.sin(a + 0.12) * 800); g.closePath(); g.fill(); }
+    });
+    this.rays = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: raysTex, fog: false }));
+    this.rays.layers.set(NOINK); this.rays.visible = false; R.add(this.rays);
+  }
+
+  /** o gancho (0-1,6 s, primeiro quadro = capa no feed): o Caio vê a menina dos sonhos, em close; u = 0..1.
+   *  Com capa: o Caio em choque e a menina sumindo atrás, no fundo laranja com raios da capa da série. */
+  gancho(cam: THREE.PerspectiveCamera, scene: THREE.Scene, u: number, capa = false) {
+    const t0 = capa ? 11.6 : 11.55 + u * 0.9;
+    this.update(t0 * FPS, cam, scene);
+    const C = this.caio, G = this.girl;
+    if (capa) {
+      const base = V(3000, 0, 0);
+      this.hearts.forEach((h) => (h.visible = false)); this.walkers.forEach((w) => (w.root.visible = false));
+      C.root.position.copy(base); C.root.rotation.set(0, 0.12, 0);
+      C.pose({ t: t0, face: "shock", blink: 0, fwdL: 0.9, fwdR: 0.9, elbowL: 1.75, elbowR: 1.75, armL: 0.3, armR: 0.3, nod: -0.03, tilt: 0.06 });
+      G.root.visible = true; G.root.position.copy(base).add(V(0.7, 0, -1.3)); G.root.rotation.set(0, -0.25, 0);
+      G.pose({ t: t0, face: "smile", blink: 0, armR: 2.3, elbowR: 0.4, armL: 0.25, tilt: 0.12 }); G.setAlpha(0.5);
+      G.root.updateMatrixWorld(true);
+      for (let i = 0; i < 16; i++) { const p = this.sparks[i], a = (i / 16) * Math.PI * 2; p.visible = true; p.position.copy(base).add(V(0.7 + Math.cos(a) * 0.55, 0.3 + (i % 5) * 0.35, -1.3 + Math.sin(a) * 0.3)); p.scale.setScalar(0.1 + (i % 3) * 0.05); }
+      this.sky.visible = false; this.moon.visible = false; this.sunDisk.visible = false;
+    }
+    C.root.updateMatrixWorld(true);
+    const h = C.head.getWorldPosition(V(0, 0, 0));
+    if (capa) { cam.position.copy(h).add(V(0.55, -0.3, 2.5)); cam.up.set(0, 1, 0); cam.lookAt(h.clone().add(V(0.45, 0.15, 0))); }
+    else { cam.position.copy(h).add(V(0.15, -0.12, lerp(1.85, 1.65, sm(u)))); cam.up.set(0, 1, 0); cam.lookAt(h.clone().add(V(0, 0.2, 0))); }
+    cam.fov = 44; cam.near = 0.05; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    if (capa) {
+      const fw = new THREE.Vector3(); cam.getWorldDirection(fw);
+      this.rays.visible = true; this.rays.position.copy(cam.position).addScaledVector(fw, 7); this.rays.quaternion.copy(cam.quaternion);
+      const hgt = 2 * 7 * Math.tan((cam.fov * Math.PI) / 360); this.rays.scale.set(hgt * 0.7, hgt * 1.05, 1);
+      this.hemi.color.set("#fff4e6"); this.hemi.groundColor.set("#a08070"); this.hemi.intensity = 1.25; this.sun.color.set("#fff0dc"); this.sun.intensity = 2.0;
+      this.sun.position.set(3060, 100, 80); this.sun.target.position.set(3000, 1, 0);
+      scene.fog = null;
+    }
+    return h;
   }
 
   /** pose de tudo no quadro f */
@@ -570,6 +657,7 @@ export class CidadeWorld {
     let P: Pal;
     if (s.light === "cycle") { const u = clamp01((t - 3.3) / 1.65); P = mixPal(PAL.day, PAL.night, Math.sin(Math.PI * u) ** 2); }
     else if (s.light === "dusk") P = mixPal(PAL.golden, PAL.night, id === 10 ? 0.3 : 0.3 + 0.62 * sm((t - 20.2) / 1.5));
+    else if (s.light === "room") P = { ...PAL.day, hemiI: 1.3, sunI: 0.7, fogN: 80, fogF: 400 };
     else P = PAL[s.light];
     let dir = P.dir, diskDir = V(-0.3, 0.1, -0.95);
     if (id === 3) dir = V(0.5, 0.75, 0.6).normalize();
@@ -586,7 +674,10 @@ export class CidadeWorld {
     this.fog.color.copy(P.hor); this.fog.near = P.fogN; this.fog.far = P.fogF;
     scene.fog = this.fog; scene.background = null;
     this.lampLight.intensity = 14 * P.night;
-    this.roomLight.intensity = id === 3 ? 7 : 0;
+    this.roomLight.intensity = id === 3 || id === 22 ? 7 : id === 20 ? 4 : 0;
+    this.sky.visible = true; this.rays.visible = false; this.mirrorFrame.visible = false;
+    // o despertador: a noite inteira passando (cena 22)
+    { const k = id === 22 ? sm((t - 120.2) / 4.0) : 0; this.alarmMin.rotation.z = -(0.3 + k * Math.PI * 2 * 7); this.alarmHour.rotation.z = -(5.9 + k * Math.PI * 2 * 7 / 12); }
     winMat.color.copy(P.win); lampMat.color.copy(P.lamp); this.clockFace.color.copy(P.clock);
     this.moon.visible = P.night > 0.5 && id !== 3; this.moon.position.copy(cam.position).add(V(-0.35, 0.42, -0.84).normalize().multiplyScalar(600));
     this.sunDisk.visible = s.light === "golden" || (s.light === "dusk" && P.night < 0.6); this.sunDisk.position.copy(cam.position).addScaledVector(diskDir.normalize(), 600);
@@ -844,6 +935,66 @@ export class CidadeWorld {
           heartsUp(mid.clone().add(V(0, 0.4, 0)), T.sonho + 0.15, 0, 8, 0.8, 0.18);
         }
       }
+    } else if (id === 20) {
+      // ensaiou no espelho: a câmera é o espelho; ele arruma o cabelo e treina o "oi"
+      place(C, Q_(0.15, 0, 1.0), Math.PI / 2);
+      const hair = sm((t - 100.05) / 0.2) * (1 - sm((t - 100.55) / 0.2)), hi = sm((t - 100.7) / 0.2);
+      const talk = t > 100.75 && t < 101.15;
+      C.pose({ t, face: talk ? "talk" : hi > 0.5 ? "grin" : "neutral", mouth: talk ? Math.abs(Math.sin(t * 11)) : 0, blink: blink(1),
+        fwdR: hair * 2.5, elbowR: 0.3 + hair * 1.7 + hi * 0.3, armR: 0.2 + hi * (2.1 + Math.sin(t * 10) * 0.3), armL: 0.2, fwdL: 0.15,
+        tilt: Math.sin(t * 3.1) * 0.08 + hair * 0.12, nod: -0.04 + hi * 0.06, yaw: Math.sin(t * 2.2) * 0.1 });
+      const fw = new THREE.Vector3(); cam.getWorldDirection(fw);
+      const hgt = 2 * 0.3 * Math.tan((cam.fov * Math.PI) / 360);
+      this.mirrorFrame.visible = true; this.mirrorFrame.position.copy(cam.position).addScaledVector(fw, 0.3); this.mirrorFrame.quaternion.copy(cam.quaternion);
+      this.mirrorFrame.scale.set(hgt * 0.5625 * 1.04, hgt * 1.04, 1);
+    } else if (id === 21) {
+      // chegou até o meio da rua e voltou correndo; a menina lendo no banco levanta os olhos
+      street(false);
+      place(G, R_(BENCH2.x - X0 - 0.15, 0.45 - 0.62 * 0.94 + 0.06, BENCH2.z - 0.05), Math.PI);
+      this.bookG.visible = true;
+      const look = sm((t - 111.3) / 0.25) * (1 - sm((t - 113.5) / 0.4));
+      G.pose({ t, sit: 1, face: look > 0.5 ? "smile" : "neutral", blink: blink(4), fwdR: 0.95, elbowR: 1.1, armR: 0.25, fwdL: 0.9, elbowL: 1.1, armL: 0.3,
+        nod: 0.3 - look * 0.32 + Math.sin(t * 2.1) * 0.04, yaw: look * 0.25 + Math.sin(t * 1.6) * 0.08 });
+      G.upright(this.bookG, Math.PI, -0.7 + look * 0.35);
+      const kf: [number, number, number][] = [[110.0, 0, -3.7], [111.25, 0, -0.55], [111.6, 0, -0.55], [112.3, 0, -4.3], [112.75, -1.7, -5.25], [114.2, -1.7, -5.25]];
+      let i = 0; while (i < kf.length - 2 && t >= kf[i + 1][0]) i++;
+      const [ta, xa, za] = kf[i], [tb, xb, zb] = kf[i + 1], u = clamp01((t - ta) / (tb - ta));
+      const ue = i === 0 ? lerp(u, sm(u), 0.4) : i >= 2 ? u : sm(u);
+      const moving = Math.hypot(xb - xa, zb - za) > 0.05 && u > 0 && u < 1;
+      const turn = sm((t - 111.6) / 0.18), ryRun = i === 3 ? Math.atan2(xb - xa, zb - za) : Math.PI;
+      const ry = t < 111.6 ? 0 : i <= 2 ? lerp(0, Math.PI, turn) : i === 3 ? ryRun : lerp(ryRun, 0, sm((t - 112.75) / 0.25));
+      place(C, R_(lerp(xa, xb, ue), 0, lerp(za, zb, ue)), ry);
+      const frozen = t > 111.25 && t < 111.6, run = t > 111.6 && t < 112.75, peek = sm((t - 113.0) / 0.25);
+      C.pose({ t, walk: moving ? t * (run ? 3.6 : 2.6) : undefined, stride: run ? 1.35 : 1.1, face: frozen || run ? "shock" : peek > 0.3 ? "worry" : "smile", blink: frozen ? 0 : blink(1),
+        lean: run ? 0.16 : i === 0 ? 0.05 : 0, armL: frozen ? 0.5 : 0.2, armR: frozen ? 0.5 : 0.2, hop: frozen ? Math.max(0, Math.sin((t - 111.25) / 0.2 * Math.PI)) * 0.06 * (t < 111.45 ? 1 : 0) : 0,
+        yaw: peek * 0.45, tilt: -peek * 0.25 });
+      if (peek > 0) C.root.position.x += peek * 0.4;
+    } else if (id === 22) {
+      // nem dormiu: sentado na beira da cama no escuro, olhando o despertador; a noite inteira passa no relógio
+      place(C, Q_(-1.15, 0.6 - 0.62 + 0.08, -0.7), 0);
+      const tired = sm((t - 122.6) / 1.2), slow = (Math.round(f) % 52) < 4 ? 1 : 0;
+      const turn = 0.55 + Math.sin(t * 0.8) * 0.08 - 0.25 * sm((t - 121.0) / 0.4) * (1 - sm((t - 121.6) / 0.4));
+      C.pose({ t, sit: 1, face: tired > 0.5 ? "sad" : "worry", blink: Math.max(slow, tired * 0.35), fwdL: 1.25, fwdR: 1.25, elbowL: 1.6, elbowR: 1.6, armL: 0.1, armR: 0.1,
+        yaw: -turn, nod: 0.08 + tired * 0.12 + Math.sin(t * 1.3) * 0.03, tilt: -0.1 + Math.sin(t * 1.1) * 0.05, squash: Math.sin(t * 1.9) * 0.02 });
+    } else if (id === 23) {
+      // e agora os dois sonham juntos: de noite, a bolha sai da janela dele e a dela vem do outro lado; viram uma só
+      const winC = R_(0, 5.2, -6.75), mid = R_(0.3, 6.75, -1.9);
+      const wob = (k: number) => 1 + 0.05 * Math.sin(t * 2.6 + k);
+      const merge = sm((t - 131.55) / 0.45);
+      const rc = 0.85 * eo((t - 130.05) / 0.5) * wob(0), rg = 0.85 * eo((t - 130.35) / 0.5) * wob(2);
+      const pc = winC.clone().lerp(R_(-0.25, 6.6, -2.3), sm((t - 130.1) / 1.4)), pg = R_(1.3, 9.6, 3.2).lerp(R_(0.85, 6.9, -1.6), sm((t - 130.3) / 1.3));
+      if (merge < 1) {
+        this.dreamC.show(pc.lerp(mid, merge), rc * (1 - merge * 0.3), cam, merge > 0.2 ? null : winC, clamp01((t - 130.0) / 0.4) * (1 - merge));
+        this.miniGirl.pose({ t, face: "laugh", blink: blink(8), armR: 2.3 + Math.sin(t * 8 + 1) * 0.35, armL: 0.25, hop: Math.abs(Math.sin(t * 5 + 1)) * 0.06 });
+        this.dreamG.show(pg.lerp(mid, merge), rg * (1 - merge * 0.3), cam, null, 0);
+        this.miniCaio.pose({ t, face: "laugh", blink: blink(7), armR: 2.3 + Math.sin(t * 8) * 0.35, armL: 0.25, hop: Math.abs(Math.sin(t * 5)) * 0.06 });
+      } else {
+        const r = 1.15 * (1 + 0.15 * back(clamp01((t - 132.0) / 0.4)) - 0.15) * wob(1);
+        this.dreamM.show(mid.clone().add(V(0, 0.25 * clamp01((t - 132.0) / 1.2), 0)), r, cam, null, 0);
+        this.posePair(t, blink);
+      }
+      burst(mid, 132.0, 0, 30, 2.0, 0.45);
+      heartsUp(mid.clone().add(V(0, 0.6, 0)), 132.1, 0, 8, 1.0, 0.3);
     } else if (id === 10) {
       // só o relógio
     } else if (id === 19) {
@@ -907,6 +1058,10 @@ const KEYS = (id: number): Key[] => {
     case 15: return [{ t: 26.55, pos: r3(1.6, 1.65, 6.5), look: r3(0.3, 1.1, -4.6), fov: 32 }, { t: 28.25, pos: r3(1.1, 1.6, 3.2), look: r3(0.35, 1.15, -4.6), fov: 32 }];
     case 16: return [{ t: 28.25, pos: r3(0.5, 1.5, 1.2), look: r3(0.42, 1.8, -4.35), fov: 44 }, { t: 30.35, pos: r3(0.5, 1.55, 0.6), look: r3(0.42, 1.85, -4.35), fov: 42 }];
     case 17: return [{ t: 30.35, pos: r3(1.7, 1.75, -1.3), look: r3(0.05, 1.95, -4.4), fov: 44 }, { t: 32.6, pos: r3(1.55, 1.8, -1.6), look: r3(0.05, 2.0, -4.4), fov: 42 }];
+    case 20: return [{ t: 100, pos: q3(2.25, 1.6, 1.0), look: q3(0.15, 1.45, 1.0), fov: 40 }, { t: 101.5, pos: q3(2.1, 1.6, 1.0), look: q3(0.15, 1.45, 1.0), fov: 40 }];
+    case 21: return [{ t: 110, pos: r3(2.2, 2.3, 6.3), look: r3(0.0, 0.9, -2.4), fov: 44 }, { t: 114.2, pos: r3(2.0, 2.2, 5.9), look: r3(-0.4, 0.9, -2.8), fov: 42 }];
+    case 22: return [{ t: 120, pos: q3(-0.4, 1.45, 1.9), look: q3(-1.55, 1.05, -1.0), fov: 44 }, { t: 122.6, pos: q3(-0.65, 1.4, 1.6), look: q3(-1.75, 1.0, -1.1), fov: 42 }, { t: 124.4, pos: q3(-1.0, 1.35, 1.35), look: q3(-2.15, 0.98, -1.2), fov: 40 }];
+    case 23: return [{ t: 130, pos: r3(0.45, 1.7, 4.6), look: r3(0.2, 5.5, -3.2), fov: 50 }, { t: 133.2, pos: r3(0.45, 1.8, 4.2), look: r3(0.25, 6.2, -2.6), fov: 48 }];
     case 18: return [{ t: 32.6, pos: r3(0.45, 1.6, 1.4), look: r3(0.42, 2.0, -4.35), fov: 44 }, { t: 34.95, pos: r3(0.45, 1.7, 0.7), look: r3(0.42, 2.15, -4.35), fov: 44 }];
     default: return [{ t: 34.95, pos: [0.3, 1.6, 11.2], look: [0, 1.9, 3.5], fov: 42 }, { t: 36.4, pos: [0, 2.8, 12.6], look: [0, 2.8, 1.5], fov: 44 }, { t: 40.0, pos: [0, 19, 40], look: [0, 9, -12], fov: 40 }];
   }
@@ -936,16 +1091,19 @@ export const focusAt = (f: number, w: CidadeWorld): THREE.Vector3 => {
     case 15: return R_(0.2, 1.2, -4.4);
     case 16: case 18: return R_(0.42, 1.8, -4.35);
     case 4: return R_(0, 1.3, -6.2);
+    case 20: return w.caio.head.getWorldPosition(V(0, 0, 0));
+    case 21: return w.caio.root.position.clone().add(V(0, 1.0, 0));
+    case 22: return Q_(-1.4, 1.1, -0.8);
+    case 23: return R_(0.3, 6.6, -1.9);
     case 6: case 9: case 12: case 14: case 17: return w.caio.root.position.clone().add(V(0, 1.4, 0));
     default: return t < 37 && id === 19 ? w.caio.root.position.clone().add(V(-0.36, 1.4, 0)) : TOWER.clone().add(V(0, 8, 0));
   }
 };
-/** tamanho do desfoque (px a 1080) por cena. Desfoque LEVE: 0 no gancho e nos abertos, 2-3 nos médios, no máximo 5 nos closes. */
+/** tamanho do desfoque (px a 1080) por cena. Regra da skill: desfoque LEVE, o fundo sempre legível.
+ *  0 no gancho (os primeiros ~12 s) e nos planos abertos, 2-3 nos médios, no máximo 4-5 nos closes. */
 export const lensAt = (f: number) => {
-  const id = shotAt(f).id, t = f / FPS;
-  if (t < 12 || id === 1 || id === 7) return 0;
-  if (id === 19) return 4 * (1 - clamp01((t - 35.6) / 1.6));
-  if (id === 2 || id === 10 || id === 8) return 2;
-  if (id === 6 || id === 9 || id === 14 || id === 17) return 5;
+  const id = shotAt(f).id;
+  if ([1, 2, 3, 4, 7, 10, 19, 20, 21, 23].includes(id)) return 0;
+  if ([6, 9, 12, 14, 17, 22].includes(id)) return 4;
   return 3;
 };

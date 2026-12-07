@@ -21,9 +21,11 @@ Exemplos prontos:
 - **A ponte** (`templates/bridge/`, composição `BridgeShort`): 67 s, o primeiro exemplo do estilo.
 - **O Santos Dumont em 3D** (`templates/dumont3d/`, composição `Dumont3D`): ~20 s, bonecos 3D, aeroporto de Guarulhos →
   Paris 1906 → de volta ao balcão. Fotos em `references/3d/`.
-- **A Cidade dos Sonhos em 3D** (`templates/cidade3d/`, composição `CidadeSonhos`): 40 s, ficção do usuário, três
+- **A Cidade dos Sonhos em 3D** (`templates/cidade3d/`, composição `CidadeSonhos`): 60 s (v3), ficção do usuário, três
   lugares num mundo só (praça, rua, quarto), bolhas de sonho com bonecos miniatura dentro, porta com vão de verdade,
-  menina que fica transparente, narração do ElevenLabs encaixada (`audio/cidade_som.py`). Já vem ligada na revisão.
+  menina que fica transparente, espelho (a câmera é o espelho), despertador girando a noite inteira. É o exemplo de vídeo
+  antigo refeito com as regras novas: gancho, "Comenta", capa e cenas novas encaixadas por mapa de tempo (`warp.ts`,
+  `audio/cidade_som.py`). Já vem ligada na revisão.
 - **Menor a cada risada em 3D** (`templates/encolhe3d/`, composição `MenorACadaRisada`): 60 s, o modelo do formato
   completo (voz do ElevenLabs cronometrando as cenas, 26 cenas, revisão, pacote). Boneco de 30 cm que encolhe e cresce
   aos pulinhos (`leoScale`), três lugares (cidade com escola, corredor + laboratório com teto, cano de ventilação),
@@ -224,6 +226,19 @@ Regras padrão (o usuário pode mudar):
       ~/.claude/skills/desenho-animado --saida entregas` → `entregas/<nome>/<nome>_pacote.zip` com o vídeo, a capa, a
       postagem, a legenda .srt, o roteiro e a skill (sem os quadros dos vídeos de referência). Resolva todo AVISO.
     - Mande o ZIP e o mp4 pro usuário (SendUserFile) e anote o que foi feito.
+    - Vários vídeos de uma vez: `python scripts/pacote_serie.py --saida entregas --nome serie-nessa-cidade --calendario
+      redes/CALENDARIO.md <nome1> <nome2> ...` junta os pacotes num ZIP só, um vídeo por pasta, a skill uma vez só e o
+      calendário de postagem (dia, título, palavra do "Comenta" e vídeo relacionado de cada um).
+
+**Refazer um vídeo antigo com as regras novas sem refazer as cenas** (roteiro mais calmo, gancho, "Comenta"): grave a
+voz-guia do roteiro novo e gere um mapa de tempo real → tempo da coreografia antiga, `warp.ts` com `gf(quadro)`; o
+componente desenha `world.update(gf(frame))` e o som passa cada tempo da coreografia pelo mapa.
+- Roteiro só encurtado ou com pausas novas: `python scripts/warp_gen.py voz/words_guia.json voz/words_coreo.json
+  voz/warp.json src/videos/<nome>/warp.ts --gancho 1.6=2.2 [--ancora "Se=53.99"]` (uma âncora por palavra igual; nada
+  anda mais rápido que `--max` 1,35x; o começo de cada frase fica preso).
+- Cenas novas no meio: ponha as cenas novas num trecho livre da coreografia (100 s em diante) e use
+  `scripts/warp_cidade.py` (cada linha do roteiro vai pro seu trecho, o mapa pula entre eles; edite a tabela TRECHO).
+  No som, o mapa inverso é por trecho (veja `GW()` em `audio/cidade_som.py`), não um `np.interp`.
 
 ## Postar do jeito certo (antes, na hora e depois de publicar)
 Vale pra todo vídeo da série. Vai no `redes/<nome>.md` (seção YouTube) e no `LEIA-ME` do pacote como lista de conferir.

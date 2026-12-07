@@ -105,7 +105,7 @@ const windowTex = canvasTex(128, 176, (g) => {
   g.strokeStyle = "#1a1418"; g.lineWidth = 6; g.strokeRect(3, 3, 122, 170);
 });
 const winMat = new THREE.MeshBasicMaterial({ map: windowTex, color: new THREE.Color(0.88, 0.9, 0.96) });
-const darkMat = new THREE.MeshBasicMaterial({ color: "#1d1622" });
+const darkMat = new THREE.MeshBasicMaterial({ color: "#4a3f62" });   // buraco escuro: roxo, nunca preto
 
 // ------------------------------------------------------------------ casa (frente em +z local) — cidade de casas pastel e telhado azul
 const ROOFS = ["#3f6f9a", "#2f5f86", "#4a7fa8", "#5a6f8f", "#c0583a"];
@@ -420,7 +420,7 @@ export class EncolheWorld {
     for (const x of [-0.6, 0.6]) R.add(mesh(box(0.1, 2.2, 0.08), trim, B_(x, 1.1, 0.12)));
     R.add(mesh(box(1.3, 0.1, 0.08), trim, B_(0, 2.2, 0.12)));
     // a boca do cano: túnel escuro dentro da parede + caixa do duto do lado do laboratório
-    { const boca = mesh(box(VW - 0.01, VH - 0.01, 0.2), new THREE.MeshBasicMaterial({ color: "#1d1622", side: THREE.BackSide }), B_(VX, VY + VH / 2, 0), { cast: false }); boca.name = "boca do cano"; R.add(boca); }
+    { const boca = mesh(box(VW - 0.01, VH - 0.01, 0.2), new THREE.MeshBasicMaterial({ color: "#4a3f62", side: THREE.BackSide }), B_(VX, VY + VH / 2, 0), { cast: false }); boca.name = "boca do cano"; R.add(boca); }
     const duto = mesh(box(0.6, CEIL - VY + 0.1, 0.42), toon("#b8bcc4"), B_(VX, VY - 0.1 + (CEIL - VY + 0.1) / 2, -0.31)); duto.name = "duto"; R.add(duto);
     for (const x of [-VW / 2 - 0.03, VW / 2 + 0.03]) R.add(mesh(box(0.05, VH + 0.1, 0.05), toon("#b8bcc4"), B_(VX + x, VY + VH / 2, 0.12)));
     R.add(mesh(box(VW + 0.1, 0.05, 0.05), toon("#b8bcc4"), B_(VX, VY + VH + 0.03, 0.12)), mesh(box(VW + 0.1, 0.05, 0.05), toon("#b8bcc4"), B_(VX, VY - 0.03, 0.12)));
@@ -556,6 +556,49 @@ export class EncolheWorld {
     for (let i = 0; i < 12; i++) { const s = sprite(laughTex, 0.3); s.renderOrder = 7; this.laughs.push(s); R.add(s); }
     for (let i = 0; i < 10; i++) { const s = sprite(glowTex, 0.05); (s.material as THREE.SpriteMaterial).color.setRGB(1.6, 1.8, 2.0); this.flaskBubs.push(s); R.add(s); }
     this.bulb = sprite(bulbTex, 0.2); this.bulb.renderOrder = 8; R.add(this.bulb);
+    // fundo da capa da série "Nessa cidade": laranja forte com raios
+    const raysTex = canvasTex(512, 512, (g) => {
+      const gr2 = g.createRadialGradient(256, 300, 20, 256, 300, 380); gr2.addColorStop(0, "#ffb347"); gr2.addColorStop(1, "#ff6a00"); g.fillStyle = gr2; g.fillRect(0, 0, 512, 512);
+      g.fillStyle = "rgba(255,230,150,.28)";
+      for (let k = 0; k < 18; k++) { const a = (k / 18) * Math.PI * 2; g.beginPath(); g.moveTo(256, 300); g.lineTo(256 + Math.cos(a) * 800, 300 + Math.sin(a) * 800); g.lineTo(256 + Math.cos(a + 0.12) * 800, 300 + Math.sin(a + 0.12) * 800); g.closePath(); g.fill(); }
+    });
+    this.rays = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: raysTex, fog: false }));
+    this.rays.layers.set(NOINK); this.rays.visible = false; R.add(this.rays);
+  }
+  rays: THREE.Mesh;
+
+  /** o gancho (primeiro quadro = capa no feed, 0-1,6 s): o Léo, de 30 cm, em choque em close, e o Bruno rindo atrás.
+   *  u = 0..1 durante o gancho. Com capa, o fundo vira o laranja com raios da capa da série. */
+  gancho(cam: THREE.PerspectiveCamera, scene: THREE.Scene, u: number, capa = false) {
+    const t0 = 10.4 + u * 1.2;
+    this.update(t0 * FPS, cam, scene);   // a cena 5: o Bruno aponta e ri
+    const L = this.leo, Bq = this.bruno;
+    this.puffs.forEach((x) => (x.visible = false)); this.sparks.forEach((x) => (x.visible = false));
+    const base = capa ? V(3000, 0, 0) : LEO_Y.clone();   // a capa fica num lugar vazio, com o fundo de raios atrás
+    L.root.scale.setScalar(0.19); L.root.position.copy(base); L.root.rotation.set(0, 0.18, 0);
+    // o susto: os braços sobem, um pulinho, a cabeça treme
+    const st = sm(u / 0.3), hop = Math.max(0, Math.sin(clamp01(u / 0.35) * Math.PI));
+    L.pose({ t: t0, face: "shock", blink: 0, nod: -0.12 - 0.08 * st, tilt: 0.05 + Math.sin(u * 9) * 0.07, yaw: Math.sin(u * 5) * 0.12, fwdL: 0.5 + 0.5 * st, fwdR: 0.5 + 0.5 * st, elbowL: 1.0 + 0.8 * st, elbowR: 1.0 + 0.8 * st,
+      armL: 0.2 + 0.35 * st, armR: 0.2 + 0.35 * st, hop: hop * 0.05, squash: Math.sin(u * 40) * 0.015 });
+    if (capa) {
+      Bq.root.position.copy(base).add(V(0.1, 0, -1.05)); this.laughs.forEach((x) => (x.visible = false));
+      this.kids.forEach((k) => (k.root.visible = false));
+    }
+    L.root.updateMatrixWorld(true); Bq.root.updateMatrixWorld(true);
+    const h = L.head.getWorldPosition(V(0, 0, 0));
+    const d = capa ? 0.36 : lerp(0.42, 0.37, sm(u));
+    cam.position.copy(h).add(V(0.05, -0.035, d)); cam.up.set(0, 1, 0);
+    cam.lookAt(h.clone().add(V(0.0, capa ? 0.07 : 0.06, 0))); cam.fov = 48; cam.near = 0.03; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    if (capa) {
+      this.sky.visible = false;
+      const fw = new THREE.Vector3(); cam.getWorldDirection(fw);
+      this.rays.visible = true; this.rays.position.copy(cam.position).addScaledVector(fw, 6); this.rays.quaternion.copy(cam.quaternion);
+      const hgt = 2 * 6 * Math.tan((cam.fov * Math.PI) / 360); this.rays.scale.set(hgt * 0.7, hgt * 1.05, 1);
+      this.hemi.color.set("#fff4e6"); this.hemi.groundColor.set("#a08070"); this.hemi.intensity = 1.25;
+      scene.fog = null;
+      this.sun.position.copy(base).add(V(50, 100, 80)); this.sun.target.position.copy(base).add(V(0, 0.5, 0));
+    } else { this.sky.visible = true; this.rays.visible = false; }
+    return h;
   }
 
   /** pose de tudo no quadro f */

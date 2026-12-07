@@ -1,6 +1,8 @@
 # Som do "Menor a cada risada" (60 s): o Léo e o Bruno. Trilha original + efeitos sintetizados + voz do ElevenLabs.
 # Uso: python encolhe_som.py ../voz/encolhe/voice_el.wav ../voz/encolhe/words.json ../out/encolhe/
 # Saída: mix.wav (48 kHz, 60,000 s), stem_voice/music/sfx.wav, cues.md
+# v3 (regras atuais): os tempos abaixo são da coreografia (= T de scene.ts); place() e silence() passam pro tempo real
+# da fala nova com warp.json (que fica do lado do words.json). Os primeiros 1,6 s são o gancho (rosto do Léo + título).
 import json, os, sys
 import numpy as np
 from scipy import signal
@@ -20,6 +22,12 @@ T = dict(ri=2.34, slip=2.2, centimetro=3.99, menor=4.72, leo=5.85, trinta=6.54, 
          contou=37.28, boba=38.4, bruno4=39.77, leo3=40.53, cresceu=41.51, cento=43.19, tamanho=45.49, juntos=46.7,
          empurraram=47.65, burst=48.5, depois=49.4, trip=49.75, so2=53.13, com2=53.39, final=53.95, amigo=55.32, end=60.0)
 FLASHES = [12.0, 49.4]
+GANCHO, COMENTA = 1.6, 55.55   # tempo real (= Encolhe.tsx)
+_wp = os.path.join(os.path.dirname(os.path.abspath(WORDS)), "warp.json")
+W = json.load(open(_wp)) if os.path.exists(_wp) else {"guia": [0, DUR], "voz": [0, DUR]}
+def GW(t): return float(np.interp(t, W["guia"], W["voz"]))    # coreografia -> tempo real
+_place = place
+def place(buf, x, t, gain=1.0): _place(buf, x, GW(t), gain)
 LEO_POPS = [43.25 + 2.1 * k / 14 for k in range(14)]
 
 # ------------------------------------------------------------------ voz (já encaixada, 48 kHz)
@@ -72,7 +80,7 @@ def sparkle(t0, notes=(84, 88, 91, 96), g=0.6, step=0.05, inst=glock, dur=1.6):
         place(mus, pan(inst(m2f(n), 0.6, R, dur=dur), 0.3 - 0.2 * i), t0 + i * step, g)
 
 def silence(t0, t1, fade=0.15):
-    a, b = ns(t0), ns(t1)
+    a, b = ns(GW(t0)), ns(GW(t1))
     f = ns(fade)
     mus[:, a:a + f] *= np.linspace(1, 0, f)[None, :]
     mus[:, a + f:b] = 0
@@ -258,6 +266,14 @@ steps(T["final"] + 0.1, 59.0, 3.4, 0.12, light=True)
 laugh(54.6, 2.6, 150, 0.28, 1.05, 0.2, 5.5); laugh(54.7, 2.4, 230, 0.26, 1.18, -0.2, 6.5)
 place(fx, pan(lp(colored(ns(0.06), R, 0.2), 4000) * np.exp(-np.arange(ns(0.06)) / SR / 0.012), 0), T["amigo"] - 0.02, 0.6)
 chimes(T["amigo"] + 0.05, 5, 0.15, 2600)
+
+# ------------------------------------------------------------------ gancho (tempo real): o Bruno rindo, o Léo encolhendo; e o "Comenta"
+def Gi(r): return float(np.interp(r, W["voz"], W["guia"]))   # tempo real -> coreografia (pra usar as funções de cima)
+laugh(Gi(0.0), 1.5, 150, 0.4, 1.05, 0.15, 5.5); kids_laugh(Gi(0.1), 1.3, 1, 0.22)
+shrink(Gi(0.62), 0.3)
+_place(mus, pan(glock(m2f(84), 0.5, R, dur=1.2), 0.2), 0.02, 0.4); _place(mus, pan(glock(m2f(88), 0.5, R, dur=1.2), -0.1), 0.08, 0.35)
+_place(fx, widen(whoosh(0.5, R, peak=0.1, f_lo=600, f_hi=3500, tail=0.15), R), GANCHO - 0.1, 0.28)
+for i, n in enumerate((72, 76, 79, 84, 88)): _place(mus, pan(glock(m2f(n), 0.55, R, dur=1.4), 0.3 - 0.15 * i), COMENTA + i * 0.06, 0.5)
 
 # ------------------------------------------------------------------ reverb leve na música
 ir = make_ir(1.2, 3)
