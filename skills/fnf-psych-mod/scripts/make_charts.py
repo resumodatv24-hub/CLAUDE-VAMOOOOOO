@@ -6,6 +6,7 @@ Usage:
          [--player1 bf] [--gf gf] [--speeds 2.2,2.5,2.8]
          [--hazard-note "Glitch Note" --hazard-sections overdrive]
          [--transform-to <char-after-transform>]
+         [--game-over-char <dead-char> --game-over-sound <sfx> --game-over-loop <music> --game-over-end <music>]
 
 Lane convention in psych_v1: 0-3 = player (BF), 4-7 = opponent, regardless of
 mustHitSection (mustHitSection only moves the camera).
@@ -59,8 +60,9 @@ def build(data, diff, opt):
         typ, who = b['type'], b['who']
         sections.append({
             'sectionNotes': [], 'sectionBeats': 4,
-            'mustHitSection': who == 'bf' or (who is None and typ == 'outro'),
-            'gfSection': typ == 'break', 'altAnim': False, 'changeBPM': False, 'bpm': bpm,
+            'mustHitSection': who in ('bf', 'gf') or (who is None and typ == 'outro'),
+            # who 'gf': o jogador aperta, a GF canta (gfNote = gfSection e nota do lado da câmera)
+            'gfSection': typ == 'break' or who == 'gf', 'altAnim': False, 'changeBPM': False, 'bpm': bpm,
         })
 
     # agrupa por frase
@@ -70,6 +72,7 @@ def build(data, diff, opt):
         phrases.setdefault((n['who'], n['phrase']), []).append(n)
 
     count = {'bf': 0, 'opp': 0}
+    side = lambda w: 'opp' if w == 'opp' else 'bf'   # noqa: E731  ('gf' canta nas setas do jogador)
     placed = []
     for (who, _), notes in sorted(phrases.items(), key=lambda kv: kv[1][0]['abs']):
         lanes = lanes_for_phrase(notes)
@@ -93,24 +96,24 @@ def build(data, diff, opt):
             sus = 0.0
             if n['len'] >= 4:
                 sus = round((n['len'] - 1.5) * step_ms, 2)
-            col = lane + (0 if who == 'bf' else 4)
+            col = lane + (0 if side(who) == 'bf' else 4)
             t = round(n['time'], 3)
             note = [t, col, sus]
             sections[n['bar'] + n['pos'] // 16]['sectionNotes'].append(note)
             placed.append((t, col, n))
-            count[who] += 1
+            count[side(who)] += 1
             # Hard: acordes (duas setas) nos tempos fortes dos refrões
             if diff == 'hard' and n['type'] in ('chorus', 'overdrive') and n['pos'] in (0, 16):
-                jump = (lane + 2) % 4 + (0 if who == 'bf' else 4)
+                jump = (lane + 2) % 4 + (0 if side(who) == 'bf' else 4)
                 sections[n['bar'] + n['pos'] // 16]['sectionNotes'].append([t, jump, sus])
 
             # Glitch Notes na parte Overdrive
             if opt.hazard_note and diff != 'easy' and n['type'] in opt.hazard_sections:
                 every = 3 if diff == 'hard' else 5
-                idx = count[who]
-                if (who == 'bf' and idx % every == 1) or (who == 'opp' and idx % 6 == 3):
+                idx = count[side(who)]
+                if (side(who) == 'bf' and idx % every == 1) or (who == 'opp' and idx % 6 == 3):
                     g_lane = (lane + 2) % 4
-                    gcol = g_lane + (0 if who == 'bf' else 4)
+                    gcol = g_lane + (0 if side(who) == 'bf' else 4)
                     sections[n['bar'] + n['pos'] // 16]['sectionNotes'].append([t, gcol, 0, opt.hazard_note])
 
     # remove glitch notes que caem perto de uma nota real na mesma coluna
@@ -141,6 +144,11 @@ def build(data, diff, opt):
         'stage': opt.stage,
         'format': 'psych_v1',
     }
+    # tela de morte própria (GameOverSubstate.resetVariables lê estes campos do chart)
+    for key, val in (('gameOverChar', opt.game_over_char), ('gameOverSound', opt.game_over_sound),
+                     ('gameOverLoop', opt.game_over_loop), ('gameOverEnd', opt.game_over_end)):
+        if val:
+            song[key] = val
     return song, count
 
 
@@ -208,6 +216,10 @@ def main():
     ap.add_argument('--overdrive-event', default='', help='custom event fired together with the transform')
     ap.add_argument('--flash-event', default='', help='custom event fired at chorus starts (value1 color, value2 seconds)')
     ap.add_argument('--intro-hey', action='store_true', help="play the opponent's 'hey' animation in bar 1")
+    ap.add_argument('--game-over-char', default='', help='character json used on the death screen (needs firstDeath/deathLoop/deathConfirm)')
+    ap.add_argument('--game-over-sound', default='', help='sounds/<name>.ogg played when you die')
+    ap.add_argument('--game-over-loop', default='', help='music/<name>.ogg looped on the death screen')
+    ap.add_argument('--game-over-end', default='', help='music/<name>.ogg played when you retry')
     opt = ap.parse_args()
     e, n, h = [float(x) for x in opt.speeds.split(',')]
     opt.speed = {'easy': e, 'normal': n, 'hard': h}

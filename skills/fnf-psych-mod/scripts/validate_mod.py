@@ -59,6 +59,25 @@ def atlas_frames(base):
     return [(st.get('name'), st.attrib) for st in root.iter('SubTexture')]
 
 
+def check_prefix_overlap(frames, animations, where):
+    """addByPrefix pega todo quadro que COMEÇA com o prefixo: 'bf LEFT' também pega 'bf LEFT miss0000'."""
+    if not frames:
+        return
+    names = [n for n, _ in frames]
+    by_anim = [(a.get('anim'), a.get('name', '')) for a in animations if not a.get('indices')]
+    for anim, pre in by_anim:
+        if not pre:
+            continue
+        for other, opre in by_anim:
+            if other == anim or not opre or opre == pre or not opre.startswith(pre):
+                continue
+            stolen = [n for n in names if n.startswith(opre)]
+            if stolen:
+                err(f'{where}: anim "{anim}" prefix "{pre}" also grabs the frames of "{other}" ({stolen[0]}...); '
+                    f'make the prefix longer (e.g. "{pre}0") or rename one of them')
+                break
+
+
 def check_prefix(frames, prefix, where):
     if frames is None:
         return
@@ -78,6 +97,7 @@ def main(mod):
             load_json(f)
 
     # ---------------- characters
+    death_chars = set()
     chars = {os.path.splitext(os.path.basename(p))[0] for p in glob.glob(os.path.join(mod, 'characters', '*.json'))}
     for name in sorted(chars):
         p = os.path.join(mod, 'characters', name + '.json')
@@ -93,9 +113,18 @@ def main(mod):
         anims = {a.get('anim') for a in c.get('animations', [])}
         for a in c.get('animations', []):
             check_prefix(frames, a.get('name', ''), f'{p} anim "{a.get("anim")}"')
-        for need in ('idle', 'singLEFT', 'singDOWN', 'singUP', 'singRIGHT'):
-            if need not in anims and not ({'danceLeft', 'danceRight'} <= anims and need == 'idle'):
-                warn(f'{p}: no "{need}" animation')
+        check_prefix_overlap(frames, c.get('animations', []), p)
+        if 'firstDeath' in anims:
+            # personagem de tela de morte (gameOverChar): não precisa de idle/sing
+            death_chars.add(name)
+            if 'deathLoop' not in anims:
+                err(f'{p}: death character has "firstDeath" but no "deathLoop" (the screen freezes on the last frame)')
+            if 'deathConfirm' not in anims:
+                warn(f'{p}: no "deathConfirm"; on retry the engine just replays "deathLoop"')
+        else:
+            for need in ('idle', 'singLEFT', 'singDOWN', 'singUP', 'singRIGHT'):
+                if need not in anims and not ({'danceLeft', 'danceRight'} <= anims and need == 'idle'):
+                    warn(f'{p}: no "{need}" animation')
         if frames:
             sizes = {(a.get('frameWidth', a['width']), a.get('frameHeight', a['height'])) for _, a in frames}
             offsets_zero = all(a.get('offsets', [0, 0]) in ([0, 0], None) for a in c.get('animations', []))
@@ -165,6 +194,18 @@ def main(mod):
         for k in ('player1', 'player2', 'gfVersion'):
             if d.get(k) and d[k] not in known_chars:
                 err(f'{chart}: {k} "{d[k]}" is not a character of the mod or the base game')
+        # tela de morte própria (GameOverSubstate.resetVariables lê estes campos)
+        goc = d.get('gameOverChar')
+        if goc:
+            if goc not in known_chars:
+                err(f'{chart}: gameOverChar "{goc}" is not a character of the mod or the base game')
+            elif goc in chars and goc not in death_chars:
+                err(f'{chart}: gameOverChar "{goc}" has no "firstDeath" animation (needs firstDeath, deathLoop, deathConfirm)')
+        for k, folder_, lst in (('gameOverSound', 'sounds', 'sounds'), ('gameOverLoop', 'music', 'music'),
+                                ('gameOverEnd', 'music', 'music')):
+            v = d.get(k)
+            if v and not os.path.exists(os.path.join(mod, folder_, v + '.ogg')) and v not in BASE[lst]:
+                err(f'{chart}: {k} "{v}" not found ({folder_}/{v}.ogg)')
         if d.get('stage') and d['stage'] not in known_stages:
             err(f'{chart}: stage "{d["stage"]}" not found (stages/{d["stage"]}.json)')
         nplayer = nopp = 0

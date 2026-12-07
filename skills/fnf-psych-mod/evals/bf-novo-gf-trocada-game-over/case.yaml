@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: bf-novo-gf-trocada-game-over
+expected_outcome: |
+  A Neve-Mod folder with a redesigned player character (miss animations, flip_x true, no prefix that also grabs miss frames), an original character in GF's place with danceLeft/danceRight, a two-character death character with firstDeath/deathLoop/deathConfirm, and a chart whose gameOverChar/gameOverSound/gameOverLoop/gameOverEnd point at files that exist. validate_mod.py passes.

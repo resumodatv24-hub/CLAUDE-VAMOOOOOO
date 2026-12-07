@@ -24,6 +24,7 @@ the melody; most of the musical quality comes from writing good motifs by hand.
     ["chorus", "opp", "CD", 1],    // variation 1 = long notes split into two (busier)
     ["chorus", "bf",  "CD", 2],    // variation 2 = like 1, and the turn ends on the tonic
     ["break", null, 4, 0],         // camera goes to GF (gfSection), lead melody plays
+    // ["break", "gf", "AB", 0]    // GF (or her replacement) sings A+B, the player presses the arrows
     ["outro", null, 4, 0]
   ]
 }
@@ -34,7 +35,9 @@ Section types and what the arrangement does:
 - `verse`, `verse2` — kick/snare groove, 8th-note bass, pad.
 - `chorus` — four-on-the-floor, claps, off-beat stabs, 16th arps, crash on entry.
 - `overdrive` — chorus plus 16th hats, alarm siren on entry, distorted opponent voice.
-- `break` — drums drop, pad + lead, snare roll and riser into the next section.
+- `break` — drums drop, pad + lead, snare roll and riser into the next section. With who `"gf"`
+  the lead is left out and a higher voice sings the motifs into Voices-Player; the chart marks
+  it gfSection + mustHitSection, so the GF character plays the sing animations.
 - `transform` — glitch noises and siren (pair with `--transform-to` in make_charts.py).
 - `outro` — crash, two more bars of groove, final hit.
 

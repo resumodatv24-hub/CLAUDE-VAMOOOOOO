@@ -8,6 +8,7 @@ Import it from your drawing script:
     idle = [draw(...), ...]                       # PIL RGBA images, ALL the same size
     frames = seq('ghost idle', [idle[0], idle[0], idle[1], ...])   # repeat objects to hold a pose
     save_atlas(frames, 'Mod/images/characters/Ghost')   # writes Ghost.png + Ghost.xml
+    char_position((feet_x, feet_y), (canvas_w, canvas_h), scale)   # -> character json "position"
 
 Rules that keep characters from "jumping" in game:
   * every frame of a character has the same canvas size and the same foot anchor;
@@ -110,3 +111,38 @@ def read_frame(png, xml, prefix):
             im.paste(sheet.crop((x, y, x + w, y + h)), (-int(a.get('frameX', 0)), -int(a.get('frameY', 0))))
             return im
     return None
+
+
+def char_position(feet, frame_size, scale=1.0):
+    """Character json "position" that puts the feet anchor (x, y on the canvas) exactly on the
+    stage json point (opponent / girlfriend / boyfriend).
+
+    With scale != 1, Psych scales about the frame's centre but playAnim() then replaces the
+    centring offset with the animation offset, so the frame's corner is drawn at
+    x + frameWidth/2 * (1 - scale). This compensates for that (with all offsets [0, 0]).
+    """
+    (ax, ay), (w, h) = feet, frame_size
+    return [-round(ax * scale + w / 2 * (1 - scale)), -round(ay * scale + h / 2 * (1 - scale))]
+
+
+def portrait_position(xml, dialogue_pos, scale=1.0, centre_x=None, bottom=505):
+    """Dialogue portrait json "position" from the atlas: centres the drawn content at centre_x
+    (default 330 / 640 / 960 for left / center / right) with the bust's bottom at y=bottom, just
+    behind the speech bubble (it starts at y ~455). DialogueBoxPsych places the character at
+    x = -60 (left), 640 - w/2 (center) or 1280 - w - 100 (right), y = 60, with w = frame * 0.7 * scale,
+    and the same corner shift as char_position(). Use idle/loop offsets [0, 0]."""
+    import re
+    box, fw, fh = None, 0, 0
+    for m in re.finditer(r'<SubTexture ([^>]*)/>', open(xml, encoding='utf-8').read()):
+        a = dict(re.findall(r'(\w+)="([^"]*)"', m.group(1)))
+        x0, y0 = -int(a.get('frameX', 0)), -int(a.get('frameY', 0))
+        b = (x0, y0, x0 + int(a['width']), y0 + int(a['height']))
+        fw, fh = int(a.get('frameWidth', a['width'])), int(a.get('frameHeight', a['height']))
+        box = b if box is None else (min(box[0], b[0]), min(box[1], b[1]), max(box[2], b[2]), max(box[3], b[3]))
+    s = 0.7 * scale
+    w = int(fw * s)
+    left = {'left': -60, 'center': 640 - w / 2, 'right': 1280 - w - 100}[dialogue_pos] + fw / 2 * (1 - s)
+    top = 60 + fh / 2 * (1 - s)
+    if centre_x is None:
+        centre_x = {'left': 330, 'center': 640, 'right': 960}[dialogue_pos]
+    return [round(centre_x - left - (box[0] + box[2]) / 2 * s), round(bottom - top - box[3] * s)]

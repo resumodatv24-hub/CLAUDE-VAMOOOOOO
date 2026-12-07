@@ -263,12 +263,12 @@ def voice_note(midi, dur, syl, kind, rng, glide=0.0):
     t = np.arange(n) / SR
     cons, vowel = syl
     semis = -0.7 * np.exp(-t / 0.035) + glide * np.exp(-t / 0.05)
-    vib_amt = np.clip((t - 0.2) / 0.2, 0, 1) * (0.22 if kind == 'bf' else 0.08)
+    vib_amt = np.clip((t - 0.2) / 0.2, 0, 1) * {'bf': 0.22, 'gf': 0.3}.get(kind, 0.08)
     semis = semis + vib_amt * np.sin(2 * np.pi * 5.6 * t)
     f = mtof(midi) * 2 ** (semis / 12)
-    if kind == 'bf':
+    if kind in ('bf', 'gf'):
         src = osc_saw(f, n) * 0.7 + osc_square(f, n, 0.42) * 0.3
-        shift = 1.18
+        shift = 1.18 if kind == 'bf' else 1.36    # gf: formantes mais altos = outra pessoa cantando
     else:
         # voz robótica: pulso fino + sub-oitava e quantização de pitch dura
         f = mtof(midi) * 2 ** ((-0.25 * np.exp(-t / 0.015)) / 12)
@@ -569,7 +569,7 @@ def render_song(cfg, mod, notes_out=None):
             add(fx, at(b, 8), siren(bar_s / 2, root + 12))
         if typ == 'overdrive' and first:
             add(fx, at(b, 0), siren(bar_s * 2, root + 12) * 0.8)
-        if typ == 'break' and cfg['heavy'] is False:
+        if typ == 'break' and cfg['heavy'] is False and bars[b]['who'] is None:
             # melodia de "tela de pause" na pausa
             mot = cfg['motifs']['A'] if b % 4 < 2 else cfg['motifs']['B']
             off = 0 if b % 2 == 0 else 16
@@ -590,8 +590,12 @@ def render_song(cfg, mod, notes_out=None):
         midi = deg_to_midi(root, scale, nt['deg'])
         t0 = at(nt['bar'], nt['pos'])
         dur = nt['len'] * step
-        kind = 'bf' if nt['who'] == 'bf' else 'robot'
-        syl = (SYL_BF if kind == 'bf' else SYL_ROBO)[rng.integers(0, 6)]
+        # who 'gf': a GF (ou quem estiver no lugar dela) canta numa seção 'break'; o jogador aperta as
+        # setas, então a voz vai para Voices-Player junto com a do BF
+        kind = nt['who'] if nt['who'] in ('bf', 'gf') else 'robot'
+        syl = (SYL_ROBO if kind == 'robot' else SYL_BF)[rng.integers(0, 6)]
+        if kind == 'gf' and midi < 67:
+            midi += 12
         prev = last_midi.get(nt['who'])
         glide = 0.0
         if prev is not None and nt['len'] >= 4 and abs(prev - midi) <= 4:
@@ -601,7 +605,7 @@ def render_song(cfg, mod, notes_out=None):
                          dur, syl, kind, rng, glide)
         if kind == 'robot' and nt['type'] == 'overdrive':
             sig = np.tanh(sig * 6) * 0.25 + voice_note(midi, dur, syl, kind, rng) * 0.6
-        add(v_bf if kind == 'bf' else v_opp, t0, sig, 0.0)
+        add(v_opp if kind == 'robot' else v_bf, t0, sig, 0.0)
         nt['time'] = (nt['bar'] * 16 + nt['pos']) * step * 1000.0
         nt['ms'] = dur * 1000.0
         nt['midi'] = midi

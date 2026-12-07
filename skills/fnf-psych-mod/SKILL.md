@@ -1,6 +1,6 @@
 ---
 name: fnf-psych-mod
-description: Build or fix Friday Night Funkin' mods for Psych Engine (1.0.x, verified on 1.0.4) entirely from code — original songs synthesized with numpy (Inst + split Voices), charts generated from the sung melody, characters/icons/stages drawn with Pillow as Sparrow atlases, weeks, dialogue, custom note types and events in Lua, achievements, mod settings, title screen and main menu. Use this whenever the user mentions FNF, Friday Night Funkin, Psych Engine, a "mod de fnf", charts, spritesheets/Sparrow XML for a character, week jsons, or Lua scripts for FNF, even if they only ask for one piece (a character, a song, a chart, an event) or want an existing mod's broken sprite or chart fixed.
+description: Build or fix Friday Night Funkin' mods for Psych Engine (1.0.x, verified on 1.0.4) entirely from code — original songs synthesized with numpy (Inst + split Voices), charts generated from the sung melody, characters/icons/stages drawn with Pillow as Sparrow atlases, weeks, dialogue, custom note types and events in Lua, a redesigned BF, someone else in GF's place, custom game over / death animations, achievements, mod settings, title screen and main menu. Use this whenever the user mentions FNF, Friday Night Funkin, Psych Engine, a "mod de fnf", charts, spritesheets/Sparrow XML for a character, week jsons, a death screen, or Lua scripts for FNF, even if they only ask for one piece (a character, a song, a chart, an event) or want an existing mod's broken sprite or chart fixed.
 ---
 
 # FNF mods for Psych Engine
@@ -14,13 +14,17 @@ stand between the user and a crash or a broken sprite.
 Bundled files (paths relative to this skill):
 - `scripts/synth.py` — songs, menu music, dialogue loop, sound effects (needs numpy, scipy, ffmpeg).
 - `scripts/make_charts.py` — Easy/Normal/Hard charts from synth.py's notes file.
-- `scripts/sparrow.py` — atlas packer + `translate`/`lean`/`check_frames`/`read_frame` helpers.
+- `scripts/sparrow.py` — atlas packer + `translate`/`lean`/`check_frames`/`read_frame`, and
+  `char_position`/`portrait_position` (json positions that land where you mean, at any scale).
 - `scripts/validate_mod.py <mod>` — every referenced file exists, charts/lanes/events/note types, clipped frames.
 - `scripts/check_lua.py <mod>` — runs each .lua against a fake 1.0.4 API with only real callbacks (needs `pip install lupa`).
 - `references/formats.md` — every JSON/TXT format with templates (read it before writing data files).
 - `references/lua-api.md` — Lua templates (dialogue, stage, note type, event) and 1.0.4 traps.
 - `references/song-spec.md` + `example-song-spec.json` — how to write a song for synth.py.
 - `references/art.md` — how to draw characters, icons, stages and menus that look like FNF.
+- `references/characters.md` — a new player look (custom BF), someone in GF's place (dance,
+  sad, cheer, singing in breaks), a custom game over (death animation, sounds, camera, Lua),
+  and the placement/camera math.
 - `references/*-1.0.4.txt|json` — real callback/global names and base-game asset names.
 
 ## Workflow
@@ -29,6 +33,10 @@ Bundled files (paths relative to this skill):
    characters), setting, number of songs, language of the dialogue. If the user gave a
    version other than 1.0.x, note that formats differ (0.6/0.7 charts are legacy format) and
    adapt. Default: 3 songs rising in BPM (≈120 / 150 / 175), Easy/Normal/Hard, a week.
+   If the user wants a redesigned BF, a different character instead of GF, or their own death
+   screen, read `references/characters.md` now: it changes the art list and the chart flags.
+   When they name a copyrighted character (from a show, game or creator), offer an original
+   character in the same role and say so plainly.
 2. **Lay out the mod folder** (`<ModName>/` to be dropped into `mods/`), following
    formats.md §1. Keep generator code outside the mod folder.
 3. **Music.** For each song write a spec (song-spec.md): hand-written motifs give far better
@@ -37,11 +45,16 @@ Bundled files (paths relative to this skill):
    (dialogue/pause loop), `sfx` if the mod uses them.
 4. **Charts.** `python scripts/make_charts.py <.fnf-build/key.notes.json> --mod <Mod>
    --player2 <char> --stage <stage> --speeds 2.2,2.5,2.8 [--flash-event ... --hazard-note ...
-   --transform-to ...]`. Each arrow is a sung syllable; the opponent and the player sing the
-   same melody, so their patterns mirror each other like hand-made FNF charts.
+   --transform-to ...] [--player1 <bf-char> --gf <gf-char>] [--game-over-char <dead-char>
+   --game-over-sound <sfx> --game-over-loop <music> --game-over-end <music>]`. Each arrow is a
+   sung syllable; the opponent and the player sing the same melody, so their patterns mirror
+   each other like hand-made FNF charts. A `["break", "gf", "AB", 0]` section in the song spec
+   makes the GF (or her replacement) sing while the player presses the arrows.
 5. **Art.** Write a drawing script (art.md) that imports `sparrow.py`: character atlas(es),
    icons, menu character, dialogue portrait, stage layers, story menu images. Look at a
-   contact sheet of the poses and at a composited in-game preview before moving on.
+   contact sheet of the poses and at a composited in-game preview before moving on: stage
+   with the camera on each character (formulas in characters.md §1), title screen, story menu,
+   a dialogue box with each portrait, and the death screen on black.
 6. **Data + Lua.** Character, stage, week, dialogue, achievements, credits, settings jsons
    (formats.md); stage, song, note type, event and global scripts (lua-api.md). Use only
    callbacks listed in `references/lua-callbacks-1.0.4.txt`.
@@ -72,7 +85,18 @@ steps, but still finish with step 7 on whatever folder you touched.
 - **Title screen / main menu** use the top mod of the Mods list only.
 - **`runsGlobally`** in pack.json: false unless the mod is meant to be used in other songs and has
   no global scripts (formats.md §1). Say which you chose in the reply.
-- **Overlong text** in images: measure and shrink fonts to fit.
+- **Overlong text** in images: measure and shrink fonts to fit; check that decorations (goo,
+  glitch bits) don't cover accents or letters.
+- **Characters or portraits with `scale` ≠ 1 drawn off target**: `playAnim` replaces the
+  centring offset, so the frame corner lands at `x + frameWidth/2 * (1 - scale)`. Use
+  `sparrow.char_position` / `sparrow.portrait_position` instead of `-(anchor * scale)`.
+- **Miss frames inside sing animations**: prefix `bf LEFT` also matches `bf LEFT miss`.
+  validate_mod.py flags overlapping prefixes.
+- **Game over**: the stage is not drawn (black background), so dark art vanishes; and
+  `getProperty('boyfriend.x')` reads the old PlayState BF — use
+  `getPropertyFromClass('substates.GameOverSubstate', 'instance.boyfriend.x')`.
+- **Sprite shaders read neighbouring atlas frames**: UVs cover the whole atlas, so offsets
+  must be in pixels (`1.0 / openfl_TextureSize`) and smaller than the atlas padding.
 
 ## Tone of the delivery
 

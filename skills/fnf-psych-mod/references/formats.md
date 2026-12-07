@@ -105,7 +105,10 @@ songs and other mods. Choose it deliberately and tell the user which one you cho
 - Sizes for reference: Daddy Dearest frames ~470x735 at position [0,0]; BF ~415x418 at [0,350].
   Feet of everyone land around world y ≈ 860 on the default stage positions.
 - position: world x = stage.opponent[0] + position[0]. Pick it so the feet anchor lands where you
-  want. If all frames share one canvas with the feet at the same spot, offsets stay [0,0].
+  want: `sparrow.char_position((ax, ay), (w, h), scale)`. With `scale` ≠ 1 the frame's corner is
+  drawn at `x + w/2 * (1 - scale)` (playAnim replaces the centring offset), which that helper
+  compensates. If all frames share one canvas with the feet at the same spot, offsets stay [0,0].
+- New player character, GF replacement, death character: see characters.md.
 
 ## 6. Health icons
 
@@ -160,7 +163,12 @@ confused, demon). Custom portrait `images/dialogue/<portrait>.json`:
  "animations": [{"anim": "talk", "loop_name": "ghost talk talk", "loop_offsets": [0, 0],
                  "idle_name": "ghost talk idle", "idle_offsets": [0, 0]}]}
 ```
-Frames ~500x500. `loop_name` = mouth moving while text types, `idle_name` = after it ends.
+Frames ~500-700 px. Drawn size = frame × 0.7 × `scale`, placed at x = -60 (left),
+640 - w/2 (center) or 1280 - w - 100 (right), y = 60, plus `position`, plus the same scale
+corner shift as characters. The speech bubble covers y > ~455, so a bust must reach above it:
+compute `position` with `sparrow.portrait_position(xml, dialogue_pos, scale)` (scale ~1.1 for
+a 700x600 bust) and look at a mock-up with the bubble.
+`loop_name` = mouth moving while text types, `idle_name` = after it ends.
 Start it from `data/<song>/script.lua` (template in lua-api.md).
 
 ## 10. Note types, events, scripts
@@ -226,4 +234,6 @@ user to move the mod to the top and restart.
 
 - Pause music: `setPropertyFromClass('substates.PauseSubState', 'songName', 'my-loop')` in
   onCreate (PlayState resets it every song).
-- Game over: chart fields `gameOverChar`, `gameOverSound`, `gameOverLoop`, `gameOverEnd`.
+- Game over: chart fields `gameOverChar`, `gameOverSound`, `gameOverLoop`, `gameOverEnd`
+  (make_charts.py `--game-over-*`); death character with `firstDeath`/`deathLoop`/`deathConfirm`.
+  Full sequence, timing and Lua in characters.md §4-6.

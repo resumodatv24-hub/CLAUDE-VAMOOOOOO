@@ -121,5 +121,31 @@ end
 - Share data between scripts with `setVar(name, value)` / `getVar(name)`; plain Lua globals are per file.
 - `timeBar`/`healthBar` are groups in 1.0; color-tweening them does not work the old way.
 - Respect `flashingLights` and `lowQuality` for flashes and heavy decoration.
+- During the game over `getProperty('boyfriend.x')` (dotted) still reads PlayState's BF; read the
+  dead character with `getPropertyFromClass('substates.GameOverSubstate', 'instance.boyfriend.x')`.
+  More in characters.md §6.
 - Opponent notes are always hit: use `opponentNoteHit` for "the opponent attacks" mechanics,
   and never let a drain kill the player (`if getHealth() > 0.4 then addHealth(-0.01) end`).
+
+## Sprite shaders
+
+`shaders/<name>.frag`, applied with `initLuaShader('<name>')` (returns false when the player
+turned shaders off: then skip) → `setSpriteShader('dad', '<name>')` → `setShaderFloat('dad',
+'uTime', t)` every frame. Re-apply after a `Change Character` event (new object).
+```glsl
+#pragma header
+uniform float uTime;
+uniform float uAmount;
+void main() {
+	vec2 uv = openfl_TextureCoordv;              // coordinates in the WHOLE atlas, not the frame
+	vec2 px = 1.0 / openfl_TextureSize;          // one atlas pixel
+	float split = 3.0 * px.x * uAmount;
+	vec4 c  = flixel_texture2D(bitmap, uv);
+	vec4 cr = flixel_texture2D(bitmap, uv + vec2(split, 0.0));
+	vec4 cb = flixel_texture2D(bitmap, uv - vec2(split, 0.0));
+	gl_FragColor = vec4(cr.r, c.g, cb.b, max(c.a, max(cr.a, cb.a)));   // colours are premultiplied
+}
+```
+Any offset reads beyond the frame's trimmed rectangle: keep the largest offset below the atlas
+padding (`save_atlas(..., pad=20)` for shaded characters), or the neighbouring frame bleeds in.
+Offer a mod setting to turn heavy effects off.
