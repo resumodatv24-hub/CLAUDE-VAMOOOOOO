@@ -31,6 +31,10 @@ Exemplos prontos:
   aos pulinhos (`leoScale`), três lugares (cidade com escola, corredor + laboratório com teto, cano de ventilação),
   bolhas com bonecos de tamanhos diferentes (`Bubble`), sentar no chão (`floor`), risada sintetizada
   (`audio/encolhe_som.py`).
+- **A Cidade Pronta** (`templates/cidadepronta/`, composições `CidadeInteira` e `CidadeLugares`): a cidade de todos os
+  vídeos (veja a regra abaixo e `templates/cidadepronta/LEIA.md`). Prédios "assados" (`assar`: uma malha por material)
+  pra cidade grande continuar leve; interiores com paredes de verdade (`comodo`, `parede` com vãos de porta e janela com
+  vidro); carros dando a volta na praça (`carrosEm(t)`); sol e sombra em volta do foco (`luz(foco, raio)`).
 - **O Gelo em 3D** (`templates/gelo3d/`, composição `OGelo`): 60 s, "toda vez que alguém espirra, o tempo para por
   10 segundos, menos pra quem espirrou". O exemplo do **tempo parado**: o relógio do mundo `tw(t)` não anda durante
   cada congelamento (`FREEZES`), então pombos, carros, bola e caminhão param no ar, e só quem espirrou (`sneezer(t)`)
@@ -49,8 +53,17 @@ Regras padrão (o usuário pode mudar):
 - **Todo vídeo tem 60 segundos** (1800 quadros a 30 fps). A fala termina por volta de 57 s; os últimos 3 s são a
   imagem final com a música fechando.
 - **Todo vídeo começa com "Nessa cidade, …"** e a regra mágica da cidade numa frase só ("Nessa cidade, tudo que você
-  sonha vira realidade."; "Nessa cidade, toda vez que alguém ri de você, você fica um centímetro menor."). Cada vídeo é
-  uma cidade diferente, com cores e prédios diferentes; a frase de abertura é a marca da série.
+  sonha vira realidade."; "Nessa cidade, toda vez que alguém ri de você, você fica um centímetro menor."). A frase de
+  abertura é a marca da série.
+- **Todo vídeo usa a CIDADE PRONTA** (`templates/cidadepronta/`, pedido do usuário pra economizar créditos): a mesma
+  cidade grande pra todas as histórias, já com praça e prefeitura, escola com sala de aula por dentro, rua das lojas,
+  bairro com uma casa por dentro (sala, cozinha e quarto), parque com lago, campo de futebol, bombeiros, hospital, prédios
+  altos, ruas com carros, semáforos e ônibus. **Não construa cidade nova nem lugar novo grande: só quando o usuário
+  mandar.** Cada vídeo importa `Cidade` de `cidadepronta/cidade.ts`, põe os bonecos e os objetos da história (placa,
+  bola, buquê...) e escolhe os lugares e as câmeras por `LUGARES` (coordenadas de cada lugar estão no começo do arquivo
+  e em `cidadepronta/LEIA.md`). Pra trocar o clima de uma história (noite, chuva, neve), mude a luz e a cor do céu, não
+  a cidade. Fotos da cidade (pra mostrar ao usuário e pra escolher os planos): `COMP=CidadeInteira` e
+  `COMP=CidadeLugares` com `node scripts/bridge-stills.mjs`.
 - **A voz é do usuário, gravada no ElevenLabs.** Assim que o roteiro estiver pronto, mande o roteiro em .txt pra ele
   (passo 3) e siga o trabalho com a voz-guia; quando o mp3 chegar, encaixe com `voz/encaixa.py`.
 - **Desfoque leve, fundo sempre legível** (o usuário reclamou do blur exagerado no começo do "Menor a cada risada"):
@@ -108,8 +121,9 @@ Regras padrão (o usuário pode mudar):
 ## Instalação (primeira vez)
 1. Copie esta pasta para `~/.claude/skills/desenho-animado/`.
 2. Crie o projeto: copie `templates/projeto/` para uma pasta nova, depois `templates/pisa/`, `templates/bridge/`,
-   `templates/dumont3d/`, `templates/cidade3d/`, `templates/encolhe3d/` e `templates/gelo3d/` para `src/videos/pisa/`,
-   `src/videos/bridge/`, `src/videos/dumont3d/`, `src/videos/cidade3d/`, `src/videos/encolhe3d/` e `src/videos/gelo3d/` dela, `templates/scripts/*` para `scripts/`, `templates/voz/*` para `voz/` e
+   `templates/dumont3d/`, `templates/cidade3d/`, `templates/encolhe3d/`, `templates/gelo3d/` e `templates/cidadepronta/`
+   para `src/videos/pisa/`, `src/videos/bridge/`, `src/videos/dumont3d/`, `src/videos/cidade3d/`, `src/videos/encolhe3d/`,
+   `src/videos/gelo3d/` e `src/videos/cidadepronta/` dela, `templates/scripts/*` para `scripts/`, `templates/voz/*` para `voz/` e
    `templates/audio/*` para `audio/`, e rode `npm install`. (O 3D usa o contorno, a lente e a cor de
    `src/videos/pisa/`, então a pasta da Pisa precisa existir.)
 3. Confira que o Node, o ffmpeg, o Python (numpy, scipy, soundfile, Pillow) e o Google Chrome estão instalados. Pra
@@ -158,7 +172,8 @@ Regras padrão (o usuário pode mudar):
    - `CAMS`: chaves por cena `{f, dur?, cut?, s: f => {pos, look, fov, roll}}`.
    - `KICKS`: tremidas de impacto. `DOF`/`dofAt`: desfoque por batida. `FOREGROUND`: objetos em primeiro plano.
    - Toda reação visual cai 0-3 quadros antes da palavra dela.
-5. **Mundo.**
+5. **Mundo.** No 3D, o mundo é a CIDADE PRONTA (`templates/cidadepronta/`): não monte cidade nova sem o usuário mandar.
+   O resto deste passo vale pro 2D (Pisa, ponte).
    - `lights.ts`: luzes e paleta do céu/rio/nuvens por luz.
    - `shade.ts`: sombreado em dois tons e `untone()`.
    - `build.ts`: cidade, casas e objetos (kit Kenney CC0 opcional, recolorido), tirando tudo que bloqueia uma câmera.

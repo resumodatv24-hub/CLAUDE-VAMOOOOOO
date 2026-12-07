@@ -8,9 +8,12 @@ import { EncolheShort, EncolheCapa, ENCOLHE_FRAMES } from "./videos/encolhe/Enco
 import { MeiaNoiteShort, MeiaNoiteCapa, MEIANOITE_FRAMES } from "./videos/meianoite/MeiaNoite";
 import { AmigoShort, AmigoCapa, AMIGO_FRAMES } from "./videos/amigo/Amigo";
 import { GeloShort, GeloCapa, GELO_FRAMES } from "./videos/gelo/Gelo";
+import { CidadeLugares, CidadeInteira, LUGARES_VISTAS, CIDADE_VISTAS } from "./videos/cidadepronta/Vista";
 // Cada desenho novo: copie templates/pisa/ (2D) ou templates/dumont3d/ (3D) para src/videos/<nome>/, renomeie e registre aqui.
 export const Root: React.FC = () => (
   <>
+    <Composition id="CidadeLugares" component={CidadeLugares} durationInFrames={LUGARES_VISTAS.length} fps={30} width={1080} height={1920} />
+    <Composition id="CidadeInteira" component={CidadeInteira} durationInFrames={CIDADE_VISTAS.length} fps={30} width={1920} height={1080} />
     <Composition id="OGelo" component={GeloShort} durationInFrames={GELO_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="OGeloCapa" component={GeloCapa} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="MenorACadaRisada" component={EncolheShort} durationInFrames={ENCOLHE_FRAMES} fps={30} width={1080} height={1920} />

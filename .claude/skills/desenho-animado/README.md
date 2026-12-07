@@ -34,6 +34,7 @@ Você precisa de: um computador, o **Claude Code**, o **Node** e o **ffmpeg**.
 | `templates/dumont3d/` | O desenho 3D do Santos Dumont: bonecos 3D com cotovelo e joelho, aeroporto, Paris 1906, 14-Bis, câmera |
 | `templates/cidade3d/` | A Cidade dos Sonhos (3D, 40 s): bolhas de sonho com bonecos miniatura, porta com vão, narração do ElevenLabs |
 | `templates/encolhe3d/` | Menor a cada risada (3D, 60 s): o modelo completo do formato — boneco que encolhe e cresce, cano de ventilação, laboratório, bolhas, risada sintetizada |
+| `templates/cidadepronta/` | A CIDADE PRONTA de todos os vídeos: praça, prefeitura, escola + sala de aula por dentro, rua das lojas, bairro + casa por dentro, parque com lago, campo de futebol, bombeiros, hospital, prédios, ruas com carros. Fotos: composições `CidadeInteira` e `CidadeLugares` |
 | `templates/gelo3d/` | O Gelo (3D, 60 s): o tempo parado — o mundo congela (relógio `tw`), só quem espirrou anda e fica colorido (máscara no acabamento), caminhão, aplausos, "saúde" |
 | `templates/voz/` | `voz_guia.py` (voz-guia pra cronometrar as cenas) e `encaixa.py` (encaixa a narração do ElevenLabs no vídeo) |
 | `templates/scripts/revisao.mjs` + `revisao.ts` | A revisão antes do render: objetos e braços atravessando paredes, acessórios tortos ou entrando em outros objetos, fundo preto, pé no ar, sem sombra, rosto tapado, boneco parado, câmera dentro ou raspando em parede |
