@@ -9,7 +9,7 @@ Outras opções (pra testar depois): Quem o MEIA-NOITE pega não volta / E se es
 
 **Tags:** nenhuma
 
-**Miniatura:** suba `capa.png` (a capa feita da série: fundo laranja com raios, "O MEIA-NOITE / TE ACHOU?!", o Davi
+**Miniatura:** suba `capa.png` (a capa feita da série: fundo laranja com raios, "CONTOU / ATÉ 100?!", o Davi
 em choque e o Meia-Noite sorrindo atrás)
 
 **Vídeo relacionado:** Menor a cada risada (o vídeo anterior da série "Nessa cidade")
@@ -40,5 +40,5 @@ Comenta MEIA-NOITE se você ia se esconder na padaria também 🎃
 Se o Meia-Noite contasse até cem na sua cidade, onde você ia se esconder? Comenta MEIA-NOITE 🕛
 
 ## Capa
-`capa.png` (1440x2560): fundo laranja com raios, duas linhas brancas e amarelas com contorno preto "O MEIA-NOITE /
-TE ACHOU?!", o rosto do Davi em choque em primeiro plano e o Meia-Noite de pijama com o sorriso grande atrás.
+`capa.png` (1440x2560): fundo laranja com raios, duas linhas brancas e amarelas com contorno preto "CONTOU /
+ATÉ 100?!", o rosto do Davi em choque em primeiro plano e o Meia-Noite de pijama com o sorriso grande atrás.

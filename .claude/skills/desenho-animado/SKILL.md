@@ -255,6 +255,10 @@ reagindo + título escrito) e o pedido de comentário de uma palavra no fim. Tud
   A capa da série "Nessa cidade": **fundo laranja forte com raios, duas linhas de texto branco grosso com contorno
   preto em cima, o protagonista em choque em close grande embaixo** (e quem assusta, se tiver, aparecendo atrás). Sobe
   no Studio no campo **Miniatura** (1080x1920).
+  **O texto da capa não repete o título:** no máximo 3 palavras, palavras diferentes do título e a mesma promessa
+  (a capa diz o que o título não diz; um número ou nome ajuda). Ex.: título "E se o MEIA-NOITE te achasse?", capa
+  "CONTOU / ATÉ 100?!". Confira com a skill `yt-package`: `python3 .claude/skills/yt-package/title.py --title "..."
+  --thumb "..."` (nota 100 e nenhum "duplicate"; o aviso "no-number" do título pode ficar, é o formato "E se…" da série).
 - **Descrição em branco, sem hashtag, sem tags.** Short de história vive do feed (no exemplo estudado, 146 mil de 152
   mil views vieram do feed); descrição e tags só contam em short de tutorial, que vive da busca.
 - **Vídeo relacionado:** preencha sempre, apontando pra outro vídeo do canal (de preferência o anterior da série), pra

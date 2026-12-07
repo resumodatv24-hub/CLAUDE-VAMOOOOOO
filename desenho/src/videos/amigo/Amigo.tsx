@@ -132,8 +132,8 @@ export const AmigoCapa: React.FC = () => (
       <Inner capa />
     </ThreeCanvas>
     <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: 120 }}>
-      <Big size={150}>ELE ERA</Big>
-      <Big size={124} color="#ffd23a">IMAGINÁRIO?!</Big>
+      <Big size={150}>ELE TÁ</Big>
+      <Big size={150} color="#ffd23a">SUMINDO?!</Big>
     </AbsoluteFill>
   </AbsoluteFill>
 );

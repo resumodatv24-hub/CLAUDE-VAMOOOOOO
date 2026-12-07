@@ -136,8 +136,8 @@ export const MeiaNoiteCapa: React.FC = () => (
       <Inner capa />
     </ThreeCanvas>
     <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: 120 }}>
-      <Big size={150}>O MEIA-NOITE</Big>
-      <Big size={150} color="#ffd23a">TE ACHOU?!</Big>
+      <Big size={150}>CONTOU</Big>
+      <Big size={150} color="#ffd23a">ATÉ 100?!</Big>
     </AbsoluteFill>
   </AbsoluteFill>
 );
