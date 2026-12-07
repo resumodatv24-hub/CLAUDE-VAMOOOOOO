@@ -31,6 +31,13 @@ Exemplos prontos:
   aos pulinhos (`leoScale`), três lugares (cidade com escola, corredor + laboratório com teto, cano de ventilação),
   bolhas com bonecos de tamanhos diferentes (`Bubble`), sentar no chão (`floor`), risada sintetizada
   (`audio/encolhe_som.py`).
+- **O Gelo em 3D** (`templates/gelo3d/`, composição `OGelo`): 60 s, "toda vez que alguém espirra, o tempo para por
+  10 segundos, menos pra quem espirrou". O exemplo do **tempo parado**: o relógio do mundo `tw(t)` não anda durante
+  cada congelamento (`FREEZES`), então pombos, carros, bola e caminhão param no ar, e só quem espirrou (`sneezer(t)`)
+  continua usando `t`. No acabamento, `FreezeEffect` tira a cor e esfria tudo menos quem espirrou, por uma máscara
+  (mundo preto com `NOINK` desligado + o boneco branco numa cena separada, alvo a 1/3 do tamanho). O som
+  (`audio/gelo_som.py`) tira o ambiente e a trilha durante o congelamento e põe espirro "ahh… TCHIM!", tic-tac travando,
+  "shing" de gelo e vozes de criança dizendo "saúde". Nariz vermelho (`Look.nose`) e rostos "ahh", "sneeze", "angry".
 - Estudo do estilo: `references/` (STYLE_BIBLE.md, reports/*.md, frames/, sheets/).
 
 As referências são material de estudo.
@@ -101,8 +108,8 @@ Regras padrão (o usuário pode mudar):
 ## Instalação (primeira vez)
 1. Copie esta pasta para `~/.claude/skills/desenho-animado/`.
 2. Crie o projeto: copie `templates/projeto/` para uma pasta nova, depois `templates/pisa/`, `templates/bridge/`,
-   `templates/dumont3d/`, `templates/cidade3d/` e `templates/encolhe3d/` para `src/videos/pisa/`, `src/videos/bridge/`,
-   `src/videos/dumont3d/`, `src/videos/cidade3d/` e `src/videos/encolhe3d/` dela, `templates/scripts/*` para `scripts/`, `templates/voz/*` para `voz/` e
+   `templates/dumont3d/`, `templates/cidade3d/`, `templates/encolhe3d/` e `templates/gelo3d/` para `src/videos/pisa/`,
+   `src/videos/bridge/`, `src/videos/dumont3d/`, `src/videos/cidade3d/`, `src/videos/encolhe3d/` e `src/videos/gelo3d/` dela, `templates/scripts/*` para `scripts/`, `templates/voz/*` para `voz/` e
    `templates/audio/*` para `audio/`, e rode `npm install`. (O 3D usa o contorno, a lente e a cor de
    `src/videos/pisa/`, então a pasta da Pisa precisa existir.)
 3. Confira que o Node, o ffmpeg, o Python (numpy, scipy, soundfile, Pillow) e o Google Chrome estão instalados. Pra
