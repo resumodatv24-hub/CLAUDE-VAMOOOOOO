@@ -35,6 +35,9 @@ Exemplos prontos:
   vídeos (veja a regra abaixo e `templates/cidadepronta/LEIA.md`). Prédios "assados" (`assar`: uma malha por material)
   pra cidade grande continuar leve; interiores com paredes de verdade (`comodo`, `parede` com vãos de porta e janela com
   vidro); carros dando a volta na praça (`carrosEm(t)`); sol e sombra em volta do foco (`luz(foco, raio)`).
+- **O Elenco Pronto** (`templates/cidadepronta/elenco.ts` + `Elenco.tsx`, composições `ElencoFichas` e `ElencoGrupo`):
+  os personagens secundários fixos (veja a regra abaixo). `chars.ts` da cidade pronta tem cabelos e chapéus a mais
+  (`spiky`, `ponytail`, `bald`, `beanie`, `police`, `helmet`), barba (`beard`), jaleco (`coat`) e largura (`wide`).
 - **O Gelo em 3D** (`templates/gelo3d/`, composição `OGelo`): 60 s, "toda vez que alguém espirra, o tempo para por
   10 segundos, menos pra quem espirrou". O exemplo do **tempo parado**: o relógio do mundo `tw(t)` não anda durante
   cada congelamento (`FREEZES`), então pombos, carros, bola e caminhão param no ar, e só quem espirrou (`sneezer(t)`)
@@ -64,6 +67,18 @@ Regras padrão (o usuário pode mudar):
   e em `cidadepronta/LEIA.md`). Pra trocar o clima de uma história (noite, chuva, neve), mude a luz e a cor do céu, não
   a cidade. Fotos da cidade (pra mostrar ao usuário e pra escolher os planos): `COMP=CidadeInteira` e
   `COMP=CidadeLugares` com `node scripts/bridge-stills.mjs`.
+- **Os personagens secundários vêm do ELENCO PRONTO** (`templates/cidadepronta/elenco.ts`, pedido do usuário pra
+  economizar créditos): 18 personagens fixos que moram na cidade pronta, sempre com a mesma cara em todos os vídeos.
+  - Antagonistas: Kadu (valentão da escola), Lara (a metida), Dona Cida (vizinha fofoqueira), Prefeito Bento (mandão),
+    Gaspar (comerciante espertalhão).
+  - Gente da cidade: Professora Neide, Diretor Osvaldo, Guarda Zé, Bombeira Rita, Doutora Júlia, Seu Jorge (padeiro),
+    Dona Rosa (florista).
+  - Família do protagonista: Mãe (Clara), Pai (Beto), Vó Lurdes. Amigos: Pipo, Bia, Teco.
+  - Use `new Char(pessoa("kadu").look)`, com `pessoa(id).rosto` e `.pose` como jeito padrão dele. Gente de fundo:
+    `new Char(figurante(n))` (adulto) ou `figurante(n, true)` (criança), um número diferente pra cada pessoa.
+  - **O protagonista é novo em cada história.** Personagem fixo novo, ou mudar a cara de um fixo: só quando o usuário
+    mandar. O papel na história pode mudar (o Kadu pode virar amigo no fim), a aparência não.
+  - Fotos do elenco: `COMP=ElencoFichas` (uma ficha por personagem) e `COMP=ElencoGrupo` (0 = elenco, 1 = figurantes).
 - **A voz é do usuário, gravada no ElevenLabs.** Assim que o roteiro estiver pronto, mande o roteiro em .txt pra ele
   (passo 3) e siga o trabalho com a voz-guia; quando o mp3 chegar, encaixe com `voz/encaixa.py`.
 - **Desfoque leve, fundo sempre legível** (o usuário reclamou do blur exagerado no começo do "Menor a cada risada"):

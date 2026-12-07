@@ -51,3 +51,41 @@ COMP=CidadeInteira node scripts/bridge-stills.mjs out/cidade/inteira_ 0,1 1.5   
 COMP=CidadeLugares node scripts/bridge-stills.mjs out/cidade/lugar_ 0,1,2,3,4,5,6,7,8,9,10,11 1
 ```
 As câmeras de cada foto (`LUGARES_VISTAS` em `Vista.tsx`) servem de ponto de partida pros planos dos vídeos.
+
+## O elenco (`elenco.ts`)
+Personagens secundários fixos: a mesma cara em todos os vídeos. Protagonista é novo em cada história; personagem fixo
+novo só quando o usuário mandar.
+
+| id | nome | papel | onde fica | quem é |
+|---|---|---|---|---|
+| `kadu` | Kadu | antagonista | escola | o valentão da escola: o maior da turma, cabelo espetado, zoa todo mundo e se acha o dono do pátio |
+| `lara` | Lara | antagonista | escola | a metida da escola: a mais popular, rabo de cavalo, sempre com o nariz em pé e uma risadinha de deboche |
+| `cida` | Dona Cida | antagonista | bairro | a vizinha fofoqueira e rabugenta: vê tudo da janela, reclama de tudo e conta pra rua inteira |
+| `bento` | Prefeito Bento | antagonista | prefeitura | o prefeito mandão: cartola, bigode, barriga, faz regras malucas e só pensa na própria estátua |
+| `gaspar` | Gaspar | antagonista | lojas | o comerciante espertalhão: chapéu-coco, bigodinho, sorriso de quem vai te enganar no troco |
+| `neide` | Professora Neide | cidade | salaDeAula | a professora: óculos, coque, paciente, mas quando bate o pé a sala inteira fica quieta |
+| `osvaldo` | Diretor Osvaldo | cidade | escola | o diretor da escola: careca, bigodão, gravata, sério, mas tem coração mole |
+| `ze` | Guarda Zé | cidade | praca | o guarda da praça: quepe, apito, leva a lei da cidade muito a sério (mesmo as mais esquisitas) |
+| `rita` | Bombeira Rita | cidade | bombeiros | a bombeira: capacete vermelho, a mais corajosa da cidade, chega antes de todo mundo |
+| `julia` | Doutora Júlia | cidade | hospital | a médica do hospital: jaleco branco, calma, explica tudo direitinho |
+| `jorge` | Seu Jorge | cidade | lojas | o padeiro: chapéu de cozinheiro, barrigudo, ri alto e dá pão de queijo pra criançada |
+| `rosa` | Dona Rosa | cidade | lojas | a florista: flor no cabelo, avental verde, sabe o nome de todas as flores (e de todas as fofocas boas) |
+| `mae` | Mãe (Clara) | família | casa | a mãe do protagonista: carinhosa, mas quando fala o nome completo dele é encrenca |
+| `pai` | Pai (Beto) | família | casa | o pai do protagonista: barba, camisa azul, conta piada ruim e ri sozinho |
+| `lurdes` | Vó Lurdes | família | casa | a avó: cabelo branquinho, óculos, sabe todas as histórias antigas da cidade |
+| `pipo` | Pipo | amigo | escola | o melhor amigo: boné amarelo, fala sem parar, topa qualquer plano (principalmente os ruins) |
+| `bia` | Bia | amigo | escola | a melhor amiga: cachos, a mais esperta da turma, sempre tem uma ideia |
+| `teco` | Teco | amigo | escola | o amigo medroso: touca e óculos, se assusta com tudo, mas aparece na hora certa |
+
+```ts
+import { pessoa, figurante, rostoFigurante } from "../cidadepronta/elenco";
+import { Char } from "../cidadepronta/chars";
+const kadu = new Char(pessoa("kadu").look);          // pose padrão: pessoa("kadu").pose, rosto: pessoa("kadu").rosto
+const gente = [1, 2, 3, 4].map((n) => new Char(figurante(n)));   // figurantes adultos (cada número = uma pessoa)
+const criancas = [5, 6].map((n) => new Char(figurante(n, true))); // figurantes crianças
+```
+Fotos:
+```
+COMP=ElencoFichas node scripts/bridge-stills.mjs out/elenco/ficha_ 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17 1
+COMP=ElencoGrupo node scripts/bridge-stills.mjs out/elenco/grupo_ 0,1 1
+```

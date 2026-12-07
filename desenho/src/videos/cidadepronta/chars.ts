@@ -18,6 +18,8 @@ export const toon = (c: string) => {
   return m;
 };
 export const GRADMAP = GRAD;
+const shadeHex = (hex: string, k: number) => { const c = new THREE.Color(hex); c.multiplyScalar(k); return "#" + c.getHexString(); };
+const box3 = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
 
 const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
 export type Face = "smile" | "grin" | "laugh" | "shock" | "proud" | "neutral" | "cheer" | "talk" | "yuck" | "sleep" | "worry" | "sad" | "love" | "dream" | "puff" | "ahh" | "sneeze" | "angry";
@@ -126,8 +128,10 @@ export const faceTex = (expr: Face, mustache: boolean, blink: number, mouth = 0)
   return t;
 };
 
-export type Hat = "none" | "panama" | "cap" | "top" | "bowler" | "bun" | "hair" | "curly" | "chef" | "nightcap" | "long";
-export type Look = { glasses?: boolean; apron?: string; shirt: string; skin?: string; hat?: Hat; hatCol?: string; hair?: string; mustache?: boolean; tie?: string; skirt?: boolean; scale?: number; pants?: string; collar?: boolean; flower?: string; nose?: string };
+export type Hat = "none" | "panama" | "cap" | "top" | "bowler" | "bun" | "hair" | "curly" | "chef" | "nightcap" | "long"
+  | "spiky" | "ponytail" | "bald" | "beanie" | "police" | "helmet";
+/** beard: cor da barba; coat: jaleco aberto na frente (médico, cientista); wide: corpo mais largo (1 = normal) */
+export type Look = { beard?: string; coat?: string; wide?: number; glasses?: boolean; apron?: string; shirt: string; skin?: string; hat?: Hat; hatCol?: string; hair?: string; mustache?: boolean; tie?: string; skirt?: boolean; scale?: number; pants?: string; collar?: boolean; flower?: string; nose?: string };
 
 const LIMB = "#241726";
 // corpo de feijão: mais largo embaixo, ombro arredondado
@@ -226,7 +230,7 @@ export class Char {
     const cap = (col: string, theta: number, tilt = -0.2) => { const m = add(new THREE.Mesh(new THREE.SphereGeometry(0.31, 40, 20, 0, Math.PI * 2, 0, theta), toon(col)), this.head); m.position.y = 0.04; m.rotation.x = tilt; return m; };
     if (look.hat && look.hat !== "none") {
       // quase todo mundo tem cabelo por baixo
-      if (look.hat !== "cap") cap(hair, Math.PI * 0.42, -0.28);
+      if (look.hat !== "cap" && look.hat !== "bald") cap(hair, Math.PI * 0.42, -0.28);
     }
     switch (look.hat) {
       case "panama": {
@@ -298,6 +302,50 @@ export class Char {
         }
         break;
       }
+      case "spiky": {   // cabelo espetado (pontas pra cima e pra trás)
+        cap(hair, Math.PI * 0.44, -0.25);
+        for (let i = 0; i < 11; i++) {
+          const a = (i / 11) * Math.PI * 2, r = i % 2 ? 0.16 : 0.08;
+          const sp = add(new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.2, 8), toon(hair)), this.head);
+          sp.position.set(Math.sin(a) * r, 0.3, Math.cos(a) * r - 0.04); sp.rotation.set(Math.cos(a) * 0.5 - 0.15, 0, -Math.sin(a) * 0.5);
+        }
+        const fr = add(new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.16, 8), toon(hair)), this.head); fr.position.set(0.06, 0.24, 0.22); fr.rotation.set(1.1, 0, -0.3);
+        break;
+      }
+      case "ponytail": {  // rabo de cavalo (pendurado: aponta pra baixo, atrás)
+        cap(hair, Math.PI * 0.48, -0.3);
+        const fr = add(new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 10), toon(hair)), this.head); fr.position.set(-0.08, 0.22, 0.2); fr.scale.set(1.7, 0.5, 0.8);
+        const band = add(new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 8), toon(hc)), this.head); band.position.set(0, 0.2, -0.29);
+        const tail = add(new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.3, 4, 10), toon(hair)), this.head); tail.position.set(0, 0.02, -0.36); tail.rotation.x = 0.35;
+        break;
+      }
+      case "bald": {      // careca com cabelo dos lados e atrás
+        const ring = add(new THREE.Mesh(new THREE.TorusGeometry(0.275, 0.055, 10, 32, Math.PI), toon(hair)), this.head);
+        ring.rotation.set(Math.PI / 2, 0, Math.PI); ring.position.y = 0.03;   // meia-volta atrás, de orelha a orelha
+        break;
+      }
+      case "beanie": {    // touca de lã com pompom
+        cap(hc, Math.PI * 0.4, -0.12);
+        const rim = add(new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.045, 10, 32), toon(shadeHex(hc, 0.8))), this.head); rim.rotation.x = Math.PI / 2 - 0.12; rim.position.y = 0.12;
+        const pom = add(new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 10), toon("#fbfaf6")), this.head); pom.position.y = 0.36;
+        break;
+      }
+      case "police": {    // quepe de guarda (preso: segue a cabeça)
+        const crown = add(new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.25, 0.14, 32), toon(hc)), this.hat); crown.position.y = 0.08;
+        add(new THREE.Mesh(new THREE.CylinderGeometry(0.255, 0.255, 0.05, 32), toon("#1d1a22")), this.hat).position.y = 0.02;
+        const visor = add(new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.025, 32, 1, false, -Math.PI / 2, Math.PI), toon("#1d1a22")), this.hat); visor.position.set(0, 0.0, 0.1); visor.rotation.x = 0.15;
+        const badge = add(new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8), toon("#ffd23a")), this.hat); badge.position.set(0, 0.09, 0.27); badge.scale.z = 0.4;
+        this.hat.position.y = 0.2;
+        break;
+      }
+      case "helmet": {    // capacete de bombeiro (aba comprida atrás)
+        const dome = add(new THREE.Mesh(new THREE.SphereGeometry(0.33, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), toon(hc)), this.hat); dome.scale.y = 0.85;
+        const brim = add(new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.42, 0.03, 36), toon(hc)), this.hat); brim.position.set(0, 0, -0.06); brim.scale.set(1, 1, 1.15);
+        const crest = add(new THREE.Mesh(box3(0.05, 0.08, 0.5), toon(shadeHex(hc, 0.8))), this.hat); crest.position.set(0, 0.27, -0.02);
+        const badge = add(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.02, 16), toon("#ffd23a")), this.hat); badge.position.set(0, 0.12, 0.3); badge.rotation.x = Math.PI / 2 - 0.4;
+        this.hat.position.y = 0.06;
+        break;
+      }
       case "hair": default: {
         cap(hair, Math.PI * 0.4, -0.22);
         const fringe = add(new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 10), toon(hair)), this.head);
@@ -309,6 +357,14 @@ export class Char {
       for (const sx of [-1, 1]) { const r = add(new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.014, 8, 24), toon("#2a2230")), this.head); r.position.set(0.085 * sx, 0.02, 0.29); }
       const br = add(new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.04, 6), toon("#2a2230")), this.head); br.rotation.z = Math.PI / 2; br.position.set(0, 0.03, 0.3);
     }
+    if (look.beard) {   // barba: meia-lua no queixo, embaixo da boca
+      const b = add(new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.07, 10, 28, Math.PI), toon(look.beard)), this.head);
+      b.rotation.set(0.35, 0, Math.PI); b.position.set(0, -0.07, 0.07); b.scale.set(1, 0.9, 1.1);
+    }
+    if (look.coat) {    // jaleco: aberto na frente (a camisa aparece no meio)
+      const c = add(new THREE.Mesh(new THREE.CylinderGeometry(0.215, 0.255, 0.56, 32, 1, true, 0.42, Math.PI * 2 - 0.84), toon(look.coat)), this.body);
+      c.position.y = 0.3; (c.material as THREE.Material).side = THREE.DoubleSide;
+    }
     if (look.apron) {
       const ap = add(new THREE.Mesh(new THREE.CylinderGeometry(0.205, 0.235, 0.46, 32, 1, true, -1.1, 2.2), toon(look.apron)), this.body);
       ap.position.y = 0.25; (ap.material as THREE.Material).side = THREE.DoubleSide;
@@ -319,8 +375,10 @@ export class Char {
     const lm = toon(LIMB);
     this.armL = new Limb(this.hips, G.upperArm, G.lowerArm, 0.22, 0.22, lm);
     this.armR = new Limb(this.hips, G.upperArm, G.lowerArm, 0.22, 0.22, lm);
+    const wd = look.wide ?? 1;
+    this.body.scale.set(wd, 1, 0.5 + 0.5 * wd);
     for (const [a, s] of [[this.armL, -1], [this.armR, 1]] as [Limb, number][]) {
-      a.root.position.set(0.19 * s, 1.1, 0);
+      a.root.position.set(0.19 * s * wd, 1.1, 0);
       const hand = add(new THREE.Mesh(G.hand, toon(skin)), a.tip);
       hand.position.y = -0.02;
     }
@@ -332,7 +390,7 @@ export class Char {
     this.legL = new Limb(this.hips, G.thigh, G.shin, 0.27, 0.27, lm);
     this.legR = new Limb(this.hips, G.thigh, G.shin, 0.27, 0.27, lm);
     for (const [l, s] of [[this.legL, -1], [this.legR, 1]] as [Limb, number][]) {
-      l.root.position.set(0.085 * s, 0.62, 0);
+      l.root.position.set(0.085 * s * (0.6 + 0.4 * wd), 0.62, 0);
       const shoe = add(new THREE.Mesh(G.shoe, toon("#1d1820")), l.tip);
       shoe.position.set(0, -0.03, 0.05); shoe.scale.set(1, 0.6, 1.55);
     }
@@ -383,7 +441,8 @@ export class Char {
     if (hop > 0.001) { this.legL.root.rotation.x -= 0.4; this.legR.root.rotation.x -= 0.4; this.legL.mid.rotation.x += 0.8; this.legR.mid.rotation.x += 0.8; }
     // respiração + amassada
     const sq = p.squash ?? 0, br = 1 + Math.sin(t * 2.4) * 0.012;
-    this.body.scale.set(1 + sq * 0.5, br * (1 - sq), 1 + sq * 0.5);
+    const wd = this.look.wide ?? 1;
+    this.body.scale.set((1 + sq * 0.5) * wd, br * (1 - sq), (1 + sq * 0.5) * (0.5 + 0.5 * wd));
     // corpo inclina
     this.hips.rotation.x = -(p.lean ?? 0);
     // braços: balanço da caminhada + gesto; cotovelo sempre um pouco dobrado (nada de braço de robô)
