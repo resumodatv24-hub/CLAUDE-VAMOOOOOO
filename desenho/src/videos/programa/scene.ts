@@ -477,7 +477,7 @@ export class ProgramaWorld {
     C.hemi.color.set(estudio ? "#c8c0ff" : "#dcecff"); C.hemi.groundColor.set(estudio ? "#6a5a8a" : "#b49a78"); C.hemi.intensity = estudio ? 1.15 : 1.05;
     this.sun.color.set(estudio ? "#e8e0ff" : "#fff3e0"); this.sun.intensity = estudio ? 1.6 : 2.3; this.sun.shadow.normalBias = 0.03;
     const focus = k.look.clone();
-    const raio = id === 1 ? lerp(60, 14, sm((t - 0.2) / 3.0)) : id === 6 || id === 8 ? 22 : id === 11 ? 18 : 11;
+    const raio = id === 1 ? lerp(60, 14, sm((t - 0.2) / 3.0)) : id === 6 ? 28 : id === 8 ? 22 : id === 11 ? 18 : id === 2 || id === 3 ? 20 : id === 24 ? lerp(14, 30, sm((t - 55) / 4)) : 11;
     C.luz(focus, raio);
     C.ceu(cam, scene, id === 1 ? 160 : 80, id === 1 ? 900 : 480);
     C.carrosEm(t);
@@ -558,7 +558,7 @@ export class ProgramaWorld {
       // ---------------- a praça (anel de pedra em volta da fonte; câmera olhando pro norte, prefeitura no fundo)
       // gente da praça: figurantes passando
       const walker = (ch: Char, i: number, x0: number, z: number, v: number) => { const x = -16 + ((((x0 + 16 + v * t) % 32) + 32) % 32); place(ch, V(x, 0, z), v > 0 ? Math.PI / 2 : -Math.PI / 2); ch.pose({ t, walk: Math.abs(v * t) * 1.45, face: rostoFigurante(i), blink: blink(i + 4), ...sway(i, 0.4) }); };
-      if (id !== 5) { walker(this.figs[0], 1, -9, -3.4, 0.9); walker(this.figs[1], 2, 10, 0.5, -0.85); walker(this.figs[5], 6, -14, -1.9, 1.1); }
+      if (id !== 5) { walker(this.figs[0], 1, -9, -5.4, 0.9); walker(this.figs[1], 2, 10, 0.5, -0.85); walker(this.figs[5], 6, -14, -1.9, 1.1); }
       if (id === 1 || id === 2) {
         // o Davi andando no anel da pedra e chutando uma pedrinha (o "faz algo")
         const x = lerp(-3.2, 0.6, clamp01((t - 0.3) / 3.1)), dp = V(x, 0, 12.3);
@@ -821,7 +821,7 @@ const KEYS = (id: number): Key[] => {
     case 14: return [{ t: 26.95, pos: [-166.9, 1.35, 41.6], look: [-170.0, 1.1, 40.5], fov: 50 }, { t: 27.9, pos: [-166.6, 1.3, 41.5], look: [-170.0, 1.0, 40.5], fov: 50 }];
     case 15: return [{ t: 27.9, pos: [-167.4, 1.55, 40.5], look: [-181.0, 1.3, 40.2], fov: 50 }, { t: 29.6, pos: [-168.0, 1.5, 40.5], look: [-181.0, 1.3, 40.2], fov: 48 }, { t: 29.6, pos: [-172.3, 2.1, 42.9], look: [-180.5, 1.0, 40.6], fov: 58 }, { t: 31.95, pos: [-172.6, 2.0, 42.8], look: [-180.5, 1.0, 40.7], fov: 54 }];
     case 16: return [{ t: 31.95, pos: [-173.0, 1.4, 42.6], look: [-186.5, 3.0, 40.0], fov: 46 }, { t: 34.4, pos: [-173.6, 1.35, 42.4], look: [-186.5, 3.2, 40.0], fov: 44 }];
-    case 17: return [{ t: 34.4, pos: [-176.4, 2.4, 40.3], look: [-186.8, 3.3, 40.0], fov: 46 }, { t: 37.55, pos: [-177.4, 2.5, 40.2], look: [-186.8, 3.35, 40.0], fov: 46 }];
+    case 17: return [{ t: 34.4, pos: [-176.4, 2.0, 40.3], look: [-186.8, 3.15, 40.0], fov: 46 }, { t: 37.55, pos: [-177.1, 1.75, 40.2], look: [-186.8, 3.05, 40.0], fov: 46 }];
     case 18: return [{ t: 37.55, pos: [-176.0, 1.5, 36.2], look: [-179.4, 0.9, 41.6], fov: 54 }, { t: 39.45, pos: [-176.3, 1.45, 36.5], look: [-180.0, 0.9, 41.6], fov: 52 }];
     case 19: return [{ t: 39.45, pos: [-182.6, 1.25, 44.3], look: [-181.0, 1.05, 41.6], fov: 48 }, { t: 41.4, pos: [-182.7, 1.25, 44.1], look: [-181.0, 1.1, 41.5], fov: 46 }, { t: 43.65, pos: [-182.3, 1.4, 44.7], look: [-181.3, 1.1, 41.2], fov: 50 }];
     case 20: return [{ t: 43.65, pos: [-176.3, 1.55, 41.8], look: [-186.5, 3.1, 40.0], fov: 48 }, { t: 45.7, pos: [-176.7, 1.5, 41.6], look: [-186.5, 3.25, 40.0], fov: 46 }];
