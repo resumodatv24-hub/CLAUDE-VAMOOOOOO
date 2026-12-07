@@ -86,8 +86,11 @@ Regras padrão (o usuário pode mudar):
   notar, ele é substituível. Os bonecos são nossos, cada história é nova, e o roteiro é lido (pelo usuário e por você)
   antes de qualquer cena ser feita. O YouTube não derruba vídeo feito com IA; a regra de "conteúdo inautêntico" (julho de
   2025) mira vídeo feito em massa, quase igual um ao outro.
-- Sem legenda nem etiqueta dentro do desenho, com as duas exceções acima (o título no primeiro quadro e o pedido de
-  comentário no fim).
+- **Legenda chamativa queimada no vídeo** (pedido do usuário): 1 a 3 palavras por vez, maiúsculas grossas brancas
+  com contorno preto e sombra, a palavra falada em amarelo e um pouco maior, e um pulinho quando o grupo entra; um
+  pouco abaixo do meio da tela (66 % da altura), longe dos botões e do título do Shorts. Ela entra depois do gancho
+  (o rosto e o título dos primeiros 1,6 s ficam limpos) e some quando o "Comenta <palavra>" aparece escrito.
+  Fora isso, nenhuma etiqueta ou texto dentro do desenho.
 - Português do Brasil.
 - Voz num tom só, firme e rápida.
 - Piadas são fatos reais pesquisados (numa ficção do usuário, as piadas saem da própria história).
@@ -212,6 +215,9 @@ Regras padrão (o usuário pode mudar):
 10. **Render final.** `bash scripts/render3.sh <Composição> out/<nome> 1800` (3 partes em paralelo, 1440x2560).
     - Junte o som: `ffmpeg -i out/<nome>/video.mp4 -i out/<nome>/mix.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 256k
       -shortest -movflags +faststart <nome>.mp4` (o Remotion grava uma faixa de áudio muda).
+    - Ou, já com a legenda (é o padrão): `python scripts/legenda.py out/<nome>/video.mp4 out/<nome>/mix.wav voz/words.json
+      roteiros/<nome>-narracao.txt <nome>.mp4 --fim <segundo do Comenta>` junta o som e queima a legenda por cima do
+      vídeo pronto (uns 3 minutos; não precisa renderizar de novo). Antes, confira umas fotos com `--teste 2,20,40`.
 11. **Conferência do arquivo.** `python scripts/short_qa.py final.mp4 out/<nome>/qa shots.json` procura quadro preto,
     branco, congelado e pulo, além do volume e das folhas. Confira também as emendas das 3 partes.
 12. **Capa feita** (não um quadro qualquer do vídeo): a capa da série, sempre com a mesma cara (veja "Postar do jeito

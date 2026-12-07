@@ -9,7 +9,7 @@
 #   capa.png                   a capa feita da série (--capa-img), pra subir no campo Miniatura do YouTube Studio
 #   capa.jpg / capa_1080.jpg   sem --capa-img: o quadro da capa (--capa em segundos)
 #   redes/postagem.md          título, descrição, legendas e hashtags de cada rede (escrito pelo Claude, ver redes_modelo.md)
-#   redes/legenda.srt          a narração em legenda, pra subir como legenda da plataforma (o desenho continua sem legenda)
+#   redes/legenda.srt          a narração em legenda, pra subir como legenda da plataforma (o vídeo já tem a legenda chamativa queimada; a .srt é opcional)
 #   roteiro/                   o texto da narração (o mesmo do ElevenLabs) e o SCRIPT.md
 #   skill/desenho-animado/     a skill usada (sem os quadros e folhas dos vídeos de referência, que não são nossos)
 #   LEIA-ME.txt

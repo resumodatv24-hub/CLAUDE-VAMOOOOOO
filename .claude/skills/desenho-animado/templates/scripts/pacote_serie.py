@@ -27,7 +27,7 @@ with open(os.path.join(pasta, "LEIA-ME.txt"), "w", encoding="utf-8") as f:
     f.write("skill/          a skill desenho-animado usada pra fazer os vídeos\n\n")
     f.write("Em cada vídeo: suba o .mp4 pelo YouTube Studio no computador, copie o título de redes/postagem.md, deixe a descrição\n"
             "e as tags em branco, suba capa.png como miniatura, escolha o vídeo relacionado, marque \"Não\" no uso de IA e\n"
-            "programe pras 8h. A legenda.srt é opcional (o desenho já é sem legenda).\n")
+            "programe pras 8h. O vídeo já vem com a legenda chamativa; a legenda.srt é opcional.\n")
 zp = os.path.join(raiz, f"{A.nome}_pacote.zip")
 with zipfile.ZipFile(zp, "w") as z:
     for d, _, fs in os.walk(pasta):
