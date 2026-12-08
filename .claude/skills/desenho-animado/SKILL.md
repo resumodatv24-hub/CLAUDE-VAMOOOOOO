@@ -145,6 +145,16 @@ Regras padrão (o usuário pode mudar):
    voz-guia: `pip install piper-tts` e o modelo `pt_BR-faber-medium` (ou qualquer TTS que dê o tempo de cada palavra).
 
 ## Passo a passo
+**Dois agentes da fábrica** (em `.claude/agents/`, chamados com a ferramenta Agent):
+- **`roteirista`**, antes de tudo: recebe a ideia do usuário do jeito que ele escreveu e devolve a história organizada
+  (clara e enxuta pra 60 s), a narração de 145-155 palavras em `roteiros/<nome>-narracao.txt` e o
+  `desenho/PLANO-<nome>.md` (tabela fala → cena, lugares da cidade pronta, elenco pronto, riscos de animação, título,
+  capa, Comenta). Ele substitui os passos 1 e 2 numa ficção do usuário. Leia o plano antes de mandar o .txt pro usuário.
+- **`revisor`**, no passo 9, antes de todo render final: roda a revisão automática, olha as fotos a cada 0,5 s, separa o
+  que é defeito de verdade (colisão, objeto errado ou faltando, fundo preto, câmera em parede, rosto cortado, sem
+  sombra, boneco parado) do que é de propósito e escreve `out/<pasta>/agente/relatorio.md` com o veredito e onde
+  consertar no código. Ele não conserta: você conserta e chama ele de novo até o veredito ser `PODE RENDERIZAR`.
+
 1. **Tema e fatos.** Uma história verdadeira e surpreendente, com causa e efeito físicos (precisa ser visual), e uma
    comparação do dia a dia que explique.
    - Escreva os fatos com a fonte no topo de `SCRIPT.md`. Confira cada data e número antes de escrever.
