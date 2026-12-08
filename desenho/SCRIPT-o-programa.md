@@ -33,7 +33,7 @@ Prefeito Bento são do elenco pronto, e tudo acontece na cidade pronta (praça, 
 | 32,05 | A cidade era um programa de televisão. | o telão ao vivo: o Davi se vê e abana; a tela abana junto |
 | 34,50 | E toda semana, o público votava em quem saía. | o telão da votação (a mãe na frente), o prefeito rindo |
 | 37,64 | O prefeito tentou segurar ele. | o prefeito pula; o Davi abaixa e escapa pro microfone |
-| 39,50 | Mas o Davi pegou o microfone e contou todas as maldades dele. | ao vivo: o Davi no microfone; no telão, o saco de dinheiro, a multa, a criança chorando |
+| 39,50 | Mas o Davi pegou o microfone e contou todas as maldades dele. | ao vivo: o Davi pega o microfone; corte pro telão com as maldades (saco de dinheiro, multa e criança chorando, o prefeito rindo do tombo) e o Davi falando na frente |
 | 43,74 | Todos os votos foram pro prefeito. | a barra do prefeito sobe até o topo |
 | 45,79 | E quem entrou na van foi ele. | o prefeito sobe a calçada de mala e entra na van; o Zé aponta |
 | 48,10 | A mãe voltou, sem entender nada. | a mãe confusa no portão; o Davi corre e abraça; a van sai |
@@ -96,7 +96,30 @@ Consertado nas passadas automáticas e nas fotos:
 - gente parada: a mãe (10), o prefeito (16, 17, 19), o Davi (20);
 - o Zé faltando na cena 3.
 
-Fica de propósito (último `out/programa/rev5/revisao.md`):
+Depois, o agente `revisor` (`.claude/agents/revisor.md`) achou 12 defeitos que a revisão automática não pega, porque
+acontecem fora do quadro ou atrás de alguém. Todos estavam no primeiro render, então o vídeo foi renderizado de novo.
+- **Os mais graves:**
+  - a Dona Cida e o prefeito não chegavam a entrar na van: andavam devagar demais e a porta fechava vazia;
+  - as maldades nunca apareciam no telão: agora a cena 19 corta pro telão em 41,1 s.
+- **Câmera:**
+  - a lixeira fora do quadro na cesta;
+  - a barra do prefeito tapada pela cartola;
+  - o Davi de costas no pano (agora ele olha pra câmera com a mão no pano);
+  - o Davi sumindo atrás do prefeito na fuga;
+  - o Davi cortado na borda nas cenas 1, 4 e 23.
+- **Outros:**
+  - o abraço sem rosto;
+  - o gancho fechado demais;
+  - o teto e a mesa do estúdio quase pretos;
+  - desfoque nos primeiros 12 s.
+
+A segunda passada do revisor aprovou todos esses consertos e não achou nenhum problema novo. O relatório está em
+`out/programa/agente/relatorio.md`.
+
+Fica de propósito (último `out/programa/rev6/revisao.md`):
+- **"dentro de van por dentro":** a Dona Cida e o prefeito entrando na van. O forro roxo do lado da calçada também cobre
+  o vão da porta, mas visto de fora ele não aparece, e nas fotos nada atravessa. Na hora de entrar, eles abaixam a
+  cabeça.
 - **atravessando:**
   - as pernas do Davi encostando no chão no tombo (ele senta no chão);
   - as mãos na alça das malas (Torus), na bolinha de papel e no microfone (segurando);
