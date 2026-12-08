@@ -69,6 +69,7 @@ const ST = { x0: -187, x1: WX, z0: 31, z1: 49, h: 6.0 };   // o estúdio atrás 
 const SCREEN_X = ST.x0 + 0.12;
 const BIG = { z: 40, y: 3.35, w: 4.6, h: 2.6 };
 const DESK = { x: -181.8, z: 40.2, w: 0.8, d: 3.2, h: 0.9 };
+const YAW13 = -0.9;
 const CHAIR = V(-180.85, 0, 40.2);
 const SEAT = 0.22;   // sentado, o boneco desce isso (o pé encosta no chão) e o assento é baixo
 const MIC = V(-181.75, DESK.h, 41.25);
@@ -546,7 +547,7 @@ export class ProgramaWorld {
       const w = path(pts, t0, v), x = w.p.x;
       const y = x > -44.62 ? (x > -44.32 ? VAN.Y : 0.38) : 0;
       place(ch, V(x, y, w.p.z), w.moving ? w.ry : Math.PI / 2);
-      ch.pose({ t, walk: w.moving ? w.dist * 1.5 / ch.root.scale.x : undefined, face, blink: blink(3), ...malaPose, nod: 0.12, fwdL: 0.1 });
+      ch.pose({ t, walk: w.moving ? w.dist * 1.5 / ch.root.scale.x : undefined, face, blink: blink(3), ...malaPose, nod: x > -45.1 ? 0.35 : 0.12, fwdL: 0.1 });
       mala(ch, bag);
       return w;
     };
@@ -703,10 +704,11 @@ export class ProgramaWorld {
       } else if (id === 13) {
         // de pé, a mão aperta o "céu": o pano afunda em volta da mão; belisca e puxa
         const dp = V(xs + 0.34, 0, ZR);
-        place(D, dp, -Math.PI / 2);
+        const look = sm((t - 25.75) / 0.3);   // olha pra trás (pra câmera) com a mão no pano
+        place(D, dp, -Math.PI / 2 - 0.35 * look);
         const up = sm((t - 25.1) / 0.35), push = sm((t - 25.5) / 0.3) * (1 - sm((t - 26.1) / 0.25)), pull = sm((t - 26.3) / 0.35);
         D.root.position.y = -0.5 * DAVI_SC * (1 - up);
-        D.pose({ t, floor: 1 - up, face: t > T.pano - 0.3 ? "shock" : "worry", blink: blink(1), fwdR: 1.45 - 0.1 * pull, elbowR: 0.25 + 0.35 * (1 - push) + 0.5 * pull, armR: -0.05, fwdL: 0.3 + 0.5 * pull, elbowL: 1.2, nod: 0.02, lean: -0.05 * push + 0.08 * pull, yaw: 0.1 * Math.sin(t * 2) });
+        D.pose({ t, floor: 1 - up, face: t > T.pano - 0.3 ? "shock" : "worry", blink: blink(1), fwdR: 1.45 - 0.1 * pull, elbowR: 0.25 + 0.35 * (1 - push) + 0.5 * pull, armR: -0.05, fwdL: 0.3 + 0.5 * pull, elbowL: 1.2, nod: 0.02, lean: -0.05 * push + 0.08 * pull, yaw: 0.1 * Math.sin(t * 2) * (1 - look) + YAW13 * look });
         D.root.updateMatrixWorld(true);
         const hp = D.armR.tip.getWorldPosition(V(0, 0, 0));
         U.hand.value.set(hp.y, hp.z, 0.16 * push - 0.22 * pull, 0.16 + 0.1 * pull);
