@@ -301,7 +301,7 @@ export class PortalWorld {
       this.rays.visible = true; this.rays.position.copy(cam.position).addScaledVector(f, 6); this.rays.quaternion.copy(cam.quaternion);
       const hgt = 2 * 6 * Math.tan((cam.fov * Math.PI) / 360); this.rays.scale.set(hgt * 0.7, hgt * 1.05, 1);
       this.c.hemi.color.set("#fff4e6"); this.c.hemi.groundColor.set("#a08070"); this.c.hemi.intensity = 1.25;
-      this.glow.position.copy(h).add(V(0.7, 0.1, 0.5)); this.glow.intensity = 1.2;
+      this.glow.position.copy(h).add(V(0.7, 0.1, 0.5)); this.glow.intensity = 0.35; this.sun.color.set("#fff3e0"); this.sun.intensity = 2.2;
       scene.fog = null;
     } else { this.c.sky.visible = true; this.rays.visible = false; this.glow.position.copy(h).add(V(0.9, 0.15, 0.45)); this.glow.intensity = 2.2; }
     this.sun.position.copy(h).addScaledVector(V(0.6, 0.75, 0.3).normalize(), 120); this.sun.target.position.copy(h);
