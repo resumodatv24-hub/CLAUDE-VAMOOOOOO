@@ -87,6 +87,14 @@ Em cada cena, confira:
   - o primeiro quadro tem um rosto reagindo, com cerca de 40 % da altura, e o título em cima;
   - o "Comenta <palavra>" aparece escrito no fim.
 
+**Narração × foto (o passo que mais acha defeito grave).** A revisão automática só vê colisão. Ela não vê ação que
+acontece fora do quadro, nem gente escondida atrás de outro boneco.
+1. Para cada fala da tabela do SCRIPT que tem uma ação ("entrou na van", "acertou a lixeira", "as maldades no telão",
+   "abraçou"), ache o segundo da palavra em `voz/<pasta>/words.json`.
+2. Abra a foto desse segundo e confira se a ação acontece dentro do quadro e de um jeito que se entende.
+3. Se não acontece, faça a conta no código: o caminho (`path`/`entra`) tem quantos metros, a que velocidade, começando
+   quando? Isso diz se o boneco chega a tempo.
+
 Quando uma foto deixar dúvida, tire fotos maiores só daquele trecho, quadro a quadro:
 `COMP=<Comp> node scripts/bridge-stills.mjs out/<pasta>/agente/z_ 910,912,914 0.5`.
 

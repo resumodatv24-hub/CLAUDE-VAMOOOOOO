@@ -250,10 +250,10 @@ n = ns(3.4); eng = engine(3.4, 52, 44) * np.interp(np.arange(n) / SR, [0, 0.4, 2
 place(fx, widen(eng, R), 11.1, 0.4)
 n = ns(0.45); tt_ = np.arange(n) / SR
 place(fx, pan(np.sin(2 * np.pi * (2400 - 600 * tt_) * tt_) * np.hanning(n) * 0.4 + bp(R.standard_normal(n), 2000, 6000) * np.hanning(n) * 0.2, 0.2), 13.9, 0.08)   # freio
-porta_van(14.4, True)
-steps(14.55, 16.1, 2.2, 0.14)
-thud(16.15, 0.25, 900, 0.06)                     # o degrau
-porta_van(16.55, False, 0.5)
+porta_van(14.3, True)
+steps(14.5, 16.0, 2.9, 0.14)
+thud(16.05, 0.25, 900, 0.06)                     # o degrau
+porta_van(16.6, False, 0.5)
 place(sky, widen(babble(1.0, R, 160, 1.05, rate=4.5, active=0.9) * np.hanning(ns(1.0)), R), 16.2, 0.12)   # a plateia comenta
 # --- 5: a van chega na casa do Davi
 n = ns(1.2); place(fx, widen(engine(1.2, 50, 40) * np.linspace(0.8, 0.2, n), R), 17.0, 0.4)
@@ -302,9 +302,9 @@ for k_, t0 in enumerate((T["contou"] + 0.2, T["contou"] + 0.95, T["contou"] + 1.
 for k_ in range(10): beep(T["votos"] + k_ * 0.09, 900 + 140 * k_, 0.06, 0.1, 0.2)
 plateia_palmas(T["votos"] + 0.2, 45.7, 0.35, 5)
 # --- 12: o prefeito entra na van; a van vai embora; a mãe volta
-steps(45.6, 46.9, 1.8, 0.14)
-thud(46.95, 0.25, 900, 0.06)
-porta_van(47.45, False, 0.5)
+steps(45.7, 46.95, 2.8, 0.14)
+thud(47.0, 0.25, 900, 0.06)
+porta_van(47.6, False, 0.5)
 place(sky, widen(babble(1.0, R, 160, 1.05, rate=4.5, active=0.9) * np.hanning(ns(1.0)), R), 47.7, 0.1)
 n = ns(2.6); place(fx, widen(engine(2.6, 42, 58) * np.interp(np.arange(n) / SR, [0, 0.3, 2.6], [0.3, 0.8, 0.1]), R), 48.05, 0.4)
 steps(48.75, 49.5, 5.0, 0.18)

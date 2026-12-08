@@ -308,7 +308,7 @@ export class ProgramaWorld {
     const parC = "#4d4580";
     { const f = mesh(new THREE.PlaneGeometry(ST.x1 - ST.x0, ST.z1 - ST.z0).rotateX(-Math.PI / 2), toon("#5d5590"), V((ST.x0 + ST.x1) / 2, 0.025, (ST.z0 + ST.z1) / 2), { cast: false }); f.name = "piso"; P.add(f); }
     parede(P, "x", ST.z0, ST.x0, ST.x1, ST.h, parC); parede(P, "x", ST.z1, ST.x0, ST.x1, ST.h, parC); parede(P, "z", ST.x0, ST.z0, ST.z1, ST.h, "#3e3870");
-    { const t = mesh(box(ST.x1 - ST.x0 + 0.3, 0.16, ST.z1 - ST.z0 + 0.3), toon("#3a3462"), V((ST.x0 + ST.x1) / 2, ST.h + 0.08, (ST.z0 + ST.z1) / 2), { cast: false }); t.name = "teto"; P.add(t); }
+    { const t = mesh(box(ST.x1 - ST.x0 + 0.3, 0.16, ST.z1 - ST.z0 + 0.3), toon("#6a62a0"), V((ST.x0 + ST.x1) / 2, ST.h + 0.08, (ST.z0 + ST.z1) / 2), { cast: false }); t.name = "teto"; P.add(t); }
     // treliça no teto com refletores
     for (const z of [35, 45]) { const tr = mesh(box(ST.x1 - ST.x0 - 1, 0.18, 0.18), toon("#8a909b"), V((ST.x0 + ST.x1) / 2, ST.h - 0.5, z), { cast: false }); tr.name = "treliça"; P.add(tr);
       for (let x = ST.x0 + 2.5; x < ST.x1 - 1; x += 3.2) { const sp = mesh(new THREE.CylinderGeometry(0.16, 0.24, 0.4, 12), toon("#2a2730"), V(x, ST.h - 0.8, z), { cast: false }); sp.name = "refletor"; P.add(sp);
@@ -331,7 +331,7 @@ export class ProgramaWorld {
     this.recLamp = mesh(new THREE.SphereGeometry(0.16, 14, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.8, 0.25, 0.25) }), V(ST.x0 + 0.2, BIG.y + BIG.h / 2 + 0.45, BIG.z), { cast: false, noink: true }); P.add(this.recLamp);
     // a mesa (console) com botões
     { const d = new THREE.Group(); d.name = "mesa do prefeito";
-      d.add(mesh(box(DESK.w, DESK.h, DESK.d), toon("#2a2742"), V(0, DESK.h / 2, 0)));
+      d.add(mesh(box(DESK.w, DESK.h, DESK.d), toon("#544e86"), V(0, DESK.h / 2, 0)));
       const tampo = mesh(box(DESK.w + 0.1, 0.06, DESK.d + 0.1), toon("#5a5480"), V(0, DESK.h + 0.03, 0)); d.add(tampo);
       for (let k = 0; k < 14; k++) d.add(mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 8), new THREE.MeshBasicMaterial({ color: ["#ff5b5b", "#5fd8e8", "#ffd23a", "#4fd06a"][k % 4] }), V(0.18 - (k % 2) * 0.14, DESK.h + 0.075, -1.3 + k * 0.17), { cast: false, noink: true }));
       for (let k = 0; k < 6; k++) d.add(mesh(box(0.05, 0.03, 0.16), toon("#c8c8d8"), V(-0.15, DESK.h + 0.075, -1.4 + k * 0.2)));
@@ -445,7 +445,7 @@ export class ProgramaWorld {
     D.root.updateMatrixWorld(true);
     const h = D.head.getWorldPosition(V(0, 0, 0));
     const fw = V(-1, 0, 0);
-    const d = capa ? 0.82 : lerp(0.95, 0.82, sm(u));
+    const d = capa ? 0.82 : lerp(1.6, 1.4, sm(u));
     cam.position.copy(h).addScaledVector(fw, d).add(V(0, -0.02, capa ? 0 : -0.12)); cam.up.set(0, 1, 0);
     cam.lookAt(h.clone().add(V(0, 0.1, capa ? 0 : -0.05))); cam.fov = 48; cam.near = 0.05; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     if (capa) {
@@ -636,10 +636,10 @@ export class ProgramaWorld {
         viz(this.figs[0], 1, V(-50.2, 0, -10.5), "worry"); viz(this.figs[2], 3, V(-35.8, 0, -12.5), "worry"); viz(this.figs[6], 5, V(-49.8, 0, 13.0), "shock");
         place(this.cida, V(-50.4, 0, CIDA_Z), Math.PI / 2); this.cida.pose({ t, face: "yuck", blink: blink(4), ...malaPose, armL: 0.15, elbowL: 0.4, ...sway(2, 0.4) }); mala(this.cida, 0);
       } else if (id === 7) {
-        const dOpen = sm((t - 14.4) / 0.6), dClose = sm((t - 16.55) / 0.5);
+        const dOpen = sm((t - 14.3) / 0.5), dClose = sm((t - 16.6) / 0.35);
         vanAt(-20.25, dOpen * (1 - dClose));
-        entra(this.cida, CIDA_Z, -20.25, 14.55, 1.15, t > T.cida - 0.3 ? "sad" : "yuck", 0);
-        if (this.cida.root.position.x > -43.7 && dClose > 0.8) { this.cida.root.visible = false; this.bags[0].visible = false; }
+        entra(this.cida, CIDA_Z, -20.25, 14.45, 1.7, t > T.cida - 0.3 ? "sad" : "yuck", 0, [V(-47.0, 0, CIDA_Z)]);
+        if (this.cida.root.position.x > -43.7 && dClose > 0.5) { this.cida.root.visible = false; this.bags[0].visible = false; }
         viz(this.figs[0], 1, V(-50.2, 0, -10.5), "sad"); viz(this.figs[2], 3, V(-35.8, 0, -12.5), "worry");
       } else if (id === 8) {
         const z = vanChega(18, CASA_Z + 0.25, 17.0, T.parou + 0.1);
@@ -647,10 +647,10 @@ export class ProgramaWorld {
         viz(this.figs[2], 3, V(-35.8, 0, -9.5), "worry");
       } else if (id === 21) {
         // o prefeito entra na van; o Guarda Zé mostra o caminho
-        const dClose = sm((t - 47.45) / 0.45);
+        const dClose = sm((t - 47.6) / 0.35);
         vanAt(CASA_Z + 0.25, 1 - dClose);
-        const w = entra(B, CASA_Z + 0.6, CASA_Z + 0.25, 45.6, 1.0, t > T.entrou ? "sad" : "angry", 2, [V(-46.4, 0, 1.4)]);
-        if (B.root.position.x > -43.7 && dClose > 0.8) { B.root.visible = false; this.bags[2].visible = false; }
+        const w = entra(B, CASA_Z + 0.6, CASA_Z + 0.25, 45.6, 1.6, t > T.entrou ? "sad" : "angry", 2, [V(-45.6, 0, -1.6)]);
+        if (B.root.position.x > -43.7 && dClose > 0.5) { B.root.visible = false; this.bags[2].visible = false; }
         void w;
         const zp = V(-46.9, 0, lerp(3.0, CASA_Z + 1.9, sm((t - 45.6) / 1.5))); place(this.ze, zp, yawTo(zp, V(-44.5, 0, CASA_Z))); this.ze.pose({ t, face: "proud", blink: blink(5), armR: 1.0, fwdR: 1.0, elbowR: 0.2, ...sway(2, 0.3) });
         viz(this.figs[0], 1, V(-50.2, 0, -10.5), "grin"); viz(this.figs[2], 3, V(-35.8, 0, -9.5), "laugh");
@@ -659,13 +659,13 @@ export class ProgramaWorld {
         const vz = lerp(CASA_Z + 0.25, -46, clamp01((t - 48.1) / 2.6) ** 2);
         vanAt(vz, 0);
         const mp = V(-46.2, 0, CASA_Z - 0.4);
-        const toD = yawTo(mp, V(-46.85, 0, CASA_Z - 0.75)); place(M, mp, t < 49.3 ? 0.6 * Math.sin((t - 48.0) * 2.2) : lerp(0.6 * Math.sin(1.3 * 2.2), toD, sm((t - 49.3) / 0.35)));
+        const toD = yawTo(mp, V(-46.75, 0, CASA_Z - 0.4)); place(M, mp, t < 49.3 ? 0.6 * Math.sin((t - 48.0) * 2.2) : lerp(0.6 * Math.sin(1.3 * 2.2), toD + 0.75, sm((t - 49.3) / 0.35)));
         const hug = sm((t - 49.55) / 0.3);
         M.pose({ t, face: t < 49.5 ? "worry" : "love", blink: blink(2), armL: lerp(0.9, 0.5, hug), elbowL: lerp(1.5, 1.2, hug), fwdL: lerp(0.2, 1.0, hug), ...malaPose, tilt: 0.2 * (1 - hug) * Math.sin(t * 2), yaw: (1 - hug) * Math.sin(t * 2.6) * 0.5, nod: 0.15 * hug });
         mala(M, 1);
-        const dw = path([V(-49.6, 0, CASA_Z), V(-48.3, 0, CASA_Z), V(-46.85, 0, CASA_Z - 0.75)], 48.75, 3.0);
+        const dw = path([V(-49.6, 0, CASA_Z), V(-48.3, 0, CASA_Z - 0.2), V(-46.75, 0, CASA_Z - 0.4)], 48.75, 3.0);
         if (t > 48.75) {
-          place(D, dw.p, dw.moving ? dw.ry : yawTo(dw.p, mp));
+          place(D, dw.p, dw.moving ? dw.ry : yawTo(dw.p, mp) - 0.55);
           D.pose({ t, walk: dw.moving ? dw.dist * 1.2 / DAVI_SC : undefined, stride: 1.3, face: dw.moving ? "cheer" : "love", blink: 0, fwdL: dw.moving ? 0.4 : 1.2, fwdR: dw.moving ? 0.4 : 1.2, armL: dw.moving ? 0.3 : 0.5, armR: dw.moving ? 0.3 : 0.5, elbowL: dw.moving ? 1.0 : 1.3, elbowR: dw.moving ? 1.0 : 1.3, nod: 0.05 });
         }
       }
@@ -723,7 +723,7 @@ export class ProgramaWorld {
       // ---------------- o estúdio (15-20)
       const tearOpen = () => U.tear.value.set(ZR, 2.0, -0.45, 0.5);
       tearOpen();
-      this.liveOn = id === 16 || id === 19;
+      this.liveOn = id === 16 || (id === 19 && t < T.contou - 0.4);
       // a câmera de TV gira pra quem está "no ar"
       const head = this.tvcam.userData.head as THREE.Group;
       let bentoP = V(CHAIR.x, -SEAT, CHAIR.z), bentoRy = -Math.PI / 2;
@@ -805,29 +805,29 @@ type V3 = [number, number, number];
 type Key = { t: number; pos: V3; look: V3; fov: number; roll?: number };
 const KEYS = (id: number): Key[] => {
   switch (id) {
-    case 1: return [{ t: 0, pos: [-14, 34, 52], look: [-1.0, 0.8, 10], fov: 46 }, { t: 3.55, pos: [-2.6, 1.55, 16.6], look: [-0.6, 0.85, 12.3], fov: 44 }];
+    case 1: return [{ t: 0, pos: [-14, 34, 52], look: [-1.0, 0.8, 10], fov: 46 }, { t: 3.55, pos: [-2.6, 1.55, 16.6], look: [0.3, 0.85, 12.3], fov: 44 }];
     case 2: return [{ t: 3.55, pos: [1.6, 0.45, 15.2], look: [0.2, 1.6, 11.2], fov: 50 }, { t: 4.6, pos: [1.7, 0.42, 15.4], look: [0.2, 2.1, 10.8], fov: 52 }];
     case 3: return [{ t: 4.6, pos: [0.9, 1.15, 16.4], look: [0.6, 0.85, 12.6], fov: 46 }, { t: 5.85, pos: [0.85, 1.1, 16.0], look: [0.6, 0.85, 12.6], fov: 44 }];
-    case 4: return [{ t: 5.85, pos: [2.6, 1.0, 15.0], look: [-0.6, 0.7, 12.3], fov: 46 }, { t: 8.1, pos: [2.2, 0.8, 14.6], look: [-0.2, 0.5, 12.3], fov: 42 }];
-    case 5: return [{ t: 8.1, pos: [2.4, 1.5, 19.8], look: [1.6, 0.8, 12.8], fov: 50 }, { t: 9.6, pos: [2.7, 1.6, 20.2], look: [2.4, 0.8, 12.9], fov: 50 }, { t: 11.1, pos: [1.4, 1.0, 15.2], look: [0.6, 0.9, 12.4], fov: 44 }];
+    case 4: return [{ t: 5.85, pos: [2.6, 1.0, 15.0], look: [-0.2, 0.7, 12.3], fov: 46 }, { t: 8.1, pos: [2.2, 0.8, 14.6], look: [-0.2, 0.5, 12.3], fov: 42 }];
+    case 5: return [{ t: 8.1, pos: [2.4, 1.5, 19.8], look: [1.6, 0.8, 12.8], fov: 50 }, { t: 9.6, pos: [2.35, 1.8, 22.6], look: [2.35, 0.8, 12.9], fov: 50 }, { t: 10.5, pos: [2.35, 1.8, 22.6], look: [2.35, 0.8, 12.9], fov: 50 }, { t: 11.1, pos: [1.4, 1.0, 15.2], look: [0.6, 0.9, 12.4], fov: 44 }];
     case 6: return [{ t: 11.1, pos: [-36.6, 1.7, -30.5], look: [-44.5, 1.5, -6], fov: 46 }, { t: 14.3, pos: [-37.0, 1.6, -29.5], look: [-45.2, 1.3, -17.5], fov: 44 }];
-    case 7: return [{ t: 14.3, pos: [-46.9, 1.5, -13.6], look: [-47.6, 1.0, -20.8], fov: 50 }, { t: 15.4, pos: [-46.8, 1.5, -13.7], look: [-47.2, 1.0, -20.8], fov: 50 }, { t: 17.0, pos: [-46.6, 1.5, -14.2], look: [-45.0, 1.15, -21.0], fov: 48 }];
+    case 7: return [{ t: 14.3, pos: [-46.9, 1.5, -13.6], look: [-47.0, 1.0, -20.8], fov: 50 }, { t: 15.4, pos: [-46.8, 1.5, -13.7], look: [-45.8, 1.0, -20.8], fov: 50 }, { t: 17.0, pos: [-46.6, 1.5, -14.2], look: [-44.8, 1.15, -21.0], fov: 48 }];
     case 8: return [{ t: 17.0, pos: [-46.8, 1.5, 8.2], look: [-44.2, 1.6, 14.0], fov: 46 }, { t: 18.0, pos: [-46.8, 1.5, 7.8], look: [-44.6, 1.5, 0.0], fov: 46 }, { t: 19.35, pos: [-46.9, 1.5, 7.2], look: [-46.0, 1.4, -3.0], fov: 44 }];
     case 9: return [{ t: 19.35, pos: [-55.95, 1.05, -5.35], look: [-53.25, 1.4, -3.0], fov: 44 }, { t: 20.1, pos: [-55.8, 1.08, -5.2], look: [-53.25, 1.4, -3.0], fov: 42 }, { t: 20.1, pos: [-52.75, 1.45, -4.15], look: [-57.0, 0.9, -5.0], fov: 46 }, { t: 21.0, pos: [-52.85, 1.4, -4.2], look: [-57.0, 0.9, -5.0], fov: 42 }];
     case 10: return [{ t: 21.0, pos: [-45.0, 1.3, 9.0], look: [-49.0, 0.9, -2.0], fov: 46 }, { t: 22.35, pos: [-44.8, 1.2, 9.5], look: [-46.6, 0.7, 4.0], fov: 46 }];
     case 11: return [{ t: 22.35, pos: [-146.0, 1.15, 41.4], look: [-160, 1.3, 40.5], fov: 48 }, { t: 23.6, pos: [-158.0, 1.05, 41.3], look: [-172, 1.6, 40.4], fov: 48 }];
     case 12: return [{ t: 23.6, pos: [-166.2, 1.1, 44.2], look: [-170.2, 1.0, 40.2], fov: 48 }, { t: 25.1, pos: [-166.4, 1.0, 43.9], look: [-169.8, 0.6, 40.4], fov: 46 }];
-    case 13: return [{ t: 25.1, pos: [-168.0, 1.05, 42.2], look: [-169.9, 0.9, 40.4], fov: 46 }, { t: 26.95, pos: [-168.2, 1.0, 41.9], look: [-170.0, 0.95, 40.5], fov: 42 }];
+    case 13: return [{ t: 25.1, pos: [-168.9, 1.1, 37.6], look: [-169.6, 0.95, 40.5], fov: 46 }, { t: 26.95, pos: [-168.95, 1.05, 37.9], look: [-169.65, 0.95, 40.5], fov: 44 }];
     case 14: return [{ t: 26.95, pos: [-166.9, 1.35, 41.6], look: [-170.0, 1.1, 40.5], fov: 50 }, { t: 27.9, pos: [-166.6, 1.3, 41.5], look: [-170.0, 1.0, 40.5], fov: 50 }];
     case 15: return [{ t: 27.9, pos: [-167.4, 1.55, 40.5], look: [-181.0, 1.3, 40.2], fov: 50 }, { t: 29.6, pos: [-168.0, 1.5, 40.5], look: [-181.0, 1.3, 40.2], fov: 48 }, { t: 29.6, pos: [-172.3, 2.1, 42.9], look: [-180.5, 1.0, 40.6], fov: 58 }, { t: 31.95, pos: [-172.6, 2.0, 42.8], look: [-180.5, 1.0, 40.7], fov: 54 }];
     case 16: return [{ t: 31.95, pos: [-173.0, 1.4, 42.6], look: [-186.5, 3.0, 40.0], fov: 46 }, { t: 34.4, pos: [-173.6, 1.35, 42.4], look: [-186.5, 3.2, 40.0], fov: 44 }];
     case 17: return [{ t: 34.4, pos: [-176.4, 2.0, 40.3], look: [-186.8, 3.15, 40.0], fov: 46 }, { t: 37.55, pos: [-177.1, 1.75, 40.2], look: [-186.8, 3.05, 40.0], fov: 46 }];
-    case 18: return [{ t: 37.55, pos: [-176.0, 1.5, 36.2], look: [-179.4, 0.9, 41.6], fov: 54 }, { t: 39.45, pos: [-176.3, 1.45, 36.5], look: [-180.0, 0.9, 41.6], fov: 52 }];
-    case 19: return [{ t: 39.45, pos: [-182.6, 1.25, 44.3], look: [-181.0, 1.05, 41.6], fov: 48 }, { t: 41.4, pos: [-182.7, 1.25, 44.1], look: [-181.0, 1.1, 41.5], fov: 46 }, { t: 43.65, pos: [-182.3, 1.4, 44.7], look: [-181.3, 1.1, 41.2], fov: 50 }];
-    case 20: return [{ t: 43.65, pos: [-176.3, 1.55, 41.8], look: [-186.5, 3.1, 40.0], fov: 48 }, { t: 45.7, pos: [-176.7, 1.5, 41.6], look: [-186.5, 3.25, 40.0], fov: 46 }];
+    case 18: return [{ t: 37.55, pos: [-174.6, 1.5, 38.4], look: [-179.6, 0.9, 41.4], fov: 54 }, { t: 39.45, pos: [-174.8, 1.45, 38.6], look: [-180.0, 0.9, 41.4], fov: 52 }];
+    case 19: return [{ t: 39.45, pos: [-182.6, 1.25, 44.3], look: [-181.0, 1.05, 41.6], fov: 48 }, { t: T.contou - 0.4, pos: [-182.7, 1.25, 44.1], look: [-181.0, 1.1, 41.5], fov: 46 }, { t: T.contou - 0.4, pos: [-176.0, 1.6, 42.8], look: [-186.5, 3.0, 39.8], fov: 46 }, { t: 43.65, pos: [-176.3, 1.55, 43.0], look: [-186.5, 3.1, 39.6], fov: 48 }];
+    case 20: return [{ t: 43.65, pos: [-176.3, 1.55, 43.0], look: [-186.5, 3.1, 39.6], fov: 48 }, { t: 45.7, pos: [-176.7, 1.5, 42.8], look: [-186.5, 3.25, 39.6], fov: 46 }];
     case 21: return [{ t: 45.7, pos: [-46.9, 1.45, -7.5], look: [-45.6, 1.1, -1.5], fov: 48 }, { t: 48.0, pos: [-46.9, 1.4, -7.3], look: [-45.0, 1.1, -2.6], fov: 46 }];
     case 22: return [{ t: 48.0, pos: [-46.6, 1.3, 1.3], look: [-46.4, 0.95, -3.4], fov: 46 }, { t: 50.2, pos: [-46.6, 1.2, 0.8], look: [-46.4, 0.95, -3.4], fov: 42 }];
-    case 23: return [{ t: 50.2, pos: [2.4, 1.0, 15.0], look: [-0.8, 0.6, 12.3], fov: 46 }, { t: 53.3, pos: [1.6, 0.75, 14.8], look: [0.1, 0.7, 12.3], fov: 42 }];
+    case 23: return [{ t: 50.2, pos: [2.4, 1.0, 15.0], look: [-0.2, 0.6, 12.3], fov: 46 }, { t: 53.3, pos: [1.6, 0.75, 14.8], look: [0.1, 0.7, 12.3], fov: 42 }];
     default: return [{ t: 53.3, pos: [0.3, 0.55, 14.1], look: [0.2, 1.0, 12.3], fov: 46 }, { t: 55.6, pos: [0.6, 1.0, 14.6], look: [0.2, 0.9, 12.3], fov: 46 }, { t: 60.0, pos: [2.5, 9.5, 21.5], look: [0.2, 0.6, 12.3], fov: 46 }];
   }
 };
@@ -862,7 +862,7 @@ export const focusAt = (f: number, w: ProgramaWorld): THREE.Vector3 => {
 /** tamanho do desfoque (px a 1080): 0 no gancho e nos planos abertos, 2-3 nos médios, no máximo 4 nos closes */
 export const lensAt = (f: number) => {
   const id = shotAt(f).id, t = f / FPS;
-  if (t < 12 || [1, 6, 8, 11, 15, 17, 20, 24].includes(id)) return [2, 3, 4, 5].includes(id) ? 2 : 0;
+  if (t < 12 || [1, 6, 8, 11, 15, 17, 20, 24].includes(id)) return 0;
   if ([13].includes(id)) return 4;
   return 3;
 };
