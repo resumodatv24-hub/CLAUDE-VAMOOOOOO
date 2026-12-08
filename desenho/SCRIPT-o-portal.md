@@ -52,10 +52,15 @@ padeiro e os meninos do sorvete são figurantes. Tudo acontece na cidade pronta 
   faíscas girando em volta e uma luz roxa (`PointLight`). Abre com `back()` (passa um pouco e volta) e fecha
   encolhendo. **Atravessar:** o disco é opaco, então a parte do corpo que já passou some atrás dele pra câmera que está
   do lado de cá; quando o boneco passa inteiro, ele é escondido. Um clarão branco-lilás (`FLASHES`, em `Portal.tsx`)
-  cobre o momento: 19,25 s (o Pipo), 31,75 s (o Juca entra) e 48,6 s (o Juca volta).
+  cobre o momento: 19,1 s (o Pipo), 31,55 s (o Juca entra) e 48,6 s (o Juca volta). O disco fica **fora** da
+  camada `NOINK`: assim ele tapa também o contorno preto do pedaço que já passou (sem ele, aparecia um contorno
+  fantasma do boneco por cima do disco).
 - **Os sussurros**: 7 bolinhas roxas em espiral girando em volta da cabeça de quem é chamado (a moça, o Pipo, o
   Juca). No som, ar soprado com formantes de vogal, em sílabas, girando de um lado pro outro, com eco grande.
 - **O cadarço**: dois tubinhos brancos presos no pé direito do Pipo (só no campo; do outro lado ele está amarrado).
+  No close dos pés (cena 9) entra outro cadarço, no mundo (`laco`, refeito a cada quadro): o Pipo corre até 18,0 s
+  (`TS`) e para com o pé esquerdo na frente, pisando na ponta; o cadarço sai do tênis direito, estica pelo chão até
+  debaixo do pé esquerdo e a perna direita dá puxões. Câmera de lado, rente ao chão.
 - **As luzes**: dia, tardinha (o quarto), noite (azul-arroxeado, nunca preto, com a luz roxa do portal), o outro lado
   (dourado, céu rosa, flores em volta da fonte) e manhã. Muda o céu, a neblina, a luz do céu e do sol.
 - **A carta**: dois envelopes com coração (a do Juca pra mãe dele, a do Pipo pra mãe dele), sempre na mão de alguém
@@ -87,7 +92,13 @@ npx remotion still src/index.ts OPortalCapa out/portal/capa.png --scale 1.333333
 ```
 
 ## Revisão antes do render
-Consertado nas fotos e nas passadas automáticas (`out/portal/rev1`, `rev2`):
+Consertado nas fotos e nas passadas automáticas (`out/portal/rev1`, `rev2`, `rev3`) e nas duas passadas do agente
+revisor (`out/portal/agente/relatorio.md`):
+- o agente achou 12 problemas antes do render, todos consertados: os sapatos do Pipo boiando no disco (clarão mais
+  cedo, 19,1 s), o contorno fantasma do Juca por cima do disco (disco fora do `NOINK`, clarão 31,55 s), o tropeço que
+  não aparecia (cadarço no mundo, pé pisando nele), o Juca escrevendo no ar (mão na mesa, papel debaixo dela), o chão
+  do campo piscando (campo a 8 mm e grama a 2 mm do chão em `cidade.ts`, `cam.near` 0,15), a bola tapando o rosto na
+  promessa, o Pipo de costas quando o Juca chega, e as câmeras das cenas 2, 5, 22, 25 e 27;
 - enquadramento: a moça e o portal na mesma foto (cena 2), o Juca no mural, o Pipo de frente quando ouve o nome, a
   cama (cabeça cortada), a escrivaninha (de frente pro rosto), a fonte sem o portal na frente, os meninos do sorvete,
   o padeiro, o Pipo e o Juca juntos na conversa, o pouso no quintal, a calçada (o portal ao lado do Juca, não atrás);
@@ -99,12 +110,14 @@ Consertado nas fotos e nas passadas automáticas (`out/portal/rev1`, `rev2`):
   o abraço balança (tapinha nas costas, cabeça mexendo);
 - gente parada: o Pipo no campo, o Juca na promessa e na conversa.
 
-Fica de propósito (último `out/portal/rev2/revisao.md`):
+Fica de propósito (último `out/portal/rev3/revisao.md`):
 - **"dentro de portal"** (o Pipo em 19,1 s; o Juca em 31,4-31,8 s e 32,5 s): é a travessia; o disco esconde o que já
   passou e o clarão cobre;
 - **mão dentro de** cesta, sorvete, pão, carta e bola: estão segurando;
 - **flutuando**: o Juca sentado no pé da cama (gancho e cena 13) e na cadeira da escrivaninha (cena 14), pés
   balançando sem alcançar o chão;
 - **"cerca" em (0, 0, 0)** na cena 28: falso positivo conhecido (ele passa pelo portãozinho aberto em z = -3);
-- **cabeça cortada** do Pipo no close dos pés (cena 9) e de figurantes no fundo (cenas 19 e 22);
+- **cabeça cortada** do Pipo no close dos pés (cena 9), do Juca de costas no ombro da cena 22 (a câmera olha o Pipo
+  por cima do ombro dele) e de figurantes no fundo (cena 19);
+- **a Mãe atrás da parede** no começo da cena 28: ela está saindo pela porta;
 - **rosto atrás de poste** (a moça, 2 quadros na aérea) e **atrás do portal** (atravessando).
