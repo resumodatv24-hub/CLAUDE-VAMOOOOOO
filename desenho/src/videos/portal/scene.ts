@@ -81,7 +81,7 @@ const PORTAL_B = V(-80.3, 0.95, 78.3);             // atrás dele
 // a casa do Juca (CASA, porta da rua em (-52, -3)) e o quintal
 const PORTAL_Q = V(-49.6, 1.05, 3.0);              // no quintal, de frente pra casa (eixo x); a janela do quarto dá pra ele
 const CAMA_PE = V(-61.8, 0.29, 3.6);               // sentado no pé da cama, de frente pra janela (+x)
-const CADEIRA = V(-53.3, 0.12, 3.75);              // a cadeira da escrivaninha
+const CADEIRA = V(-53.22, 0.12, 3.75);              // a cadeira da escrivaninha
 const QUARTO = V(-57.6, 0, 3.4);                   // a promessa
 const PIPO_CASA_Z = -20.5;                         // a casa do Pipo (porta na frente, x = -52)
 // a praça do outro lado
@@ -437,7 +437,7 @@ export class PortalWorld {
         if (t < 13.6) {
           place(P, PK, yawTo(PK, JK));
           const kk = chuteK(11.35);
-          P.pose({ t, face: t > 13.1 ? "shock" : "laugh", blink: blink(2), lean: 0.15 * kk + (t > 13.1 ? 0.1 : 0), nod: t > 13.1 ? -0.5 : 0, armL: 0.35 + 0.3 * kk, armR: 0.35 + 0.3 * kk, elbowL: 0.6, elbowR: 0.6 });
+          P.pose({ t, ...sway(2, 0.6), face: t > 13.1 ? "shock" : "laugh", blink: blink(2), lean: 0.15 * kk + (t > 13.1 ? 0.1 : 0) + Math.sin(t * 2.2) * 0.04, nod: t > 13.1 ? -0.5 : 0, hop: t > 11.9 && t < 13.0 ? Math.max(0, Math.sin(t * 7)) * 0.025 : 0, armL: 0.35 + 0.3 * kk, armR: 0.35 + 0.3 * kk, elbowL: 0.6, elbowR: 0.6 });
           pernaDir(P, kk);
         } else if (t < 16.83) {
           // corre até a bola, abaixa pra pegar... e congela com o próprio nome
@@ -482,11 +482,13 @@ export class PortalWorld {
     } else if (id === 12) {
       // ---------------- o quarto, de tardinha: a promessa (segura a bola do Pipo, fecha o punho)
       place(J, QUARTO, Math.PI - 0.3);
-      const up = t > T.portal3 - 0.15, fist = sm((t - (T.portal3 + 0.25)) / 0.3);
-      J.pose({ t, face: up ? (t > T.busco - 0.1 ? "angry" : "worry") : "sad", blink: blink(1), nod: up ? -0.1 - (t > T.busco ? 0.12 * Math.exp(-(((t - T.busco - 0.15) / 0.12) ** 2)) : 0) : 0.3,
-        fwdL: 1.05, elbowL: 1.15, armL: -0.12, fwdR: lerp(1.05, 1.3, fist), elbowR: lerp(1.15, 2.1, fist), armR: lerp(-0.12, 0.25, fist), tilt: up ? 0 : 0.1 });
-      // a bola fica na mão esquerda quando a direita vira punho
-      if (fist < 0.05) bolaNasMaos(J, this.bola); else naMao(J, this.bola, true, 0.02);
+      const up = t > T.portal3 - 0.15, ergue = sm((t - (T.busco - 0.2)) / 0.35);
+      const sw = sway(1, 0.5);
+      J.pose({ t, ...sw, face: up ? (t > T.busco - 0.1 ? "angry" : "worry") : "sad", blink: blink(1), nod: up ? -0.1 - (t > T.busco ? 0.12 * Math.exp(-(((t - T.busco - 0.15) / 0.12) ** 2)) : 0) : 0.3 + sw.nod,
+        tilt: up ? sw.tilt * 0.5 : 0.1 + Math.sin(t * 0.9) * 0.08, yaw: up ? 0 : Math.sin(t * 0.7) * 0.25,
+        ...segura, fwdL: 1.05 + 0.35 * ergue, fwdR: 1.05 + 0.35 * ergue, lean: Math.sin(t * 1.1) * 0.03 });
+      J.root.rotation.y += up ? 0 : Math.sin(t * 0.8) * 0.12;
+      bolaNasMaos(J, this.bola);
     } else if (id === 13) {
       // ---------------- a noite: sentado no pé da cama, os sussurros, a luz roxa entrando
       J.root.visible = true; J.root.position.copy(CAMA_PE); J.root.rotation.set(0, Math.PI / 2, 0);
@@ -508,7 +510,7 @@ export class PortalWorld {
       this.portal.show(PORTAL_Q, "x", 1.05, t, 5);
     } else if (id === 15) {
       // ---------------- o quintal de noite: entra no portal (de costas pra câmera)
-      const w = path([V(-50.85, 0, 3.0), V(-48.6, 0, 3.0)], 30.75, 1.3);
+      const w = path([V(-50.6, 0, 3.0), V(-48.6, 0, 3.0)], 30.75, 1.35);
       place(J, w.p, Math.PI / 2);
       J.pose({ t, walk: passo(J, w.dist), face: "worry", blink: blink(1), ...sway(1, 0.3) });
       if (w.p.x > -49.3) J.root.visible = false;
@@ -571,7 +573,7 @@ export class PortalWorld {
           P.pose({ t, face: nao ? "smile" : id === 23 ? "smile" : "laugh", blink: blink(2), yaw: nao ? Math.sin((t - T.so) * 9) * 0.45 : 0, nod: id === 22 ? 0.05 : 0,
             armR: wave ? 2.5 + Math.sin(t * 11) * 0.3 : 0.25, elbowR: wave ? 0.4 : da ? 0.5 : 0.5, fwdR: da ? lerp(0.6, 1.25, est) : 0.2,
             armL: 0.05, fwdL: 0.6, elbowL: 1.5, hop: wave ? Math.max(0, Math.sin(t * 9)) * 0.04 : 0 });
-          naMao(P, this.bolaC, true, -0.03); this.bolaC.rotation.set(0, 0, 0);
+          naMao(P, this.bolaC, true, -0.15); this.bolaC.rotation.set(0, 0, 0);
           if (da && t < 44.75) carta(P, this.env2);
         }
       }
@@ -582,12 +584,12 @@ export class PortalWorld {
           place(J, w.p, w.moving ? w.ry : yawTo(JUCA_P, PIPO_C));
           const pega = t > 44.75, est = sm((t - 44.45) / 0.3);
           J.pose({ t, walk: w.moving ? passo(J, w.dist) : undefined, face: t > 46.2 ? "angry" : id === 22 && t > T.so ? "sad" : "laugh", blink: blink(1),
-            fwdR: pega ? lerp(1.25, 0.9, sm((t - 44.8) / 0.4)) : id === 22 ? lerp(0.3, 1.2, est) : 0.3, elbowR: pega ? 1.1 : 0.4, armL: 0.25, nod: pega ? 0.2 : 0 });
+            fwdR: pega ? lerp(1.25, 0.9, sm((t - 44.8) / 0.4)) : id === 22 ? lerp(0.3, 1.2, est) : 0.3, elbowR: pega ? 1.1 : 0.4, armL: 0.25 + Math.sin(t * 1.6) * 0.12, elbowL: 0.5 + Math.sin(t * 1.3) * 0.2, ...(w.moving ? {} : sway(1, 0.7)), nod: pega ? 0.2 : Math.sin(t * 1.9) * 0.08, lean: w.moving ? 0 : Math.sin(t * 1.4) * 0.04 });
           if (pega) carta(J, this.env2);
         } else {
           const w = path([JUCA_P, V(-1.2, 0, 12.5), V(-4.2, 0, 12.4)], 46.55, 2.7);
           const pulo = clamp01((t - 48.05) / 0.5);
-          place(J, V(w.p.x, Math.sin(pulo * Math.PI) * 0.32, w.p.z), -Math.PI / 2 + (w.ry + Math.PI / 2) * 0);
+          place(J, V(w.p.x, Math.sin(pulo * Math.PI) * 0.32 + 0.25 * pulo, w.p.z), -Math.PI / 2 + (w.ry + Math.PI / 2) * 0);
           J.root.rotation.set(-0.9 * sm(pulo * 1.6), w.ry, 0, "YXZ");
           J.pose({ t, walk: pulo > 0 ? undefined : passo(J, w.dist) * 0.7, stride: 1.35, face: "angry", blink: 0, lean: -0.18, fwdR: pulo > 0 ? 2.6 : 0.9, elbowR: pulo > 0 ? 0.2 : 1.2, fwdL: pulo > 0 ? 2.6 : 0.4, elbowL: pulo > 0 ? 0.2 : 0.8, fly: pulo });
           if (w.p.x < -3.5) J.root.visible = false;
@@ -630,8 +632,12 @@ export class PortalWorld {
         const wj = path([V(-46.7, 0, -3.1), V(-48.3, 0, -3.0), V(-50.62, 0, -3.0)], 55.0, 2.8);
         place(J, wj.p, wj.moving ? wj.ry : -Math.PI / 2);
         const ab = sm((t - 56.2) / 0.3);
+        M.root.rotation.y += 0.7 * sm((t - 55.6) / 0.5); if (!wj.moving) J.root.rotation.y -= 0.7 * sm((t - 56.1) / 0.35);
         M.pose({ t, walk: wm.moving ? passo(M, wm.dist) : undefined, face: ab > 0.3 ? "love" : "sad", blink: blink(5), fwdR: lerp(0.9, 1.15, ab), elbowR: lerp(0.9, 1.4, ab), armR: lerp(0.1, -0.1, ab), fwdL: lerp(0.2, 1.1, ab), elbowL: lerp(0.3, 1.3, ab), armL: lerp(0.18, -0.1, ab), nod: 0.25 * ab });
         J.pose({ t, walk: wj.moving ? passo(J, wj.dist) * 0.75 : undefined, stride: 1.3, face: ab > 0.3 ? "love" : "cheer", blink: blink(1), fwdL: lerp(0.4, 1.35, ab), fwdR: lerp(0.4, 1.35, ab), elbowL: lerp(0.5, 0.7, ab), elbowR: lerp(0.5, 0.7, ab), armL: lerp(0.3, -0.25, ab), armR: lerp(0.3, -0.25, ab), nod: -0.25 * ab });
+        if (ab > 0.9) { const rk = Math.sin((t - 56.5) * 1.7) * 0.07; M.root.rotation.y += rk; J.root.rotation.y += rk; M.head.rotation.z += rk * 1.5; J.head.rotation.z -= rk * 1.5; M.hips.rotation.z += rk * 0.4; J.hips.rotation.z -= rk * 0.4;  const tap = Math.max(0, Math.sin((t - 56.5) * 7)) * 0.25;
+          M.armL.mid.rotation.x -= tap; M.head.rotation.x += Math.sin((t - 56.5) * 1.3) * 0.08; J.head.rotation.x += Math.sin((t - 56.5) * 1.1 + 1) * 0.1; J.head.rotation.y += Math.sin((t - 56.5) * 0.9) * 0.15;
+          J.armL.mid.rotation.x -= Math.max(0, Math.sin((t - 56.5) * 5 + 2)) * 0.2; J.hips.position.y += Math.abs(Math.sin((t - 56.5) * 2.2)) * 0.012; }
         carta(M, this.env1);
       }
     }
@@ -652,12 +658,12 @@ const KEYS = (id: number): Key[] => {
     case 6: return [{ t: 12.95, pos: [-91.4, 1.35, 86.4], look: [-86.5, 0.9, 80.6], fov: 48 }, { t: 14.4, pos: [-90.8, 1.6, 86.0], look: [-81.0, 0.6, 77.0], fov: 48 }];
     case 7: return [{ t: 14.4, pos: [-78.1, 1.05, 74.3], look: [-80.2, 0.8, 76.8], fov: 46 }, { t: 16.55, pos: [-78.4, 1.0, 74.6], look: [-80.25, 0.82, 76.9], fov: 42 }];
     case 8: return [{ t: 16.55, pos: [-75.2, 1.05, 77.2], look: [-80.2, 0.95, 77.35], fov: 50 }, { t: 17.6, pos: [-75.5, 1.0, 77.1], look: [-80.2, 0.95, 77.2], fov: 48 }];
-    case 9: return [{ t: 17.6, pos: [-79.55, 0.3, 75.1], look: [-80.35, 0.12, 76.2], fov: 44 }, { t: 18.7, pos: [-79.6, 0.28, 75.2], look: [-80.35, 0.12, 76.25], fov: 42 }];
+    case 9: return [{ t: 17.6, pos: [-79.55, 0.36, 75.1], look: [-80.35, 0.14, 76.2], fov: 44 }, { t: 18.7, pos: [-79.6, 0.34, 75.2], look: [-80.35, 0.14, 76.25], fov: 42 }];
     case 10: return [{ t: 18.7, pos: [-80.4, 1.15, 74.1], look: [-80.3, 0.85, 77.4], fov: 50 }, { t: 20.75, pos: [-80.4, 1.0, 74.6], look: [-80.1, 0.6, 77.0], fov: 46 }];
     case 11: return [{ t: 20.75, pos: [-77.8, 1.0, 75.0], look: [-80.0, 0.65, 76.9], fov: 48 }, { t: 22.6, pos: [-78.2, 0.95, 75.4], look: [-80.0, 0.75, 76.9], fov: 44 }];
     case 12: return [{ t: 22.6, pos: [-58.7, 1.0, 0.75], look: [-57.6, 0.72, 3.4], fov: 48 }, { t: 26.1, pos: [-58.5, 0.95, 1.3], look: [-57.6, 0.78, 3.4], fov: 44 }];
     case 13: return [{ t: 26.1, pos: [-59.0, 1.25, 2.7], look: [-61.8, 0.95, 3.6], fov: 50 }, { t: 29.35, pos: [-59.9, 1.15, 3.3], look: [-61.8, 1.02, 3.6], fov: 46 }];
-    case 14: return [{ t: 29.35, pos: [-52.3, 1.12, 2.2], look: [-53.1, 0.88, 3.75], fov: 50 }, { t: 30.75, pos: [-52.3, 1.08, 2.4], look: [-53.1, 0.88, 3.75], fov: 46 }];
+    case 14: return [{ t: 29.35, pos: [-52.45, 1.12, 2.15], look: [-53.1, 0.88, 3.75], fov: 50 }, { t: 30.75, pos: [-52.45, 1.08, 2.35], look: [-53.1, 0.88, 3.75], fov: 46 }];
     case 15: return [{ t: 30.75, pos: [-51.6, 0.95, 3.75], look: [-49.6, 1.0, 3.0], fov: 50 }, { t: 31.95, pos: [-51.4, 0.95, 3.6], look: [-49.6, 1.0, 3.0], fov: 48 }];
     case 16: return [{ t: 31.95, pos: [1.8, 1.2, 13.7], look: [-3.0, 1.0, 12.4], fov: 48 }, { t: 33.6, pos: [1.4, 1.15, 13.6], look: [-2.0, 0.9, 12.4], fov: 48 }, { t: 33.6, pos: [7.5, 3.2, 20.5], look: [-0.5, 1.2, 10.0], fov: 50 }, { t: 35.1, pos: [6.8, 3.0, 19.6], look: [-0.5, 1.2, 10.0], fov: 50 }];
     case 17: return [{ t: 35.1, pos: [3.9, 1.0, 12.9], look: [0, 1.0, 6.5], fov: 50 }, { t: 36.45, pos: [2.9, 1.2, 13.3], look: [0, 1.1, 6.3], fov: 50 }];
@@ -671,7 +677,7 @@ const KEYS = (id: number): Key[] => {
     case 25: return [{ t: 48.75, pos: [-51.55, 0.9, 0.3], look: [-50.7, 0.6, 3.0], fov: 50 }, { t: 49.65, pos: [-51.5, 0.88, 0.4], look: [-50.8, 0.6, 3.0], fov: 48 }];
     case 26: return [{ t: 49.65, pos: [-49.0, 1.3, -17.7], look: [-51.0, 1.05, -20.5], fov: 46 }, { t: 51.25, pos: [-49.2, 1.25, -18.0], look: [-51.0, 1.05, -20.5], fov: 44 }];
     case 27: return [{ t: 51.25, pos: [-43.5, 1.15, -5.3], look: [-47.1, 0.85, -1.85], fov: 48 }, { t: 54.7, pos: [-43.7, 1.1, -4.95], look: [-47.3, 0.85, -1.5], fov: 48 }];
-    default: return [{ t: 54.7, pos: [-45.6, 1.35, -8.4], look: [-50.6, 0.9, -1.8], fov: 48 }, { t: 57.3, pos: [-45.9, 1.3, -8.0], look: [-50.6, 0.9, -1.6], fov: 46 }, { t: 60.0, pos: [-43.0, 6.5, -13.5], look: [-50.3, 0.6, -1.0], fov: 50 }];
+    default: return [{ t: 54.7, pos: [-47.4, 1.6, -10.5], look: [-50.3, 0.9, -1.98], fov: 50 }, { t: 57.3, pos: [-47.5, 1.55, -10.0], look: [-50.35, 0.9, -1.8], fov: 48 }, { t: 60.0, pos: [-46.0, 6.0, -13.5], look: [-50.3, 0.6, -0.5], fov: 50 }];
   }
 };
 const KICKS = [T.costas, 31.7, 49.12];

@@ -40,7 +40,7 @@ const Inner: React.FC<{ capa?: boolean }> = ({ capa }) => {
       atores: [atorDeChar("Juca", w.juca), atorDeChar("Pipo", w.pipo), atorDeChar("Mãe", w.mae), atorDeChar("mãe do Pipo", w.maePipo), atorDeChar("moça", w.moca),
         atorDeChar("padeiro", w.padeiro, { fundo: true }), atorDeChar("freguês", w.fregues, { fundo: true }), atorDeChar("menino A", w.kidA, { fundo: true }), atorDeChar("menino B", w.kidB, { fundo: true }),
         ...w.figs.map((c, i) => atorDeChar(`figurante ${i + 1}`, c, { fundo: true }))],
-      elenco: { 1: ["moça"], 2: ["moça"], 4: ["Juca"], 5: ["Juca", "Pipo"], 7: ["Pipo"], 8: ["Pipo"], 11: ["Juca"], 12: ["Juca"], 13: ["Juca"], 14: ["Juca"], 16: ["Juca"], 20: ["Juca"], 21: ["Pipo"], 22: ["Juca", "Pipo"], 23: ["Juca", "Pipo"], 26: ["Juca", "mãe do Pipo"], 27: ["Juca"], 28: ["Juca", "Mãe"] } });
+      elenco: { 1: ["moça"], 2: ["moça"], 4: ["Juca"], 5: ["Juca", "Pipo"], 7: ["Pipo"], 8: ["Pipo"], 11: ["Juca"], 12: ["Juca"], 13: ["Juca"], 14: ["Juca"], 16: ["Juca"], 20: ["Juca"], 21: ["Pipo"], 22: ["Juca", "Pipo"], 23: ["Juca"], 26: ["Juca", "mãe do Pipo"], 27: ["Juca"], 28: ["Juca", "Mãe"] } });
   }, [rv, world, camera, scene]);
   const fx = useMemo(() => ({
     ink: new InkPass(scene, camera as THREE.PerspectiveCamera),
