@@ -23,7 +23,7 @@ T = dict(sussurros=3.11, nome=4.53, portal=5.32, entra=6.81, foge=7.42, quem=8.0
          escreveu=29.41, carta=30.11, entrou=30.92, outro=31.84, perfeita=35.57, briga=36.91, falta=37.82, quer=40.17,
          pipo3=41.34, so=43.41, carta2=43.97, entrega=44.34, juca4=46.23, voltou=48.63, entregou=49.68, carta3=50.25,
          portal4=52.53, sabe=53.34, aqui=54.74, esperando=55.8, ele=56.41, comenta=57.09)
-FLASHES = [19.25, 31.75, 48.6]
+FLASHES = [19.1, 31.55, 48.6]   # igual ao scene.ts
 GANCHO = 1.6
 
 # ------------------------------------------------------------------ voz
@@ -225,8 +225,8 @@ steps(13.6, 15.35, 5.5, 0.18)
 # --- o Pipo ouve o nome; o portal abre atrás; foge; pisa no cadarço; cai
 sussurro(T["ouviu"] - 0.1, 1.3, 1.0)
 portal_abre(16.35); portal_zumbido(16.45, 20.0, 0.07)
-steps(T["fugiu"], T["tropecou"], 5.5, 0.2)
-place(fx, pan(bp(colored(ns(0.25), R, 0.2), 1200, 6000) * np.hanning(ns(0.25)), 0), T["tropecou"], 0.25)   # o cadarço esticando
+steps(T["fugiu"], 18.0, 2.4, 0.2)   # o Pipo corre até 18,0 s (TS no scene.ts) e pisa no cadarço
+place(fx, pan(bp(colored(ns(0.25), R, 0.2), 1200, 6000) * np.hanning(ns(0.25)), 0), 18.0, 0.25)   # o cadarço esticando
 thud(T["cadarco"] + 0.02, 0.25, 900, 0.05)
 place(fx, pan(whoa(R, base=330, dur=0.7), 0), T["caiu"] - 0.05, 0.35)
 atravessa(FLASHES[0])
@@ -245,7 +245,7 @@ for k_ in range(3):
     place(fx, pan(hp(colored(ns(0.18), R, 0.6), 2500) * np.hanning(ns(0.18)), 0.2), t0, 0.12)        # lápis riscando
 place(fx, pan(bp(colored(ns(0.3), R, 0.2), 800, 5000) * np.hanning(ns(0.3)), 0.2), 30.2, 0.18)      # dobra o papel
 thud(30.55, 0.12, 1500, 0.04)
-steps(30.8, 31.7, 2.2, 0.12, light=True)
+steps(30.8, 31.5, 2.2, 0.12, light=True)
 atravessa(FLASHES[1])
 # --- o outro lado: chega, gente rindo, as crianças, o pão
 for t0 in (33.4, 36.8, 37.0): place(fx, pan(hurrah(R, R.uniform(260, 340), R.uniform(1.25, 1.4), kid=True), R.uniform(-0.6, 0.6)), t0, 0.08)
@@ -306,5 +306,5 @@ with open(os.path.join(OUT, "cues.md"), "w") as f:
     f.write("# O Portal — som\n\nTudo original, sintetizado por código. Voz: narração gravada no ElevenLabs, silêncios cortados e trechos encaixados (voz/encaixa.py), só ganho.\n\n")
     f.write(f"- mix: {mix.shape[1] / SR:.3f} s, 48 kHz, integrado {integrated(mix):.1f} LUFS, pico {20*np.log10(np.max(np.abs(mix))):.1f} dBFS\n")
     f.write(f"- voz {integrated(Vv):.1f} LUFS, trilha {integrated(M):.1f} LUFS, efeitos {integrated(X):.1f} LUFS\n\n")
-    f.write("Sussurros: 0 s (gancho), 3,0 s (a moça), 15,4 s (o Pipo), 27,0 s (o Juca). Portal abre 5,2 / 16,4 / 27,7 s; fecha 8,1 / 19,6 / 56,5 s; clarões 19,25 / 31,75 / 48,6 s.\n")
+    f.write("Sussurros: 0 s (gancho), 3,0 s (a moça), 15,4 s (o Pipo), 27,0 s (o Juca). Portal abre 5,2 / 16,4 / 27,7 s; fecha 8,1 / 19,6 / 56,5 s; clarões " + " / ".join(f"{x:.2f}".replace(".", ",") for x in FLASHES) + " s.\n")
 print(open(os.path.join(OUT, "cues.md")).read())

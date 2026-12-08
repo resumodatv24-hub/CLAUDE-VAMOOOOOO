@@ -25,7 +25,7 @@ export const T = {
   agora: 51.27, portal4: 52.53, sabe: 53.34, ficar: 54.02, aqui: 54.74, esperando: 55.8, ele: 56.41, comenta: 57.09,
 };
 /** clarões brancos quando alguém atravessa o portal */
-export const FLASHES = [19.25, 31.75, 48.6];
+export const FLASHES = [19.1, 31.55, 48.6];
 
 export type Shot = { id: number; a: number; b: number };
 const S = (id: number, a: number, b: number): Shot => ({ id, a: Math.round(a * FPS), b: Math.round(b * FPS) });
@@ -132,7 +132,8 @@ class Portal {
   constructor(R: THREE.Object3D) {
     this.g.name = "portal";
     this.disc = new THREE.Mesh(new THREE.CircleGeometry(1, 64), portalMat); this.disc.name = "portal";
-    this.disc.layers.set(NOINK); this.disc.castShadow = false; this.disc.receiveShadow = false;
+    // o disco fica FORA do NOINK: assim ele tapa, no contorno também, o pedaço do boneco que já passou
+    this.disc.castShadow = false; this.disc.receiveShadow = false;
     this.rim = new THREE.Mesh(new THREE.TorusGeometry(1, 0.045, 10, 72), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.7, 1.25, 2.6) })); this.rim.name = "portal";
     this.rim.layers.set(NOINK);
     this.g.add(this.disc, this.rim);
@@ -187,7 +188,7 @@ export class PortalWorld {
   env1 = envelope("carta do Juca"); env2 = envelope("carta do Pipo");
   papel: THREE.Mesh; lapis: THREE.Mesh;
   sorvete = new THREE.Group(); cesta = new THREE.Group(); pao: THREE.Mesh;
-  cadarco = new THREE.Group();
+  cadarco = new THREE.Group(); laco: THREE.Mesh;
   mural = new THREE.Group(); flores = new THREE.Group();
   wisps: THREE.Sprite[] = [];
   rays: THREE.Mesh;
@@ -228,6 +229,9 @@ export class PortalWorld {
       const pts2 = [V(-0.02, -0.02, 0.07), V(-0.05, -0.07, 0.12), V(-0.03, -0.1, 0.19)];
       const tube2 = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts2), 10, 0.009, 5), toon("#fbfaf6"), V(0, 0, 0)); tube2.name = "cadarço";
       this.cadarco.add(tube, tube2); this.pipo.legR.tip.add(this.cadarco); }
+    // o mesmo cadarço no mundo (cena 9): sai do tênis direito e fica preso debaixo do pé esquerdo
+    this.laco = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0, 0, 0), V(0, 0, 0.1)]), 4, 0.01, 5), toon("#fbfaf6"), V(0, 0, 0), { cast: false });
+    this.laco.name = "cadarço"; this.laco.visible = false; R.add(this.laco);
     // o mural dos que entraram (na calçada, de frente pra rua)
     { const M = this.mural; M.name = "mural";
       for (const dz of [-1.0, 1.0]) M.add(mesh(box(0.08, 1.6, 0.08), toon("#8a5a32"), V(0, 0.8, dz)));
@@ -315,7 +319,7 @@ export class PortalWorld {
     const t = f / FPS, s = shotAt(f), id = s.id, C = this.c;
     const k = camAt(f);
     cam.position.copy(k.pos); cam.up.set(0, 1, 0); cam.lookAt(k.look); cam.rotateZ(k.roll);
-    cam.fov = k.fov; cam.near = 0.05; cam.far = 2500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    cam.fov = k.fov; cam.near = 0.15; cam.far = 2500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     cam.layers.enable(NOINK);
 
     // ---- luz e céu: dia, tardinha, noite, o outro lado (dourado) e manhã
@@ -345,7 +349,7 @@ export class PortalWorld {
     for (const o of [this.bola, this.bolaC, this.env1, this.env2, this.papel, this.lapis, this.sorvete, this.cesta, this.pao]) o.visible = false;
     this.wisps.forEach((w) => (w.visible = false));
     this.portal.hide(); this.glow.intensity = 0;
-    this.cadarco.visible = id >= 5 && id <= 10;
+    this.cadarco.visible = id >= 5 && id <= 10 && id !== 9; this.laco.visible = false;
     const J = this.juca, P = this.pipo;
 
     // ---- ajudas
@@ -364,6 +368,9 @@ export class PortalWorld {
       return { p: pts[pts.length - 1].clone(), ry: 0, moving: false, dist };
     };
     const passo = (ch: Char, dist: number) => (dist * 1.45) / ch.root.scale.x;
+    // a fuga do Pipo: corre até TS e para com o pé esquerdo na frente (fase da caminhada terminando em ,25)
+    const TS = 18.0, kFuga = (0.8 * 1.45) / P.root.scale.x;
+    const wFuga = Math.round(kFuga * 0.7 * (TS - T.fugiu) - 0.25) + 0.25, vFuga = wFuga / (kFuga * (TS - T.fugiu)), zFuga = PIPO_B.z - vFuga * (TS - T.fugiu);
     /** objeto na mão direita (ou esquerda) */
     const naMao = (ch: Char, o: THREE.Object3D, esq = false, dy = 0) => { o.visible = true; ch.root.updateMatrixWorld(true); (esq ? ch.holdL : ch.hold).getWorldPosition(o.position); o.position.y += dy; };
     const carta = (ch: Char, o: THREE.Object3D, esq = false) => { naMao(ch, o, esq); o.rotation.set(Math.PI / 2 - 0.25, ch.root.rotation.y, 0, "YXZ"); };
@@ -452,19 +459,35 @@ export class PortalWorld {
             if (t > 16.45) P.pose({ t, face: "shock", blink: 0, yaw: lerp(0, -1.3, sm((t - 16.45) / 0.2)), armL: 0.8, armR: 0.8, elbowL: 1.3, elbowR: 1.3, fwdL: 0.5, fwdR: 0.5, lean: 0.12, tilt: 0.12 });
           }
         } else if (t < 18.75) {
-          // foge (pra frente, de costas pro portal)... pisa no cadarço
-          const run = Math.min(t, T.tropecou) - T.fugiu, z = PIPO_B.z - 0.95 * run;
-          place(P, V(PIPO_B.x, 0, z), Math.PI);
-          const stuck = t > T.tropecou, wob = stuck ? Math.sin((t - T.tropecou) * 14) * Math.exp(-(t - T.tropecou) * 2) : 0;
-          P.pose({ t, walk: stuck ? 0.62 + 0.04 * Math.sin((t - T.tropecou) * 6) : passo(P, 0.95 * run) * 0.8, stride: 1.2, face: "shock", blink: 0, yaw: stuck ? 0.4 : 0,
-            armL: stuck ? 1.4 + wob * 0.6 : 0.5, armR: stuck ? 1.4 - wob * 0.6 : 0.5, fwdL: stuck ? 0.6 : 0.5, fwdR: stuck ? 0.6 : 0.5, elbowL: 1.0, elbowR: 1.0, lean: stuck ? 0.1 + wob * 0.15 : -0.15 });
+          // foge (pra frente, de costas pro portal)... e em TS o pé esquerdo pisa no cadarço do pé direito
+          const run = Math.min(t, TS) - T.fugiu, z = PIPO_B.z - vFuga * run, stuck = t > TS, ts = t - TS;
+          const wob = stuck ? Math.sin(ts * 14) * Math.exp(-ts * 2) : 0, puxa = stuck ? Math.max(0, Math.sin(ts * 9)) * Math.exp(-ts * 1.5) : 0;
+          const corre = { t, stride: 1.2, face: "shock" as const, blink: 0, elbowL: 1.0, elbowR: 1.0 };
+          const pose = (tt: number) => P.pose({ ...corre, walk: tt > TS ? wFuga : kFuga * vFuga * (Math.min(tt, TS) - T.fugiu), yaw: tt > TS ? 0.4 * sm((tt - TS) / 0.2) : 0,
+            armL: tt > TS ? 1.4 + wob * 0.6 : 0.5, armR: tt > TS ? 1.4 - wob * 0.6 : 0.5, fwdL: tt > TS ? 0.6 : 0.5, fwdR: tt > TS ? 0.6 : 0.5, lean: tt > TS ? -0.18 + wob * 0.15 : -0.15 });
+          // onde o pé esquerdo pisa (a pose parada no lugar final)
+          place(P, V(PIPO_B.x, 0, zFuga), Math.PI); pose(TS + 1); P.root.updateMatrixWorld(true);
+          const G = P.legL.tip.getWorldPosition(V(0, 0, 0)); G.y = 0.012;
+          place(P, V(PIPO_B.x, 0, z), Math.PI); pose(t);
+          if (stuck) { P.legR.root.rotation.x -= 0.35 * puxa; P.legR.mid.rotation.x += 0.25 * puxa; }
+          if (id === 9) {
+            P.root.updateMatrixWorld(true);
+            const A = P.legR.tip.localToWorld(V(0.03, -0.02, 0.07)), Rg = V(A.x, 0.012, A.z);
+            const solto = Rg.clone().add(V(0.04, 0, -0.2)), u = sm((t - (TS - 0.18)) / 0.18);
+            const fim = solto.lerp(G, u), ponta = fim.clone().add(V(0.015, 0, -0.11));
+            const meio = Rg.clone().lerp(fim, 0.5); meio.y = 0.012 + 0.03 * (1 - u) + 0.015 * puxa;
+            this.laco.geometry.dispose();
+            this.laco.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([A, V(A.x, (A.y + 0.012) * 0.45, A.z - 0.02), meio, fim, ponta]), 24, 0.013, 6);
+            this.laco.geometry.computeBoundingBox(); this.laco.geometry.computeBoundingSphere();
+            this.laco.visible = true;
+          }
         } else if (t < 19.4) {
           // cai de costas pra dentro do portal (o disco esconde o que já passou)
-          const u = sm((t - 18.75) / 0.6), z0 = PIPO_B.z - 0.95 * (T.tropecou - T.fugiu);
+          const u = sm((t - 18.75) / 0.6), z0 = zFuga;
           P.root.visible = true; P.root.position.set(PIPO_B.x, 0.28 * Math.sin(u * Math.PI) + 0.1 * u, lerp(z0, 78.75, u));
           P.root.rotation.set(-1.25 * u, Math.PI, 0, "YXZ");
           P.pose({ t, face: "shock", blink: 0, armL: 2.4, armR: 2.4, elbowL: 0.6 + Math.sin(t * 30) * 0.3, elbowR: 0.6 - Math.sin(t * 30) * 0.3, floor: 0.6 * u, nod: -0.3 });
-          if (P.root.position.z > 78.7) P.root.visible = false;
+          if (P.root.position.z > 78.0) P.root.visible = false;
         }
         this.portal.show(PORTAL_B, "z", abre(16.42, 19.55, 1.05), t);
       }
@@ -486,7 +509,7 @@ export class PortalWorld {
       const sw = sway(1, 0.5);
       J.pose({ t, ...sw, face: up ? (t > T.busco - 0.1 ? "angry" : "worry") : "sad", blink: blink(1), nod: up ? -0.1 - (t > T.busco ? 0.12 * Math.exp(-(((t - T.busco - 0.15) / 0.12) ** 2)) : 0) : 0.3 + sw.nod,
         tilt: up ? sw.tilt * 0.5 : 0.1 + Math.sin(t * 0.9) * 0.08, yaw: up ? 0 : Math.sin(t * 0.7) * 0.25,
-        ...segura, fwdL: 1.05 + 0.35 * ergue, fwdR: 1.05 + 0.35 * ergue, lean: Math.sin(t * 1.1) * 0.03 });
+        ...segura, fwdL: 1.05 + 0.12 * ergue, fwdR: 1.05 + 0.12 * ergue, elbowL: lerp(1.15, 0.8, ergue), elbowR: lerp(1.15, 0.8, ergue), lean: Math.sin(t * 1.1) * 0.03 });
       J.root.rotation.y += up ? 0 : Math.sin(t * 0.8) * 0.12;
       bolaNasMaos(J, this.bola);
     } else if (id === 13) {
@@ -502,8 +525,14 @@ export class PortalWorld {
       // ---------------- escreve a carta pra mãe (na escrivaninha, a luz roxa na janela)
       J.root.visible = true; J.root.position.copy(CADEIRA); J.root.rotation.set(0, Math.PI / 2, 0);
       const dobra = t > 30.2, deixa = sm((t - 30.35) / 0.3);
-      J.pose({ t, sit: 1, face: "sad", blink: blink(1), nod: 0.35 - 0.2 * deixa, fwdR: 1.05, elbowR: dobra ? 0.7 : 0.95 + Math.sin(t * 11) * 0.08, armR: -0.1 + (dobra ? 0 : Math.sin(t * 7) * 0.05), fwdL: 0.95, elbowL: 0.9, armL: -0.05 });
-      if (!dobra) { this.papel.visible = true; this.papel.position.set(-52.6, 0.775, 3.72); this.papel.rotation.set(0, 0.15, 0); naMao(J, this.lapis); this.lapis.rotation.set(0, 0, 0.5); }
+      // escreve: corpo pra frente, a mão direita na mesa riscando o papel (o papel fica debaixo da mão)
+      const risca = dobra ? 0 : 1;
+      J.pose({ t, sit: 1, face: "sad", blink: blink(1), nod: 0.4 - 0.25 * deixa, lean: -0.2 * risca, fwdR: dobra ? 1.05 : 1.45, elbowR: dobra ? 0.7 : 0.25 + Math.sin(t * 11) * 0.06, armR: -0.1 + (dobra ? 0 : Math.sin(t * 7) * 0.05), fwdL: dobra ? 0.95 : 1.35, elbowL: dobra ? 0.9 : 0.35, armL: -0.05 });
+      if (!dobra) {
+        J.root.updateMatrixWorld(true); const m = J.hold.getWorldPosition(V(0, 0, 0));
+        this.papel.visible = true; this.papel.position.set(Math.max(-52.72, Math.min(m.x + 0.02, -52.5)), 0.775, m.z - 0.04); this.papel.rotation.set(0, 0.15, 0);
+        naMao(J, this.lapis); this.lapis.position.y = Math.max(this.lapis.position.y, 0.775 + 0.062); this.lapis.rotation.set(0.25, 0, 0.35);
+      }
       else if (deixa < 1) carta(J, this.env1);
       if (deixa >= 1 || (dobra && deixa > 0.95)) { this.env1.visible = true; this.env1.position.set(-52.55, 0.775, 3.7); this.env1.rotation.set(0, 0.2, 0); }
       this.glow.position.set(-52.7, 1.5, 3.75); this.glow.intensity = 2.4;
@@ -513,7 +542,7 @@ export class PortalWorld {
       const w = path([V(-50.6, 0, 3.0), V(-48.6, 0, 3.0)], 30.75, 1.35);
       place(J, w.p, Math.PI / 2);
       J.pose({ t, walk: passo(J, w.dist), face: "worry", blink: blink(1), ...sway(1, 0.3) });
-      if (w.p.x > -49.3) J.root.visible = false;
+      if (w.p.x > -49.5) J.root.visible = false;
       this.portal.show(PORTAL_Q, "x", 1.05, t, 6);
     } else if (id <= 24) {
       // ---------------- o outro lado: a mesma praça, perfeita
@@ -561,12 +590,12 @@ export class PortalWorld {
       // o Pipo
       if (id >= 21 && id <= 23) {
         const viu = t > 42.0;
-        place(P, PIPO_C, viu ? lerp(0.3, yawTo(PIPO_C, JUCA_P), sm((t - 42.0) / 0.4)) : 0.3);
+        place(P, PIPO_C, viu ? lerp(-0.9, yawTo(PIPO_C, JUCA_P), sm((t - 42.0) / 0.4)) : -0.9);
         if (id === 21 && !viu) {
           const ph = (t - 41.25) * 1.8, k2 = Math.abs(Math.sin(ph * Math.PI));
           P.pose({ t, face: "laugh", blink: blink(2), nod: 0.25, armL: 0.5, armR: 0.5, elbowL: 0.5, elbowR: 0.5, hop: 0.0 });
           P.legR.root.rotation.x -= 0.6 * (1 - k2); P.legR.mid.rotation.x += 0.2;
-          this.bolaC.visible = true; this.bolaC.position.copy(PIPO_C).add(V(Math.sin(0.3) * 0.25, 0.25 + 0.6 * k2, Math.cos(0.3) * 0.25)); this.bolaC.rotation.set(t * 5, 0, 0);
+          this.bolaC.visible = true; this.bolaC.position.copy(PIPO_C).add(V(Math.sin(-0.9) * 0.25, 0.25 + 0.6 * k2, Math.cos(-0.9) * 0.25)); this.bolaC.rotation.set(t * 5, 0, 0);
         } else {
           const wave = id === 21 && t < 43.3, nao = id === 22 && t > T.so - 0.1 && t < 44.0;
           const da = id === 22 && t > T.carta2 - 0.2 && t < 45.0, est = sm((t - T.entrega + 0.15) / 0.3);
@@ -651,14 +680,14 @@ type Cam = { pos: THREE.Vector3; look: THREE.Vector3; fov: number; roll: number 
 const KEYS = (id: number): Key[] => {
   switch (id) {
     case 1: return [{ t: 1.6, pos: [-30.0, 13.0, -30.0], look: [-46.4, 1.0, -14.5], fov: 46 }, { t: 5.25, pos: [-42.6, 1.6, -9.4], look: [-46.4, 1.0, -14.2], fov: 46 }];
-    case 2: return [{ t: 5.25, pos: [-40.4, 1.3, -12.9], look: [-46.4, 1.0, -13.15], fov: 48 }, { t: 8.05, pos: [-40.7, 1.25, -13.3], look: [-46.4, 1.0, -13.4], fov: 46 }];
+    case 2: return [{ t: 5.25, pos: [-42.4, 1.3, -10.6], look: [-46.4, 1.0, -13.3], fov: 48 }, { t: 8.05, pos: [-42.65, 1.27, -10.95], look: [-46.4, 1.0, -13.3], fov: 46 }];
     case 3: return [{ t: 8.05, pos: [-43.6, 1.15, -10.2], look: [-46.4, 1.0, -12.6], fov: 46 }, { t: 8.8, pos: [-43.8, 1.15, -10.6], look: [-46.4, 1.0, -12.6], fov: 44 }];
     case 4: return [{ t: 8.8, pos: [-46.8, 1.0, 10.5], look: [-47.15, 0.9, 12.7], fov: 46 }, { t: 9.95, pos: [-46.85, 0.98, 10.75], look: [-47.15, 0.9, 12.7], fov: 42 }];
-    case 5: return [{ t: 9.95, pos: [-82.2, 2.4, 89.5], look: [-87.1, 0.55, 82.0], fov: 46 }, { t: 12.95, pos: [-82.6, 2.2, 89.0], look: [-87.1, 0.55, 82.0], fov: 46 }];
+    case 5: return [{ t: 9.95, pos: [-82.2, 2.4, 89.5], look: [-87.1, 0.55, 82.0], fov: 56 }, { t: 12.95, pos: [-82.6, 2.2, 89.0], look: [-87.1, 0.55, 82.0], fov: 55 }];
     case 6: return [{ t: 12.95, pos: [-91.4, 1.35, 86.4], look: [-86.5, 0.9, 80.6], fov: 48 }, { t: 14.4, pos: [-90.8, 1.6, 86.0], look: [-81.0, 0.6, 77.0], fov: 48 }];
     case 7: return [{ t: 14.4, pos: [-78.1, 1.05, 74.3], look: [-80.2, 0.8, 76.8], fov: 46 }, { t: 16.55, pos: [-78.4, 1.0, 74.6], look: [-80.25, 0.82, 76.9], fov: 42 }];
     case 8: return [{ t: 16.55, pos: [-75.2, 1.05, 77.2], look: [-80.2, 0.95, 77.35], fov: 50 }, { t: 17.6, pos: [-75.5, 1.0, 77.1], look: [-80.2, 0.95, 77.2], fov: 48 }];
-    case 9: return [{ t: 17.6, pos: [-79.55, 0.36, 75.1], look: [-80.35, 0.14, 76.2], fov: 44 }, { t: 18.7, pos: [-79.6, 0.34, 75.2], look: [-80.35, 0.14, 76.25], fov: 42 }];
+    case 9: return [{ t: 17.6, pos: [-79.15, 0.34, 75.95], look: [-80.35, 0.14, 76.35], fov: 46 }, { t: 18.7, pos: [-79.2, 0.32, 75.95], look: [-80.35, 0.12, 76.2], fov: 44 }];
     case 10: return [{ t: 18.7, pos: [-80.4, 1.15, 74.1], look: [-80.3, 0.85, 77.4], fov: 50 }, { t: 20.75, pos: [-80.4, 1.0, 74.6], look: [-80.1, 0.6, 77.0], fov: 46 }];
     case 11: return [{ t: 20.75, pos: [-77.8, 1.0, 75.0], look: [-80.0, 0.65, 76.9], fov: 48 }, { t: 22.6, pos: [-78.2, 0.95, 75.4], look: [-80.0, 0.75, 76.9], fov: 44 }];
     case 12: return [{ t: 22.6, pos: [-58.7, 1.0, 0.75], look: [-57.6, 0.72, 3.4], fov: 48 }, { t: 26.1, pos: [-58.5, 0.95, 1.3], look: [-57.6, 0.78, 3.4], fov: 44 }];
@@ -671,16 +700,16 @@ const KEYS = (id: number): Key[] => {
     case 19: return [{ t: 37.35, pos: [-5.2, 1.35, 18.3], look: [-5.25, 1.0, 13.75], fov: 46 }, { t: 38.5, pos: [-5.2, 1.3, 17.9], look: [-5.25, 1.0, 13.75], fov: 44 }];
     case 20: return [{ t: 38.5, pos: [0.4, 1.05, 13.4], look: [-3.4, 0.95, 12.3], fov: 48 }, { t: 41.25, pos: [0.0, 1.0, 13.2], look: [-3.4, 0.9, 12.3], fov: 44 }];
     case 21: return [{ t: 41.25, pos: [0.3, 1.0, 14.6], look: [3.0, 0.8, 13.3], fov: 46 }, { t: 43.3, pos: [0.45, 1.0, 14.6], look: [2.9, 0.8, 13.3], fov: 44 }];
-    case 22: return [{ t: 43.3, pos: [2.8, 1.1, 17.1], look: [2.8, 0.82, 13.2], fov: 44 }, { t: 46.1, pos: [2.8, 1.05, 16.8], look: [2.8, 0.85, 13.2], fov: 42 }];
+    case 22: return [{ t: 43.3, pos: [0.9, 1.1, 15.4], look: [2.9, 0.85, 13.2], fov: 46 }, { t: 46.1, pos: [0.95, 1.09, 15.3], look: [2.95, 0.85, 13.2], fov: 46 }];
     case 23: return [{ t: 46.1, pos: [4.6, 1.7, 17.6], look: [0.4, 0.9, 12.8], fov: 48 }, { t: 47.9, pos: [3.6, 1.6, 17.0], look: [-1.4, 0.9, 12.6], fov: 48 }];
     case 24: return [{ t: 47.9, pos: [0.9, 0.95, 13.1], look: [-3.4, 0.75, 12.4], fov: 48 }, { t: 48.75, pos: [0.5, 0.9, 13.0], look: [-3.4, 0.75, 12.4], fov: 46 }];
-    case 25: return [{ t: 48.75, pos: [-51.55, 0.9, 0.3], look: [-50.7, 0.6, 3.0], fov: 50 }, { t: 49.65, pos: [-51.5, 0.88, 0.4], look: [-50.8, 0.6, 3.0], fov: 48 }];
+    case 25: return [{ t: 48.75, pos: [-51.55, 0.95, -0.4], look: [-50.3, 0.7, 3.0], fov: 50 }, { t: 49.65, pos: [-51.5, 0.93, -0.25], look: [-50.3, 0.7, 3.0], fov: 48 }];
     case 26: return [{ t: 49.65, pos: [-49.0, 1.3, -17.7], look: [-51.0, 1.05, -20.5], fov: 46 }, { t: 51.25, pos: [-49.2, 1.25, -18.0], look: [-51.0, 1.05, -20.5], fov: 44 }];
-    case 27: return [{ t: 51.25, pos: [-43.5, 1.15, -5.3], look: [-47.1, 0.85, -1.85], fov: 48 }, { t: 54.7, pos: [-43.7, 1.1, -4.95], look: [-47.3, 0.85, -1.5], fov: 48 }];
+    case 27: return [{ t: 51.25, pos: [-42.6, 1.3, -8.0], look: [-47.9, 0.9, -1.2], fov: 46 }, { t: 54.7, pos: [-42.85, 1.27, -7.6], look: [-48.0, 0.9, -1.0], fov: 45 }];
     default: return [{ t: 54.7, pos: [-47.4, 1.6, -10.5], look: [-50.3, 0.9, -1.98], fov: 50 }, { t: 57.3, pos: [-47.5, 1.55, -10.0], look: [-50.35, 0.9, -1.8], fov: 48 }, { t: 60.0, pos: [-46.0, 6.0, -13.5], look: [-50.3, 0.6, -0.5], fov: 50 }];
   }
 };
-const KICKS = [T.costas, 31.7, 49.12];
+const KICKS = [FLASHES[0], FLASHES[1], 49.12];
 export const camAt = (f: number): Cam => {
   const t = f / FPS, s = shotAt(f), ks = KEYS(s.id);
   let i = 0;

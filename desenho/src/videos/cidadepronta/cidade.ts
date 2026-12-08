@@ -784,7 +784,7 @@ export class Cidade {
         g.strokeStyle = "#fbfaf6"; g.lineWidth = 6; g.strokeRect(16, 16, 480, 288); g.beginPath(); g.moveTo(256, 16); g.lineTo(256, 304); g.stroke();
         g.beginPath(); g.arc(256, 160, 44, 0, Math.PI * 2); g.stroke(); g.strokeRect(16, 96, 60, 128); g.strokeRect(436, 96, 60, 128);
       });
-      R.add(plano(75, 64, grama, -87.5, 93, 0, "grama")); R.add(plano(46, 30, chaoMat(campo, 3), -85, 90, 0, "campo"));
+      R.add(plano(75, 64, grama, -87.5, 93, 0.002, "grama")); R.add(plano(46, 30, chaoMat(campo, 3), -85, 90, 0.008, "campo"));
       for (const s of [-1, 1]) {
         const gl = new THREE.Group(); gl.name = "trave";
         for (const z of [-1.8, 1.8]) gl.add(mesh(new THREE.CylinderGeometry(0.07, 0.07, 2.2, 8), toon("#fbfaf6"), V(0, 1.1, z)));
