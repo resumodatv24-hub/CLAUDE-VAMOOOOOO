@@ -5,9 +5,21 @@
 
 Outras opções (pra testar depois): Quem o MEIA-NOITE pega não volta / E se esconde-esconde valesse NOTA?
 
-**Descrição:** (deixe em branco)
+**Descrição** (já colocada no YouTube):
+```
+Todo Halloween ele conta até cem na parede da igreja. E vai procurar alguém.
+Esse ano ele achou o Davi, e o Davi descobriu quem o Meia-Noite é de verdade.
 
-**Tags:** nenhuma
+Você ia se esconder onde? Comenta MEIA-NOITE.
+
+Toda história da série começa com "Nessa cidade...": uma cidade nova, uma regra nova.
+
+#shorts #halloween #animacao
+```
+
+**Tags:** animação, desenho animado, animação 3d, halloween, história de terror, terror animado, meia-noite, curta animado, nessa cidade, shorts
+
+**Categoria:** Filmes e animação
 
 **Miniatura:** suba `capa.png` (a capa feita da série: fundo laranja com raios, "CONTOU / ATÉ 100?!", o Davi
 em choque e o Meia-Noite sorrindo atrás)

@@ -5,9 +5,21 @@
 
 Outras opções (pra testar depois): O amigo imaginário era ELE / Ninguém nunca viu o NICO
 
-**Descrição:** (deixe em branco)
+**Descrição** (já colocada no YouTube):
+```
+Nessa cidade, quando você esquece seu amigo imaginário, ele vai sumindo.
+O Nico nunca teve um. Até o dia em que a mão dele acordou transparente.
 
-**Tags:** nenhuma
+Comenta HIPOPÓTAMO.
+
+Toda história da série começa com "Nessa cidade...": uma cidade nova, uma regra nova.
+
+#shorts #animacao #amigoimaginario
+```
+
+**Tags:** animação, desenho animado, animação 3d, amigo imaginário, curta animado, história animada, plot twist, nessa cidade, shorts
+
+**Categoria:** Filmes e animação
 
 **Miniatura:** suba `capa.png` (a capa feita da série: fundo laranja com raios, "ELE TÁ / SUMINDO?!", o Nico em
 choque com a mão transparente brilhando)

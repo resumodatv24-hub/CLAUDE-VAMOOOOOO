@@ -5,9 +5,21 @@
 
 Outras opções (pra testar depois): Quem entra no PORTAL nunca volta / Eu VOLTEI do portal
 
-**Descrição:** (deixe em branco)
+**Descrição** (já colocada no YouTube):
+```
+Nessa cidade, uma vez na vida, você ouve sussurros chamando seu nome. E um portal aparece na sua frente.
+Quem entra nunca volta. O Juca entrou pra buscar o melhor amigo... e fez o que ninguém nunca fez.
 
-**Tags:** nenhuma
+Você entraria ou fugiria? Comenta CARTA.
+
+Toda história da série começa com "Nessa cidade...": uma cidade nova, uma regra nova.
+
+#shorts #animacao #portal
+```
+
+**Tags:** animação, desenho animado, animação 3d, portal, curta animado, história animada, nessa cidade, plot twist, amizade, shorts
+
+**Categoria:** Filmes e animação
 
 **Miniatura:** suba `capa.png` (a capa feita da série: fundo laranja com raios, "NINGUÉM / VOLTA?!", o Juca em
 choque em primeiro plano)

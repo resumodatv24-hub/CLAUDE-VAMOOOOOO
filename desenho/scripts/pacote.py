@@ -88,7 +88,7 @@ skill/                  a skill de desenho animado usada pra fazer o vídeo (ins
 
 Pra postar no YouTube (pelo YouTube Studio, no computador)
 - Título: o de redes/postagem.md (até 50 caracteres, sem hashtag).
-- Miniatura: capa.png.   Descrição: em branco.   Tags: nenhuma.
+- Miniatura: capa.png.   Descrição, hashtags e tags: as de redes/postagem.md.   Categoria: Filmes e animação.
 - Vídeo relacionado: o vídeo anterior da série.
 - Uso de IA: a resposta está em redes/postagem.md.
 - Programe pras 8h (sempre o mesmo horário), não publique na hora.

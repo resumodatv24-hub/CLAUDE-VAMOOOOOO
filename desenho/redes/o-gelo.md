@@ -5,9 +5,21 @@
 
 Outras opções (pra testar depois): Cada ESPIRRO dele congelava a cidade / Chamavam ele de GELO na escola
 
-**Descrição:** (deixe em branco)
+**Descrição** (colar no YouTube Studio):
+```
+Nessa cidade, toda vez que alguém espirra, o tempo para por dez segundos. Menos pra quem espirrou.
+O Tito era alérgico a tudo, e todo mundo chamava ele de Gelo. Até o dia do caminhão.
 
-**Tags:** nenhuma
+Comenta SAÚDE.
+
+Toda história da série começa com "Nessa cidade...": uma cidade nova, uma regra nova.
+
+#shorts #animacao #espirro
+```
+
+**Tags:** animação, desenho animado, animação 3d, espirro, tempo parado, amizade, curta animado, nessa cidade, shorts
+
+**Categoria:** Filmes e animação
 
 **Miniatura:** suba `capa.png` (a capa feita da série: fundo laranja com raios, "SÓ 10 / SEGUNDOS?!", o Tito em choque
 em primeiro plano)

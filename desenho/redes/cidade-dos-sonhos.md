@@ -5,9 +5,21 @@
 
 Outras opções (pra testar depois): Ela ia SUMIR em 24 horas / O sonho que durou pra SEMPRE
 
-**Descrição:** (deixe em branco)
+**Descrição** (já colocada no YouTube):
+```
+Nessa cidade, tudo que você sonha vira realidade. Mas só por 24 horas.
+O Caio sonhou com a menina dos sonhos dele. E de manhã ela estava do outro lado da rua.
 
-**Tags:** nenhuma
+Comenta SONHO.
+
+Toda história da série começa com "Nessa cidade...": uma cidade nova, uma regra nova.
+
+#shorts #animacao #sonho
+```
+
+**Tags:** animação, desenho animado, animação 3d, sonho, história de amor, curta animado, história animada, nessa cidade, shorts
+
+**Categoria:** Filmes e animação
 
 **Miniatura:** suba `capa.png` (a capa feita da série: fundo laranja com raios, "ELA VAI / SUMIR?!", o Caio em choque
 e a menina ficando transparente com brilhinhos)

@@ -5,9 +5,21 @@
 
 Outras opções (pra testar depois): O CÉU da minha cidade era de pano / Toda semana alguém ia EMBORA na van
 
-**Descrição:** (deixe em branco)
+**Descrição** (já colocada no YouTube):
+```
+Nessa cidade, toda vez que o Davi faz algo, ele ouve vozes do céu. Só ele ouve.
+E toda semana alguém vai embora numa van preta. Até o dia em que foi a vez da mãe dele.
 
-**Tags:** nenhuma
+Comenta FAMOSO.
+
+Toda história da série começa com "Nessa cidade...": uma cidade nova, uma regra nova.
+
+#shorts #animacao #realityshow
+```
+
+**Tags:** animação, desenho animado, animação 3d, reality show, plot twist, curta animado, história animada, nessa cidade, shorts
+
+**Categoria:** Filmes e animação
 
 **Miniatura:** suba `capa.png` (a capa feita da série: fundo laranja com raios, "O CÉU / É FALSO?!", o Davi em choque
 em primeiro plano)

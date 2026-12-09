@@ -1,7 +1,7 @@
 # Calendário de postagem: série "Nessa cidade"
 
 Sempre às 8h, um por dia, pelo YouTube Studio no computador. Em todos: título de até 50 caracteres com uma palavra em
-MAIÚSCULAS e sem hashtag, descrição em branco, sem tags, miniatura = `capa.png`, vídeo relacionado = o anterior da
+MAIÚSCULAS e sem hashtag, descrição com três hashtags e tags (veja cada arquivo), categoria Filmes e animação, miniatura = `capa.png`, vídeo relacionado = o anterior da
 série, uso de IA = Não.
 
 | dia | vídeo | título | Comenta | vídeo relacionado |

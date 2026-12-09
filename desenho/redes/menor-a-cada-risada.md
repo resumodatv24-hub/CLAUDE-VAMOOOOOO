@@ -5,9 +5,21 @@
 
 Outras opções (pra testar depois): Ele tinha 30 CM por causa do valentão / Rir DE você ou rir com você?
 
-**Descrição:** (deixe em branco)
+**Descrição** (já colocada no YouTube):
+```
+Nessa cidade, toda vez que alguém ri de você, você fica um centímetro menor.
+O Léo tinha trinta centímetros. Aí o valentão ficou preso, e só o Léo cabia no cano.
 
-**Tags:** nenhuma
+Comenta CENTÍMETRO.
+
+Toda história da série começa com "Nessa cidade...": uma cidade nova, uma regra nova.
+
+#shorts #animacao #amizade
+```
+
+**Tags:** animação, desenho animado, animação 3d, bullying, amizade, escola, curta animado, nessa cidade, shorts
+
+**Categoria:** Filmes e animação
 
 **Miniatura:** suba `capa.png` (a capa feita da série: fundo laranja com raios, "ELE TEM / 30 CM?!", o Léo em choque
 em primeiro plano e o Bruno rindo atrás)

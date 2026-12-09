@@ -313,8 +313,11 @@ reagindo + título escrito) e o pedido de comentário de uma palavra no fim. Tud
   (a capa diz o que o título não diz; um número ou nome ajuda). Ex.: título "E se o MEIA-NOITE te achasse?", capa
   "CONTOU / ATÉ 100?!". Confira com a skill `yt-package`: `python3 .claude/skills/yt-package/title.py --title "..."
   --thumb "..."` (nota 100 e nenhum "duplicate"; o aviso "no-number" do título pode ficar, é o formato "E se…" da série).
-- **Descrição em branco, sem hashtag, sem tags.** Short de história vive do feed (no exemplo estudado, 146 mil de 152
-  mil views vieram do feed); descrição e tags só contam em short de tutorial, que vive da busca.
+- **Descrição, hashtags e tags sempre** (pedido do usuário). Descrição: duas linhas com a regra da cidade e o gancho
+  da história, sem contar o final; uma linha "Comenta <PALAVRA>."; a linha da série ("Toda história da série começa
+  com "Nessa cidade...": uma cidade nova, uma regra nova."); por último três hashtags (`#shorts #animacao #<tema>`;
+  o YouTube mostra as três em cima do título). Tags: 8 a 10 em português (animação, desenho animado, animação 3d,
+  curta animado, nessa cidade, shorts e 3 ou 4 do tema). Hashtag nunca no título. Categoria: Filmes e animação.
 - **Vídeo relacionado:** preencha sempre, apontando pra outro vídeo do canal (de preferência o anterior da série), pra
   quem gostou ter pra onde ir.
 - **Uso de IA:** leia a pergunta com calma; ela fala de coisa **realista** (uma pessoa real dizendo o que não disse, um
