@@ -7,7 +7,7 @@ FL Studio de PC.
 
 | Arquivo | O que é | Pasta no FL Studio Mobile |
 |---|---|---|
-| `REC OTT.flmrack` | **A cadeia inteira** (7 efeitos, na ordem certa) | `My Racks` |
+| `REC OTT.flmrack` | **A cadeia inteira** (5 efeitos, na ordem certa) | `My Racks` |
 | `OTT Mobile.flmpst` | Só o "OTT" (Multiband Compressor), para usar em qualquer canal | `My Presets/MBand Comp` |
 | `gerar_preset.py` | Script que gera os dois arquivos (para mudar algum valor) | – |
 
@@ -19,14 +19,17 @@ FL Studio de PC.
    Normalmente fica em `Armazenamento interno/FL Studio Mobile/My Racks` ou em
    `Android/data/com.imageline.FLM/files/My Racks`.
    Se a pasta `My Racks` não existir, crie com esse nome exato.
-3. Outro jeito: toque e segure o arquivo e escolha **Abrir com → FL Studio Mobile**.
+
+> ⚠️ Não use "Abrir com → FL Studio Mobile". Isso pode criar um **canal novo só com efeitos**, sem a sua voz, e esse
+> canal fica mudo. Copie o arquivo para a pasta e carregue pelo menu do rack, como explicado abaixo.
 
 **iPhone / iPad**
 1. Salve o arquivo no app **Arquivos**.
 2. Vá em **No meu iPhone → FL Studio Mobile → My Racks** e mova o arquivo para lá.
 
 **Para usar**
-1. No FL Studio Mobile, abra o **rack de efeitos** do canal onde você grava a voz.
+1. No FL Studio Mobile, abra o **rack de efeitos da faixa onde está a sua voz gravada** (não do Master nem de um
+   canal novo).
 2. Toque no menu **≡** do rack e escolha **Load Rack Preset**.
 3. Selecione **REC OTT**.
 
@@ -36,15 +39,13 @@ canal (voz, beat, 808) e carregue o preset pelo menu de presets do próprio efei
 ## A cadeia (nesta ordem)
 
 1. **Filter**: corta tudo abaixo de **80 Hz** (24 dB por oitava). Tira o ronco e o barulho de mesa.
-2. **Gate**: Threshold em **-50 dB**, Hold de 100 ms e Release de 150 ms. Fecha o som quando você não está
-   cantando, de forma suave.
-3. **Equalizer**
+2. **Equalizer**
    - 250 Hz: **-2,5 dB** (tira o som abafado)
    - 3 kHz: **+2 dB** (deixa a voz mais presente)
    - 6,5 kHz: **-1,5 dB** (segura o "S" antes do OTT, que realça os agudos)
    - 12 kHz, em shelf: **+2,5 dB** (dá "ar" à voz)
-4. **Compressor**: **-18 dB**, **4:1**, ataque de 10 ms, release de 80 ms, **+3 dB** de ganho (Auto gain desligado).
-5. **Multiband Compressor no estilo do OTT**: divisões em **88 Hz** e **2,5 kHz**, as mesmas do OTT.
+3. **Compressor**: **-14 dB**, **3:1**, ataque de 10 ms, release de 80 ms, **Auto gain ligado**.
+4. **Multiband Compressor no estilo do OTT**: divisões em **88 Hz** e **2,5 kHz**, as mesmas do OTT.
    | Faixa | Threshold | Ratio | Attack | Release | Ganho |
    |---|---|---|---|---|---|
    | Grave | -30 dB | 4:1 | 15 ms | 150 ms | +4 dB |
@@ -52,21 +53,29 @@ canal (voz, beat, 808) e carregue o preset pelo menu de presets do próprio efei
    | Agudo | -34 dB | 8:1 | 1 ms | 60 ms | +6 dB |
 
    **Mix do módulo em 50%**, que funciona como o botão **Depth** do OTT.
-6. **Limiter**: **+3 dB** de entrada e teto em **-1 dB**. Impede que o volume estoure.
-7. **Reverb 2**: vem **desligado**. Ligue se quiser um ambiente leve (tamanho de 40%, 1,2 s, 15% de efeito e
-   corte abaixo de 300 Hz).
+5. **Limiter**: teto em **-1 dB**. Impede que o volume estoure.
+
+Sem Gate e sem Reverb, de propósito. No FL Mobile, o Gate corta o som totalmente quando fecha: se a gravação estiver
+baixa, ele fica fechado e a voz some. O Reverb fica melhor num canal de envio (send).
 
 ## Ajuste rápido para cada música
 
 - **Mais pressão, estilo trap/drill**: aumente o **Mix** do Multiband Compressor para 70–100%.
 - **Mais natural, estilo R&B/MPB/gospel**: diminua o Mix para 25–35%.
 - **"S" muito forte**: diminua o **ganho da faixa de agudo** do Multiband Compressor (de +6 para +3 dB).
-- **Ruído ainda aparecendo**: suba o Threshold do **Gate** (-45 ou -40 dB).
-- **Grave com eco ou som de sala**: ligue o Reverb só no refrão, ou deixe desligado.
+- **Ruído de fundo**: se quiser um Gate, coloque no começo da cadeia com o Threshold bem baixo (perto de -60 dB) e vá
+  subindo devagar enquanto escuta. Se a voz sumir, você passou do ponto.
 - Grave com o pico da voz entre **-12 e -6 dB**. O OTT já deixa a voz mais alta.
 
 Afinação (Pitcher) não vem na cadeia, porque depende do tom de cada música. Se quiser, coloque o **Pitcher** antes do
 Equalizer e escolha o tom do beat.
+
+## O som ficou mudo?
+
+1. Confira se carregou o rack **na faixa da voz gravada**, pelo menu **≡ → Load Rack Preset**. Não use "Abrir com",
+   que cria um canal vazio.
+2. Veja se a faixa não está com **mute** (M) ou se outra faixa não está em **solo** (S).
+3. Desligue os efeitos um por um (o botão de ligar de cada efeito) para achar qual corta o som, e me diga qual foi.
 
 ## Observação
 

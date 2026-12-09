@@ -37,9 +37,10 @@ EQ = [1.0,
       g(+2.5), f(12000), 0.5, 1.0,   # HiShelf 12 kHz +2.5 dB (ar)
       0.0, 0.0, 0.0, 0.0]
 
-# 4) Compressor (8): -18 dB, 4:1, 10 ms, 80 ms, +3 dB, auto gain off
-COMP = [1.0, lin(-18, -40, 0), pw2(4, 1, 20), pw2(10, 0, 50), pw2(80, 10, 500),
-        lin(3, -20, 20), 0.0, 0.0, 0.5, 0.0]
+# 4) Compressor (8): -14 dB, 3:1, 10 ms, 80 ms, Auto gain LIGADO e Level 0 dB
+#    (com o Auto gain desligado, o app lê o Level como 0..+40 dB, e não -20..+20)
+COMP = [1.0, lin(-14, -40, 0), pw2(3, 1, 20), pw2(10, 0, 50), pw2(80, 10, 500),
+        0.5, 0.0, 1.0, 0.5, 0.0]
 
 # 5) Multiband Compressor (36) estilo OTT: cortes 88 Hz / 2.5 kHz (os do OTT)
 mf = lambda hz: ex(hz, 20, 20 * 512)
@@ -56,15 +57,16 @@ MBC = ([1.0, d24(0), mf(88), mf(2500), 0.0, 0.0]
        + [0.5, 0.5, 0.5, 0.0])
 MBC_MIX = 0.5   # o "Depth" do OTT: 50 % (Mix do módulo)
 
-# 6) Limiter (28): entrada +3 dB, teto -1 dB
-LIM = [1.0, d24(3), d24(0), 0.2, lin(-1, -24, 0)]
+# 6) Limiter (28): entrada 0 dB, teto -1 dB
+LIM = [1.0, d24(0), d24(0), 0.2, lin(-1, -24, 0)]
 
 # 7) Reverb 2 (35): leve, já vem DESLIGADO (é só ativar)
 REV = [0.0, lin(8, 0.51, 22.09), lin(300, 19, 3000), 0.40, 0.055, 1.0, 0.16,
        0.80, lin(10, 0, 125), lin(15, 0, 125), 0.0, lin(20, 0, 1000), 0.0, 0.0, 0.28, 0.5, 0.33, 0.2405, 0.5]
 
-chain = [(9, FILTER, 1.0), (27, GATE, 1.0), (3, EQ, 1.0), (8, COMP, 1.0),
-         (36, MBC, MBC_MIX), (28, LIM, 1.0), (35, REV, 1.0)]
+# Sem Gate (no app ele corta o som em -60 dB quando fecha: com gravação baixa, fica mudo)
+# e sem Reverb (melhor num canal de envio).
+chain = [(9, FILTER, 1.0), (3, EQ, 1.0), (8, COMP, 1.0), (36, MBC, MBC_MIX), (28, LIM, 1.0)]
 for t, p, _ in chain:
     assert all(0.0 <= v <= 1.0 for v in p), (t, p)
 
