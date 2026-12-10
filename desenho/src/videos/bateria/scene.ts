@@ -70,7 +70,7 @@ const sentaY = (s: number) => 0.12 + 0.62 * (0.76 - s);
 const THEO_SC = 0.76;
 const THEO_P = V(8, 0, -62);                       // o Theo no pátio (gancho, cenas 3 e 4)
 const carteira = (r: number, c: number) => V(17.4 + r * 2.4, 0, -87 + c * 5);   // as 12 carteiras da sala
-const NEIDE = V(27.0, 0, -81.2);
+const NEIDE = V(28.45, 0, -81.3);
 // o bairro: a casa do Theo é a da frente z = -20,5 (porta em x = -52); a da Vó é a CASA (porta em (-52, -3))
 const PORTA_THEO = V(-51.55, 0, -20.5);
 const THEO_F = V(-46.6, 0, -21.4);                 // onde ele fica de manhã, na calçada, virado pra fila (+z)
@@ -79,7 +79,7 @@ const KADU_F = V(-45.3, 0, -23.0);                // o Kadu à parte, de braços
 // o quarto da Vó (cama em (-62.75, 3.6), cabeceira a oeste)
 const VO_CABECA = V(-63.3, 0.9, 3.6);
 const THEO_CAMA = V(-62.2, 0, 4.47);               // em pé do lado da cama, virado pra ela (-z)
-const MAO_VO = V(-62.5, 0.99, 4.02);               // a mão dela em cima do cobertor
+const MAO_VO = V(-62.5, 0.99, 4.1);               // a mão dela em cima do cobertor
 const CIDA_J = V(-61.25, 0, 7.58);                 // lá fora, atrás da janela sul do quarto
 
 // ------------------------------------------------------------------ a bateria
@@ -382,7 +382,7 @@ export class BateriaWorld {
         J.pose({ t, face: "puff", blink: 0, lean: -0.5 * k2, nod: -0.35 * k2, fwdL: 0.75 * k2, fwdR: 0.75 * k2, elbowL: 0.15, elbowR: 0.15, armL: 0.25, armR: 0.25, squash: 0.03 * ar * k2 }); }
     } else if (id <= 8) {
       // ---------------- a sala de aula
-      sentado(J, carteira(1, 1)); sentado(this.kadu, carteira(0, 1)); sentado(this.pipo, carteira(1, 0)); sentado(this.bia, carteira(2, 2));
+      sentado(J, carteira(1, 1)); J.root.position.x -= 0.1; sentado(this.kadu, carteira(0, 1)); sentado(this.pipo, carteira(1, 0)); sentado(this.bia, carteira(2, 2));
       sentado(this.teco, carteira(1, 2)); sentado(this.lara, carteira(2, 0));
       const resto: [number, number][] = [[0, 0], [0, 2], [3, 0], [3, 2]];
       resto.forEach(([r, c], i) => sentado(this.kids[i], carteira(r, c)));
@@ -496,7 +496,7 @@ export class BateriaWorld {
       this.fila.forEach((ch, i) => {
         const p = V(FILA_X + Math.sin(i * 1.7) * 0.12, 0, FILA_Z0 + i * FILA_DZ);
         if (id === 21) { // a cidade vindo: os do fim da fila ainda andando
-          const falta = (1 - chega) * (2.0 + (i % 5) * 0.8) * (i > 6 ? 1 : 0);
+          const falta = (1 - chega) * (2.0 + (i - 7) * 0.2) * (i > 6 ? 1 : 0); // cresce com i: ninguém alcança o da frente
           place(ch, p.clone().add(V(0, 0, falta)), Math.PI);
           ch.pose({ t, walk: falta > 0.01 ? passo(ch, (t - 42.3) * 1.3) : undefined, face: rostoFigurante(i), blink: blink(i + 3), ...sway(i, 0.4) });
           return;
@@ -504,7 +504,7 @@ export class BateriaWorld {
         place(ch, p, Math.PI);
         const festa = id >= 29 && t > T.cem + 0.1;
         if (festa) { const pula = Math.max(0, Math.sin(t * 8 + i)) ; ch.pose({ t, face: i % 3 ? "cheer" : "laugh", blink: 0, hop: pula * 0.06, armL: 2.3 + 0.2 * Math.sin(t * 9 + i), armR: 2.5 + 0.2 * Math.sin(t * 8 + i), elbowL: 0.4, elbowR: 0.4 }); }
-        else ch.pose({ t, face: (id === 23 || id === 24 ? "neutral" : id >= 27 ? "smile" : rostoFigurante(i)) as Face, blink: blink(i + 3), ...sway(i, 0.35) });
+        else ch.pose({ t, face: (id === 23 || id === 24 ? "neutral" : id >= 27 ? "smile" : rostoFigurante(i)) as Face, blink: blink(i + 3), ...sway(i, 0.7) });
       });
       // a Mãe e o Pai na porta, atrás dele
       if (id === 22 || id === 24 || id === 28 || id === 29 || id === 30) {
@@ -532,7 +532,8 @@ export class BateriaWorld {
       if (id >= 24) {
         const k2 = sm((t - 47.8) / 0.45);
         const pBase = { t, face: (t > T.cem ? "cheer" : "smile") as Face, blink: blink(2), armR: -0.05, elbowR: 0.4, fwdL: 0.2, armL: 0.2, elbowL: 0.4, nod: 0.05 };
-        place(P0, V(FILA_X, 0, FILA_Z0), Math.PI);
+        // o Pipo fica do lado esquerdo do Theo (de frente, a cabeça dele entrava na do Theo pra alcançar o ombro)
+        if (id >= 24) { const pp = V(-47.3, 0, -21.4); place(P0, pp, yawTo(pp, THEO_F)); } else place(P0, V(FILA_X, 0, FILA_Z0), Math.PI);
         if (k2 > 0.01) { const alvo = ombro(J, "L"); const p0 = P0.root.position.clone(); maoNoOmbro(P0, "R", alvo.clone().lerp(V(alvo.x, 0.6, alvo.z + 0.25), 1 - k2), pBase); P0.root.position.lerp(p0, 1 - k2); }
         else P0.pose(pBase);
       }
@@ -598,8 +599,8 @@ const KEYS = (id: number): Key[] => {
     case 25: return [{ t: 49.4, pos: [-45.7, 1.45, -20.95], look: [-46.6, 1.38, -21.4], fov: 42 }, { t: 50.7, pos: [-45.75, 1.45, -21.0], look: [-46.6, 1.38, -21.4], fov: 38 }];
     case 26: return [{ t: 50.7, pos: [-47.45, 1.45, -20.95], look: [-46.6, 1.38, -21.4], fov: 42 }, { t: 51.7, pos: [-47.4, 1.45, -21.0], look: [-46.6, 1.38, -21.4], fov: 38 }];
     case 27: return [{ t: 51.7, pos: [-40.5, 9.0, -28.5], look: [-46.6, 0.5, -12.0], fov: 50 }, { t: 53.1, pos: [-41.0, 8.0, -27.5], look: [-46.6, 0.5, -13.0], fov: 50 }];
-    case 28: return [{ t: 53.1, pos: [-45.5, 1.2, -19.6], look: [-46.28, 1.0, -21.44], fov: 54 }, { t: 55.05, pos: [-45.55, 1.2, -19.75], look: [-46.28, 1.0, -21.44], fov: 50 }];
-    case 29: return [{ t: 55.05, pos: [-44.85, 1.4, -19.95], look: [-46.55, 1.2, -21.35], fov: 50 }, { t: 56.65, pos: [-45.05, 1.38, -20.15], look: [-46.55, 1.2, -21.35], fov: 46 }];
+    case 28: return [{ t: 53.1, pos: [-47.6, 1.35, -22.65], look: [-45.3, 1.15, -23.0], fov: 50 }, { t: 55.0, pos: [-47.55, 1.35, -22.55], look: [-46.22, 1.15, -21.44], fov: 48 }, { t: 55.05, pos: [-47.55, 1.35, -22.55], look: [-46.22, 1.15, -21.44], fov: 48 }];
+    case 29: return [{ t: 55.05, pos: [-45.3, 1.5, -20.1], look: [-46.55, 1.22, -21.4], fov: 50 }, { t: 56.65, pos: [-45.45, 1.47, -20.25], look: [-46.55, 1.24, -21.4], fov: 47 }];
     default: return [{ t: 56.65, pos: [-44.4, 1.9, -23.0], look: [-46.6, 1.1, -20.0], fov: 50 }, { t: 60.0, pos: [-41.2, 7.5, -21.0], look: [-48.0, 0.8, -8.0], fov: 50 }];
   }
 };

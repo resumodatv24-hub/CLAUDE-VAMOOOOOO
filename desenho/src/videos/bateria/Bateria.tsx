@@ -38,9 +38,9 @@ const Inner: React.FC<{ capa?: boolean }> = ({ capa }) => {
     revisar({ raiz: w.root, cam, atualiza: (q) => { if (q / FPS < GANCHO) w.gancho(cam, scene, q / FPS / GANCHO); else w.update(q, cam, scene); }, total: TOTAL, fps: FPS, cenaDe: (q) => (q / FPS < GANCHO ? 0 : shotAt(q).id), sol: w.sun, passo: rv.passo,
       atores: w.ents.map((e) => atorDeChar(e.nome, e.c, { junto: [e.b.g], fundo: e.c !== w.theo && !["Kadu", "Vó Lurdes", "Dona Cida", "Pipo", "Lara", "Neide"].includes(e.nome) })),
       ignorar: (m) => m.name === "bateria",
-      elenco: { 1: ["Theo"], 2: ["Vó Lurdes"], 3: ["Theo"], 4: ["Theo"], 5: ["Theo"], 6: ["Theo", "Neide"], 7: ["Kadu", "Theo"], 8: ["Theo"], 9: ["Theo"], 10: ["Theo", "Dona Cida"],
-        11: ["Theo"], 12: ["Theo"], 13: ["Theo"], 14: ["Theo", "Vó Lurdes"], 15: ["Theo", "Vó Lurdes"], 16: ["Theo", "Vó Lurdes"], 17: ["Theo"], 18: ["Theo"], 19: ["Dona Cida", "Theo"],
-        20: ["Dona Cida"], 22: ["Theo"], 23: ["Lara", "Kadu"], 24: ["Theo", "Pipo"], 25: ["Theo"], 26: ["Theo"], 28: ["Theo", "Kadu"], 29: ["Theo"], 30: ["Vó Lurdes"] } });
+      elenco: { 1: ["Theo"], 2: ["Vó Lurdes"], 3: ["Theo"], 4: ["Theo"], 5: ["Theo"], 6: ["Theo", "Neide"], 7: ["Kadu"], 8: ["Theo"], 9: ["Theo"], 10: ["Theo", "Dona Cida"],
+        11: ["Theo"], 12: ["Theo"], 13: ["Theo"], 14: ["Theo", "Vó Lurdes"], 15: ["Theo", "Vó Lurdes"], 17: ["Theo"], 18: ["Theo"], 19: ["Dona Cida", "Theo"],
+        20: ["Dona Cida"], 22: ["Theo"], 23: ["Lara", "Kadu"], 24: ["Theo", "Pipo"], 28: ["Theo", "Kadu"], 29: ["Theo"], 30: ["Vó Lurdes"] } });
   }, [rv, world, camera, scene]);
   const fx = useMemo(() => ({
     ink: new InkPass(scene, camera as THREE.PerspectiveCamera),
