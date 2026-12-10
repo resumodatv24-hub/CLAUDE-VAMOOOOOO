@@ -217,8 +217,17 @@ Consertado nas fotos (rodadas v/w/x/y/z/q), em três passadas automáticas e no 
   na cena 28, o Theo de frente nos 100 %, e o último plano com o Theo no centro subindo até a fila e a Vó;
 - capa: a bateria vermelha com o risquinho de 1 % aceso, entre o título e o rosto.
 
+Correções pedidas pelo usuário depois do primeiro render:
+- **o cobertor**: era uma caixa grossa que entrava na cama, com a Vó por cima. Agora é uma colcha que deita no colchão,
+  sobe por cima do corpo e das pernas dela (moldada pelo próprio corpo, `cobre()`), cai pelos lados da cama e tem uma
+  dobra no peito; a colcha azul da cama da cidade fica escondida. A Vó deita de verdade no colchão, com o tronco um
+  pouco erguido e a cabeça no travesseiro; a mão dela descansa em cima da colcha;
+- **parou na corrida**: em vez de apoiar as mãos no ar, ele se curva, dobra os joelhos e põe as duas mãos nos joelhos,
+  ofegando (costas e cabeça subindo e descendo, boca abrindo e fechando);
+- **dormindo na carteira**: os cotovelos e as mãos ficam sempre em cima do tampo (o braço sobe até sair dele).
+
 Fica de propósito (último `out/bateria/rev/revisao.md`):
-- **Vó Lurdes debaixo do cobertor** (corpo, braços, pés "dentro de cobertor"; rosto atrás dele visto de longe);
+- **Vó Lurdes debaixo do cobertor** (corpo, braços, pés "dentro de cobertor": a revisão mede pela caixa em volta da colcha; rosto atrás dele visto de longe);
 - **crianças sentadas** (corpo e pernas na cadeira; pés balançando no ar: cadeira de adulto) e o **Theo debruçado na
   carteira** dormindo;
 - **mão do Theo no cobertor**: segurando a mão da Vó em cima dele e ajeitando (cenas 15, 17, 19);
