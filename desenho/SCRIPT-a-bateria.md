@@ -181,3 +181,49 @@ Nenhuma que trave. Duas decisões que o usuário pode trocar sem mexer muito:
    bloco do meio (o Theo dormiria segurando a mão da Vó sem saber que passa carga) e o texto precisa ser refeito.
 2. **A Dona Cida** é quem descobre e espalha. Pode ser a Doutora Júlia (que cuida da Vó) sem mudar a contagem: "Uma
    noite, a Doutora Júlia viu tudo pela janela." (as mesmas 9 palavras) Mas a Dona Cida combina com o jeito dela de fofoqueira.
+
+## Arquivos
+- `../roteiros/a-bateria-narracao.txt`: o texto mandado pro ElevenLabs.
+- `voz/bateria/voice_guia.wav` + `words_guia.json`: voz-guia Piper.
+- `voz/bateria/elevenlabs.mp3`: a narração do usuário (59,6 s). `voz/encaixa.py` cortou 85 % de cada silêncio →
+  `voice_el.wav` + `words.json` (fala termina em 57,7 s; um só trecho com ⚠, no gancho, 0,37 s).
+- `src/videos/bateria/scene.ts`: 30 cenas, a classe `Bateria` (10 gomos, vermelho/amarelo/verde, brilho nos 100 %),
+  câmera, foco, desfoque. `Bateria.tsx`: composições `ABateria` e `ABateriaCapa`, com a revisão ligada.
+- `audio/bateria_som.py`: trilha original, efeitos e mix (-15,9 LUFS, pico -1,2 dBFS). `redes/a-bateria.md`: textos.
+
+## Como refazer
+```
+python voz/encaixa.py voz/bateria/elevenlabs.mp3 ../roteiros/a-bateria-narracao.txt voz/bateria/words_guia.json voz/bateria --dur 60
+COMP=ABateria node scripts/revisao.mjs out/bateria/rev
+cd audio && python bateria_som.py ../voz/bateria/voice_el.wav ../voz/bateria/words.json ../out/bateria/ && cd ..
+bash scripts/render3.sh ABateria out/bateria 1800
+python scripts/legenda.py out/bateria/video.mp4 out/bateria/mix.wav voz/bateria/words.json ../roteiros/a-bateria-narracao.txt ../videos/a-bateria.mp4 --fim 56.70
+npx remotion still src/index.ts ABateriaCapa out/bateria/capa.png --scale 1.3333333333 --browser-executable /usr/bin/google-chrome
+```
+
+## Revisão antes do render
+Consertado nas fotos (rodadas v/w/x/y/z/q), em três passadas automáticas e no agente revisor
+(`out/bateria/revisor.md`, 8 problemas, todos consertados):
+- a Vó sem aparecer na cena 2, o cobertor de cápsula (virou caixa), sapatos e mão dela furando o cobertor, as
+  baterias altas demais em cima das cabeças;
+- o Theo empurrado pra dentro da cama pelo "mão no ombro" (agora só o braço alcança), o pulo do Kadu e do Pipo no
+  começo do gesto;
+- a Neide dentro da mesa da professora (agora atrás dela, perto da lousa);
+- a cabeça do Pipo entrando na do Theo nas cenas 24 e 29 (o Pipo fica atrás e à esquerda, nunca a menos de 0,64 m);
+- os da fila chegando se atropelando na aérea 21 (chapéu do Guarda Zé na cabeça da Bombeira Rita);
+- câmeras: a turma rindo (corte em 19 s), a Vó e a bateria dela no quadro na cena 14, o Theo de frente segurando a
+  mão da Vó (cena 15), o close das duas baterias (de trás da bateria dele, as duas cabem no quadro em pé), o Theo
+  ajeitando o cobertor, o susto dele vendo a fila (corte em 45,1 s), o Kadu de três-quartos, o Kadu chegando de frente
+  na cena 28, o Theo de frente nos 100 %, e o último plano com o Theo no centro subindo até a fila e a Vó;
+- capa: a bateria vermelha com o risquinho de 1 % aceso, entre o título e o rosto.
+
+Fica de propósito (último `out/bateria/rev/revisao.md`):
+- **Vó Lurdes debaixo do cobertor** (corpo, braços, pés "dentro de cobertor"; rosto atrás dele visto de longe);
+- **crianças sentadas** (corpo e pernas na cadeira; pés balançando no ar: cadeira de adulto) e o **Theo debruçado na
+  carteira** dormindo;
+- **mão do Theo no cobertor**: segurando a mão da Vó em cima dele e ajeitando (cenas 15, 17, 19);
+- **"cerca" em (0, 0, 0)** nas cenas 12 e 22: falso positivo conhecido (ele passa pelo portãozinho aberto);
+- **cabeças fora do quadro** de figurantes nas aéreas e na fila, e do Theo por 1-2 quadros nas viradas de câmera;
+- **"Theo em 29 % da cena 28"**: a cena começa no Kadu vindo e termina nos dois;
+- **rosto da Lara atrás do poste** na aérea 21 (1 s, longe);
+- as **baterias não giram com a cabeça**: ficam retas em cima, viradas pra câmera, pra dar pra ler.
