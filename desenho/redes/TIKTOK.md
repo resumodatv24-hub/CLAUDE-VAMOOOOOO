@@ -1,5 +1,6 @@
 # TikTok: ordem de postagem
 
+Os vídeos são a versão 1080x1920 (o TikTok não aceita mais que 1080p).
 Um vídeo por dia, sempre no mesmo horário (sugestão: 19h; depois de duas semanas a gente compara com outro horário).
 Pra cada um: baixe o vídeo no celular pelo link, abra o TikTok, toque em +, escolha o vídeo, cole o texto inteiro do
 bloco no campo de descrição e publique. Depois, fixe o comentário (segure o seu comentário > Fixar).
@@ -10,7 +11,7 @@ certo. Se o TikTok sugerir música, não ponha: o vídeo já tem som.
 
 ## 1. O Meia-Noite
 
-**Vídeo:** https://raw.githubusercontent.com/resumodatv24-hub/claude-vamoooooo/ccr-b949db60-202xcp/videos/o-meia-noite.mp4
+**Vídeo:** https://raw.githubusercontent.com/resumodatv24-hub/claude-vamoooooo/ccr-b949db60-202xcp/videos/tiktok/o-meia-noite.mp4
 
 **Descrição (copie e cole):**
 ```
@@ -26,7 +27,7 @@ Se o Meia-Noite contasse até cem na sua cidade, onde você ia se esconder? Come
 
 ## 2. O amigo imaginário
 
-**Vídeo:** https://raw.githubusercontent.com/resumodatv24-hub/claude-vamoooooo/ccr-b949db60-202xcp/videos/o-amigo-imaginario.mp4
+**Vídeo:** https://raw.githubusercontent.com/resumodatv24-hub/claude-vamoooooo/ccr-b949db60-202xcp/videos/tiktok/o-amigo-imaginario.mp4
 
 **Descrição (copie e cole):**
 ```
@@ -42,7 +43,7 @@ Qual era o seu amigo imaginário quando você era criança? Comenta HIPOPÓTAMO 
 
 ## 3. Cidade dos Sonhos
 
-**Vídeo:** https://raw.githubusercontent.com/resumodatv24-hub/claude-vamoooooo/ccr-b949db60-202xcp/videos/cidade-dos-sonhos.mp4
+**Vídeo:** https://raw.githubusercontent.com/resumodatv24-hub/claude-vamoooooo/ccr-b949db60-202xcp/videos/tiktok/cidade-dos-sonhos.mp4
 
 **Descrição (copie e cole):**
 ```
@@ -58,7 +59,7 @@ Se um sonho seu pudesse durar pra sempre, qual seria? Comenta SONHO se o Caio fe
 
 ## 4. Menor a cada risada
 
-**Vídeo:** https://raw.githubusercontent.com/resumodatv24-hub/claude-vamoooooo/ccr-b949db60-202xcp/videos/menor-a-cada-risada.mp4
+**Vídeo:** https://raw.githubusercontent.com/resumodatv24-hub/claude-vamoooooo/ccr-b949db60-202xcp/videos/tiktok/menor-a-cada-risada.mp4
 
 **Descrição (copie e cole):**
 ```
@@ -74,7 +75,7 @@ Se essa regra valesse aqui, quantos centímetros você já teria perdido? Coment
 
 ## 5. O Gelo
 
-**Vídeo:** https://raw.githubusercontent.com/resumodatv24-hub/claude-vamoooooo/ccr-b949db60-202xcp/videos/o-gelo.mp4
+**Vídeo:** https://raw.githubusercontent.com/resumodatv24-hub/claude-vamoooooo/ccr-b949db60-202xcp/videos/tiktok/o-gelo.mp4
 
 **Descrição (copie e cole):**
 ```
@@ -90,7 +91,7 @@ O que você faria com 10 segundos de tempo parado? Comenta SAÚDE se o Tito mere
 
 ## 6. O Programa
 
-**Vídeo:** https://raw.githubusercontent.com/resumodatv24-hub/claude-vamoooooo/ccr-b949db60-202xcp/videos/o-programa.mp4
+**Vídeo:** https://raw.githubusercontent.com/resumodatv24-hub/claude-vamoooooo/ccr-b949db60-202xcp/videos/tiktok/o-programa.mp4
 
 **Descrição (copie e cole):**
 ```
@@ -106,7 +107,7 @@ Quem você tiraria da cidade na votação? Comenta FAMOSO se o prefeito mereceu 
 
 ## 7. O Portal
 
-**Vídeo:** https://raw.githubusercontent.com/resumodatv24-hub/claude-vamoooooo/ccr-b949db60-202xcp/videos/o-portal.mp4
+**Vídeo:** https://raw.githubusercontent.com/resumodatv24-hub/claude-vamoooooo/ccr-b949db60-202xcp/videos/tiktok/o-portal.mp4
 
 **Descrição (copie e cole):**
 ```
@@ -122,7 +123,7 @@ Você entraria no portal ou fugiria? Comenta CARTA se você também voltaria
 
 ## 8. A bateria
 
-**Vídeo:** https://raw.githubusercontent.com/resumodatv24-hub/claude-vamoooooo/ccr-b949db60-202xcp/videos/a-bateria.mp4
+**Vídeo:** https://raw.githubusercontent.com/resumodatv24-hub/claude-vamoooooo/ccr-b949db60-202xcp/videos/tiktok/a-bateria.mp4
 
 **Descrição (copie e cole):**
 ```
