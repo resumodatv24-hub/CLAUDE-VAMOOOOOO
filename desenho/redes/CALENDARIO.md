@@ -14,6 +14,7 @@ série, uso de IA = Não.
 | sáb, 12 de dezembro, 8h | O Programa | Minha cidade era um REALITY | FAMOSO | O Gelo |
 | dom, 13 de dezembro, 8h | O Portal | E se um PORTAL chamasse seu nome? | CARTA | O Programa |
 | ter, 15 de dezembro, 8h | A bateria | A bateria dele NUNCA carregava | CARREGA | O Gelo |
+| qua, 16 de dezembro, 8h | O Celular | E se o seu CELULAR soubesse o futuro? | INTERROGAÇÃO | A bateria |
 
 Se a versão antiga da Cidade ou do Menor já estiver no canal, a v3 entra como vídeo novo no dia marcado e a antiga pode
 ficar como está (não apague: short parado pode pegar depois).

@@ -256,22 +256,26 @@ export class CelularWorld {
     const fwd = V(Math.sin(J.root.rotation.y), 0, Math.cos(J.root.rotation.y));
     const side = V(fwd.z, 0, -fwd.x);
     const d = capa ? 1.35 : lerp(1.3, 1.15, sm(u));
-    cam.position.copy(h).addScaledVector(fwd, d).addScaledVector(side, capa ? -0.1 : 0.06).add(V(0, capa ? 0.05 : -0.02, 0)); cam.up.set(0, 1, 0);
-    cam.lookAt(h.clone().add(V(0, capa ? 0.22 : 0.1, 0)).addScaledVector(side, capa ? -0.1 : 0.06)); cam.fov = 48; cam.near = 0.05; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    cam.position.copy(h).addScaledVector(fwd, d).addScaledVector(side, capa ? 0.04 : 0.06).add(V(0, capa ? 0.05 : -0.02, 0)); cam.up.set(0, 1, 0);
+    cam.lookAt(h.clone().add(V(0, capa ? 0.42 : 0.1, 0)).addScaledVector(side, capa ? 0.02 : 0.06)); cam.fov = 48; cam.near = 0.05; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     this.segura(J, { k: "q" }, capa ? 0 : t * 2, cam.position);
     if (capa) {
-      const K = this.kadu; K.root.visible = true; K.root.position.copy(P0.clone().add(V(1.3, 0, 1.15))); K.root.rotation.set(0, -Math.PI / 2 - 0.35, 0);
-      K.pose({ t: 1.2, face: "shock", blink: 0, fwdR: 1.2, elbowR: 1.55, armR: -0.12, nod: -0.25, lean: -0.06 });
+      // o Kadu atrás da Nina (à esquerda no quadro), olhando pra cima; a casquinha gigante inclinada em cima dele
+      const K = this.kadu, kp = P0.clone().addScaledVector(fwd, -1.4).addScaledVector(side, -0.62);
+      K.root.visible = true; K.root.position.copy(kp); K.root.rotation.set(0, J.root.rotation.y + 0.35, 0);
+      K.pose({ t: 1.2, face: "shock", blink: 0, fwdR: 1.2, elbowR: 1.55, armR: -0.12, nod: -0.45, lean: -0.08 });
       this.segura(K, { k: "casq", u: 0.5 });
-      this.casq.position.copy(CASQ); this.casq.rotation.set(0, 0, 0.18);
+      this.braco.visible = false;
+      this.casq.position.copy(kp).add(V(0, 2.3, 0)).addScaledVector(side, 0.25); this.casq.rotation.set(0.15, 0, 0.28);
       this.c.sky.visible = false;
       const f = new THREE.Vector3(); cam.getWorldDirection(f);
-      this.rays.visible = true; this.rays.position.copy(cam.position).addScaledVector(f, 12); this.rays.quaternion.copy(cam.quaternion);
-      const hgt = 2 * 12 * Math.tan((cam.fov * Math.PI) / 360); this.rays.scale.set(hgt * 0.7, hgt * 1.05, 1);
+      // os raios logo na frente da fachada das lojas (x = 48), atrás do Kadu e da casquinha
+      const dr = 3.5; this.rays.visible = true; this.rays.position.copy(cam.position).addScaledVector(f, dr); this.rays.quaternion.copy(cam.quaternion);
+      const hgt = 2 * dr * Math.tan((cam.fov * Math.PI) / 360); this.rays.scale.set(hgt * 0.7, hgt * 1.05, 1);
       this.c.hemi.color.set("#fff4e6"); this.c.hemi.groundColor.set("#a08070"); this.c.hemi.intensity = 1.25;
       this.sun.color.set("#fff3e0"); this.sun.intensity = 2.2;
       scene.fog = null;
-    } else { this.c.sky.visible = true; this.rays.visible = false; }
+    } else { this.c.sky.visible = true; this.rays.visible = false; this.braco.visible = true; }
     this.sun.position.copy(h).addScaledVector(V(0.45, 0.8, 0.6).normalize(), 120); this.sun.target.position.copy(h);
     const sc = this.sun.shadow.camera; sc.left = -3; sc.right = 3; sc.top = 3; sc.bottom = -3; sc.near = 50; sc.far = 600; sc.updateProjectionMatrix();
     return h;
