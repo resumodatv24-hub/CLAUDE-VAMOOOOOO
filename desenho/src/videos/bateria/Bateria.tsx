@@ -40,7 +40,7 @@ const Inner: React.FC<{ capa?: boolean }> = ({ capa }) => {
       ignorar: (m) => m.name === "bateria",
       elenco: { 1: ["Theo"], 2: ["Vó Lurdes"], 3: ["Theo"], 4: ["Theo"], 5: ["Theo"], 6: ["Theo", "Neide"], 7: ["Kadu"], 8: ["Theo"], 9: ["Theo"], 10: ["Theo", "Dona Cida"],
         11: ["Theo"], 12: ["Theo"], 13: ["Theo"], 14: ["Theo", "Vó Lurdes"], 15: ["Theo", "Vó Lurdes"], 17: ["Theo"], 18: ["Theo"], 19: ["Dona Cida", "Theo"],
-        20: ["Dona Cida"], 22: ["Theo"], 23: ["Lara", "Kadu"], 24: ["Theo", "Pipo"], 28: ["Theo", "Kadu"], 29: ["Theo"], 30: ["Vó Lurdes"] } });
+        20: ["Dona Cida"], 22: ["Theo"], 23: ["Lara", "Kadu"], 24: ["Theo", "Pipo"], 28: ["Theo", "Kadu"], 29: ["Theo"], 30: ["Theo", "Vó Lurdes"] } });
   }, [rv, world, camera, scene]);
   const fx = useMemo(() => ({
     ink: new InkPass(scene, camera as THREE.PerspectiveCamera),

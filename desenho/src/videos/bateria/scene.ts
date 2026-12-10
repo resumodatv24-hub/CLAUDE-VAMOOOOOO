@@ -206,7 +206,7 @@ export class BateriaWorld {
     if (capa) {
       this.todos().forEach((c) => (c.root.visible = false));
       J.root.visible = true; J.root.position.set(3000, 0, 0); J.root.rotation.set(0, 0, 0);
-      const K = this.kadu; K.root.visible = true; K.root.position.set(3000.55, 0, -1.3); K.root.rotation.set(0, -0.35, 0);
+      const K = this.kadu; K.root.visible = true; K.root.position.set(3000.42, 0, -1.3); K.root.rotation.set(0, -0.35, 0);
       K.pose({ t: 1.2, face: "laugh", blink: 0, fwdR: 1.55, elbowR: 0.15, armR: -0.15, fwdL: 0.9, elbowL: 1.8, armL: 0.1, lean: 0.12, tilt: 0.15 });
     } else J.root.rotation.set(0, 0, 0);
     const st = sm(u / 0.3);
@@ -214,9 +214,9 @@ export class BateriaWorld {
       fwdL: 0.9 + 0.5 * st, fwdR: 0.9 + 0.5 * st, elbowL: 1.3 + 0.5 * st, elbowR: 1.3 + 0.5 * st, armL: 0.25 + 0.3 * st, armR: 0.25 + 0.3 * st, squash: Math.sin(u * 40) * 0.012 });
     J.root.updateMatrixWorld(true);
     const h = J.head.getWorldPosition(V(0, 0, 0));
-    const d = capa ? 1.05 : lerp(1.45, 1.3, sm(u));
+    const d = capa ? 1.3 : lerp(1.45, 1.3, sm(u));
     cam.position.copy(h).add(V(capa ? 0.05 : 0.12, capa ? 0.0 : -0.02, d)); cam.up.set(0, 1, 0);
-    cam.lookAt(h.clone().add(V(0, capa ? 0.08 : 0.13, 0))); cam.fov = 48; cam.near = 0.05; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    cam.lookAt(h.clone().add(V(0, capa ? 0.2 : 0.13, 0))); cam.fov = 48; cam.near = 0.05; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     if (capa) {
       this.c.sky.visible = false;
       const f = new THREE.Vector3(); cam.getWorldDirection(f);
@@ -228,7 +228,7 @@ export class BateriaWorld {
     } else { this.c.sky.visible = true; this.rays.visible = false; }
     this.sun.position.copy(h).addScaledVector(V(0.45, 0.8, 0.6).normalize(), 120); this.sun.target.position.copy(h);
     const sc = this.sun.shadow.camera; sc.left = -2.5; sc.right = 2.5; sc.top = 2.5; sc.bottom = -2.5; sc.near = 50; sc.far = 600; sc.updateProjectionMatrix();
-    this.baterias(cam, t, (c) => (c === this.theo ? 0.01 : 1), () => false);
+    this.baterias(cam, capa ? 0.1 : t, (c) => (c === this.theo ? 0.01 : 1), () => false); // na capa, o risquinho vermelho aceso
     return h;
   }
 
@@ -514,11 +514,11 @@ export class BateriaWorld {
         this.pai.pose({ t, face: feliz ? "laugh" : "shock", blink: blink(6), armL: feliz ? 2.3 : 0.25, armR: 0.25, elbowL: 0.4, ...sway(6, 0.3) });
       }
       // a Vó, no portão da casa dela, no fim
-      if (id === 30) { const p = V(-49.15, 0, -3.0); place(this.lurdes, p, Math.PI / 2 - 0.45);
+      if (id === 30) { const p = V(-47.9, 0, -18.3); place(this.lurdes, p, yawTo(p, THEO_F));
         this.lurdes.pose({ t, face: "laugh", blink: blink(9), armR: 2.6 + Math.sin(t * 9) * 0.3, elbowR: 0.4, armL: 0.2, fwdL: 0.5, elbowL: 1.3, ...sway(9, 0.3) }); }
       // o Theo: sai de casa sonolento, vai pra calçada e fica de frente pra fila
       if (id >= 22) {
-        if (id === 22) anda(J, [PORTA_THEO, V(-48.3, 0, -20.6), V(-47.3, 0, -21.35), THEO_F], 43.55, 1.75, 0, { face: t > T.fila ? "shock" : "sleep", blink: t > T.fila ? 0 : 1, nod: t > T.fila ? -0.05 : 0.15 });
+        if (id === 22) anda(J, [V(-49.6, 0, -20.55), V(-48.3, 0, -20.6), V(-47.3, 0, -21.35), THEO_F], 43.55, 1.75, 0, { face: t > T.fila ? "shock" : "sleep", blink: t > T.fila ? 0 : 1, nod: t > T.fila ? -0.05 : 0.15 });
         else {
           place(J, THEO_F, 0);
           const cheio = t > T.cem, k2 = sm((t - T.cem) / 0.35);
@@ -533,8 +533,10 @@ export class BateriaWorld {
         const k2 = sm((t - 47.8) / 0.45);
         const pBase = { t, face: (t > T.cem ? "cheer" : "smile") as Face, blink: blink(2), armR: -0.05, elbowR: 0.4, fwdL: 0.2, armL: 0.2, elbowL: 0.4, nod: 0.05 };
         // o Pipo fica do lado esquerdo do Theo (de frente, a cabeça dele entrava na do Theo pra alcançar o ombro)
-        if (id >= 24) { const pp = V(-47.3, 0, -21.4); place(P0, pp, yawTo(pp, THEO_F)); } else place(P0, V(FILA_X, 0, FILA_Z0), Math.PI);
-        if (k2 > 0.01) { const alvo = ombro(J, "L"); const p0 = P0.root.position.clone(); maoNoOmbro(P0, "R", alvo.clone().lerp(V(alvo.x, 0.6, alvo.z + 0.25), 1 - k2), pBase); P0.root.position.lerp(p0, 1 - k2); }
+        if (id >= 24) { const pp = V(-47.1, 0, -21.95); place(P0, pp, yawTo(pp, THEO_F)); } else place(P0, V(FILA_X, 0, FILA_Z0), Math.PI);
+        if (k2 > 0.01) { const alvo = ombro(J, "L").add(V(-0.03, 0, -0.1)); const p0 = P0.root.position.clone(); maoNoOmbro(P0, "R", alvo.clone().lerp(V(alvo.x, 0.6, alvo.z - 0.25), 1 - k2), pBase); P0.root.position.lerp(p0, 1 - k2);
+          // nunca colado: a cabeça do Pipo fica a mais de 0,6 m da do Theo
+          const dv = P0.root.position.clone().sub(THEO_F).setY(0); if (dv.length() < 0.64) { const y = P0.root.position.y; P0.root.position.copy(THEO_F).add(dv.setLength(0.64)); P0.root.position.y = y; } }
         else P0.pose(pBase);
       }
       if (id >= 22) {
@@ -579,29 +581,29 @@ const KEYS = (id: number): Key[] => {
     case 5: return [{ t: 11.0, pos: [-2.2, 1.35, -75.2], look: [-6.3, 0.8, -67.5], fov: 50 }, { t: 13.45, pos: [-3.0, 1.2, -73.4], look: [-6.4, 0.75, -69.8], fov: 46 }];
     case 6: return [{ t: 13.45, pos: [21.2, 1.35, -79.6], look: [19.6, 0.88, -82.0], fov: 46 }, { t: 14.6, pos: [21.1, 1.33, -79.75], look: [19.6, 0.88, -82.0], fov: 44 }, { t: 14.6, pos: [18.45, 1.35, -82.75], look: [26.5, 1.25, -81.2], fov: 44 }, { t: 16.0, pos: [18.6, 1.33, -82.7], look: [26.5, 1.25, -81.2], fov: 40 }];
     case 7: return [{ t: 16.0, pos: [18.35, 1.22, -84.0], look: [17.0, 0.95, -82.0], fov: 46 }, { t: 18.2, pos: [18.25, 1.2, -83.8], look: [17.0, 0.97, -82.0], fov: 44 }];
-    case 8: return [{ t: 18.2, pos: [22.4, 1.4, -84.3], look: [19.4, 0.85, -81.7], fov: 52 }, { t: 20.05, pos: [22.3, 1.38, -84.1], look: [19.4, 0.85, -81.8], fov: 50 }];
+    case 8: return [{ t: 18.2, pos: [24.2, 1.35, -85.6], look: [20.4, 0.85, -87.0], fov: 50 }, { t: 19.0, pos: [24.1, 1.35, -85.65], look: [20.4, 0.85, -87.0], fov: 48 }, { t: 19.0, pos: [22.4, 1.4, -84.3], look: [19.4, 0.85, -81.7], fov: 52 }, { t: 20.05, pos: [22.3, 1.38, -84.1], look: [19.4, 0.85, -81.8], fov: 50 }];
     case 9: return [{ t: 20.05, pos: [11.8, 1.45, -54.0], look: [11.5, 0.95, -58.6], fov: 50 }, { t: 21.4, pos: [11.75, 1.42, -53.6], look: [11.45, 0.95, -57.6], fov: 48 }];
     case 10: return [{ t: 21.4, pos: [-44.9, 1.6, -24.0], look: [-47.6, 1.0, -31.0], fov: 50 }, { t: 23.55, pos: [-45.0, 1.55, -24.4], look: [-47.4, 1.0, -31.0], fov: 48 }];
     case 11: return [{ t: 23.55, pos: [-45.6, 1.35, -17.6], look: [-50.2, 0.85, -20.4], fov: 48 }, { t: 25.0, pos: [-45.7, 1.3, -17.9], look: [-49.0, 0.85, -20.0], fov: 46 }];
     case 12: return [{ t: 25.0, pos: [-45.3, 1.5, 0.9], look: [-48.6, 0.9, -3.4], fov: 48 }, { t: 26.85, pos: [-45.6, 1.45, 0.6], look: [-50.4, 0.95, -3.1], fov: 46 }];
     case 13: return [{ t: 26.85, pos: [-61.0, 1.4, 5.75], look: [-56.5, 1.0, 0.8], fov: 50 }, { t: 28.45, pos: [-61.05, 1.35, 5.85], look: [-58.4, 0.95, 3.5], fov: 50 }];
-    case 14: return [{ t: 28.45, pos: [-58.0, 1.5, 0.6], look: [-59.6, 0.9, 4.9], fov: 48 }, { t: 31.4, pos: [-58.8, 1.5, 0.5], look: [-62.4, 0.85, 4.2], fov: 48 }];
-    case 15: return [{ t: 31.4, pos: [-59.6, 1.6, 4.05], look: [-62.7, 1.15, 4.0], fov: 50 }, { t: 34.45, pos: [-59.8, 1.58, 4.05], look: [-62.7, 1.2, 4.0], fov: 48 }];
+    case 14: return [{ t: 28.45, pos: [-58.6, 1.5, 2.6], look: [-62.6, 0.95, 4.1], fov: 48 }, { t: 31.4, pos: [-58.75, 1.48, 2.7], look: [-62.6, 0.95, 4.1], fov: 46 }];
+    case 15: return [{ t: 31.4, pos: [-62.75, 1.5, 1.1], look: [-62.75, 1.1, 4.0], fov: 54 }, { t: 34.45, pos: [-62.75, 1.48, 1.35], look: [-62.75, 1.12, 4.0], fov: 52 }];
     case 16: return [{ t: 34.45, pos: [-61.45, 1.6, 3.05], look: [-62.75, 1.42, 4.05], fov: 46 }, { t: 35.5, pos: [-61.5, 1.6, 3.15], look: [-62.75, 1.42, 4.05], fov: 44 }];
-    case 17: return [{ t: 35.5, pos: [-58.3, 1.6, 1.4], look: [-62.0, 0.9, 4.2], fov: 50 }, { t: 36.85, pos: [-58.4, 1.55, 1.55], look: [-60.5, 0.9, 4.0], fov: 50 }];
+    case 17: return [{ t: 35.5, pos: [-60.0, 1.5, 2.0], look: [-62.2, 1.05, 4.3], fov: 46 }, { t: 36.85, pos: [-60.05, 1.5, 2.05], look: [-60.6, 1.0, 4.0], fov: 48 }];
     case 18: return [{ t: 36.85, pos: [-46.1, 1.3, -12.9], look: [-46.95, 1.0, -8.5], fov: 48 }, { t: 38.2, pos: [-46.15, 1.28, -13.2], look: [-46.95, 1.0, -9.8], fov: 46 }];
     case 19: return [{ t: 38.2, pos: [-61.9, 1.5, 1.1], look: [-61.9, 1.35, 6.5], fov: 54 }, { t: 41.1, pos: [-61.9, 1.48, 1.4], look: [-61.8, 1.4, 6.5], fov: 50 }];
     case 20: return [{ t: 41.1, pos: [-44.6, 1.45, -23.6], look: [-47.6, 1.1, -26.25], fov: 48 }, { t: 42.3, pos: [-44.7, 1.43, -23.75], look: [-47.6, 1.1, -26.25], fov: 46 }];
     case 21: return [{ t: 42.3, pos: [-37.0, 13.0, 4.0], look: [-46.6, 0.5, -13.0], fov: 50 }, { t: 43.4, pos: [-38.0, 11.0, 0.0], look: [-46.8, 0.5, -15.0], fov: 50 }];
-    case 22: return [{ t: 43.4, pos: [-50.55, 1.45, -22.35], look: [-47.2, 1.0, -19.2], fov: 50 }, { t: 46.4, pos: [-50.5, 1.6, -22.5], look: [-46.9, 1.0, -18.6], fov: 50 }];
-    case 23: return [{ t: 46.4, pos: [-45.6, 1.0, -19.5], look: [-46.7, 0.98, -18.5], fov: 44 }, { t: 47.0, pos: [-45.65, 1.0, -19.55], look: [-46.7, 0.98, -18.5], fov: 42 }, { t: 47.0, pos: [-47.1, 1.25, -23.4], look: [-45.3, 1.0, -23.0], fov: 46 }, { t: 47.6, pos: [-47.12, 1.25, -23.45], look: [-45.3, 1.0, -23.0], fov: 44 }];
+    case 22: return [{ t: 43.4, pos: [-50.55, 1.45, -22.35], look: [-47.2, 1.0, -19.2], fov: 50 }, { t: 45.1, pos: [-50.5, 1.55, -22.45], look: [-47.0, 1.0, -18.9], fov: 50 }, { t: 45.1, pos: [-45.7, 1.2, -20.3], look: [-47.0, 1.0, -21.5], fov: 48 }, { t: 46.4, pos: [-45.75, 1.2, -20.35], look: [-47.0, 1.0, -21.5], fov: 46 }];
+    case 23: return [{ t: 46.4, pos: [-45.6, 1.0, -19.5], look: [-46.7, 0.98, -18.5], fov: 44 }, { t: 47.0, pos: [-45.65, 1.0, -19.55], look: [-46.7, 0.98, -18.5], fov: 42 }, { t: 47.0, pos: [-46.9, 1.2, -22.4], look: [-45.3, 1.05, -23.0], fov: 46 }, { t: 47.6, pos: [-46.92, 1.2, -22.45], look: [-45.3, 1.05, -23.0], fov: 44 }];
     case 24: return [{ t: 47.6, pos: [-47.7, 1.8, -23.6], look: [-46.4, 0.95, -20.2], fov: 52 }, { t: 49.4, pos: [-47.65, 1.75, -23.4], look: [-46.4, 0.95, -20.1], fov: 50 }];
     case 25: return [{ t: 49.4, pos: [-45.7, 1.45, -20.95], look: [-46.6, 1.38, -21.4], fov: 42 }, { t: 50.7, pos: [-45.75, 1.45, -21.0], look: [-46.6, 1.38, -21.4], fov: 38 }];
     case 26: return [{ t: 50.7, pos: [-47.45, 1.45, -20.95], look: [-46.6, 1.38, -21.4], fov: 42 }, { t: 51.7, pos: [-47.4, 1.45, -21.0], look: [-46.6, 1.38, -21.4], fov: 38 }];
     case 27: return [{ t: 51.7, pos: [-40.5, 9.0, -28.5], look: [-46.6, 0.5, -12.0], fov: 50 }, { t: 53.1, pos: [-41.0, 8.0, -27.5], look: [-46.6, 0.5, -13.0], fov: 50 }];
     case 28: return [{ t: 53.1, pos: [-47.6, 1.35, -22.65], look: [-45.3, 1.15, -23.0], fov: 50 }, { t: 55.0, pos: [-47.55, 1.35, -22.55], look: [-46.22, 1.15, -21.44], fov: 48 }, { t: 55.05, pos: [-47.55, 1.35, -22.55], look: [-46.22, 1.15, -21.44], fov: 48 }];
     case 29: return [{ t: 55.05, pos: [-45.3, 1.5, -20.1], look: [-46.55, 1.22, -21.4], fov: 50 }, { t: 56.65, pos: [-45.45, 1.47, -20.25], look: [-46.55, 1.24, -21.4], fov: 47 }];
-    default: return [{ t: 56.65, pos: [-44.4, 1.9, -23.0], look: [-46.6, 1.1, -20.0], fov: 50 }, { t: 60.0, pos: [-41.2, 7.5, -21.0], look: [-48.0, 0.8, -8.0], fov: 50 }];
+    default: return [{ t: 56.65, pos: [-45.2, 1.5, -19.6], look: [-46.6, 1.15, -21.3], fov: 50 }, { t: 58.0, pos: [-44.6, 2.4, -20.6], look: [-46.6, 1.0, -21.2], fov: 52 }, { t: 60.0, pos: [-44.0, 5.5, -27.0], look: [-47.0, 0.8, -14.0], fov: 52 }];
   }
 };
 const KICKS = [T.uma, T.cem];
