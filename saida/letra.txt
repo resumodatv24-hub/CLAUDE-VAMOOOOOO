@@ -1,0 +1,69 @@
+Sistemático — letra com tempos (início → fim de cada linha)
+
+            ~~ instrumental 4.2 s ~~
+01  [0:04.18 → 0:04.66]  Ah
+            ~~ instrumental 4.0 s ~~
+02  [0:08.68 → 0:11.56]  O planeta Alisa não vale, não vale não
+03  [0:14.12 → 0:15.32]  Eles precisam de alguém
+04  [0:15.94 → 0:17.58]  Alguém que sempre dá conta
+05  [0:17.58 → 0:19.14]  Alguém que faça o que pedem
+06  [0:19.14 → 0:20.70]  Alguém que segure as pontas
+07  [0:20.70 → 0:21.80]  Eu sou o cara, é claro
+08  [0:21.80 → 0:22.42]  Tudo no trabalho
+09  [0:22.42 → 0:23.26]  Tudo onde eu faço
+10  [0:23.26 → 0:24.04]  É pra ser fácil
+11  [0:24.04 → 0:25.16]  Me gravo, preparo
+12  [0:25.16 → 0:26.74]  Mas a boleia vai doar o máximo
+13  [0:26.74 → 0:29.12]  A engrenagem só gira, gira
+14  [0:29.12 → 0:30.44]  Não para de funcionar
+15  [0:30.44 → 0:32.08]  Ansiedade pira, pira
+16  [0:32.08 → 0:33.52]  Mas não posso pirar
+17  [0:33.52 → 0:35.34]  A questão é quando o jogo muda isso vira
+18  [0:35.70 → 0:37.38]  Vira um problema, se lembra
+19  [0:37.38 → 0:39.60]  Amanhã ainda tem que trabalhar
+20  [0:40.40 → 0:42.08]  Dobrado, olhe a ação
+21  [0:42.08 → 0:44.12]  Estresse ou cansaço
+22  [0:44.12 → 0:46.92]  Apenas não pare, não senhor
+23  [0:46.92 → 0:48.54]  Sistema atualizado
+24  [0:48.54 → 0:50.80]  Igual a um computador
+25  [0:52.16 → 0:53.88]  É assim que vivo
+26  [0:54.70 → 0:57.10]  Como um mecanismo
+27  [0:57.10 → 0:58.32]  Dentro da cabeça,
+28  [0:58.48 → 0:59.82]  não pare, não pare, não
+29  [1:00.36 → 1:03.06]  Nunca se esqueça, é a sua programação
+30  [1:03.06 → 1:06.00]  Laros, laros, o relógio quebrado
+31  [1:06.00 → 1:08.84]  Ou não, você, você te casa pro trabalho
+32  [1:08.84 → 1:09.98]  Isso é tão prático,
+33  [1:10.10 → 1:12.14]  prático, quase matemático
+34  [1:12.14 → 1:15.22]  Difícil seria ser menos sistemático
+35  [1:15.22 → 1:17.88]  Tipo sistemático
+            ~~ instrumental 4.6 s ~~
+36  [1:22.46 → 1:23.72]  Tipo sistemático
+37  [1:27.50 → 1:28.84]  Se for preciso, eles contam comigo,
+38  [1:28.90 → 1:30.38]  não posso recusar, eu sei
+39  [1:30.38 → 1:31.96]  Uma ajuda, uma bagunça,
+40  [1:31.98 → 1:32.94]  já sabe quem chamar
+41  [1:32.94 → 1:35.42]  Tanta coisa em cinco minutos
+42  [1:35.42 → 1:38.30]  Não vou decepcionar vocês
+43  [1:39.62 → 1:42.26]  Casa, alarme, faculdade,
+44  [1:42.46 → 1:45.32]  trabalho, droga, já é tarde
+45  [1:45.32 → 1:48.02]  Casa, alarme, faculdade,
+46  [1:48.54 → 1:50.04]  já vai te acabar logo
+47  [1:50.04 → 1:51.44]  Tá tão tarde
+            ~~ instrumental 25.2 s ~~
+48  [2:16.64 → 2:18.42]  É assim que vivo,
+49  [2:18.88 → 2:24.28]  como um mecanismo, qual é o motivo?
+50  [2:24.28 → 2:25.54]  Isso é tão prático
+51  [2:25.72 → 2:27.02]  pra ser tão sustentável
+52  [2:28.06 → 2:30.62]  É assim que vivo
+53  [2:30.62 → 2:33.70]  Como um mecanismo
+54  [2:33.70 → 2:36.40]  Dentro da cabeça não pare, não pare, não
+55  [2:36.92 → 2:39.58]  Nunca se esqueça, essa é uma programação
+56  [2:39.58 → 2:41.42]  Lá no fundo, lá no fundo
+57  [2:41.42 → 2:43.60]  O relógio quebrado não dá o segundo
+58  [2:43.60 → 2:45.46]  O segundo de casa pro trabalho
+59  [2:45.46 → 2:47.16]  Isso é tão prático, prático
+60  [2:47.16 → 2:48.70]  Quase matemático
+61  [2:48.70 → 2:51.76]  Difícil seria ser menos sistemático
+62  [2:51.76 → 2:52.26]  Tipo
+63  [2:53.02 → 2:55.50]  Tipo, e aí
