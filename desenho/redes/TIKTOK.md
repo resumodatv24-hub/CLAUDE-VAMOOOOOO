@@ -11,6 +11,11 @@ certo. Se o TikTok sugerir música, não ponha: o vídeo já tem som.
 
 ## 1. O Meia-Noite
 
+**Título:**
+```
+E se o MEIA-NOITE te achasse?
+```
+
 **Vídeo:** https://raw.githubusercontent.com/resumodatv24-hub/claude-vamoooooo/ccr-b949db60-202xcp/videos/tiktok/o-meia-noite.mp4
 
 **Descrição (copie e cole):**
@@ -26,6 +31,11 @@ Se o Meia-Noite contasse até cem na sua cidade, onde você ia se esconder? Come
 ```
 
 ## 2. O amigo imaginário
+
+**Título:**
+```
+E se VOCÊ fosse imaginário?
+```
 
 **Vídeo:** https://raw.githubusercontent.com/resumodatv24-hub/claude-vamoooooo/ccr-b949db60-202xcp/videos/tiktok/o-amigo-imaginario.mp4
 
@@ -43,6 +53,11 @@ Qual era o seu amigo imaginário quando você era criança? Comenta HIPOPÓTAMO 
 
 ## 3. Cidade dos Sonhos
 
+**Título:**
+```
+E se o seu SONHO virasse real?
+```
+
 **Vídeo:** https://raw.githubusercontent.com/resumodatv24-hub/claude-vamoooooo/ccr-b949db60-202xcp/videos/tiktok/cidade-dos-sonhos.mp4
 
 **Descrição (copie e cole):**
@@ -58,6 +73,11 @@ Se um sonho seu pudesse durar pra sempre, qual seria? Comenta SONHO se o Caio fe
 ```
 
 ## 4. Menor a cada risada
+
+**Título:**
+```
+E se RIR de você te encolhesse?
+```
 
 **Vídeo:** https://raw.githubusercontent.com/resumodatv24-hub/claude-vamoooooo/ccr-b949db60-202xcp/videos/tiktok/menor-a-cada-risada.mp4
 
@@ -75,6 +95,11 @@ Se essa regra valesse aqui, quantos centímetros você já teria perdido? Coment
 
 ## 5. O Gelo
 
+**Título:**
+```
+E se ESPIRRAR parasse o tempo?
+```
+
 **Vídeo:** https://raw.githubusercontent.com/resumodatv24-hub/claude-vamoooooo/ccr-b949db60-202xcp/videos/tiktok/o-gelo.mp4
 
 **Descrição (copie e cole):**
@@ -90,6 +115,11 @@ O que você faria com 10 segundos de tempo parado? Comenta SAÚDE se o Tito mere
 ```
 
 ## 6. O Programa
+
+**Título:**
+```
+Minha cidade era um REALITY
+```
 
 **Vídeo:** https://raw.githubusercontent.com/resumodatv24-hub/claude-vamoooooo/ccr-b949db60-202xcp/videos/tiktok/o-programa.mp4
 
@@ -107,6 +137,11 @@ Quem você tiraria da cidade na votação? Comenta FAMOSO se o prefeito mereceu 
 
 ## 7. O Portal
 
+**Título:**
+```
+E se um PORTAL chamasse seu nome?
+```
+
 **Vídeo:** https://raw.githubusercontent.com/resumodatv24-hub/claude-vamoooooo/ccr-b949db60-202xcp/videos/tiktok/o-portal.mp4
 
 **Descrição (copie e cole):**
@@ -122,6 +157,11 @@ Você entraria no portal ou fugiria? Comenta CARTA se você também voltaria
 ```
 
 ## 8. A bateria
+
+**Título:**
+```
+A bateria dele NUNCA carregava
+```
 
 **Vídeo:** https://raw.githubusercontent.com/resumodatv24-hub/claude-vamoooooo/ccr-b949db60-202xcp/videos/tiktok/a-bateria.mp4
 
