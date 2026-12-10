@@ -39,7 +39,7 @@ const Inner: React.FC<{ capa?: boolean }> = ({ capa }) => {
       atores: w.ents.map((e) => atorDeChar(e.nome, e.c, { junto: [e.cel!.g], fundo: !["Nina", "Kadu", "Bia", "Lara", "Pipo"].includes(e.nome) })),
       ignorar: (m) => m.name === "celular",
       elenco: { 1: ["homem"], 3: ["homem", "senhora"], 4: ["Nina"], 5: ["Nina"], 6: ["Bia"], 7: ["Nina"], 8: ["Kadu"], 9: ["Kadu"], 10: ["Lara", "Bia"],
-        11: ["Nina"], 12: ["Nina", "Kadu"], 13: ["Nina", "Bia"], 14: ["Nina", "Kadu"], 16: ["Kadu"], 18: ["Nina"], 19: ["Nina"], 20: ["Nina", "Kadu"], 21: ["Kadu"],
+        11: ["Nina"], 12: ["Nina", "Kadu"], 13: ["Nina", "Bia"], 14: ["Kadu"], 16: ["Kadu"], 18: ["Nina"], 19: ["Nina"], 20: ["Nina", "Kadu"], 21: ["Kadu"],
         23: ["Nina"], 24: ["Nina"], 25: ["Kadu", "Nina"], 27: ["Nina", "Kadu"] } });
   }, [rv, world, camera, scene]);
   const fx = useMemo(() => ({
