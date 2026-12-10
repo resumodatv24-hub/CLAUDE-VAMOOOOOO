@@ -29,7 +29,7 @@ plano e o Kadu rindo atrás)
 
 **Uso de IA ("conteúdo alterado ou sintético"):** Não. Desenho animado de ficção, ninguém real aparece nem é imitado.
 
-**Programado:** terça, 15 de dezembro, às 8h (enviado privado com publicação marcada)
+**Programar:** terça, 15 de dezembro, às 8h (já enviado privado com publicação marcada)
 
 **Depois de 48 h:** continuaram assistindo (meta 75 %), duração média, o segundo em que a curva cai. Anote no
 `SCRIPT-a-bateria.md`.

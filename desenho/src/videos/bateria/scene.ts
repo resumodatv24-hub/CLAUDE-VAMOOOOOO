@@ -540,7 +540,7 @@ export class BateriaWorld {
         else P0.pose(pBase);
       }
       if (id >= 22) {
-        const vem = id >= 28 ? sm((t - 53.25) / 1.0) : 0, poe = id >= 28 ? sm((t - 54.3) / 0.45) : 0;
+        const vem = id >= 28 ? sm((t - 53.25) / 1.0) : 0, poe = id >= 28 ? sm((t - 54.5) / 0.4) : 0; // a mão só sai depois que ele chega (54,49 s): sem pulo
         const kBase = { t, face: (t > T.cem ? "smile" : vem > 0 ? "neutral" : "angry") as Face, blink: blink(5), fwdL: lerp(1.05, 0.25, vem), elbowL: lerp(2.1, 0.5, vem), armL: lerp(-0.1, 0.18, vem), elbowR: lerp(2.1, 0.35, vem), armR: lerp(-0.1, 0.05, vem), nod: 0.05 };
         if (poe > 0.01) {
           const alvo = ombro(J, "R");
@@ -548,7 +548,7 @@ export class BateriaWorld {
           maoNoOmbro(K, "R", alvo.clone().lerp(V(alvo.x + 0.25, 0.75, alvo.z - 0.05), 1 - poe), kBase);
           K.root.position.lerp(V(-45.95, 0, -21.65), 1 - poe);
         } else {
-          const fim = V(-45.95, 0, -21.65), w = id >= 28 ? path([KADU_F, fim], 53.25, 0.9) : { p: KADU_F.clone(), moving: false, ry: 0, dist: 0 };
+          const fim = V(-45.95, 0, -21.65), w = id >= 28 ? path([KADU_F, fim], 53.25, 1.2) : { p: KADU_F.clone(), moving: false, ry: 0, dist: 0 };
           place(K, w.p, id >= 28 ? lerp(yawTo(KADU_F, THEO_F), -Math.PI / 2, vem) : yawTo(KADU_F, THEO_F));
           K.pose({ ...kBase, walk: w.moving ? passo(K, w.dist) : undefined, fwdR: lerp(1.05, 0.25, vem) });
         }
@@ -560,7 +560,7 @@ export class BateriaWorld {
         this.fila.forEach((ch, i) => { const a = Math.exp(-((i - frente) ** 2) / 1.2); if (a < 0.03) return; const h = this.halos[i]; h.visible = true; h.position.copy(this.batPos(ch)); h.material.opacity = a; h.scale.setScalar(0.45 * ch.root.scale.x); });
         if (id === 24 && t > 48.2) carga(this.batPos(P0), this.batPos(J), clamp01((t - 48.2) / 0.3));
       }
-      if (id === 28 && t > 54.5) carga(this.batPos(K), this.batPos(J), clamp01((t - 54.5) / 0.2) * (1 - clamp01((t - 55.15) / 0.15)));
+      if (id === 28 && t > 54.6) carga(this.batPos(K), this.batPos(J), clamp01((t - 54.6) / 0.2) * (1 - clamp01((t - 55.15) / 0.15)));
       if (id >= 29) { const h = this.halos[this.fila.length]; const a = Math.exp(-((t - 55.3) ** 2) / 0.15); if (a > 0.03) { h.visible = true; h.position.copy(this.batPos(J)); h.material.opacity = a; h.scale.setScalar(0.9); } }
     }
 
