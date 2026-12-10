@@ -79,7 +79,7 @@ const KADU_F = V(-45.3, 0, -23.0);                // o Kadu à parte, de braços
 // o quarto da Vó (cama em (-62.75, 3.6), cabeceira a oeste)
 const VO_CABECA = V(-63.3, 0.9, 3.6);
 const THEO_CAMA = V(-62.2, 0, 4.47);               // em pé do lado da cama, virado pra ela (-z)
-const MAO_VO = V(-62.5, 0.99, 4.1);               // a mão dela em cima do cobertor
+const MAO_VO = V(-62.5, 0.99, 4.05);              // a mão dela em cima do cobertor (a altura sai do cobertor: cobre())
 const CIDA_J = V(-61.25, 0, 7.58);                 // lá fora, atrás da janela sul do quarto
 
 // ------------------------------------------------------------------ a bateria
@@ -137,7 +137,7 @@ export class BateriaWorld {
   ents: Ent[] = [];
   fila: Char[] = [];
   orbs: THREE.Sprite[] = []; halos: THREE.Sprite[] = [];
-  cobertor: THREE.Mesh;
+  cobertor: THREE.Mesh; dobra: THREE.Mesh; coberto = false;
   abajur = new THREE.PointLight("#ffcf8a", 0, 6, 1.6);
   brilho = new THREE.PointLight("#8aff7a", 0, 4, 1.6);
   rays: THREE.Mesh;
@@ -162,8 +162,12 @@ export class BateriaWorld {
       ...this.adults.slice(0, 6), this.kids[2], ...this.adults.slice(6, 12), this.kids[3], ...this.adults.slice(12, 18)];
     // o quarto da Vó: o cobertor por cima dela, remédios no criado-mudo
     const quilt = canvasTex(128, 128, (g) => { g.fillStyle = "#e27aa0"; g.fillRect(0, 0, 128, 128); g.fillStyle = "#f6a6c8"; for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) if ((x + y) % 2) g.fillRect(x * 32, y * 32, 32, 32); g.strokeStyle = "#fbfaf6"; g.lineWidth = 3; for (let k = 0; k <= 4; k++) { g.beginPath(); g.moveTo(k * 32, 0); g.lineTo(k * 32, 128); g.stroke(); g.beginPath(); g.moveTo(0, k * 32); g.lineTo(128, k * 32); g.stroke(); } }, [2, 2]);
-    this.cobertor = mesh(box(1.32, 0.36, 1.16), toonMap(quilt), V(-62.36, 0.76, 3.6), { cast: false });
+    const qm = toonMap(quilt); qm.side = THREE.DoubleSide;
+    this.cobertor = mesh(new THREE.PlaneGeometry(1, 1, 48, 50).rotateX(-Math.PI / 2), qm, V(0, 0, 0), { cast: false });
     this.cobertor.name = "cobertor"; R.add(this.cobertor);
+    this.dobra = mesh(new THREE.SphereGeometry(0.01), qm, V(0, 0, 0), { cast: false }); this.dobra.name = "cobertor"; R.add(this.dobra);
+    // a colcha azul da cama da cidade some: o cobertor rosa é o único em cima do colchão
+    R.traverse((o) => { if (o.name === "cama" && Math.abs(o.position.x + 62.75) < 0.01) o.children.forEach((m) => { if (Math.abs(m.position.x - 0.33) < 0.01 && Math.abs(m.position.y - 0.6) < 0.01) m.visible = false; }); });
     for (const [x, z, h, cor] of [[-63.62, 4.86, 0.13, "#fbfaf6"], [-63.42, 4.9, 0.1, "#e2853a"], [-63.55, 5.18, 0.16, "#3f8fd2"]] as [number, number, number, string][]) {
       const m = mesh(new THREE.CylinderGeometry(0.03, 0.03, h, 10), toon(cor), V(x, 0.555 + h / 2, z)); m.name = "remédio"; R.add(m);
     }
@@ -196,6 +200,35 @@ export class BateriaWorld {
       b.g.rotation.set(0, Math.atan2(cam.position.x - b.g.position.x, cam.position.z - b.g.position.z), 0);
       b.nivel(nivel(ch), t, brilho(ch));
     }
+  }
+  /** molda o cobertor: deitado no colchão, um volume por cima do corpo da Vó, as beiradas caindo pelos lados da cama */
+  cobre(V0: Char) {
+    V0.root.updateMatrixWorld(true);
+    const caixas = [V0.body, V0.legL.root, V0.legR.root].map((o) => new THREE.Box3().setFromObject(o));
+    const X0 = -62.9, X1 = -61.68, Z0 = 2.98, Z1 = 4.22, BASE = 0.6, CAI = 0.4, M = 0.12;  // cama: x -63,8..-61,7, z 3,0..4,2, colchão até 0,57
+    const sm = (x: number) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
+    // por cima de cada parte (tronco, cada perna) o cobertor sobe até 4 cm acima dela e desce suave nos lados
+    const topo = (x: number, z: number) => caixas.reduce((h, bb) => {
+      const d = Math.hypot(Math.max(bb.min.x - x, 0, x - bb.max.x), Math.max(bb.min.z - z, 0, z - bb.max.z));
+      const k = 1 - sm((d - 0.04) / 0.2);
+      return Math.max(h, BASE + (bb.max.y + 0.03 - BASE) * k);
+    }, BASE) + 0.006 * Math.sin(x * 23) * Math.sin(z * 17);
+    const alt = (x: number, z: number) => {
+      const fora = Math.max(x - X1, Z0 - z, z - Z1, 0);
+      const h = topo(Math.min(x, X1), Math.min(Math.max(z, Z0), Z1));
+      return fora > 0 ? h + (CAI - h) * sm(fora / 0.06) : h;
+    };
+    const g = this.cobertor.geometry, pos = g.attributes.position as THREE.BufferAttribute, uv = g.attributes.uv as THREE.BufferAttribute;
+    for (let i = 0; i < pos.count; i++) {
+      const x = X0 + uv.getX(i) * (X1 + M - X0), z = Z0 - M + (1 - uv.getY(i)) * (Z1 + M - (Z0 - M));
+      pos.setXYZ(i, x, alt(x, z), z);
+    }
+    pos.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingBox(); g.computeBoundingSphere();
+    // a dobra na beirada de cima (no peito dela): fecha a boca do cobertor
+    const pts: THREE.Vector3[] = []; for (let k = 0; k <= 30; k++) { const z = Z0 - M + (k / 30) * (Z1 + M - (Z0 - M)); pts.push(V(X0 + 0.01, alt(X0, z) + 0.005, z)); }
+    this.dobra.geometry.dispose(); this.dobra.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, 0.035, 8, false);
+    // a mão dela descansa em cima do cobertor
+    MAO_VO.y = alt(MAO_VO.x, MAO_VO.z) + 0.035;
   }
   batPos(c: Char) { return this.ent(c).b.g.position.clone(); }
 
@@ -262,7 +295,7 @@ export class BateriaWorld {
     this.todos().forEach((ch) => { ch.root.visible = false; ch.root.position.set(0, -50, 0); ch.root.rotation.set(0, 0, 0); ch.legL.tip.visible = true; ch.legR.tip.visible = true; });
     this.orbs.forEach((o) => (o.visible = false)); this.halos.forEach((o) => (o.visible = false));
     this.abajur.intensity = 0; this.brilho.intensity = 0;
-    this.cobertor.visible = true;
+    this.cobertor.visible = true; this.dobra.visible = true;
     const J = this.theo;
 
     // ---- ajudas
@@ -298,6 +331,7 @@ export class BateriaWorld {
       }
       ch.pose({ ...base, [kf]: bf, [ka]: ba }); ch.root.updateMatrixWorld(true);
       if (mover) { const p = tip(); ch.root.position.x += alvo.x - p.x; ch.root.position.z += alvo.z - p.z; ch.root.updateMatrixWorld(true); }
+      return [bf, ba] as const;
     };
     const maoNoOmbro = (ch: Char, lado: "R" | "L", alvo: THREE.Vector3, base: Parameters<Char["pose"]>[0]) => alcanca(ch, lado, alvo, base, true);
     const ombro = (ch: Char, lado: "R" | "L") => { ch.root.updateMatrixWorld(true); return (lado === "R" ? ch.armR.root : ch.armL.root).getWorldPosition(V(0, 0, 0)).add(V(0, 0.15 * ch.root.scale.x, 0)); };
@@ -314,9 +348,15 @@ export class BateriaWorld {
     /** a Vó deitada de costas na cama (cabeça na cabeceira, a oeste), debaixo do cobertor, a mão esquerda em cima dele */
     const deitaVo = (face: Face) => {
       const V0 = this.lurdes;
-      V0.root.visible = true; V0.root.position.set(VO_CABECA.x + 1.46 * V0.root.scale.x, VO_CABECA.y, VO_CABECA.z); V0.root.rotation.set(-Math.PI / 2, Math.PI / 2, 0, "YXZ");
-      alcanca(V0, "L", MAO_VO, { t, face, blink: 1, nod: -0.1, tilt: 0.15, elbowL: 0.15, fwdR: 0.05, elbowR: 0.2, armR: 0.05 }, false);
-      V0.body.scale.z *= 0.62; V0.legL.root.rotation.x = 0; V0.legR.root.rotation.x = 0;
+      V0.root.visible = true; V0.root.position.set(VO_CABECA.x + 1.46 * V0.root.scale.x, 0.64, VO_CABECA.z); V0.root.rotation.set(-Math.PI / 2, Math.PI / 2, 0, "YXZ");
+      // deitada de verdade no colchão: os pés lá embaixo, o tronco um pouco erguido e a cabeça no travesseiro (y 0,9)
+      V0.root.rotateOnWorldAxis(V(0, 0, 1), -Math.asin((VO_CABECA.y - 0.04 - 0.64) / (1.46 * V0.root.scale.x)));
+      const poseVo = () => {
+        alcanca(V0, "L", MAO_VO, { t, face, blink: 1, nod: -0.1, tilt: 0.15, elbowL: 0.15, fwdR: 0.05, elbowR: 0.2, armR: 0.05 }, false);
+        V0.body.scale.z *= 0.42; V0.legL.root.rotation.x = 0; V0.legR.root.rotation.x = 0;
+      };
+      poseVo();
+      if (!this.coberto) { this.cobre(V0); this.coberto = true; poseVo(); }
       V0.legL.tip.visible = false; V0.legR.tip.visible = false;
     };
 
@@ -379,7 +419,18 @@ export class BateriaWorld {
       place(J, w.p, Math.PI);
       if (w.moving) J.pose({ t, walk: passo(J, w.dist), stride: 1.3, face: "worry", blink: blink(1), lean: -0.1 });
       else { const k2 = sm((t - 12.45) / 0.35), ar = Math.sin(t * 9) * 0.5 + 0.5;
-        J.pose({ t, face: "puff", blink: 0, lean: -0.5 * k2, nod: -0.35 * k2, fwdL: 0.75 * k2, fwdR: 0.75 * k2, elbowL: 0.15, elbowR: 0.15, armL: 0.25, armR: 0.25, squash: 0.03 * ar * k2 }); }
+        // ofegando: as costas sobem e descem, a boca abre e fecha; as mãos apoiadas nos joelhos
+        const base = { t, face: "puff" as Face, blink: 0, mouth: ar, lean: (-0.4 + 0.04 * ar) * k2, nod: (-0.18 + 0.06 * ar) * k2, sit: 0.24 * k2, elbowL: 0.25, elbowR: 0.25, armL: 0.12, armR: 0.12, squash: 0.03 * ar * k2 };
+        const pe = () => { J.root.updateMatrixWorld(true); return Math.min(J.legL.tip.getWorldPosition(V(0, 0, 0)).y, J.legR.tip.getWorldPosition(V(0, 0, 0)).y); };
+        J.pose({ t }); const pe0 = pe(); J.pose(base); J.root.position.y -= pe() - pe0;   // joelho dobrado: o corpo desce, o pé fica no chão
+        if (k2 > 0.02) {
+          J.root.updateMatrixWorld(true);
+          const frente = J.root.getWorldDirection(V(0, 0, 0)).setY(0).normalize();
+          const joelho = (l: typeof J.legR) => l.mid.getWorldPosition(V(0, 0, 0)).addScaledVector(frente, 0.05 * THEO_SC).add(V(0, 0.04 * THEO_SC, 0));
+          const mR = J.armR.tip.getWorldPosition(V(0, 0, 0)).lerp(joelho(J.legR), k2), mL = J.armL.tip.getWorldPosition(V(0, 0, 0)).lerp(joelho(J.legL), k2);
+          const [fR, aR] = alcanca(J, "R", mR, base, false);
+          alcanca(J, "L", mL, { ...base, fwdR: fR, armR: aR }, false);
+        } }
     } else if (id <= 8) {
       // ---------------- a sala de aula
       sentado(J, carteira(1, 1)); J.root.position.x -= 0.1; sentado(this.kadu, carteira(0, 1)); sentado(this.pipo, carteira(1, 0)); sentado(this.bia, carteira(2, 2));
@@ -394,9 +445,14 @@ export class BateriaWorld {
       });
       // o Theo dormindo no caderno; acorda com a risada e afunda
       const acorda = sm((t - 18.6) / 0.3);
-      J.pose({ t, sit: 1, face: acorda > 0.5 ? "sad" : "sleep", blink: acorda > 0.5 ? blink(1) : 1, lean: lerp(-0.62, 0.05, acorda), nod: lerp(0.55, 0.32, acorda), tilt: lerp(0.35, 0.05, acorda),
-        fwdL: lerp(1.25, 0.6, acorda), fwdR: lerp(1.25, 0.6, acorda), elbowL: lerp(2.05, 1.2, acorda), elbowR: lerp(2.05, 1.2, acorda), armL: lerp(-0.32, 0.05, acorda), armR: lerp(-0.32, 0.05, acorda),
+      const sono = (e: number) => J.pose({ t, sit: 1, face: acorda > 0.5 ? "sad" : "sleep", blink: acorda > 0.5 ? blink(1) : 1, lean: lerp(-0.62, 0.05, acorda), nod: lerp(0.55, 0.32, acorda), tilt: lerp(0.35, 0.05, acorda),
+        fwdL: lerp(1.25, 0.6, acorda) + e, fwdR: lerp(1.25, 0.6, acorda) + e, elbowL: lerp(2.05, 1.2, acorda), elbowR: lerp(2.05, 1.2, acorda), armL: lerp(-0.32, 0.05, acorda), armR: lerp(-0.32, 0.05, acorda),
         squash: (acorda > 0.5 ? 0.1 * sm((t - 19.0) / 0.4) : 0) + Math.sin(t * 2.2) * 0.012 * (1 - acorda) });
+      // cotovelos e mãos em cima do tampo da carteira (0,745 m), nunca dentro: levanta o braço até sair
+      const mesa = carteira(1, 1);
+      const dentro = (p: THREE.Vector3) => Math.abs(p.x - mesa.x) < 0.33 && Math.abs(p.z - mesa.z) < 0.56 && p.y < 0.79;
+      const pontos = () => [J.armL, J.armR].flatMap((a) => { const r = a.root.getWorldPosition(V(0, 0, 0)), m = a.mid.getWorldPosition(V(0, 0, 0)), p = a.tip.getWorldPosition(V(0, 0, 0)); return [r.clone().lerp(m, 0.5), m, m.clone().lerp(p, 0.5), p]; });
+      for (let e = 0; e <= 1.5; e += 0.04) { sono(e); J.root.updateMatrixWorld(true); if (!pontos().some(dentro)) break; }
       if (acorda > 0.5) J.hips.position.y -= 0.04 * sm((t - 19.0) / 0.4);
       // o Kadu aponta e fala
       if (id === 7) { const k2 = sm((t - 16.15) / 0.3);
@@ -575,7 +631,7 @@ type Cam = { pos: THREE.Vector3; look: THREE.Vector3; fov: number; roll: number 
 const KEYS = (id: number): Key[] => {
   switch (id) {
     case 1: return [{ t: 1.6, pos: [24.0, 15.0, -42.0], look: [7.0, 0.5, -65.0], fov: 46 }, { t: 4.35, pos: [13.5, 3.4, -53.5], look: [7.6, 0.9, -64.0], fov: 46 }];
-    case 2: return [{ t: 4.35, pos: [-59.9, 1.45, 2.0], look: [-62.9, 0.95, 3.6], fov: 46 }, { t: 7.25, pos: [-60.2, 1.4, 2.2], look: [-63.0, 0.95, 3.6], fov: 44 }];
+    case 2: return [{ t: 4.35, pos: [-60.3, 2.0, 2.3], look: [-62.95, 0.9, 3.6], fov: 46 }, { t: 7.25, pos: [-60.55, 1.95, 2.45], look: [-63.05, 0.9, 3.6], fov: 44 }];
     case 3: return [{ t: 7.25, pos: [9.2, 1.45, -58.6], look: [8.0, 1.05, -62.0], fov: 46 }, { t: 9.35, pos: [8.95, 1.38, -59.3], look: [8.0, 1.15, -62.0], fov: 44 }];
     case 4: return [{ t: 9.35, pos: [8.75, 1.4, -60.35], look: [8.05, 1.2, -62.0], fov: 46 }, { t: 11.0, pos: [8.7, 1.42, -60.55], look: [8.05, 1.25, -62.0], fov: 44 }];
     case 5: return [{ t: 11.0, pos: [-2.2, 1.35, -75.2], look: [-6.3, 0.8, -67.5], fov: 50 }, { t: 13.45, pos: [-3.0, 1.2, -73.4], look: [-6.4, 0.75, -69.8], fov: 46 }];
@@ -587,7 +643,7 @@ const KEYS = (id: number): Key[] => {
     case 11: return [{ t: 23.55, pos: [-45.6, 1.35, -17.6], look: [-50.2, 0.85, -20.4], fov: 48 }, { t: 25.0, pos: [-45.7, 1.3, -17.9], look: [-49.0, 0.85, -20.0], fov: 46 }];
     case 12: return [{ t: 25.0, pos: [-45.3, 1.5, 0.9], look: [-48.6, 0.9, -3.4], fov: 48 }, { t: 26.85, pos: [-45.6, 1.45, 0.6], look: [-50.4, 0.95, -3.1], fov: 46 }];
     case 13: return [{ t: 26.85, pos: [-61.0, 1.4, 5.75], look: [-56.5, 1.0, 0.8], fov: 50 }, { t: 28.45, pos: [-61.05, 1.35, 5.85], look: [-58.4, 0.95, 3.5], fov: 50 }];
-    case 14: return [{ t: 28.45, pos: [-58.6, 1.5, 2.6], look: [-62.6, 0.95, 4.1], fov: 48 }, { t: 31.4, pos: [-58.75, 1.48, 2.7], look: [-62.6, 0.95, 4.1], fov: 46 }];
+    case 14: return [{ t: 28.45, pos: [-58.6, 1.85, 2.6], look: [-62.6, 0.9, 4.0], fov: 48 }, { t: 31.4, pos: [-58.75, 1.82, 2.7], look: [-62.6, 0.9, 4.0], fov: 46 }];
     case 15: return [{ t: 31.4, pos: [-62.75, 1.5, 1.1], look: [-62.75, 1.1, 4.0], fov: 54 }, { t: 34.45, pos: [-62.75, 1.48, 1.35], look: [-62.75, 1.12, 4.0], fov: 52 }];
     case 16: return [{ t: 34.45, pos: [-61.45, 1.6, 3.05], look: [-62.75, 1.42, 4.05], fov: 46 }, { t: 35.5, pos: [-61.5, 1.6, 3.15], look: [-62.75, 1.42, 4.05], fov: 44 }];
     case 17: return [{ t: 35.5, pos: [-60.0, 1.5, 2.0], look: [-62.2, 1.05, 4.3], fov: 46 }, { t: 36.85, pos: [-60.05, 1.5, 2.05], look: [-60.6, 1.0, 4.0], fov: 48 }];
