@@ -86,7 +86,7 @@ const KADU_CAI = V(46.2, 0, -10.85);
 const NINA_L = V(46.2, 0, -17.5);
 const BIA_L = V(46.95, 0, -16.75);
 const LARA_L = V(46.75, 0, -8.7);
-const PIPO_L = V(45.55, 0, -8.95);
+const PIPO_L = V(44.9, 0, -9.3);
 const CHAO_CASQ = V(46.15, 0, -12.0);
 
 // ------------------------------------------------------------------ o celular
@@ -212,7 +212,9 @@ export class CelularWorld {
       mesh(box(0.05, 0.06, 0.05), ferro, V(46.15, 4.9, -12.0)));
     const diag = mesh(box(1.1, 0.06, 0.06), ferro, V(47.55, 4.6, -12.0)); diag.rotation.z = 0.62; this.braco.add(diag);
     this.braco.name = "braço da casquinha"; R.add(this.braco, this.casq);
-    R.children.forEach((o) => { if (o.name === "lixeira" && Math.abs(o.position.x - 45.6) < 0.2 && Math.abs(o.position.z + 12) < 0.2) { o.position.z = -30.5; o.visible = false; } });
+    R.children.forEach((o) => { if (o.name === "lixeira" && Math.abs(o.position.x - 45.6) < 0.2 && Math.abs(o.position.z + 12) < 0.2) { o.position.z = -30.5; o.visible = false; }
+      // o poste da calçada em (45.6, -16) fica no meio dos planos da sorveteria: some
+      if (Math.abs(o.position.x - 45.6) < 0.2 && Math.abs(o.position.z + 16) < 0.2) o.visible = false; });
     // capa: raios laranja
     const raysTex = canvasTex(512, 512, (g) => {
       const gr2 = g.createRadialGradient(256, 300, 20, 256, 300, 380); gr2.addColorStop(0, "#ffb347"); gr2.addColorStop(1, "#ff6a00"); g.fillStyle = gr2; g.fillRect(0, 0, 512, 512);
@@ -403,7 +405,7 @@ export class CelularWorld {
         this.segura(c, { k: "bola", u: clamp01((t - 12.3) / 2.0), cor: ["#4fb06a", "#ff8ab8", "#ffd23a", "#e2453c", "#3f6fb5"][i] });
       });
       // a Nina no meio da fila, olhando o "?"
-      const NP = QUADRA.clone().add(V(0.15, 0, -0.35));
+      const NP = QUADRA.clone().add(V(0.75, 0, -0.9));
       place(J, NP, Math.PI);
       const hit = id === 7 ? pulse(t, 14.72, 0.12) : 0, abraca = sm((t - 14.72) / 0.25);
       if (id === 6) { J.pose(olha({ face: "worry", blink: blink(4), ...sway(4, 0.3), nod: 0.26 })); this.segura(J, { k: "q" }); }
@@ -442,7 +444,7 @@ export class CelularWorld {
       if (id <= 11) {
         place(K, KADU_S, Math.PI / 2 + 0.25);
         const shh = id === 9 ? sm((t - 18.1) / 0.3) : 1;
-        K.pose({ t, face: "grin", blink: blink(7), fwdR: lerp(0.3, 2.35, shh), elbowR: lerp(0.4, 2.35, shh), armR: lerp(0.15, -0.35, shh), fwdL: 0.2, elbowL: 0.3, lean: -0.04, yaw: id === 9 ? 0.5 : -0.75, nod: 0.05 });
+        K.pose({ t, face: "grin", blink: blink(7), fwdR: lerp(0.3, 2.35, shh), elbowR: lerp(0.4, 2.1, shh), armR: lerp(0.15, -0.35, shh), fwdL: 0.2, elbowL: 0.3, lean: -0.04, yaw: id === 9 ? 0.5 : -0.75, nod: 0.05 });
       }
       if (id === 11) {
         // a Nina entra pela porta, com a bola debaixo do braço, olhando a turma rindo sem entender
@@ -452,8 +454,8 @@ export class CelularWorld {
       if (id === 12) {
         // o Kadu pula na frente dela, braços abertos (sem encostar); ela cai sentada; a bola rola
         const pula = sm((t - 24.55) / 0.2);
-        place(K, KADU_S.clone().lerp(V(15.35, 0, -73.95), pula), lerp(Math.PI / 2, Math.PI * 0.92, pula));
-        K.pose({ t, face: "angry", blink: 0, mouth: 1, armL: lerp(0.15, 1.5, pula), armR: lerp(0.15, 1.5, pula), elbowL: -0.6 * pula, elbowR: -0.6 * pula, fwdL: 0.15, fwdR: 0.15, hop: 0.12 * Math.sin(Math.PI * clamp01((t - 24.55) / 0.3)), lean: -0.08 });
+        place(K, KADU_S.clone().lerp(V(15.35, 0, -73.55), pula), lerp(Math.PI / 2, Math.PI * 0.92, pula));
+        K.pose({ t, face: "angry", blink: 0, mouth: 1, armL: lerp(0.15, 1.0, pula), armR: lerp(0.15, 1.0, pula), elbowL: -0.6 * pula, elbowR: -0.6 * pula, fwdL: 0.15, fwdR: 0.15, hop: 0.12 * Math.sin(Math.PI * clamp01((t - 24.55) / 0.3)), lean: -0.08 });
         const cai = sm((t - 24.68) / 0.22);
         if (cai < 0.5) place(J, NINA_S, Math.PI / 2 - 0.25); else noChao(J, NINA_S.clone().add(V(-0.15, 0, 0)), Math.PI / 2 - 0.25);
         J.pose({ t, face: "shock", blink: 0, floor: cai > 0.5 ? 1 : 0, sit: cai < 0.5 ? cai * 1.2 : 0, armL: 0.6 * cai, armR: 0.6 * cai, fwdL: 0.5 * cai, fwdR: 0.5 * cai, elbowL: 0.4, elbowR: 0.4, lean: 0.12 * cai, nod: -0.1 });
@@ -490,12 +492,12 @@ export class CelularWorld {
       // a casquinha: balança e range de 29 a 39 s, solta, cai até 42,11 s, quica, deita e rola meio metro
       const bal = t > 29.6 && !solta ? Math.sin(t * 5.3) * 0.05 * sm((t - 29.6) / 1.5) : 0;
       if (t < 40.75) { this.casq.position.copy(CASQ).add(V(0, solta ? -0.04 : 0, 0)); this.casq.rotation.set(bal * 0.4, 0, bal + (solta ? 0.12 : 0)); }
-      else if (t < 42.11) { const u = queda(t); this.casq.position.copy(CASQ).lerp(V(CHAO_CASQ.x, 1.4, CHAO_CASQ.z), u * u); this.casq.rotation.set(0, 0, 0.12 + 0.1 * u); }
+      else if (t < 42.11) { const u = queda(t); this.casq.position.copy(CASQ).lerp(V(CHAO_CASQ.x, 0.88, CHAO_CASQ.z), u * u); this.casq.rotation.set(0, 0, 0.12 + 0.1 * u); }
       else {
         const u = clamp01((t - 42.11) / 0.35), r = sm((t - 42.3) / 0.9);
         const deita = sm((t - 42.11) / 0.45);
         this.casq.rotation.set(-r * 4.0, 0, lerp(0.22, Math.PI / 2, deita));
-        this.casq.position.set(lerp(CHAO_CASQ.x, CHAO_CASQ.x - 0.55, r), lerp(1.4, 0.47, deita) + Math.sin(u * Math.PI) * 0.22, CHAO_CASQ.z);
+        this.casq.position.set(lerp(CHAO_CASQ.x, CHAO_CASQ.x - 0.55, r), lerp(0.88, 0.47, deita) + Math.sin(u * Math.PI) * 0.22, CHAO_CASQ.z);
       }
       // a Nina e a Bia (de um lado), o Kadu embaixo da casquinha, a Lara e o Pipo do outro lado
       place(J, NINA_L, yawTo(NINA_L, KADU_L) - 0.1);
@@ -513,12 +515,12 @@ export class CelularWorld {
       } else {
         // levou a bolada no ombro: cai sentado pro lado, ao longo da calçada
         const p = KADU_L.clone().lerp(KADU_CAI, Kcai);
-        // gira enquanto cai e fica sentado de frente pra rua e pra casquinha (o rosto pra câmera da cena 21)
-        const ky = -Math.PI / 2 - 0.35 - 1.76 * Math.min(1, Kcai / 0.6);
+        // cai sentado de frente pra rua (o rosto pra câmera de lado da cena 21); a casquinha cai do lado
+        const ky = -Math.PI / 2 - 0.35 + 0.95 * Math.min(1, Kcai / 0.6);
         if (Kcai < 0.6) place(K, p, ky); else noChao(K, p, ky);
-        K.pose({ t, face: "shock", blink: 0, floor: Kcai >= 0.6 ? 1 : 0, sit: Kcai < 0.6 ? Kcai : 0, armL: 0.9 * Kcai, armR: 0.5, fwdR: 0.3, fwdL: 0.4, elbowL: 0.4, elbowR: 0.4, tilt: 0.25 * (1 - Kcai), lean: 0.1, yaw: t > 41.6 ? 0.85 : 0.2, nod: t > 41.6 ? 0.1 : -0.05 });
+        K.pose({ t, face: "shock", blink: 0, floor: Kcai >= 0.6 ? 1 : 0, sit: Kcai < 0.6 ? Kcai : 0, armL: 0.9 * Kcai, armR: 0.5, fwdR: 0.3, fwdL: 0.4, elbowL: 0.4, elbowR: 0.4, tilt: 0.25 * (1 - Kcai), lean: 0.1, yaw: t > 41.6 ? -0.55 : 0.2, nod: t > 41.6 ? 0.1 : -0.05 });
         if (Kcai < 0.6) K.root.position.y -= 0.3 * Kcai;
-        if (id >= 22) { const v = sm((t - 44.6) / 0.4); K.pose({ t, floor: 1, face: v > 0.5 ? "worry" : "shock", blink: blink(7), fwdR: 1.2, elbowR: 1.5, armR: -0.1, yaw: lerp(0.85, 0.2, v), nod: lerp(0.25, 0.0, v), armL: 0.5, elbowL: 0.4 }); if (t < 46.0) this.segura(K, { k: "casq", u: 1, erro: clamp01((t - 44.2) / 0.3) }); }
+        if (id >= 22) { const v = sm((t - 44.6) / 0.4); K.pose({ t, floor: 1, face: v > 0.5 ? "worry" : "shock", blink: blink(7), fwdR: 1.2, elbowR: 1.5, armR: -0.1, yaw: lerp(-0.55, 0.2, v), nod: lerp(0.25, 0.0, v), armL: 0.5, elbowL: 0.4 }); if (t < 46.0) this.segura(K, { k: "casq", u: 1, erro: clamp01((t - 44.2) / 0.3) }); }
       }
       // ---- Lara, Pipo e Bia: olham o celular; olham pra cima; ficam parados; depois olham de verdade
       const parados = (ch: Char, i: number, face: Face) => {
@@ -562,7 +564,8 @@ export class CelularWorld {
       // a bola: na mão da Nina até o arremesso, voa até o ombro do Kadu e quica pra rua
       J.root.updateMatrixWorld(true);
       const mao = J.hold.getWorldPosition(V(0, 0, 0)).lerp(J.holdL.getWorldPosition(V(0, 0, 0)), t < 39.5 ? 0.5 : 0);
-      if (t > 39.05 && t < 39.72) { ball1.visible = true; ball1.position.copy(mao).add(V(0, 0.04, 0)); }
+      if (t <= 39.05) { ball1.visible = true; ball1.position.copy(J.holdL.getWorldPosition(V(0, 0, 0))).add(V(0, 0.02, 0)); }
+      else if (t < 39.72) { ball1.visible = true; ball1.position.copy(mao).add(V(0, 0.04, 0)); }
       else if (t >= 39.72 && t < 40.37) { K.root.updateMatrixWorld(true); const ombroK = K.armL.root.getWorldPosition(V(0, 0, 0)); arco(ball1, mao, ombroK, 39.72, 40.37, 0.45); }
       else if (t >= 40.37 && t < 41.6) { const u = clamp01((t - 40.37) / 1.1); ball1.visible = true; ball1.position.set(lerp(46.0, 44.4, u), Math.max(0.11, 1.0 + Math.sin(u * Math.PI) * 0.5 - u * 1.2), lerp(-12.2, -13.4, u)); }
       else if (t >= 41.6 && t < 46.3) { ball1.visible = true; ball1.position.set(44.4, 0.11, -13.4); }
@@ -621,15 +624,15 @@ export class CelularWorld {
     // no ponto de vista do homem, a mão e os óculos dele (adulto, de perto) tapam a tela: o corpo dele some só nesse close, fora do quadro
     this.homem.root.visible = id === 1 || id === 3;
     if (id === 2) tela(this.homem, 42, zz(4.3, 5.6));
-    if (id === 5) { if (t < 10.5) tela(J, 42, zz(9.4, 10.5)); else frente(J, 0.95, -0.25, 0.0, 44); }
+    if (id === 5) { if (t < 10.5) tela(J, 42, zz(9.4, 10.5)); else frente(J, 0.95, -0.25, 0.11, 44, -0.08); }
     if (id === 7) frente(J, 1.5, 0.35, 0.05, 48, -0.25);
     if (id === 8) frente(K, 1.35, 0.45, 0.0, 46, -0.15);
     if (id === 15 && t < 31.95) tela(t < 31.05 ? La : Pi, 42, t < 31.05 ? zz(30.1, 31.05) : zz(31.05, 31.95));
     if (id === 17) { if (t < 35.4) tela(K, 42, zz(34.45, 35.4)); else frente(K, 1.15, 0.2, 0.02, 46); }
-    if (id === 18) { if (t < 37.25) tela(J, 42, zz(36.3, 37.25)); else frente(J, 0.95, -0.3, 0.0, 44); }
+    if (id === 18) { if (t < 37.25) tela(J, 42, zz(36.3, 37.25)); else frente(J, 0.95, -0.3, 0.11, 44, -0.08); }
     if (id === 19) frente(J, 1.35, 0.55, 0.05, 48, -0.2);
     if (id === 22 && t < 45.0) tela(La, 42, zz(44.05, 45.0));
-    if (id === 23) frente(J, 1.15 - 0.12 * zz(46.3, 48.2), -0.25, 0.0, 44, -0.12);
+    if (id === 23) frente(J, 1.15 - 0.12 * zz(46.3, 48.2), -0.25, 0.11, 44, -0.1);
     if (id === 26) { if (t < 55.3) tela(K, 42, zz(53.45, 55.3)); else frente(K, 1.25, 0.25, 0.02, 44, -0.12); }
   }
 }
@@ -651,16 +654,16 @@ const KEYS = (id: number): Key[] => {
     case 10: return [{ t: 19.75, pos: [29.0, 2.0, -73.2], look: [22.1, 0.8, -78.95], fov: 54 }, { t: 22.95, pos: [28.85, 1.95, -73.4], look: [22.1, 0.8, -78.95], fov: 50 }];
     case 11: return [{ t: 22.95, pos: [17.6, 1.4, -76.3], look: [14.2, 1.0, -74.9], fov: 50 }, { t: 24.55, pos: [17.4, 1.38, -76.2], look: [14.6, 1.0, -74.8], fov: 48 }];
     case 12: return [{ t: 24.55, pos: [16.9, 1.3, -76.6], look: [15.0, 0.8, -74.6], fov: 52 }, { t: 25.8, pos: [16.85, 1.28, -76.5], look: [15.0, 0.75, -74.7], fov: 50 }];
-    case 13: return [{ t: 25.8, pos: [15.75, 1.35, -77.7], look: [15.75, 0.7, -75.1], fov: 56 }, { t: 27.4, pos: [15.7, 1.32, -77.5], look: [15.75, 0.7, -75.1], fov: 52 }];
-    case 14: return [{ t: 27.4, pos: [39.5, 3.4, -20.5], look: [46.4, 2.0, -12.2], fov: 52 }, { t: 30.1, pos: [41.0, 2.2, -19.0], look: [46.2, 1.4, -12.4], fov: 50 }];
+    case 13: return [{ t: 25.8, pos: [14.75, 1.45, -77.5], look: [15.9, 0.65, -75.1], fov: 60 }, { t: 27.4, pos: [14.8, 1.42, -77.3], look: [15.9, 0.65, -75.1], fov: 58 }];
+    case 14: return [{ t: 27.4, pos: [39.5, 3.4, -20.5], look: [46.3, 1.6, -14.8], fov: 60 }, { t: 30.1, pos: [40.6, 2.6, -21.0], look: [46.3, 1.5, -14.6], fov: 58 }];
     case 15: return [{ t: 30.1, pos: [46.6, 1.35, -8.25], look: [46.6, 0.85, -8.95], fov: 44 }, { t: 31.05, pos: [46.6, 1.33, -8.25], look: [46.6, 0.85, -8.95], fov: 40 }, { t: 31.05, pos: [45.5, 1.32, -8.5], look: [45.6, 0.85, -9.2], fov: 44 }, { t: 31.95, pos: [45.5, 1.3, -8.5], look: [45.6, 0.85, -9.2], fov: 40 }, { t: 31.95, pos: [44.2, 0.9, -14.2], look: [46.15, 3.4, -12.0], fov: 54 }, { t: 33.15, pos: [44.35, 0.9, -14.0], look: [46.15, 3.6, -12.0], fov: 52 }];
-    case 16: return [{ t: 33.15, pos: [47.4, 1.9, -22.4], look: [46.0, 1.7, -11.5], fov: 50 }, { t: 34.45, pos: [47.4, 1.85, -22.1], look: [46.0, 1.7, -11.5], fov: 48 }];
+    case 16: return [{ t: 33.15, pos: [44.6, 1.8, -21.8], look: [46.1, 2.4, -12.0], fov: 52 }, { t: 34.45, pos: [44.6, 1.78, -21.4], look: [46.1, 2.4, -12.0], fov: 50 }];
     case 17: return [{ t: 34.45, pos: [46.15, 1.5, -11.75], look: [45.75, 1.0, -12.2], fov: 46 }, { t: 35.4, pos: [46.15, 1.48, -11.75], look: [45.75, 1.0, -12.2], fov: 40 }, { t: 35.4, pos: [45.0, 1.35, -12.55], look: [46.15, 1.25, -12.0], fov: 44 }, { t: 36.3, pos: [45.05, 1.35, -12.5], look: [46.15, 1.25, -12.0], fov: 42 }];
     case 18: return [{ t: 36.3, pos: [45.85, 1.32, -17.25], look: [46.05, 0.9, -16.6], fov: 44 }, { t: 37.25, pos: [45.85, 1.3, -17.25], look: [46.05, 0.9, -16.6], fov: 40 }, { t: 37.25, pos: [45.3, 1.15, -15.6], look: [46.0, 1.05, -16.9], fov: 46 }, { t: 38.15, pos: [45.35, 1.15, -15.65], look: [46.0, 1.05, -16.9], fov: 44 }];
     case 19: return [{ t: 38.15, pos: [44.9, 1.25, -15.4], look: [46.05, 0.95, -16.9], fov: 48 }, { t: 39.45, pos: [44.95, 1.22, -15.5], look: [46.05, 0.95, -16.9], fov: 46 }];
-    case 20: return [{ t: 39.45, pos: [47.45, 1.75, -21.6], look: [46.1, 1.8, -12.0], fov: 58 }, { t: 41.5, pos: [47.4, 1.75, -21.2], look: [46.1, 1.6, -11.6], fov: 56 }];
-    case 21: return [{ t: 41.5, pos: [47.55, 1.45, -14.6], look: [45.9, 0.7, -11.4], fov: 60 }, { t: 44.05, pos: [47.5, 1.4, -14.3], look: [45.9, 0.55, -11.4], fov: 57 }];
-    case 22: return [{ t: 44.05, pos: [46.6, 1.35, -8.25], look: [46.6, 0.85, -8.95], fov: 44 }, { t: 45.0, pos: [46.6, 1.33, -8.25], look: [46.6, 0.85, -8.95], fov: 40 }, { t: 45.0, pos: [44.0, 1.3, -10.4], look: [46.2, 0.9, -9.4], fov: 52 }, { t: 46.3, pos: [44.1, 1.28, -10.5], look: [46.2, 0.9, -9.5], fov: 50 }];
+    case 20: return [{ t: 39.45, pos: [44.6, 1.7, -21.6], look: [46.1, 1.9, -13.0], fov: 56 }, { t: 41.5, pos: [44.65, 1.7, -21.2], look: [46.1, 1.7, -12.5], fov: 54 }];
+    case 21: return [{ t: 41.5, pos: [43.3, 1.3, -11.4], look: [46.2, 0.9, -11.4], fov: 58 }, { t: 44.05, pos: [43.45, 1.28, -11.4], look: [46.2, 0.6, -11.4], fov: 56 }];
+    case 22: return [{ t: 44.05, pos: [46.6, 1.35, -8.25], look: [46.6, 0.85, -8.95], fov: 44 }, { t: 45.0, pos: [46.6, 1.33, -8.25], look: [46.6, 0.85, -8.95], fov: 40 }, { t: 45.0, pos: [42.4, 1.6, -12.6], look: [45.95, 0.8, -10.2], fov: 60 }, { t: 46.3, pos: [42.5, 1.58, -12.5], look: [45.95, 0.8, -10.2], fov: 58 }];
     case 23: return [{ t: 46.3, pos: [45.25, 1.15, -15.55], look: [46.0, 1.0, -16.9], fov: 46 }, { t: 48.2, pos: [45.35, 1.12, -15.75], look: [46.0, 1.0, -16.9], fov: 42 }];
     case 24: return [{ t: 48.2, pos: [47.0, 0.55, -15.5], look: [46.2, 1.2, -17.5], fov: 52 }, { t: 50.7, pos: [47.05, 0.5, -15.2], look: [46.2, 1.3, -17.5], fov: 50 }];
     case 25: return [{ t: 50.7, pos: [-6.05, 1.3, -74.6], look: [-6.0, 1.1, -76.2], fov: 50 }, { t: 51.95, pos: [-6.05, 1.3, -74.75], look: [-6.0, 1.1, -76.2], fov: 48 }, { t: 51.95, pos: [-6.2, 1.4, -75.7], look: [-7.4, 1.0, -73.2], fov: 58 }, { t: 53.45, pos: [-6.25, 1.38, -75.8], look: [-7.2, 1.0, -73.4], fov: 56 }];

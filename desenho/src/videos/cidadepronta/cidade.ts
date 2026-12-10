@@ -426,7 +426,7 @@ export class Cidade {
       g.fillStyle = "#cfc6b8"; g.fillRect(0, 0, 512, 512);
       for (let y = 0; y < 512; y += 64) for (let x = 0; x < 512; x += 64) { g.fillStyle = ["#dcd3c4", "#c8bfb0", "#d6cdbd", "#bfb6a6"][(x / 64 + (y / 64) * 3) & 3]; g.fillRect(x + 3, y + 3, 58, 58); }
     }, [72, 72]);
-    R.add(mesh(new THREE.PlaneGeometry(4000, 4000).rotateX(-Math.PI / 2), toon("#86c060"), V(0, -0.03, 0), { cast: false }));
+    R.add(mesh(new THREE.PlaneGeometry(4000, 4000).rotateX(-Math.PI / 2), toon("#86c060"), V(0, -0.3, 0), { cast: false }));
     R.add(plano(2 * BORDA, 2 * BORDA, chaoMat(stone, 1), 0, 0, 0));
     const grama = chaoMat("#7fbf5a", 2);
     const asf = canvasTex(256, 256, (g) => { g.fillStyle = "#8e8a96"; g.fillRect(0, 0, 256, 256); g.fillStyle = "#fbf4e4"; for (let x = 0; x < 256; x += 64) g.fillRect(x + 8, 124, 36, 8); }, [60, 1]);

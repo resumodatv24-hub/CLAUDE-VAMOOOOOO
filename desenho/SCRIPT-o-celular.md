@@ -193,3 +193,14 @@ Nenhuma que trave. Decisões que o usuário pode trocar sem mexer na contagem:
 
 ## Arquivos
 - `../roteiros/o-celular-narracao.txt`: o texto pra mandar pro ElevenLabs.
+
+## Revisão antes do render: o que ficou de propósito
+- Crianças sentadas nas carteiras (cenas 9-13): "corpo/perna dentro de cadeira" e "pé no ar acima de piso" são o jeito
+  de sentar do elenco (o mesmo do A bateria).
+- Bola na mão, debaixo do braço ou batendo (cenas 4, 6-8, 12, 19-20): contato de propósito.
+- Pulos pra desviar (cenas 3 e 6): pé no ar de propósito.
+- Parados: cena 16 ("ninguém se mexeu") e o choque das cenas 20-21.
+- O homem some na cena 2 (close em ponto de vista do celular dele; o corpo fica fora do quadro).
+- O poste da calçada em (45.6, -16) e a lixeira da sorveteria somem (ficavam no meio dos planos da sorveteria).
+- Cabeça cortada por poucos quadros na borda (cenas 6, 12, 13, 15, 18, 20, 25, 27): gente de fora do foco da cena.
+- O plano verde de baixo da cidade desceu pra y -0,3 (`cidade.ts`): o chão piscava verde por disputa de profundidade.
