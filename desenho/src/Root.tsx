@@ -11,12 +11,15 @@ import { GeloShort, GeloCapa, GELO_FRAMES } from "./videos/gelo/Gelo";
 import { CidadeLugares, CidadeInteira, LUGARES_VISTAS, CIDADE_VISTAS } from "./videos/cidadepronta/Vista";
 import { ProgramaShort, ProgramaCapa, PROGRAMA_FRAMES } from "./videos/programa/Programa";
 import { PortalShort, PortalCapa, PORTAL_FRAMES } from "./videos/portal/Portal";
+import { BateriaShort, BateriaCapa, BATERIA_FRAMES } from "./videos/bateria/Bateria";
 import { ElencoFichas, ElencoGrupo, N_ELENCO } from "./videos/cidadepronta/Elenco";
 // Cada desenho novo: copie templates/pisa/ (2D) ou templates/dumont3d/ (3D) para src/videos/<nome>/, renomeie e registre aqui.
 export const Root: React.FC = () => (
   <>
     <Composition id="OPrograma" component={ProgramaShort} durationInFrames={PROGRAMA_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="OProgramaCapa" component={ProgramaCapa} durationInFrames={1} fps={30} width={1080} height={1920} />
+    <Composition id="ABateria" component={BateriaShort} durationInFrames={BATERIA_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="ABateriaCapa" component={BateriaCapa} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="OPortal" component={PortalShort} durationInFrames={PORTAL_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="OPortalCapa" component={PortalCapa} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="ElencoFichas" component={ElencoFichas} durationInFrames={N_ELENCO} fps={30} width={1080} height={1350} />
