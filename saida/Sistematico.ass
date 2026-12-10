@@ -1,0 +1,372 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+YCbCr Matrix: TV.709
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Lyr,Anton,88,&H00FF26B0,&H00FFFFFF,&H00000000,&H90000000,0,0,0,0,100,100,1.5,0,1,6,3,5,0,0,0,1
+Style: Dot,Anton,10,&H00FF26B0,&H00FF26B0,&H00FFFFFF,&H80000000,0,0,0,0,100,100,0,0,1,3,2,7,0,0,0,1
+Style: Title,Anton,170,&H00FFFFFF,&H00FFFFFF,&H00FF26B0,&H00000000,0,0,0,0,100,100,4,0,1,7,0,5,0,0,0,1
+Style: Legend,Montserrat Black,36,&H00FF26B0,&H00FF26B0,&H00140014,&H90000000,0,0,0,0,100,100,0,0,1,3.5,2,9,0,0,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 2,0:00:00.40,0:00:09.40,Title,,0,0,0,,{\an5\pos(960,520)\fad(1200,900)\fscx94\fscy94\t(0,9000,\fscx104\fscy104)\bord18\blur16\3c&HFF26B0&\3a&H40&\1a&HFF&}Sistemático
+Dialogue: 0,0:00:12.60,0:00:14.88,Lyr,,0,0,0,,{\an5\pos(960,650)\fad(250,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Eles precisam de alguém
+Dialogue: 1,0:00:12.60,0:00:14.88,Lyr,,0,0,0,,{\an5\pos(960,650)\fad(250,0)}{\k100}{\kf46}Eles {\kf76}precisam {\kf14}de {\kf22}alguém
+Dialogue: 0,0:00:14.88,0:00:15.18,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Eles precisam de alguém
+Dialogue: 1,0:00:14.88,0:00:15.18,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Eles {\kf0}precisam {\kf8}de {\kf22}alguém
+Dialogue: 0,0:00:12.60,0:00:14.88,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(250,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Alguém que sempre dá conta
+Dialogue: 1,0:00:12.60,0:00:14.88,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(250,0)\1c&HFFFFFF&\alpha&H50&}Alguém que sempre dá conta
+Dialogue: 0,0:00:14.88,0:00:17.18,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Alguém que sempre dá conta
+Dialogue: 1,0:00:14.88,0:00:17.18,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf116}Alguém {\kf12}que {\kf28}sempre {\kf32}dá {\kf42}conta
+Dialogue: 0,0:00:17.18,0:00:17.48,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Alguém que sempre dá conta
+Dialogue: 1,0:00:17.18,0:00:17.48,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Alguém {\kf0}que {\kf0}sempre {\kf0}dá {\kf30}conta
+Dialogue: 0,0:00:14.88,0:00:17.18,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Alguém que faça o que pedem
+Dialogue: 1,0:00:14.88,0:00:17.18,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}Alguém que faça o que pedem
+Dialogue: 0,0:00:17.18,0:00:18.74,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Alguém que faça o que pedem
+Dialogue: 1,0:00:17.18,0:00:18.74,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf36}Alguém {\kf12}que {\kf38}faça {\kf18}o {\kf14}que {\kf38}pedem
+Dialogue: 0,0:00:18.74,0:00:19.04,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Alguém que faça o que pedem
+Dialogue: 1,0:00:18.74,0:00:19.04,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Alguém {\kf0}que {\kf0}faça {\kf0}o {\kf0}que {\kf30}pedem
+Dialogue: 0,0:00:17.18,0:00:18.74,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Alguém que segure as pontas
+Dialogue: 1,0:00:17.18,0:00:18.74,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}Alguém que segure as pontas
+Dialogue: 0,0:00:18.74,0:00:20.30,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Alguém que segure as pontas
+Dialogue: 1,0:00:18.74,0:00:20.30,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf22}Alguém {\kf22}que {\kf50}segure {\kf14}as {\kf48}pontas
+Dialogue: 0,0:00:20.30,0:00:20.60,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Alguém que segure as pontas
+Dialogue: 1,0:00:20.30,0:00:20.60,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Alguém {\kf0}que {\kf0}segure {\kf0}as {\kf30}pontas
+Dialogue: 0,0:00:18.74,0:00:20.30,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Eu sou o cara, é claro, pro trabalho
+Dialogue: 1,0:00:18.74,0:00:20.30,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}Eu sou o cara, é claro, pro trabalho
+Dialogue: 0,0:00:20.30,0:00:21.88,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Eu sou o cara, é claro, pro trabalho
+Dialogue: 1,0:00:20.30,0:00:21.88,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf12}Eu {\kf12}sou {\kf18}o {\kf30}cara, {\k10}{\kf12}é {\kf18}claro, {\kf12}pro {\kf34}trabalho
+Dialogue: 0,0:00:21.88,0:00:22.18,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Eu sou o cara, é claro, pro trabalho
+Dialogue: 1,0:00:21.88,0:00:22.18,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Eu {\kf0}sou {\kf0}o {\kf0}cara, {\kf0}é {\kf0}claro, {\kf0}pro {\kf30}trabalho
+Dialogue: 0,0:00:20.30,0:00:21.88,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Manda, eu faço, essa é fácil
+Dialogue: 1,0:00:20.30,0:00:21.88,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}Manda, eu faço, essa é fácil
+Dialogue: 0,0:00:21.88,0:00:23.60,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Manda, eu faço, essa é fácil
+Dialogue: 1,0:00:21.88,0:00:23.60,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf68}Manda, {\kf12}eu {\kf28}faço, {\kf12}essa {\kf26}é {\kf26}fácil
+Dialogue: 0,0:00:23.60,0:00:23.90,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Manda, eu faço, essa é fácil
+Dialogue: 1,0:00:23.60,0:00:23.90,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Manda, {\kf0}eu {\kf0}faço, {\kf0}essa {\kf4}é {\kf26}fácil
+Dialogue: 0,0:00:21.88,0:00:23.60,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}E gravo, preparo, mais algo?
+Dialogue: 1,0:00:21.88,0:00:23.60,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}E gravo, preparo, mais algo?
+Dialogue: 0,0:00:23.60,0:00:25.56,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}E gravo, preparo, mais algo?
+Dialogue: 1,0:00:23.60,0:00:25.56,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf16}E {\kf42}gravo, {\k6}{\kf54}preparo, {\k6}{\kf12}mais {\kf36}algo?
+Dialogue: 0,0:00:25.56,0:00:25.86,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}E gravo, preparo, mais algo?
+Dialogue: 1,0:00:25.56,0:00:25.86,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}E {\kf0}gravo, {\kf0}preparo, {\kf0}mais {\kf6}algo?
+Dialogue: 0,0:00:23.60,0:00:25.56,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Levado ao máximo
+Dialogue: 1,0:00:23.60,0:00:25.56,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}Levado ao máximo
+Dialogue: 0,0:00:25.56,0:00:26.32,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Levado ao máximo
+Dialogue: 1,0:00:25.56,0:00:26.32,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf26}Levado {\kf18}ao {\kf32}máximo
+Dialogue: 0,0:00:26.32,0:00:26.62,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Levado ao máximo
+Dialogue: 1,0:00:26.32,0:00:26.62,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Levado {\kf0}ao {\kf30}máximo
+Dialogue: 0,0:00:25.56,0:00:26.32,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}A engrenagem só gira, gira,
+Dialogue: 1,0:00:25.56,0:00:26.32,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}A engrenagem só gira, gira,
+Dialogue: 0,0:00:26.32,0:00:28.72,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}A engrenagem só gira, gira,
+Dialogue: 1,0:00:26.32,0:00:28.72,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf76}A {\k2}{\kf62}engrenagem {\kf18}só {\kf42}gira, {\k8}{\kf28}gira,
+Dialogue: 0,0:00:28.72,0:00:29.02,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}A engrenagem só gira, gira,
+Dialogue: 1,0:00:28.72,0:00:29.02,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}A {\kf0}engrenagem {\kf0}só {\kf0}gira, {\kf26}gira,
+Dialogue: 0,0:00:26.32,0:00:28.72,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}não para de funcionar
+Dialogue: 1,0:00:26.32,0:00:28.72,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}não para de funcionar
+Dialogue: 0,0:00:28.72,0:00:30.04,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}não para de funcionar
+Dialogue: 1,0:00:28.72,0:00:30.04,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf12}não {\kf28}para {\kf30}de {\kf62}funcionar
+Dialogue: 0,0:00:30.04,0:00:30.34,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}não para de funcionar
+Dialogue: 1,0:00:30.04,0:00:30.34,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}não {\kf0}para {\kf0}de {\kf30}funcionar
+Dialogue: 0,0:00:28.72,0:00:30.04,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Ansiedade pira, pira,
+Dialogue: 1,0:00:28.72,0:00:30.04,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}Ansiedade pira, pira,
+Dialogue: 0,0:00:30.04,0:00:31.70,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Ansiedade pira, pira,
+Dialogue: 1,0:00:30.04,0:00:31.70,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf86}Ansiedade {\kf44}pira, {\k10}{\kf26}pira,
+Dialogue: 0,0:00:31.70,0:00:32.00,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Ansiedade pira, pira,
+Dialogue: 1,0:00:31.70,0:00:32.00,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Ansiedade {\kf0}pira, {\k4}{\kf26}pira,
+Dialogue: 0,0:00:30.04,0:00:31.70,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}mas não posso pirar
+Dialogue: 1,0:00:30.04,0:00:31.70,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}mas não posso pirar
+Dialogue: 0,0:00:31.70,0:00:33.08,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}mas não posso pirar
+Dialogue: 1,0:00:31.70,0:00:33.08,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf12}mas {\kf28}não {\kf38}posso {\kf60}pirar
+Dialogue: 0,0:00:33.08,0:00:33.38,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}mas não posso pirar
+Dialogue: 1,0:00:33.08,0:00:33.38,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}mas {\kf0}não {\kf0}posso {\kf30}pirar
+Dialogue: 0,0:00:31.70,0:00:33.08,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}A questão é: quando o jogo muda,
+Dialogue: 1,0:00:31.70,0:00:33.08,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}A questão é: quando o jogo muda,
+Dialogue: 0,0:00:33.08,0:00:34.24,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}A questão é: quando o jogo muda,
+Dialogue: 1,0:00:33.08,0:00:34.24,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf22}A {\kf18}questão {\kf18}é: {\k2}{\kf6}quando {\kf10}o {\kf12}jogo {\kf26}muda,
+Dialogue: 0,0:00:34.24,0:00:34.54,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}A questão é: quando o jogo muda,
+Dialogue: 1,0:00:34.24,0:00:34.54,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}A {\kf0}questão {\kf0}é: {\kf0}quando {\kf0}o {\kf2}jogo {\kf26}muda,
+Dialogue: 0,0:00:33.08,0:00:34.24,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}isso vira, vira um problema
+Dialogue: 1,0:00:33.08,0:00:34.24,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}isso vira, vira um problema
+Dialogue: 0,0:00:34.24,0:00:35.98,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}isso vira, vira um problema
+Dialogue: 1,0:00:34.24,0:00:35.98,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf12}isso {\kf58}vira, {\k12}{\kf40}vira {\kf12}um {\kf40}problema
+Dialogue: 0,0:00:35.98,0:00:36.28,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}isso vira, vira um problema
+Dialogue: 1,0:00:35.98,0:00:36.28,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}isso {\kf0}vira, {\kf0}vira {\kf0}um {\kf30}problema
+Dialogue: 0,0:00:34.24,0:00:35.98,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Se lembra?
+Dialogue: 1,0:00:34.24,0:00:35.98,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}Se lembra?
+Dialogue: 0,0:00:35.98,0:00:37.40,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Se lembra?
+Dialogue: 1,0:00:35.98,0:00:37.40,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf48}Se {\kf70}lembra?
+Dialogue: 0,0:00:37.40,0:00:37.70,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Se lembra?
+Dialogue: 1,0:00:37.40,0:00:37.70,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Se {\kf6}lembra?
+Dialogue: 0,0:00:35.98,0:00:37.40,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Amanhã ainda tem que trabalhar dobrado
+Dialogue: 1,0:00:35.98,0:00:37.40,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}Amanhã ainda tem que trabalhar dobrado
+Dialogue: 0,0:00:37.40,0:00:40.78,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Amanhã ainda tem que trabalhar dobrado
+Dialogue: 1,0:00:37.40,0:00:40.78,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf48}Amanhã {\kf26}ainda {\kf32}tem {\kf22}que {\kf52}trabalhar {\kf120}dobrado
+Dialogue: 0,0:00:40.78,0:00:41.08,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Amanhã ainda tem que trabalhar dobrado
+Dialogue: 1,0:00:40.78,0:00:41.08,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Amanhã {\kf0}ainda {\kf0}tem {\kf0}que {\kf0}trabalhar {\kf0}dobrado
+Dialogue: 0,0:00:37.40,0:00:40.78,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Olheiras são estresse ou cansaço?
+Dialogue: 1,0:00:37.40,0:00:40.78,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}Olheiras são estresse ou cansaço?
+Dialogue: 0,0:00:40.78,0:00:44.06,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Olheiras são estresse ou cansaço?
+Dialogue: 1,0:00:40.78,0:00:44.06,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k34}{\kf66}Olheiras {\kf24}são {\kf58}estresse {\kf52}ou {\kf96}cansaço?
+Dialogue: 0,0:00:44.06,0:00:44.36,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Olheiras são estresse ou cansaço?
+Dialogue: 1,0:00:44.06,0:00:44.36,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Olheiras {\kf0}são {\kf0}estresse {\kf0}ou {\kf2}cansaço?
+Dialogue: 0,0:00:40.78,0:00:44.06,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Apenas não pare, não, senhor
+Dialogue: 1,0:00:40.78,0:00:44.06,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}Apenas não pare, não, senhor
+Dialogue: 0,0:00:44.06,0:00:46.46,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Apenas não pare, não, senhor
+Dialogue: 1,0:00:44.06,0:00:46.46,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf56}Apenas {\kf14}não {\kf76}pare, {\k32}{\kf12}não, {\k12}{\kf38}senhor
+Dialogue: 0,0:00:46.46,0:00:46.76,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Apenas não pare, não, senhor
+Dialogue: 1,0:00:46.46,0:00:46.76,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Apenas {\kf0}não {\kf0}pare, {\kf0}não, {\kf30}senhor
+Dialogue: 0,0:00:44.06,0:00:46.46,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Sistema atualizado igual a um computador
+Dialogue: 1,0:00:44.06,0:00:46.46,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}Sistema atualizado igual a um computador
+Dialogue: 0,0:00:46.46,0:00:50.98,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Sistema atualizado igual a um computador
+Dialogue: 1,0:00:46.46,0:00:50.98,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf92}Sistema {\kf74}atualizado {\kf98}igual {\kf30}a {\kf24}um {\kf74}computador
+Dialogue: 0,0:00:50.98,0:00:51.28,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Sistema atualizado igual a um computador
+Dialogue: 1,0:00:50.98,0:00:51.28,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Sistema {\kf0}atualizado {\kf0}igual {\kf0}a {\kf0}um {\kf0}computador
+Dialogue: 0,0:00:46.46,0:00:50.98,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}É assim que vivo
+Dialogue: 1,0:00:46.46,0:00:50.98,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}É assim que vivo
+Dialogue: 0,0:00:50.98,0:00:53.50,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}É assim que vivo
+Dialogue: 1,0:00:50.98,0:00:53.50,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k100}{\kf12}É {\kf76}assim {\kf40}que {\kf54}vivo
+Dialogue: 0,0:00:53.50,0:00:53.80,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}É assim que vivo
+Dialogue: 1,0:00:53.50,0:00:53.80,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}É {\kf0}assim {\kf0}que {\kf30}vivo
+Dialogue: 0,0:00:50.98,0:00:53.50,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Como um mecanismo
+Dialogue: 1,0:00:50.98,0:00:53.50,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}Como um mecanismo
+Dialogue: 0,0:00:53.50,0:00:56.72,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Como um mecanismo
+Dialogue: 1,0:00:53.50,0:00:56.72,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf148}Como {\kf42}um {\kf132}mecanismo
+Dialogue: 0,0:00:56.72,0:00:57.02,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Como um mecanismo
+Dialogue: 1,0:00:56.72,0:00:57.02,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Como {\kf0}um {\kf30}mecanismo
+Dialogue: 0,0:00:53.50,0:00:56.72,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Dentro da cabeça, não pare, não pare, não
+Dialogue: 1,0:00:53.50,0:00:56.72,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}Dentro da cabeça, não pare, não pare, não
+Dialogue: 0,0:00:56.72,0:00:59.42,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Dentro da cabeça, não pare, não pare, não
+Dialogue: 1,0:00:56.72,0:00:59.42,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf68}Dentro {\kf12}da {\kf56}cabeça, {\k8}{\kf12}não {\kf42}pare, {\k4}{\kf12}não {\kf32}pare, {\k12}{\kf12}não
+Dialogue: 0,0:00:59.42,0:00:59.72,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Dentro da cabeça, não pare, não pare, não
+Dialogue: 1,0:00:59.42,0:00:59.72,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Dentro {\kf0}da {\kf0}cabeça, {\kf0}não {\kf0}pare, {\kf0}não {\kf6}pare, {\k12}{\kf12}não
+Dialogue: 0,0:00:56.72,0:00:59.42,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Nunca se esqueça, é sua programação
+Dialogue: 1,0:00:56.72,0:00:59.42,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}Nunca se esqueça, é sua programação
+Dialogue: 0,0:00:59.42,0:01:02.42,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Nunca se esqueça, é sua programação
+Dialogue: 1,0:00:59.42,0:01:02.42,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf94}Nunca {\kf14}se {\kf66}esqueça, {\k6}{\kf12}é {\kf14}sua {\kf94}programação
+Dialogue: 0,0:01:02.42,0:01:02.72,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Nunca se esqueça, é sua programação
+Dialogue: 1,0:01:02.42,0:01:02.72,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Nunca {\kf0}se {\kf0}esqueça, {\kf0}é {\kf0}sua {\kf30}programação
+Dialogue: 0,0:00:59.42,0:01:02.42,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Lá no fundo, lá no fundo,
+Dialogue: 1,0:00:59.42,0:01:02.42,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}Lá no fundo, lá no fundo,
+Dialogue: 0,0:01:02.42,0:01:04.38,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Lá no fundo, lá no fundo,
+Dialogue: 1,0:01:02.42,0:01:04.38,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf82}Lá {\kf12}no {\kf20}fundo, {\k22}{\kf12}lá {\kf22}no {\kf22}fundo,
+Dialogue: 0,0:01:04.38,0:01:04.68,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Lá no fundo, lá no fundo,
+Dialogue: 1,0:01:04.38,0:01:04.68,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Lá {\kf0}no {\kf0}fundo, {\kf0}lá {\kf4}no {\kf22}fundo,
+Dialogue: 0,0:01:02.42,0:01:04.38,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}o relógio quebrado
+Dialogue: 1,0:01:02.42,0:01:04.38,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}o relógio quebrado
+Dialogue: 0,0:01:04.38,0:01:05.64,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}o relógio quebrado
+Dialogue: 1,0:01:04.38,0:01:05.64,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf12}o {\kf58}relógio {\kf56}quebrado
+Dialogue: 0,0:01:05.64,0:01:05.94,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}o relógio quebrado
+Dialogue: 1,0:01:05.64,0:01:05.94,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}o {\kf0}relógio {\kf30}quebrado
+Dialogue: 0,0:01:04.38,0:01:05.64,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Conta os segundos, os segundos,
+Dialogue: 1,0:01:04.38,0:01:05.64,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}Conta os segundos, os segundos,
+Dialogue: 0,0:01:05.64,0:01:07.32,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Conta os segundos, os segundos,
+Dialogue: 1,0:01:05.64,0:01:07.32,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf36}Conta {\kf24}os {\kf30}segundos, {\k24}{\kf12}os {\kf40}segundos,
+Dialogue: 0,0:01:07.32,0:01:07.62,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Conta os segundos, os segundos,
+Dialogue: 1,0:01:07.32,0:01:07.62,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Conta {\kf0}os {\kf0}segundos, {\kf0}os {\kf28}segundos,
+Dialogue: 0,0:01:05.64,0:01:07.32,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}de casa pro trabalho
+Dialogue: 1,0:01:05.64,0:01:07.32,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}de casa pro trabalho
+Dialogue: 0,0:01:07.32,0:01:08.44,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}de casa pro trabalho
+Dialogue: 1,0:01:07.32,0:01:08.44,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf12}de {\kf30}casa {\kf34}pro {\kf36}trabalho
+Dialogue: 0,0:01:08.44,0:01:08.74,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}de casa pro trabalho
+Dialogue: 1,0:01:08.44,0:01:08.74,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}de {\kf0}casa {\kf0}pro {\kf30}trabalho
+Dialogue: 0,0:01:07.32,0:01:08.44,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Isso é tão prático, prático,
+Dialogue: 1,0:01:07.32,0:01:08.44,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}Isso é tão prático, prático,
+Dialogue: 0,0:01:08.44,0:01:10.58,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Isso é tão prático, prático,
+Dialogue: 1,0:01:08.44,0:01:10.58,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf28}Isso {\kf12}é {\kf22}tão {\kf62}prático, {\k18}{\kf50}prático,
+Dialogue: 0,0:01:10.58,0:01:10.88,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Isso é tão prático, prático,
+Dialogue: 1,0:01:10.58,0:01:10.88,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Isso {\kf0}é {\kf0}tão {\kf0}prático, {\kf8}prático,
+Dialogue: 0,0:01:08.44,0:01:10.58,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}quase matemático
+Dialogue: 1,0:01:08.44,0:01:10.58,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}quase matemático
+Dialogue: 0,0:01:10.58,0:01:11.72,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}quase matemático
+Dialogue: 1,0:01:10.58,0:01:11.72,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf22}quase {\kf92}matemático
+Dialogue: 0,0:01:11.72,0:01:12.02,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}quase matemático
+Dialogue: 1,0:01:11.72,0:01:12.02,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}quase {\kf30}matemático
+Dialogue: 0,0:01:10.58,0:01:11.72,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Difícil seria ser menos sistemático
+Dialogue: 1,0:01:10.58,0:01:11.72,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}Difícil seria ser menos sistemático
+Dialogue: 0,0:01:11.72,0:01:14.82,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Difícil seria ser menos sistemático
+Dialogue: 1,0:01:11.72,0:01:14.82,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf80}Difícil {\kf30}seria {\kf56}ser {\kf48}menos {\kf75}sistemático
+Dialogue: 0,0:01:14.82,0:01:15.12,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Difícil seria ser menos sistemático
+Dialogue: 1,0:01:14.82,0:01:15.12,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Difícil {\kf0}seria {\kf0}ser {\kf0}menos {\kf9}sistemático
+Dialogue: 0,0:01:11.72,0:01:14.82,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Sistemático, oh-oh-oh
+Dialogue: 1,0:01:11.72,0:01:14.82,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}Sistemático, oh-oh-oh
+Dialogue: 0,0:01:14.82,0:01:21.78,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Sistemático, oh-oh-oh
+Dialogue: 1,0:01:14.82,0:01:21.78,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf266}Sistemático, {\k12}{\kf380}oh-oh-oh
+Dialogue: 0,0:01:21.78,0:01:22.08,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Sistemático, oh-oh-oh
+Dialogue: 1,0:01:21.78,0:01:22.08,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Sistemático, {\kf0}oh-oh-oh
+Dialogue: 0,0:01:14.82,0:01:21.78,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Sistemático, oh-oh-oh
+Dialogue: 1,0:01:14.82,0:01:21.78,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}Sistemático, oh-oh-oh
+Dialogue: 0,0:01:21.78,0:01:26.42,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Sistemático, oh-oh-oh
+Dialogue: 1,0:01:21.78,0:01:26.42,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k58}{\kf126}Sistemático, {\k8}{\kf170}oh-oh-oh
+Dialogue: 0,0:01:26.42,0:01:26.72,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Sistemático, oh-oh-oh
+Dialogue: 1,0:01:26.42,0:01:26.72,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Sistemático, {\kf0}oh-oh-oh
+Dialogue: 0,0:01:21.78,0:01:26.42,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Se for preciso, eles contam comigo,
+Dialogue: 1,0:01:21.78,0:01:26.42,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}Se for preciso, eles contam comigo,
+Dialogue: 0,0:01:26.42,0:01:28.48,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Se for preciso, eles contam comigo,
+Dialogue: 1,0:01:26.42,0:01:28.48,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k100}{\kf12}Se {\kf18}for {\kf30}preciso, {\k10}{\kf12}eles {\kf16}contam {\kf38}comigo,
+Dialogue: 0,0:01:28.48,0:01:28.78,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Se for preciso, eles contam comigo,
+Dialogue: 1,0:01:28.48,0:01:28.78,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Se {\kf0}for {\kf0}preciso, {\kf0}eles {\kf0}contam {\kf30}comigo,
+Dialogue: 0,0:01:26.42,0:01:28.48,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}não posso recusar, eu sei
+Dialogue: 1,0:01:26.42,0:01:28.48,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}não posso recusar, eu sei
+Dialogue: 0,0:01:28.48,0:01:29.98,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}não posso recusar, eu sei
+Dialogue: 1,0:01:28.48,0:01:29.98,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf12}não {\kf24}posso {\kf60}recusar, {\kf26}eu {\kf28}sei
+Dialogue: 0,0:01:29.98,0:01:30.28,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}não posso recusar, eu sei
+Dialogue: 1,0:01:29.98,0:01:30.28,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}não {\kf0}posso {\kf0}recusar, {\kf2}eu {\kf28}sei
+Dialogue: 0,0:01:28.48,0:01:29.98,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Uma ajuda, arrumar uma bagunça,
+Dialogue: 1,0:01:28.48,0:01:29.98,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}Uma ajuda, arrumar uma bagunça,
+Dialogue: 0,0:01:29.98,0:01:31.56,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Uma ajuda, arrumar uma bagunça,
+Dialogue: 1,0:01:29.98,0:01:31.56,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf38}Uma {\kf42}ajuda, {\k16}{\kf10}arrumar {\kf12}uma {\kf40}bagunça,
+Dialogue: 0,0:01:31.56,0:01:31.86,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Uma ajuda, arrumar uma bagunça,
+Dialogue: 1,0:01:31.56,0:01:31.86,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Uma {\kf0}ajuda, {\kf0}arrumar {\kf0}uma {\kf30}bagunça,
+Dialogue: 0,0:01:29.98,0:01:31.56,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}já sabem quem chamar, Jay
+Dialogue: 1,0:01:29.98,0:01:31.56,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}já sabem quem chamar, Jay
+Dialogue: 0,0:01:31.56,0:01:32.82,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}já sabem quem chamar, Jay
+Dialogue: 1,0:01:31.56,0:01:32.82,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf12}já {\kf30}sabem {\kf14}quem {\kf44}chamar, {\kf26}Jay
+Dialogue: 0,0:01:32.82,0:01:33.12,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}já sabem quem chamar, Jay
+Dialogue: 1,0:01:32.82,0:01:33.12,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}já {\kf0}sabem {\kf0}quem {\kf4}chamar, {\kf26}Jay
+Dialogue: 0,0:01:31.56,0:01:32.82,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Tanta coisa em cinco minutos
+Dialogue: 1,0:01:31.56,0:01:32.82,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}Tanta coisa em cinco minutos
+Dialogue: 0,0:01:32.82,0:01:35.02,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Tanta coisa em cinco minutos
+Dialogue: 1,0:01:32.82,0:01:35.02,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf66}Tanta {\kf32}coisa {\kf40}em {\kf26}cinco {\kf56}minutos
+Dialogue: 0,0:01:35.02,0:01:35.32,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Tanta coisa em cinco minutos
+Dialogue: 1,0:01:35.02,0:01:35.32,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Tanta {\kf0}coisa {\kf0}em {\kf0}cinco {\kf30}minutos
+Dialogue: 0,0:01:32.82,0:01:35.02,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Não vou decepcionar vocês
+Dialogue: 1,0:01:32.82,0:01:35.02,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}Não vou decepcionar vocês
+Dialogue: 0,0:01:35.02,0:01:37.88,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Não vou decepcionar vocês
+Dialogue: 1,0:01:35.02,0:01:37.88,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf128}Não {\kf30}vou {\kf96}decepcionar {\kf32}vocês
+Dialogue: 0,0:01:37.88,0:01:38.18,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Não vou decepcionar vocês
+Dialogue: 1,0:01:37.88,0:01:38.18,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Não {\kf0}vou {\kf0}decepcionar {\kf30}vocês
+Dialogue: 0,0:01:35.02,0:01:37.88,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Casa, alarme, faculdade
+Dialogue: 1,0:01:35.02,0:01:37.88,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}Casa, alarme, faculdade
+Dialogue: 0,0:01:37.88,0:01:41.84,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Casa, alarme, faculdade
+Dialogue: 1,0:01:37.88,0:01:41.84,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf140}Casa, {\k90}{\kf42}alarme, {\k24}{\kf100}faculdade
+Dialogue: 0,0:01:41.84,0:01:42.14,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Casa, alarme, faculdade
+Dialogue: 1,0:01:41.84,0:01:42.14,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Casa, {\kf0}alarme, {\kf30}faculdade
+Dialogue: 0,0:01:37.88,0:01:41.84,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Trabalho (droga), já é tarde
+Dialogue: 1,0:01:37.88,0:01:41.84,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}Trabalho (droga), já é tarde
+Dialogue: 0,0:01:41.84,0:01:44.94,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Trabalho (droga), já é tarde
+Dialogue: 1,0:01:41.84,0:01:44.94,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf144}Trabalho {\kf50}(droga), {\kf12}já {\kf40}é {\kf64}tarde
+Dialogue: 0,0:01:44.94,0:01:45.24,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Trabalho (droga), já é tarde
+Dialogue: 1,0:01:44.94,0:01:45.24,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Trabalho {\kf0}(droga), {\kf0}já {\kf0}é {\kf30}tarde
+Dialogue: 0,0:01:41.84,0:01:44.94,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Casa, alarme, faculdade
+Dialogue: 1,0:01:41.84,0:01:44.94,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}Casa, alarme, faculdade
+Dialogue: 0,0:01:44.94,0:01:47.82,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Casa, alarme, faculdade
+Dialogue: 1,0:01:44.94,0:01:47.82,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf72}Casa, {\k68}{\kf30}alarme, {\k18}{\kf100}faculdade
+Dialogue: 0,0:01:47.82,0:01:48.12,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Casa, alarme, faculdade
+Dialogue: 1,0:01:47.82,0:01:48.12,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Casa, {\kf0}alarme, {\kf30}faculdade
+Dialogue: 0,0:01:44.94,0:01:47.82,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Já bate, acaba logo (tá tão tarde)
+Dialogue: 1,0:01:44.94,0:01:47.82,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}Já bate, acaba logo (tá tão tarde)
+Dialogue: 0,0:01:47.82,0:01:52.26,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\fad(0,450)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Já bate, acaba logo (tá tão tarde)
+Dialogue: 1,0:01:47.82,0:01:52.26,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\fad(0,450)}{\k30}{\kf70}Já {\kf42}bate, {\k16}{\kf12}acaba {\kf38}logo {\kf68}(tá {\kf12}tão {\kf86}tarde)
+Dialogue: 0,0:02:15.56,0:02:18.20,Lyr,,0,0,0,,{\an5\pos(960,650)\fad(250,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}É assim que vivo
+Dialogue: 1,0:02:15.56,0:02:18.20,Lyr,,0,0,0,,{\an5\pos(960,650)\fad(250,0)}{\k100}{\kf12}É {\kf74}assim {\kf42}que {\k2}{\kf64}vivo
+Dialogue: 0,0:02:18.20,0:02:18.50,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}É assim que vivo
+Dialogue: 1,0:02:18.20,0:02:18.50,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}É {\kf0}assim {\kf0}que {\kf30}vivo
+Dialogue: 0,0:02:15.56,0:02:18.20,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(250,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Como um mecanismo
+Dialogue: 1,0:02:15.56,0:02:18.20,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(250,0)\1c&HFFFFFF&\alpha&H50&}Como um mecanismo
+Dialogue: 0,0:02:18.20,0:02:21.34,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Como um mecanismo
+Dialogue: 1,0:02:18.20,0:02:21.34,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf134}Como {\kf38}um {\kf142}mecanismo
+Dialogue: 0,0:02:21.34,0:02:21.64,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Como um mecanismo
+Dialogue: 1,0:02:21.34,0:02:21.64,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Como {\kf0}um {\kf30}mecanismo
+Dialogue: 0,0:02:18.20,0:02:21.34,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}(Matemático) qual é o motivo?
+Dialogue: 1,0:02:18.20,0:02:21.34,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}(Matemático) qual é o motivo?
+Dialogue: 0,0:02:21.34,0:02:23.90,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}(Matemático) qual é o motivo?
+Dialogue: 1,0:02:21.34,0:02:23.90,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf128}(Matemático) {\kf12}qual {\kf12}é {\kf34}o {\kf70}motivo?
+Dialogue: 0,0:02:23.90,0:02:24.20,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}(Matemático) qual é o motivo?
+Dialogue: 1,0:02:23.90,0:02:24.20,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}(Matemático) {\kf0}qual {\kf0}é {\kf0}o {\kf30}motivo?
+Dialogue: 0,0:02:21.34,0:02:23.90,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}(Isso é tão prático)
+Dialogue: 1,0:02:21.34,0:02:23.90,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}(Isso é tão prático)
+Dialogue: 0,0:02:23.90,0:02:25.24,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}(Isso é tão prático)
+Dialogue: 1,0:02:23.90,0:02:25.24,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf20}(Isso {\kf22}é {\kf20}tão {\kf66}prático)
+Dialogue: 0,0:02:25.24,0:02:25.54,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}(Isso é tão prático)
+Dialogue: 1,0:02:25.24,0:02:25.54,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}(Isso {\kf0}é {\kf0}tão {\kf24}prático)
+Dialogue: 0,0:02:23.90,0:02:25.24,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}pra ser tão sistemático
+Dialogue: 1,0:02:23.90,0:02:25.24,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}pra ser tão sistemático
+Dialogue: 0,0:02:25.24,0:02:27.36,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}pra ser tão sistemático
+Dialogue: 1,0:02:25.24,0:02:27.36,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf12}pra {\k12}{\kf32}ser {\kf42}tão {\kf76}sistemático
+Dialogue: 0,0:02:27.36,0:02:27.66,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}pra ser tão sistemático
+Dialogue: 1,0:02:27.36,0:02:27.66,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}pra {\kf0}ser {\kf0}tão {\kf0}sistemático
+Dialogue: 0,0:02:25.24,0:02:27.36,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}É assim que vivo
+Dialogue: 1,0:02:25.24,0:02:27.36,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}É assim que vivo
+Dialogue: 0,0:02:27.36,0:02:30.20,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}É assim que vivo
+Dialogue: 1,0:02:27.36,0:02:30.20,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k54}{\kf12}É {\kf112}assim {\kf78}que {\kf58}vivo
+Dialogue: 0,0:02:30.20,0:02:30.50,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}É assim que vivo
+Dialogue: 1,0:02:30.20,0:02:30.50,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}É {\kf0}assim {\kf0}que {\kf30}vivo
+Dialogue: 0,0:02:27.36,0:02:30.20,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Como um mecanismo
+Dialogue: 1,0:02:27.36,0:02:30.20,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}Como um mecanismo
+Dialogue: 0,0:02:30.20,0:02:33.30,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Como um mecanismo
+Dialogue: 1,0:02:30.20,0:02:33.30,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf140}Como {\kf40}um {\kf130}mecanismo
+Dialogue: 0,0:02:33.30,0:02:33.60,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Como um mecanismo
+Dialogue: 1,0:02:33.30,0:02:33.60,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Como {\kf0}um {\kf30}mecanismo
+Dialogue: 0,0:02:30.20,0:02:33.30,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Dentro da cabeça, não pare, não pare, não
+Dialogue: 1,0:02:30.20,0:02:33.30,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}Dentro da cabeça, não pare, não pare, não
+Dialogue: 0,0:02:33.30,0:02:36.00,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Dentro da cabeça, não pare, não pare, não
+Dialogue: 1,0:02:33.30,0:02:36.00,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf70}Dentro {\kf12}da {\kf58}cabeça, {\k6}{\kf12}não {\kf42}pare, {\k2}{\kf12}não {\kf40}pare, {\k4}{\kf12}não
+Dialogue: 0,0:02:36.00,0:02:36.30,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Dentro da cabeça, não pare, não pare, não
+Dialogue: 1,0:02:36.00,0:02:36.30,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Dentro {\kf0}da {\kf0}cabeça, {\kf0}não {\kf0}pare, {\kf0}não {\kf14}pare, {\k4}{\kf12}não
+Dialogue: 0,0:02:33.30,0:02:36.00,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Nunca se esqueça, é sua programação
+Dialogue: 1,0:02:33.30,0:02:36.00,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}Nunca se esqueça, é sua programação
+Dialogue: 0,0:02:36.00,0:02:39.08,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Nunca se esqueça, é sua programação
+Dialogue: 1,0:02:36.00,0:02:39.08,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf98}Nunca {\kf14}se {\kf66}esqueça, {\k12}{\kf7}é {\kf12}sua {\kf99}programação
+Dialogue: 0,0:02:39.08,0:02:39.38,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Nunca se esqueça, é sua programação
+Dialogue: 1,0:02:39.08,0:02:39.38,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Nunca {\kf0}se {\kf0}esqueça, {\kf0}é {\kf0}sua {\kf30}programação
+Dialogue: 0,0:02:36.00,0:02:39.08,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Lá no fundo, lá no fundo,
+Dialogue: 1,0:02:36.00,0:02:39.08,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}Lá no fundo, lá no fundo,
+Dialogue: 0,0:02:39.08,0:02:41.20,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Lá no fundo, lá no fundo,
+Dialogue: 1,0:02:39.08,0:02:41.20,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf74}Lá {\kf12}no {\kf34}fundo, {\k12}{\kf12}lá {\kf22}no {\kf28}fundo,
+Dialogue: 0,0:02:41.20,0:02:41.50,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Lá no fundo, lá no fundo,
+Dialogue: 1,0:02:41.20,0:02:41.50,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Lá {\kf0}no {\kf0}fundo, {\kf0}lá {\kf0}no {\kf12}fundo,
+Dialogue: 0,0:02:39.08,0:02:41.20,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}o relógio quebrado
+Dialogue: 1,0:02:39.08,0:02:41.20,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}o relógio quebrado
+Dialogue: 0,0:02:41.20,0:02:42.18,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}o relógio quebrado
+Dialogue: 1,0:02:41.20,0:02:42.18,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf12}o {\kf36}relógio {\kf50}quebrado
+Dialogue: 0,0:02:42.18,0:02:42.48,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}o relógio quebrado
+Dialogue: 1,0:02:42.18,0:02:42.48,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}o {\kf0}relógio {\kf30}quebrado
+Dialogue: 0,0:02:41.20,0:02:42.18,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Conta os segundos, os segundos,
+Dialogue: 1,0:02:41.20,0:02:42.18,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}Conta os segundos, os segundos,
+Dialogue: 0,0:02:42.18,0:02:43.96,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Conta os segundos, os segundos,
+Dialogue: 1,0:02:42.18,0:02:43.96,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf44}Conta {\kf22}os {\kf48}segundos, {\k24}{\kf12}os {\kf28}segundos,
+Dialogue: 0,0:02:43.96,0:02:44.26,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Conta os segundos, os segundos,
+Dialogue: 1,0:02:43.96,0:02:44.26,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Conta {\kf0}os {\kf0}segundos, {\kf2}os {\kf28}segundos,
+Dialogue: 0,0:02:42.18,0:02:43.96,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}de casa pro trabalho
+Dialogue: 1,0:02:42.18,0:02:43.96,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}de casa pro trabalho
+Dialogue: 0,0:02:43.96,0:02:45.04,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}de casa pro trabalho
+Dialogue: 1,0:02:43.96,0:02:45.04,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf12}de {\kf28}casa {\kf24}pro {\kf44}trabalho
+Dialogue: 0,0:02:45.04,0:02:45.34,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}de casa pro trabalho
+Dialogue: 1,0:02:45.04,0:02:45.34,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}de {\kf0}casa {\kf0}pro {\kf30}trabalho
+Dialogue: 0,0:02:43.96,0:02:45.04,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Isso é tão prático, prático,
+Dialogue: 1,0:02:43.96,0:02:45.04,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}Isso é tão prático, prático,
+Dialogue: 0,0:02:45.04,0:02:47.14,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Isso é tão prático, prático,
+Dialogue: 1,0:02:45.04,0:02:47.14,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf28}Isso {\kf12}é {\kf20}tão {\kf64}prático, {\k20}{\kf40}prático,
+Dialogue: 0,0:02:47.14,0:02:47.44,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Isso é tão prático, prático,
+Dialogue: 1,0:02:47.14,0:02:47.44,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Isso {\kf0}é {\kf0}tão {\kf0}prático, {\kf4}prático,
+Dialogue: 0,0:02:45.04,0:02:47.14,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}quase matemático
+Dialogue: 1,0:02:45.04,0:02:47.14,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}quase matemático
+Dialogue: 0,0:02:47.14,0:02:48.28,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}quase matemático
+Dialogue: 1,0:02:47.14,0:02:48.28,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf26}quase {\kf88}matemático
+Dialogue: 0,0:02:48.28,0:02:48.58,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}quase matemático
+Dialogue: 1,0:02:48.28,0:02:48.58,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}quase {\kf30}matemático
+Dialogue: 0,0:02:47.14,0:02:48.28,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Difícil seria ser menos sistemático
+Dialogue: 1,0:02:47.14,0:02:48.28,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}Difícil seria ser menos sistemático
+Dialogue: 0,0:02:48.28,0:02:52.30,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Difícil seria ser menos sistemático
+Dialogue: 1,0:02:48.28,0:02:52.30,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)}{\k30}{\kf88}Difícil {\kf24}seria {\kf56}ser {\kf52}menos {\kf90}sistemático
+Dialogue: 0,0:02:52.30,0:02:52.60,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}Difícil seria ser menos sistemático
+Dialogue: 1,0:02:52.30,0:02:52.60,Lyr,,0,0,0,,{\an5\move(960,650,960,540)\fad(0,300)\fscx92\fscy92}{\kf0}Difícil {\kf0}seria {\kf0}ser {\kf0}menos {\kf0}sistemático
+Dialogue: 0,0:02:48.28,0:02:52.30,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}(Mático)
+Dialogue: 1,0:02:48.28,0:02:52.30,Lyr,,0,0,0,,{\an5\pos(960,772)\fscx72\fscy72\fad(300,0)\1c&HFFFFFF&\alpha&H50&}(Mático)
+Dialogue: 0,0:02:52.30,0:02:54.60,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\fad(0,450)\bord13\blur9\3c&H9A1B6A&\3a&H70&\1a&HFF&\shad0}(Mático)
+Dialogue: 1,0:02:52.30,0:02:54.60,Lyr,,0,0,0,,{\an5\move(960,772,960,650,0,300)\fscx72\fscy72\alpha&H50&\t(0,300,\fscx100\fscy100\alpha&H00&)\fad(0,450)}{\k100}{\kf60}(Mático)
+Dialogue: 2,0:00:09.60,0:00:12.60,Dot,,0,0,0,,{\an7\pos(890,650)\fad(300,250)\p1}m 0 -17 b 9.389100000000001 -17 17 -9.389100000000001 17 0 b 17 9.389100000000001 9.389100000000001 17 0 17 b -9.389100000000001 17 -17 9.389100000000001 -17 0 b -17 -9.389100000000001 -9.389100000000001 -17 0 -17
+Dialogue: 2,0:00:09.60,0:00:11.60,Dot,,0,0,0,,{\an7\pos(960,650)\fad(300,250)\p1}m 0 -17 b 9.389100000000001 -17 17 -9.389100000000001 17 0 b 17 9.389100000000001 9.389100000000001 17 0 17 b -9.389100000000001 17 -17 9.389100000000001 -17 0 b -17 -9.389100000000001 -9.389100000000001 -17 0 -17
+Dialogue: 2,0:00:09.60,0:00:10.60,Dot,,0,0,0,,{\an7\pos(1030,650)\fad(300,250)\p1}m 0 -17 b 9.389100000000001 -17 17 -9.389100000000001 17 0 b 17 9.389100000000001 9.389100000000001 17 0 17 b -9.389100000000001 17 -17 9.389100000000001 -17 0 b -17 -9.389100000000001 -9.389100000000001 -17 0 -17
+Dialogue: 2,0:02:12.56,0:02:15.56,Dot,,0,0,0,,{\an7\pos(890,650)\fad(300,250)\p1}m 0 -17 b 9.389100000000001 -17 17 -9.389100000000001 17 0 b 17 9.389100000000001 9.389100000000001 17 0 17 b -9.389100000000001 17 -17 9.389100000000001 -17 0 b -17 -9.389100000000001 -9.389100000000001 -17 0 -17
+Dialogue: 2,0:02:12.56,0:02:14.56,Dot,,0,0,0,,{\an7\pos(960,650)\fad(300,250)\p1}m 0 -17 b 9.389100000000001 -17 17 -9.389100000000001 17 0 b 17 9.389100000000001 9.389100000000001 17 0 17 b -9.389100000000001 17 -17 9.389100000000001 -17 0 b -17 -9.389100000000001 -9.389100000000001 -17 0 -17
+Dialogue: 2,0:02:12.56,0:02:13.56,Dot,,0,0,0,,{\an7\pos(1030,650)\fad(300,250)\p1}m 0 -17 b 9.389100000000001 -17 17 -9.389100000000001 17 0 b 17 9.389100000000001 9.389100000000001 17 0 17 b -9.389100000000001 17 -17 9.389100000000001 -17 0 b -17 -9.389100000000001 -9.389100000000001 -17 0 -17
+Dialogue: 3,0:00:00.40,0:00:09.40,Title,,0,0,0,,{\an5\pos(960,520)\fad(1200,900)\fscx94\fscy94\t(0,9000,\fscx104\fscy104)}Sistemático
+Dialogue: 3,0:00:00.00,0:02:56.36,Legend,,0,0,0,,{\an9\pos(1872,34)}(cor roxa = Jay)

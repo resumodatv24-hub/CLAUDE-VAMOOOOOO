@@ -1,1925 +1,1823 @@
 {
- "source": "stable-ts + faster-whisper large-v3 (transcrição, vocais)",
- "language": "portuguese",
+ "source": "letra do usuário alinhada aos vocais (stable-ts align, faster-whisper large-v3)",
+ "offset_aplicado": -0.1,
  "lines": [
   {
-   "n": 1,
-   "start": 4.18,
-   "end": 4.66,
-   "text": "Ah",
-   "words": [
-    {
-     "text": "Ah",
-     "start": 4.18,
-     "end": 4.66
-    }
-   ]
-  },
-  {
-   "n": 2,
-   "start": 8.68,
-   "end": 11.56,
-   "text": "O planeta Alisa não vale, não vale não",
-   "words": [
-    {
-     "text": "O",
-     "start": 8.68,
-     "end": 9.16
-    },
-    {
-     "text": "planeta",
-     "start": 9.16,
-     "end": 9.64
-    },
-    {
-     "text": "Alisa",
-     "start": 9.64,
-     "end": 10.14
-    },
-    {
-     "text": "não",
-     "start": 10.28,
-     "end": 10.38
-    },
-    {
-     "text": "vale,",
-     "start": 10.38,
-     "end": 10.78
-    },
-    {
-     "text": "não",
-     "start": 10.8,
-     "end": 10.94
-    },
-    {
-     "text": "vale",
-     "start": 11.12,
-     "end": 11.22
-    },
-    {
-     "text": "não",
-     "start": 11.22,
-     "end": 11.56
-    }
-   ]
-  },
-  {
-   "n": 3,
-   "start": 14.12,
-   "end": 15.32,
+   "start": 13.6,
+   "end": 15.18,
    "text": "Eles precisam de alguém",
    "words": [
     {
      "text": "Eles",
-     "start": 14.12,
-     "end": 14.44
+     "start": 13.6,
+     "end": 14.06
     },
     {
      "text": "precisam",
-     "start": 14.44,
-     "end": 14.92
+     "start": 14.06,
+     "end": 14.82
     },
     {
      "text": "de",
-     "start": 14.92,
-     "end": 15.06
+     "start": 14.82,
+     "end": 14.96
     },
     {
      "text": "alguém",
-     "start": 15.06,
-     "end": 15.32
+     "start": 14.96,
+     "end": 15.18
     }
-   ]
+   ],
+   "n": 1
   },
   {
-   "n": 4,
-   "start": 15.94,
-   "end": 17.58,
+   "start": 15.18,
+   "end": 17.48,
    "text": "Alguém que sempre dá conta",
    "words": [
     {
      "text": "Alguém",
-     "start": 15.94,
-     "end": 16.42
+     "start": 15.18,
+     "end": 16.34
     },
     {
      "text": "que",
-     "start": 16.42,
-     "end": 16.56
+     "start": 16.34,
+     "end": 16.46
     },
     {
      "text": "sempre",
-     "start": 16.56,
-     "end": 16.84
+     "start": 16.46,
+     "end": 16.74
     },
     {
      "text": "dá",
-     "start": 16.84,
-     "end": 17.16
+     "start": 16.74,
+     "end": 17.06
     },
     {
      "text": "conta",
-     "start": 17.16,
-     "end": 17.58
+     "start": 17.06,
+     "end": 17.48
     }
-   ]
+   ],
+   "n": 2
   },
   {
-   "n": 5,
-   "start": 17.58,
-   "end": 19.14,
+   "start": 17.48,
+   "end": 19.04,
    "text": "Alguém que faça o que pedem",
    "words": [
     {
      "text": "Alguém",
-     "start": 17.58,
-     "end": 17.94
+     "start": 17.48,
+     "end": 17.84
     },
     {
      "text": "que",
-     "start": 17.94,
-     "end": 18.06
+     "start": 17.84,
+     "end": 17.96
     },
     {
      "text": "faça",
-     "start": 18.06,
-     "end": 18.46
+     "start": 17.96,
+     "end": 18.34
     },
     {
      "text": "o",
-     "start": 18.46,
-     "end": 18.62
+     "start": 18.34,
+     "end": 18.52
     },
     {
      "text": "que",
-     "start": 18.62,
-     "end": 18.76
+     "start": 18.52,
+     "end": 18.66
     },
     {
      "text": "pedem",
-     "start": 18.76,
-     "end": 19.14
+     "start": 18.66,
+     "end": 19.04
     }
-   ]
+   ],
+   "n": 3
   },
   {
-   "n": 6,
-   "start": 19.14,
-   "end": 20.7,
+   "start": 19.04,
+   "end": 20.6,
    "text": "Alguém que segure as pontas",
    "words": [
     {
      "text": "Alguém",
-     "start": 19.14,
-     "end": 19.38
+     "start": 19.04,
+     "end": 19.26
     },
     {
      "text": "que",
-     "start": 19.38,
-     "end": 19.58
+     "start": 19.26,
+     "end": 19.48
     },
     {
      "text": "segure",
-     "start": 19.58,
-     "end": 20.08
+     "start": 19.48,
+     "end": 19.98
     },
     {
      "text": "as",
-     "start": 20.08,
-     "end": 20.22
+     "start": 19.98,
+     "end": 20.12
     },
     {
      "text": "pontas",
-     "start": 20.22,
-     "end": 20.7
+     "start": 20.12,
+     "end": 20.6
     }
-   ]
+   ],
+   "n": 4
   },
   {
-   "n": 7,
-   "start": 20.7,
-   "end": 21.8,
-   "text": "Eu sou o cara, é claro",
+   "start": 20.6,
+   "end": 22.18,
+   "text": "Eu sou o cara, é claro, pro trabalho",
    "words": [
     {
      "text": "Eu",
-     "start": 20.7,
-     "end": 20.88
+     "start": 20.6,
+     "end": 20.72
     },
     {
      "text": "sou",
-     "start": 20.88,
-     "end": 20.96
+     "start": 20.72,
+     "end": 20.84
     },
     {
      "text": "o",
-     "start": 20.96,
-     "end": 21.12
+     "start": 20.84,
+     "end": 21.02
     },
     {
      "text": "cara,",
-     "start": 21.12,
-     "end": 21.4
+     "start": 21.02,
+     "end": 21.32
     },
     {
      "text": "é",
      "start": 21.42,
-     "end": 21.56
+     "end": 21.54
     },
     {
-     "text": "claro",
-     "start": 21.56,
-     "end": 21.8
-    }
-   ]
-  },
-  {
-   "n": 8,
-   "start": 21.8,
-   "end": 22.42,
-   "text": "Tudo no trabalho",
-   "words": [
-    {
-     "text": "Tudo",
-     "start": 21.8,
-     "end": 21.94
+     "text": "claro,",
+     "start": 21.54,
+     "end": 21.72
     },
     {
-     "text": "no",
-     "start": 21.94,
-     "end": 22.12
+     "text": "pro",
+     "start": 21.72,
+     "end": 21.84
     },
     {
      "text": "trabalho",
-     "start": 22.12,
-     "end": 22.42
+     "start": 21.84,
+     "end": 22.18
     }
-   ]
+   ],
+   "n": 5
   },
   {
-   "n": 9,
-   "start": 22.42,
-   "end": 23.26,
-   "text": "Tudo onde eu faço",
+   "start": 22.18,
+   "end": 23.9,
+   "text": "Manda, eu faço, essa é fácil",
    "words": [
     {
-     "text": "Tudo",
-     "start": 22.42,
-     "end": 22.68
-    },
-    {
-     "text": "onde",
-     "start": 22.68,
-     "end": 22.84
+     "text": "Manda,",
+     "start": 22.18,
+     "end": 22.86
     },
     {
      "text": "eu",
-     "start": 22.84,
-     "end": 23.02
+     "start": 22.86,
+     "end": 22.98
     },
     {
-     "text": "faço",
-     "start": 23.02,
+     "text": "faço,",
+     "start": 22.98,
      "end": 23.26
-    }
-   ]
-  },
-  {
-   "n": 10,
-   "start": 23.26,
-   "end": 24.04,
-   "text": "É pra ser fácil",
-   "words": [
+    },
     {
-     "text": "É",
+     "text": "essa",
      "start": 23.26,
-     "end": 23.42
-    },
-    {
-     "text": "pra",
-     "start": 23.42,
-     "end": 23.48
-    },
-    {
-     "text": "ser",
-     "start": 23.48,
-     "end": 23.66
-    },
-    {
-     "text": "fácil",
-     "start": 23.66,
-     "end": 24.04
-    }
-   ]
-  },
-  {
-   "n": 11,
-   "start": 24.04,
-   "end": 25.16,
-   "text": "Me gravo, preparo",
-   "words": [
-    {
-     "text": "Me",
-     "start": 24.04,
-     "end": 24.16
-    },
-    {
-     "text": "gravo,",
-     "start": 24.16,
-     "end": 24.56
-    },
-    {
-     "text": "preparo",
-     "start": 24.56,
-     "end": 25.16
-    }
-   ]
-  },
-  {
-   "n": 12,
-   "start": 25.16,
-   "end": 26.74,
-   "text": "Mas a boleia vai doar o máximo",
-   "words": [
-    {
-     "text": "Mas",
-     "start": 25.16,
-     "end": 25.36
-    },
-    {
-     "text": "a",
-     "start": 25.36,
-     "end": 25.52
-    },
-    {
-     "text": "boleia",
-     "start": 25.52,
-     "end": 25.94
-    },
-    {
-     "text": "vai",
-     "start": 25.94,
-     "end": 26.14
-    },
-    {
-     "text": "doar",
-     "start": 26.14,
-     "end": 26.42
-    },
-    {
-     "text": "o",
-     "start": 26.42,
-     "end": 26.5
-    },
-    {
-     "text": "máximo",
-     "start": 26.5,
-     "end": 26.74
-    }
-   ]
-  },
-  {
-   "n": 13,
-   "start": 26.74,
-   "end": 29.12,
-   "text": "A engrenagem só gira, gira",
-   "words": [
-    {
-     "text": "A",
-     "start": 26.74,
-     "end": 27.42
-    },
-    {
-     "text": "engrenagem",
-     "start": 27.48,
-     "end": 28.08
-    },
-    {
-     "text": "só",
-     "start": 28.08,
-     "end": 28.3
-    },
-    {
-     "text": "gira,",
-     "start": 28.3,
-     "end": 28.7
-    },
-    {
-     "text": "gira",
-     "start": 28.7,
-     "end": 29.12
-    }
-   ]
-  },
-  {
-   "n": 14,
-   "start": 29.12,
-   "end": 30.44,
-   "text": "Não para de funcionar",
-   "words": [
-    {
-     "text": "Não",
-     "start": 29.12,
-     "end": 29.2
-    },
-    {
-     "text": "para",
-     "start": 29.2,
-     "end": 29.52
-    },
-    {
-     "text": "de",
-     "start": 29.52,
-     "end": 29.82
-    },
-    {
-     "text": "funcionar",
-     "start": 29.82,
-     "end": 30.44
-    }
-   ]
-  },
-  {
-   "n": 15,
-   "start": 30.44,
-   "end": 32.08,
-   "text": "Ansiedade pira, pira",
-   "words": [
-    {
-     "text": "Ansiedade",
-     "start": 30.44,
-     "end": 31.3
-    },
-    {
-     "text": "pira,",
-     "start": 31.3,
-     "end": 31.72
-    },
-    {
-     "text": "pira",
-     "start": 31.74,
-     "end": 32.08
-    }
-   ]
-  },
-  {
-   "n": 16,
-   "start": 32.08,
-   "end": 33.52,
-   "text": "Mas não posso pirar",
-   "words": [
-    {
-     "text": "Mas",
-     "start": 32.08,
-     "end": 32.26
-    },
-    {
-     "text": "não",
-     "start": 32.26,
-     "end": 32.5
-    },
-    {
-     "text": "posso",
-     "start": 32.5,
-     "end": 32.88
-    },
-    {
-     "text": "pirar",
-     "start": 32.88,
-     "end": 33.52
-    }
-   ]
-  },
-  {
-   "n": 17,
-   "start": 33.52,
-   "end": 35.34,
-   "text": "A questão é quando o jogo muda isso vira",
-   "words": [
-    {
-     "text": "A",
-     "start": 33.52,
-     "end": 33.7
-    },
-    {
-     "text": "questão",
-     "start": 33.7,
-     "end": 33.9
+     "end": 23.38
     },
     {
      "text": "é",
-     "start": 33.9,
-     "end": 34.04
+     "start": 23.38,
+     "end": 23.64
+    },
+    {
+     "text": "fácil",
+     "start": 23.64,
+     "end": 23.9
+    }
+   ],
+   "n": 6
+  },
+  {
+   "start": 23.9,
+   "end": 25.62,
+   "text": "E gravo, preparo, mais algo?",
+   "words": [
+    {
+     "text": "E",
+     "start": 23.9,
+     "end": 24.06
+    },
+    {
+     "text": "gravo,",
+     "start": 24.06,
+     "end": 24.48
+    },
+    {
+     "text": "preparo,",
+     "start": 24.54,
+     "end": 25.08
+    },
+    {
+     "text": "mais",
+     "start": 25.14,
+     "end": 25.26
+    },
+    {
+     "text": "algo?",
+     "start": 25.26,
+     "end": 25.62
+    }
+   ],
+   "n": 7
+  },
+  {
+   "start": 25.86,
+   "end": 26.62,
+   "text": "Levado ao máximo",
+   "words": [
+    {
+     "text": "Levado",
+     "start": 25.86,
+     "end": 26.12
+    },
+    {
+     "text": "ao",
+     "start": 26.12,
+     "end": 26.3
+    },
+    {
+     "text": "máximo",
+     "start": 26.3,
+     "end": 26.62
+    }
+   ],
+   "n": 8
+  },
+  {
+   "start": 26.62,
+   "end": 28.98,
+   "text": "A engrenagem só gira, gira,",
+   "words": [
+    {
+     "text": "A",
+     "start": 26.62,
+     "end": 27.38
+    },
+    {
+     "text": "engrenagem",
+     "start": 27.4,
+     "end": 28.02
+    },
+    {
+     "text": "só",
+     "start": 28.02,
+     "end": 28.2
+    },
+    {
+     "text": "gira,",
+     "start": 28.2,
+     "end": 28.62
+    },
+    {
+     "text": "gira,",
+     "start": 28.7,
+     "end": 28.98
+    }
+   ],
+   "n": 9
+  },
+  {
+   "start": 29.02,
+   "end": 30.34,
+   "text": "não para de funcionar",
+   "words": [
+    {
+     "text": "não",
+     "start": 29.02,
+     "end": 29.14
+    },
+    {
+     "text": "para",
+     "start": 29.14,
+     "end": 29.42
+    },
+    {
+     "text": "de",
+     "start": 29.42,
+     "end": 29.72
+    },
+    {
+     "text": "funcionar",
+     "start": 29.72,
+     "end": 30.34
+    }
+   ],
+   "n": 10
+  },
+  {
+   "start": 30.34,
+   "end": 32.0,
+   "text": "Ansiedade pira, pira,",
+   "words": [
+    {
+     "text": "Ansiedade",
+     "start": 30.34,
+     "end": 31.2
+    },
+    {
+     "text": "pira,",
+     "start": 31.2,
+     "end": 31.64
+    },
+    {
+     "text": "pira,",
+     "start": 31.74,
+     "end": 32.0
+    }
+   ],
+   "n": 11
+  },
+  {
+   "start": 32.0,
+   "end": 33.38,
+   "text": "mas não posso pirar",
+   "words": [
+    {
+     "text": "mas",
+     "start": 32.0,
+     "end": 32.12
+    },
+    {
+     "text": "não",
+     "start": 32.12,
+     "end": 32.4
+    },
+    {
+     "text": "posso",
+     "start": 32.4,
+     "end": 32.78
+    },
+    {
+     "text": "pirar",
+     "start": 32.78,
+     "end": 33.38
+    }
+   ],
+   "n": 12
+  },
+  {
+   "start": 33.38,
+   "end": 34.52,
+   "text": "A questão é: quando o jogo muda,",
+   "words": [
+    {
+     "text": "A",
+     "start": 33.38,
+     "end": 33.6
+    },
+    {
+     "text": "questão",
+     "start": 33.6,
+     "end": 33.78
+    },
+    {
+     "text": "é:",
+     "start": 33.78,
+     "end": 33.96
     },
     {
      "text": "quando",
-     "start": 34.04,
-     "end": 34.2
+     "start": 33.98,
+     "end": 34.04
     },
     {
      "text": "o",
-     "start": 34.2,
-     "end": 34.24
+     "start": 34.04,
+     "end": 34.14
     },
     {
      "text": "jogo",
-     "start": 34.24,
-     "end": 34.38
+     "start": 34.14,
+     "end": 34.26
     },
     {
-     "text": "muda",
-     "start": 34.38,
-     "end": 34.58
-    },
+     "text": "muda,",
+     "start": 34.26,
+     "end": 34.52
+    }
+   ],
+   "n": 13
+  },
+  {
+   "start": 34.54,
+   "end": 36.28,
+   "text": "isso vira, vira um problema",
+   "words": [
     {
      "text": "isso",
-     "start": 34.58,
-     "end": 34.7
+     "start": 34.54,
+     "end": 34.66
+    },
+    {
+     "text": "vira,",
+     "start": 34.66,
+     "end": 35.24
     },
     {
      "text": "vira",
-     "start": 34.7,
-     "end": 35.34
-    }
-   ]
-  },
-  {
-   "n": 18,
-   "start": 35.7,
-   "end": 37.38,
-   "text": "Vira um problema, se lembra",
-   "words": [
-    {
-     "text": "Vira",
-     "start": 35.7,
-     "end": 35.8
+     "start": 35.36,
+     "end": 35.76
     },
     {
      "text": "um",
-     "start": 35.8,
-     "end": 35.96
+     "start": 35.76,
+     "end": 35.88
     },
     {
-     "text": "problema,",
-     "start": 35.96,
-     "end": 36.38
-    },
-    {
-     "text": "se",
-     "start": 36.38,
-     "end": 36.86
-    },
-    {
-     "text": "lembra",
-     "start": 36.86,
-     "end": 37.38
+     "text": "problema",
+     "start": 35.88,
+     "end": 36.28
     }
-   ]
+   ],
+   "n": 14
   },
   {
-   "n": 19,
-   "start": 37.38,
-   "end": 39.6,
-   "text": "Amanhã ainda tem que trabalhar",
+   "start": 36.28,
+   "end": 37.46,
+   "text": "Se lembra?",
+   "words": [
+    {
+     "text": "Se",
+     "start": 36.28,
+     "end": 36.76
+    },
+    {
+     "text": "lembra?",
+     "start": 36.76,
+     "end": 37.46
+    }
+   ],
+   "n": 15
+  },
+  {
+   "start": 37.7,
+   "end": 40.7,
+   "text": "Amanhã ainda tem que trabalhar dobrado",
    "words": [
     {
      "text": "Amanhã",
-     "start": 37.38,
-     "end": 38.3
+     "start": 37.7,
+     "end": 38.18
     },
     {
      "text": "ainda",
-     "start": 38.3,
-     "end": 38.54
+     "start": 38.18,
+     "end": 38.44
     },
     {
      "text": "tem",
-     "start": 38.54,
-     "end": 38.86
+     "start": 38.44,
+     "end": 38.76
     },
     {
      "text": "que",
-     "start": 38.86,
-     "end": 39.08
+     "start": 38.76,
+     "end": 38.98
     },
     {
      "text": "trabalhar",
-     "start": 39.08,
-     "end": 39.6
+     "start": 38.98,
+     "end": 39.5
+    },
+    {
+     "text": "dobrado",
+     "start": 39.5,
+     "end": 40.7
     }
-   ]
+   ],
+   "n": 16
   },
   {
-   "n": 20,
-   "start": 40.4,
-   "end": 42.08,
-   "text": "Dobrado, olhe a ação",
+   "start": 41.12,
+   "end": 44.08,
+   "text": "Olheiras são estresse ou cansaço?",
    "words": [
     {
-     "text": "Dobrado,",
-     "start": 40.4,
-     "end": 41.16
+     "text": "Olheiras",
+     "start": 41.12,
+     "end": 41.78
     },
     {
-     "text": "olhe",
-     "start": 41.16,
-     "end": 41.7
+     "text": "são",
+     "start": 41.78,
+     "end": 42.02
     },
     {
-     "text": "a",
-     "start": 41.7,
-     "end": 41.76
-    },
-    {
-     "text": "ação",
-     "start": 41.76,
-     "end": 42.08
-    }
-   ]
-  },
-  {
-   "n": 21,
-   "start": 42.08,
-   "end": 44.12,
-   "text": "Estresse ou cansaço",
-   "words": [
-    {
-     "text": "Estresse",
-     "start": 42.08,
-     "end": 42.88
+     "text": "estresse",
+     "start": 42.02,
+     "end": 42.6
     },
     {
      "text": "ou",
-     "start": 42.88,
-     "end": 43.22
+     "start": 42.6,
+     "end": 43.12
     },
     {
-     "text": "cansaço",
-     "start": 43.22,
-     "end": 44.12
+     "text": "cansaço?",
+     "start": 43.12,
+     "end": 44.08
     }
-   ]
+   ],
+   "n": 17
   },
   {
-   "n": 22,
-   "start": 44.12,
-   "end": 46.92,
-   "text": "Apenas não pare, não senhor",
+   "start": 44.36,
+   "end": 46.76,
+   "text": "Apenas não pare, não, senhor",
    "words": [
     {
      "text": "Apenas",
-     "start": 44.12,
-     "end": 45.0
+     "start": 44.36,
+     "end": 44.92
     },
     {
      "text": "não",
-     "start": 45.0,
-     "end": 45.16
+     "start": 44.92,
+     "end": 45.06
     },
     {
      "text": "pare,",
-     "start": 45.16,
-     "end": 45.78
+     "start": 45.06,
+     "end": 45.82
     },
     {
-     "text": "não",
-     "start": 45.9,
-     "end": 46.22
+     "text": "não,",
+     "start": 46.14,
+     "end": 46.26
     },
     {
      "text": "senhor",
-     "start": 46.22,
-     "end": 46.92
+     "start": 46.38,
+     "end": 46.76
     }
-   ]
+   ],
+   "n": 18
   },
   {
-   "n": 23,
-   "start": 46.92,
-   "end": 48.54,
-   "text": "Sistema atualizado",
+   "start": 46.76,
+   "end": 50.68,
+   "text": "Sistema atualizado igual a um computador",
    "words": [
     {
      "text": "Sistema",
-     "start": 46.92,
-     "end": 47.78
+     "start": 46.76,
+     "end": 47.68
     },
     {
      "text": "atualizado",
-     "start": 47.78,
-     "end": 48.54
-    }
-   ]
-  },
-  {
-   "n": 24,
-   "start": 48.54,
-   "end": 50.8,
-   "text": "Igual a um computador",
-   "words": [
+     "start": 47.68,
+     "end": 48.42
+    },
     {
-     "text": "Igual",
-     "start": 48.54,
-     "end": 49.7
+     "text": "igual",
+     "start": 48.42,
+     "end": 49.4
     },
     {
      "text": "a",
-     "start": 49.7,
-     "end": 49.8
+     "start": 49.4,
+     "end": 49.7
     },
     {
      "text": "um",
-     "start": 49.8,
-     "end": 50.04
+     "start": 49.7,
+     "end": 49.94
     },
     {
      "text": "computador",
-     "start": 50.04,
-     "end": 50.8
+     "start": 49.94,
+     "end": 50.68
     }
-   ]
+   ],
+   "n": 19
   },
   {
-   "n": 25,
-   "start": 52.16,
-   "end": 53.88,
+   "start": 51.98,
+   "end": 53.8,
    "text": "É assim que vivo",
    "words": [
     {
      "text": "É",
-     "start": 52.16,
-     "end": 52.34
+     "start": 51.98,
+     "end": 52.1
     },
     {
      "text": "assim",
-     "start": 52.34,
-     "end": 52.96
+     "start": 52.1,
+     "end": 52.86
     },
     {
      "text": "que",
-     "start": 52.96,
-     "end": 53.36
+     "start": 52.86,
+     "end": 53.26
     },
     {
      "text": "vivo",
-     "start": 53.36,
-     "end": 53.88
+     "start": 53.26,
+     "end": 53.8
     }
-   ]
+   ],
+   "n": 20
   },
   {
-   "n": 26,
-   "start": 54.7,
-   "end": 57.1,
+   "start": 53.8,
+   "end": 57.02,
    "text": "Como um mecanismo",
    "words": [
     {
      "text": "Como",
-     "start": 54.7,
-     "end": 55.46
+     "start": 53.8,
+     "end": 55.28
     },
     {
      "text": "um",
-     "start": 55.46,
-     "end": 55.8
+     "start": 55.28,
+     "end": 55.7
     },
     {
      "text": "mecanismo",
-     "start": 55.8,
-     "end": 57.1
+     "start": 55.7,
+     "end": 57.02
     }
-   ]
+   ],
+   "n": 21
   },
   {
-   "n": 27,
-   "start": 57.1,
-   "end": 58.32,
-   "text": "Dentro da cabeça,",
+   "start": 57.02,
+   "end": 59.72,
+   "text": "Dentro da cabeça, não pare, não pare, não",
    "words": [
     {
      "text": "Dentro",
-     "start": 57.1,
-     "end": 57.82
+     "start": 57.02,
+     "end": 57.7
     },
     {
      "text": "da",
-     "start": 57.82,
-     "end": 57.92
+     "start": 57.7,
+     "end": 57.82
     },
     {
      "text": "cabeça,",
-     "start": 57.92,
-     "end": 58.32
-    }
-   ]
-  },
-  {
-   "n": 28,
-   "start": 58.48,
-   "end": 59.82,
-   "text": "não pare, não pare, não",
-   "words": [
+     "start": 57.82,
+     "end": 58.38
+    },
     {
      "text": "não",
-     "start": 58.48,
-     "end": 58.7
+     "start": 58.46,
+     "end": 58.58
     },
     {
      "text": "pare,",
-     "start": 58.7,
-     "end": 59.06
+     "start": 58.58,
+     "end": 59.0
     },
     {
      "text": "não",
-     "start": 59.1,
-     "end": 59.24
+     "start": 59.04,
+     "end": 59.16
     },
     {
      "text": "pare,",
-     "start": 59.24,
-     "end": 59.56
+     "start": 59.16,
+     "end": 59.48
     },
     {
      "text": "não",
-     "start": 59.64,
-     "end": 59.82
+     "start": 59.6,
+     "end": 59.72
     }
-   ]
+   ],
+   "n": 22
   },
   {
-   "n": 29,
-   "start": 60.36,
-   "end": 63.06,
-   "text": "Nunca se esqueça, é a sua programação",
+   "start": 59.72,
+   "end": 62.72,
+   "text": "Nunca se esqueça, é sua programação",
    "words": [
     {
      "text": "Nunca",
-     "start": 60.36,
-     "end": 60.76
+     "start": 59.72,
+     "end": 60.66
     },
     {
      "text": "se",
-     "start": 60.76,
-     "end": 60.9
+     "start": 60.66,
+     "end": 60.8
     },
     {
      "text": "esqueça,",
-     "start": 60.9,
-     "end": 61.48
+     "start": 60.8,
+     "end": 61.46
     },
     {
      "text": "é",
-     "start": 61.56,
-     "end": 61.7
-    },
-    {
-     "text": "a",
-     "start": 61.7,
-     "end": 61.78
+     "start": 61.52,
+     "end": 61.64
     },
     {
      "text": "sua",
-     "start": 61.78,
-     "end": 61.92
+     "start": 61.64,
+     "end": 61.78
     },
     {
      "text": "programação",
-     "start": 61.92,
-     "end": 63.06
+     "start": 61.78,
+     "end": 62.72
     }
-   ]
+   ],
+   "n": 23
   },
   {
-   "n": 30,
-   "start": 63.06,
-   "end": 66.0,
-   "text": "Laros, laros, o relógio quebrado",
+   "start": 62.72,
+   "end": 64.64,
+   "text": "Lá no fundo, lá no fundo,",
    "words": [
     {
-     "text": "Laros,",
-     "start": 63.06,
-     "end": 63.88
+     "text": "Lá",
+     "start": 62.72,
+     "end": 63.54
     },
     {
-     "text": "laros,",
-     "start": 63.9,
-     "end": 64.0
+     "text": "no",
+     "start": 63.54,
+     "end": 63.66
     },
+    {
+     "text": "fundo,",
+     "start": 63.66,
+     "end": 63.86
+    },
+    {
+     "text": "lá",
+     "start": 64.08,
+     "end": 64.2
+    },
+    {
+     "text": "no",
+     "start": 64.2,
+     "end": 64.42
+    },
+    {
+     "text": "fundo,",
+     "start": 64.42,
+     "end": 64.64
+    }
+   ],
+   "n": 24
+  },
+  {
+   "start": 64.68,
+   "end": 65.94,
+   "text": "o relógio quebrado",
+   "words": [
     {
      "text": "o",
-     "start": 64.64,
-     "end": 64.84
+     "start": 64.68,
+     "end": 64.8
     },
     {
      "text": "relógio",
-     "start": 64.84,
-     "end": 65.5
+     "start": 64.8,
+     "end": 65.38
     },
     {
      "text": "quebrado",
-     "start": 65.5,
-     "end": 66.0
+     "start": 65.38,
+     "end": 65.94
     }
-   ]
+   ],
+   "n": 25
   },
   {
-   "n": 31,
-   "start": 66.0,
-   "end": 68.84,
-   "text": "Ou não, você, você te casa pro trabalho",
+   "start": 65.94,
+   "end": 67.6,
+   "text": "Conta os segundos, os segundos,",
    "words": [
     {
-     "text": "Ou",
-     "start": 66.0,
-     "end": 66.28
+     "text": "Conta",
+     "start": 65.94,
+     "end": 66.3
     },
     {
-     "text": "não,",
-     "start": 66.28,
-     "end": 66.38
+     "text": "os",
+     "start": 66.3,
+     "end": 66.54
     },
     {
-     "text": "você,",
-     "start": 66.56,
-     "end": 66.78
+     "text": "segundos,",
+     "start": 66.54,
+     "end": 66.84
     },
     {
-     "text": "você",
-     "start": 66.96,
-     "end": 67.4
+     "text": "os",
+     "start": 67.08,
+     "end": 67.2
     },
     {
-     "text": "te",
-     "start": 67.4,
-     "end": 67.78
+     "text": "segundos,",
+     "start": 67.2,
+     "end": 67.6
+    }
+   ],
+   "n": 26
+  },
+  {
+   "start": 67.62,
+   "end": 68.74,
+   "text": "de casa pro trabalho",
+   "words": [
+    {
+     "text": "de",
+     "start": 67.62,
+     "end": 67.74
     },
     {
      "text": "casa",
-     "start": 67.78,
-     "end": 68.18
+     "start": 67.74,
+     "end": 68.04
     },
     {
      "text": "pro",
-     "start": 68.18,
-     "end": 68.48
+     "start": 68.04,
+     "end": 68.38
     },
     {
      "text": "trabalho",
-     "start": 68.48,
-     "end": 68.84
+     "start": 68.38,
+     "end": 68.74
     }
-   ]
+   ],
+   "n": 27
   },
   {
-   "n": 32,
-   "start": 68.84,
-   "end": 69.98,
-   "text": "Isso é tão prático,",
+   "start": 68.74,
+   "end": 70.66,
+   "text": "Isso é tão prático, prático,",
    "words": [
     {
      "text": "Isso",
-     "start": 68.84,
-     "end": 69.2
+     "start": 68.74,
+     "end": 69.02
     },
     {
      "text": "é",
-     "start": 69.2,
-     "end": 69.24
+     "start": 69.02,
+     "end": 69.14
     },
     {
      "text": "tão",
-     "start": 69.24,
-     "end": 69.46
+     "start": 69.14,
+     "end": 69.36
     },
     {
      "text": "prático,",
-     "start": 69.46,
+     "start": 69.36,
      "end": 69.98
+    },
+    {
+     "text": "prático,",
+     "start": 70.16,
+     "end": 70.66
     }
-   ]
+   ],
+   "n": 28
   },
   {
-   "n": 33,
-   "start": 70.1,
-   "end": 72.14,
-   "text": "prático, quase matemático",
+   "start": 70.88,
+   "end": 72.02,
+   "text": "quase matemático",
    "words": [
     {
-     "text": "prático,",
-     "start": 70.1,
-     "end": 70.7
-    },
-    {
      "text": "quase",
-     "start": 70.76,
-     "end": 71.16
+     "start": 70.88,
+     "end": 71.1
     },
     {
      "text": "matemático",
-     "start": 71.16,
-     "end": 72.14
+     "start": 71.1,
+     "end": 72.02
     }
-   ]
+   ],
+   "n": 29
   },
   {
-   "n": 34,
-   "start": 72.14,
-   "end": 75.22,
+   "start": 72.02,
+   "end": 74.91,
    "text": "Difícil seria ser menos sistemático",
    "words": [
     {
      "text": "Difícil",
-     "start": 72.14,
-     "end": 72.9
+     "start": 72.02,
+     "end": 72.82
     },
     {
      "text": "seria",
-     "start": 72.9,
-     "end": 73.42
+     "start": 72.82,
+     "end": 73.12
     },
     {
      "text": "ser",
-     "start": 73.42,
-     "end": 73.8
+     "start": 73.12,
+     "end": 73.68
     },
     {
      "text": "menos",
-     "start": 73.8,
-     "end": 74.34
+     "start": 73.68,
+     "end": 74.16
     },
     {
      "text": "sistemático",
-     "start": 74.34,
-     "end": 75.22
+     "start": 74.16,
+     "end": 74.91
     }
-   ]
+   ],
+   "n": 30
   },
   {
-   "n": 35,
-   "start": 75.22,
-   "end": 77.88,
-   "text": "Tipo sistemático",
+   "start": 75.12,
+   "end": 81.7,
+   "text": "Sistemático, oh-oh-oh",
    "words": [
     {
-     "text": "Tipo",
-     "start": 75.22,
-     "end": 76.22
+     "text": "Sistemático,",
+     "start": 75.12,
+     "end": 77.78
     },
     {
-     "text": "sistemático",
-     "start": 76.22,
-     "end": 77.88
+     "text": "oh-oh-oh",
+     "start": 77.9,
+     "end": 81.7
     }
-   ]
+   ],
+   "n": 31
   },
   {
-   "n": 36,
-   "start": 82.46,
-   "end": 83.72,
-   "text": "Tipo sistemático",
+   "start": 82.36,
+   "end": 85.4,
+   "text": "Sistemático, oh-oh-oh",
    "words": [
     {
-     "text": "Tipo",
-     "start": 82.46,
-     "end": 83.18
+     "text": "Sistemático,",
+     "start": 82.36,
+     "end": 83.62
     },
     {
-     "text": "sistemático",
-     "start": 83.18,
-     "end": 83.72
+     "text": "oh-oh-oh",
+     "start": 83.7,
+     "end": 85.4
     }
-   ]
+   ],
+   "n": 32
   },
   {
-   "n": 37,
-   "start": 87.5,
-   "end": 88.84,
+   "start": 87.42,
+   "end": 88.78,
    "text": "Se for preciso, eles contam comigo,",
    "words": [
     {
      "text": "Se",
-     "start": 87.5,
-     "end": 87.6
+     "start": 87.42,
+     "end": 87.54
     },
     {
      "text": "for",
-     "start": 87.6,
-     "end": 87.82
+     "start": 87.54,
+     "end": 87.72
     },
     {
      "text": "preciso,",
-     "start": 87.82,
-     "end": 88.08
+     "start": 87.72,
+     "end": 88.02
     },
     {
      "text": "eles",
      "start": 88.12,
-     "end": 88.32
+     "end": 88.24
     },
     {
      "text": "contam",
-     "start": 88.32,
-     "end": 88.5
+     "start": 88.24,
+     "end": 88.4
     },
     {
      "text": "comigo,",
-     "start": 88.5,
-     "end": 88.84
+     "start": 88.4,
+     "end": 88.78
     }
-   ]
+   ],
+   "n": 33
   },
   {
-   "n": 38,
-   "start": 88.9,
-   "end": 90.38,
+   "start": 88.78,
+   "end": 90.28,
    "text": "não posso recusar, eu sei",
    "words": [
     {
      "text": "não",
-     "start": 88.9,
-     "end": 89.02
+     "start": 88.78,
+     "end": 88.9
     },
     {
      "text": "posso",
-     "start": 89.02,
-     "end": 89.26
+     "start": 88.9,
+     "end": 89.14
     },
     {
      "text": "recusar,",
-     "start": 89.26,
-     "end": 89.88
+     "start": 89.14,
+     "end": 89.74
     },
     {
      "text": "eu",
-     "start": 89.92,
-     "end": 90.14
+     "start": 89.74,
+     "end": 90.0
     },
     {
      "text": "sei",
-     "start": 90.14,
-     "end": 90.38
+     "start": 90.0,
+     "end": 90.28
     }
-   ]
+   ],
+   "n": 34
   },
   {
-   "n": 39,
-   "start": 90.38,
-   "end": 91.96,
-   "text": "Uma ajuda, uma bagunça,",
+   "start": 90.28,
+   "end": 91.86,
+   "text": "Uma ajuda, arrumar uma bagunça,",
    "words": [
     {
      "text": "Uma",
-     "start": 90.38,
-     "end": 90.76
+     "start": 90.28,
+     "end": 90.66
     },
     {
      "text": "ajuda,",
-     "start": 90.76,
-     "end": 91.14
+     "start": 90.66,
+     "end": 91.08
+    },
+    {
+     "text": "arrumar",
+     "start": 91.24,
+     "end": 91.34
     },
     {
      "text": "uma",
-     "start": 91.2,
-     "end": 91.42
+     "start": 91.34,
+     "end": 91.46
     },
     {
      "text": "bagunça,",
-     "start": 91.42,
-     "end": 91.96
+     "start": 91.46,
+     "end": 91.86
     }
-   ]
+   ],
+   "n": 35
   },
   {
-   "n": 40,
-   "start": 91.98,
-   "end": 92.94,
-   "text": "já sabe quem chamar",
+   "start": 91.86,
+   "end": 93.12,
+   "text": "já sabem quem chamar, Jay",
    "words": [
     {
      "text": "já",
-     "start": 91.98,
-     "end": 92.1
+     "start": 91.86,
+     "end": 91.98
     },
     {
-     "text": "sabe",
-     "start": 92.1,
-     "end": 92.34
+     "text": "sabem",
+     "start": 91.98,
+     "end": 92.28
     },
     {
      "text": "quem",
-     "start": 92.34,
-     "end": 92.5
+     "start": 92.28,
+     "end": 92.42
     },
     {
-     "text": "chamar",
-     "start": 92.5,
-     "end": 92.94
+     "text": "chamar,",
+     "start": 92.42,
+     "end": 92.86
+    },
+    {
+     "text": "Jay",
+     "start": 92.86,
+     "end": 93.12
     }
-   ]
+   ],
+   "n": 36
   },
   {
-   "n": 41,
-   "start": 92.94,
-   "end": 95.42,
+   "start": 93.12,
+   "end": 95.32,
    "text": "Tanta coisa em cinco minutos",
    "words": [
     {
      "text": "Tanta",
-     "start": 92.94,
+     "start": 93.12,
      "end": 93.78
     },
     {
      "text": "coisa",
      "start": 93.78,
-     "end": 94.18
+     "end": 94.1
     },
     {
      "text": "em",
-     "start": 94.18,
-     "end": 94.6
+     "start": 94.1,
+     "end": 94.5
     },
     {
      "text": "cinco",
-     "start": 94.6,
-     "end": 94.88
+     "start": 94.5,
+     "end": 94.76
     },
     {
      "text": "minutos",
-     "start": 94.88,
-     "end": 95.42
+     "start": 94.76,
+     "end": 95.32
     }
-   ]
+   ],
+   "n": 37
   },
   {
-   "n": 42,
-   "start": 95.42,
-   "end": 98.3,
+   "start": 95.32,
+   "end": 98.18,
    "text": "Não vou decepcionar vocês",
    "words": [
     {
      "text": "Não",
-     "start": 95.42,
-     "end": 96.74
+     "start": 95.32,
+     "end": 96.6
     },
     {
      "text": "vou",
-     "start": 96.74,
-     "end": 97.0
+     "start": 96.6,
+     "end": 96.9
     },
     {
      "text": "decepcionar",
-     "start": 97.0,
-     "end": 97.94
+     "start": 96.9,
+     "end": 97.86
     },
     {
      "text": "vocês",
-     "start": 97.94,
-     "end": 98.3
+     "start": 97.86,
+     "end": 98.18
     }
-   ]
+   ],
+   "n": 38
   },
   {
-   "n": 43,
-   "start": 99.62,
-   "end": 102.26,
-   "text": "Casa, alarme, faculdade,",
+   "start": 98.18,
+   "end": 102.14,
+   "text": "Casa, alarme, faculdade",
    "words": [
     {
      "text": "Casa,",
-     "start": 99.62,
-     "end": 100.3
+     "start": 98.18,
+     "end": 99.58
     },
     {
      "text": "alarme,",
-     "start": 100.3,
-     "end": 100.98
+     "start": 100.48,
+     "end": 100.9
     },
     {
-     "text": "faculdade,",
-     "start": 100.98,
-     "end": 102.26
+     "text": "faculdade",
+     "start": 101.14,
+     "end": 102.14
     }
-   ]
+   ],
+   "n": 39
   },
   {
-   "n": 44,
-   "start": 102.46,
-   "end": 105.32,
-   "text": "trabalho, droga, já é tarde",
+   "start": 102.14,
+   "end": 105.24,
+   "text": "Trabalho (droga), já é tarde",
    "words": [
     {
-     "text": "trabalho,",
-     "start": 102.46,
-     "end": 103.12
+     "text": "Trabalho",
+     "start": 102.14,
+     "end": 103.58
     },
     {
-     "text": "droga,",
-     "start": 103.28,
+     "text": "(droga),",
+     "start": 103.58,
+     "end": 104.08
+    },
+    {
+     "text": "já",
+     "start": 104.08,
      "end": 104.2
     },
     {
-     "text": "já",
-     "start": 104.2,
-     "end": 104.32
-    },
-    {
      "text": "é",
-     "start": 104.32,
-     "end": 104.7
+     "start": 104.2,
+     "end": 104.6
     },
     {
      "text": "tarde",
-     "start": 104.7,
-     "end": 105.32
+     "start": 104.6,
+     "end": 105.24
     }
-   ]
+   ],
+   "n": 40
   },
   {
-   "n": 45,
-   "start": 105.32,
-   "end": 108.02,
-   "text": "Casa, alarme, faculdade,",
+   "start": 105.24,
+   "end": 108.12,
+   "text": "Casa, alarme, faculdade",
    "words": [
     {
      "text": "Casa,",
-     "start": 105.32,
-     "end": 106.14
+     "start": 105.24,
+     "end": 105.96
     },
     {
      "text": "alarme,",
-     "start": 106.22,
-     "end": 106.92
+     "start": 106.64,
+     "end": 106.94
     },
     {
-     "text": "faculdade,",
-     "start": 107.04,
-     "end": 108.02
+     "text": "faculdade",
+     "start": 107.12,
+     "end": 108.12
     }
-   ]
+   ],
+   "n": 41
   },
   {
-   "n": 46,
-   "start": 108.54,
-   "end": 110.04,
-   "text": "já vai te acabar logo",
+   "start": 108.12,
+   "end": 111.56,
+   "text": "Já bate, acaba logo (tá tão tarde)",
    "words": [
     {
-     "text": "já",
-     "start": 108.54,
-     "end": 108.86
+     "text": "Já",
+     "start": 108.12,
+     "end": 108.82
     },
     {
-     "text": "vai",
-     "start": 108.86,
-     "end": 109.2
+     "text": "bate,",
+     "start": 108.82,
+     "end": 109.24
     },
     {
-     "text": "te",
-     "start": 109.22,
-     "end": 109.42
-    },
-    {
-     "text": "acabar",
-     "start": 109.42,
-     "end": 109.64
+     "text": "acaba",
+     "start": 109.4,
+     "end": 109.52
     },
     {
      "text": "logo",
-     "start": 109.64,
-     "end": 110.04
-    }
-   ]
-  },
-  {
-   "n": 47,
-   "start": 110.04,
-   "end": 111.44,
-   "text": "Tá tão tarde",
-   "words": [
+     "start": 109.52,
+     "end": 109.9
+    },
     {
-     "text": "Tá",
-     "start": 110.04,
-     "end": 110.38
+     "text": "(tá",
+     "start": 109.9,
+     "end": 110.58
     },
     {
      "text": "tão",
-     "start": 110.38,
-     "end": 110.74
+     "start": 110.58,
+     "end": 110.7
     },
     {
-     "text": "tarde",
-     "start": 110.74,
-     "end": 111.44
+     "text": "tarde)",
+     "start": 110.7,
+     "end": 111.56
     }
-   ]
+   ],
+   "n": 42
   },
   {
-   "n": 48,
-   "start": 136.64,
-   "end": 138.42,
-   "text": "É assim que vivo,",
-   "words": [
-    {
-     "text": "É",
-     "start": 136.64,
-     "end": 136.74
-    },
-    {
-     "text": "assim",
-     "start": 136.74,
-     "end": 137.36
-    },
-    {
-     "text": "que",
-     "start": 137.36,
-     "end": 137.94
-    },
-    {
-     "text": "vivo,",
-     "start": 137.94,
-     "end": 138.42
-    }
-   ]
-  },
-  {
-   "n": 49,
-   "start": 138.88,
-   "end": 144.28,
-   "text": "como um mecanismo, qual é o motivo?",
-   "words": [
-    {
-     "text": "como",
-     "start": 138.88,
-     "end": 140.04
-    },
-    {
-     "text": "um",
-     "start": 140.04,
-     "end": 140.36
-    },
-    {
-     "text": "mecanismo,",
-     "start": 140.36,
-     "end": 141.78
-    },
-    {
-     "text": "qual",
-     "start": 141.8,
-     "end": 142.38
-    },
-    {
-     "text": "é",
-     "start": 142.42,
-     "end": 143.32
-    },
-    {
-     "text": "o",
-     "start": 143.32,
-     "end": 143.6
-    },
-    {
-     "text": "motivo?",
-     "start": 143.6,
-     "end": 144.28
-    }
-   ]
-  },
-  {
-   "n": 50,
-   "start": 144.28,
-   "end": 145.54,
-   "text": "Isso é tão prático",
-   "words": [
-    {
-     "text": "Isso",
-     "start": 144.28,
-     "end": 144.56
-    },
-    {
-     "text": "é",
-     "start": 144.56,
-     "end": 144.7
-    },
-    {
-     "text": "tão",
-     "start": 144.7,
-     "end": 144.92
-    },
-    {
-     "text": "prático",
-     "start": 144.92,
-     "end": 145.54
-    }
-   ]
-  },
-  {
-   "n": 51,
-   "start": 145.72,
-   "end": 147.02,
-   "text": "pra ser tão sustentável",
-   "words": [
-    {
-     "text": "pra",
-     "start": 145.72,
-     "end": 145.82
-    },
-    {
-     "text": "ser",
-     "start": 145.82,
-     "end": 146.2
-    },
-    {
-     "text": "tão",
-     "start": 146.2,
-     "end": 146.66
-    },
-    {
-     "text": "sustentável",
-     "start": 146.66,
-     "end": 147.02
-    }
-   ]
-  },
-  {
-   "n": 52,
-   "start": 148.06,
-   "end": 150.62,
+   "start": 136.56,
+   "end": 138.5,
    "text": "É assim que vivo",
    "words": [
     {
      "text": "É",
-     "start": 148.06,
-     "end": 148.16
+     "start": 136.56,
+     "end": 136.68
     },
     {
      "text": "assim",
-     "start": 148.16,
-     "end": 149.38
+     "start": 136.68,
+     "end": 137.42
     },
     {
      "text": "que",
-     "start": 149.38,
-     "end": 150.0
+     "start": 137.42,
+     "end": 137.84
     },
     {
      "text": "vivo",
-     "start": 150.0,
-     "end": 150.62
+     "start": 137.86,
+     "end": 138.5
     }
-   ]
+   ],
+   "n": 43
   },
   {
-   "n": 53,
-   "start": 150.62,
-   "end": 153.7,
+   "start": 138.5,
+   "end": 141.64,
    "text": "Como um mecanismo",
    "words": [
     {
      "text": "Como",
-     "start": 150.62,
-     "end": 152.0
+     "start": 138.5,
+     "end": 139.84
     },
     {
      "text": "um",
-     "start": 152.0,
-     "end": 152.4
+     "start": 139.84,
+     "end": 140.22
     },
     {
      "text": "mecanismo",
-     "start": 152.4,
-     "end": 153.7
+     "start": 140.22,
+     "end": 141.64
     }
-   ]
+   ],
+   "n": 44
   },
   {
-   "n": 54,
-   "start": 153.7,
-   "end": 156.4,
-   "text": "Dentro da cabeça não pare, não pare, não",
+   "start": 141.64,
+   "end": 144.2,
+   "text": "(Matemático) qual é o motivo?",
    "words": [
     {
-     "text": "Dentro",
-     "start": 153.7,
-     "end": 154.42
+     "text": "(Matemático)",
+     "start": 141.64,
+     "end": 142.92
     },
     {
-     "text": "da",
-     "start": 154.42,
-     "end": 154.52
-    },
-    {
-     "text": "cabeça",
-     "start": 154.52,
-     "end": 154.94
-    },
-    {
-     "text": "não",
-     "start": 154.94,
-     "end": 155.3
-    },
-    {
-     "text": "pare,",
-     "start": 155.3,
-     "end": 155.64
-    },
-    {
-     "text": "não",
-     "start": 155.7,
-     "end": 155.84
-    },
-    {
-     "text": "pare,",
-     "start": 155.84,
-     "end": 156.2
-    },
-    {
-     "text": "não",
-     "start": 156.24,
-     "end": 156.4
-    }
-   ]
-  },
-  {
-   "n": 55,
-   "start": 156.92,
-   "end": 159.58,
-   "text": "Nunca se esqueça, essa é uma programação",
-   "words": [
-    {
-     "text": "Nunca",
-     "start": 156.92,
-     "end": 157.4
-    },
-    {
-     "text": "se",
-     "start": 157.4,
-     "end": 157.5
-    },
-    {
-     "text": "esqueça,",
-     "start": 157.5,
-     "end": 158.14
-    },
-    {
-     "text": "essa",
-     "start": 158.16,
-     "end": 158.38
+     "text": "qual",
+     "start": 142.92,
+     "end": 143.04
     },
     {
      "text": "é",
-     "start": 158.38,
-     "end": 158.48
+     "start": 143.04,
+     "end": 143.16
     },
     {
-     "text": "uma",
-     "start": 158.48,
-     "end": 158.6
+     "text": "o",
+     "start": 143.16,
+     "end": 143.5
+    },
+    {
+     "text": "motivo?",
+     "start": 143.5,
+     "end": 144.2
+    }
+   ],
+   "n": 45
+  },
+  {
+   "start": 144.2,
+   "end": 145.48,
+   "text": "(Isso é tão prático)",
+   "words": [
+    {
+     "text": "(Isso",
+     "start": 144.2,
+     "end": 144.4
+    },
+    {
+     "text": "é",
+     "start": 144.4,
+     "end": 144.62
+    },
+    {
+     "text": "tão",
+     "start": 144.62,
+     "end": 144.82
+    },
+    {
+     "text": "prático)",
+     "start": 144.82,
+     "end": 145.48
+    }
+   ],
+   "n": 46
+  },
+  {
+   "start": 145.54,
+   "end": 147.28,
+   "text": "pra ser tão sistemático",
+   "words": [
+    {
+     "text": "pra",
+     "start": 145.54,
+     "end": 145.66
+    },
+    {
+     "text": "ser",
+     "start": 145.78,
+     "end": 146.1
+    },
+    {
+     "text": "tão",
+     "start": 146.1,
+     "end": 146.52
+    },
+    {
+     "text": "sistemático",
+     "start": 146.52,
+     "end": 147.28
+    }
+   ],
+   "n": 47
+  },
+  {
+   "start": 147.9,
+   "end": 150.5,
+   "text": "É assim que vivo",
+   "words": [
+    {
+     "text": "É",
+     "start": 147.9,
+     "end": 148.02
+    },
+    {
+     "text": "assim",
+     "start": 148.02,
+     "end": 149.14
+    },
+    {
+     "text": "que",
+     "start": 149.14,
+     "end": 149.92
+    },
+    {
+     "text": "vivo",
+     "start": 149.92,
+     "end": 150.5
+    }
+   ],
+   "n": 48
+  },
+  {
+   "start": 150.5,
+   "end": 153.6,
+   "text": "Como um mecanismo",
+   "words": [
+    {
+     "text": "Como",
+     "start": 150.5,
+     "end": 151.9
+    },
+    {
+     "text": "um",
+     "start": 151.9,
+     "end": 152.3
+    },
+    {
+     "text": "mecanismo",
+     "start": 152.3,
+     "end": 153.6
+    }
+   ],
+   "n": 49
+  },
+  {
+   "start": 153.6,
+   "end": 156.3,
+   "text": "Dentro da cabeça, não pare, não pare, não",
+   "words": [
+    {
+     "text": "Dentro",
+     "start": 153.6,
+     "end": 154.3
+    },
+    {
+     "text": "da",
+     "start": 154.3,
+     "end": 154.42
+    },
+    {
+     "text": "cabeça,",
+     "start": 154.42,
+     "end": 155.0
+    },
+    {
+     "text": "não",
+     "start": 155.06,
+     "end": 155.18
+    },
+    {
+     "text": "pare,",
+     "start": 155.18,
+     "end": 155.6
+    },
+    {
+     "text": "não",
+     "start": 155.62,
+     "end": 155.74
+    },
+    {
+     "text": "pare,",
+     "start": 155.74,
+     "end": 156.14
+    },
+    {
+     "text": "não",
+     "start": 156.18,
+     "end": 156.3
+    }
+   ],
+   "n": 50
+  },
+  {
+   "start": 156.3,
+   "end": 159.38,
+   "text": "Nunca se esqueça, é sua programação",
+   "words": [
+    {
+     "text": "Nunca",
+     "start": 156.3,
+     "end": 157.28
+    },
+    {
+     "text": "se",
+     "start": 157.28,
+     "end": 157.42
+    },
+    {
+     "text": "esqueça,",
+     "start": 157.42,
+     "end": 158.08
+    },
+    {
+     "text": "é",
+     "start": 158.2,
+     "end": 158.27
+    },
+    {
+     "text": "sua",
+     "start": 158.27,
+     "end": 158.39
     },
     {
      "text": "programação",
-     "start": 158.6,
-     "end": 159.58
+     "start": 158.39,
+     "end": 159.38
     }
-   ]
+   ],
+   "n": 51
   },
   {
-   "n": 56,
-   "start": 159.58,
-   "end": 161.42,
-   "text": "Lá no fundo, lá no fundo",
+   "start": 159.38,
+   "end": 161.32,
+   "text": "Lá no fundo, lá no fundo,",
    "words": [
     {
      "text": "Lá",
-     "start": 159.58,
-     "end": 160.28
+     "start": 159.38,
+     "end": 160.12
     },
     {
      "text": "no",
-     "start": 160.28,
-     "end": 160.34
+     "start": 160.12,
+     "end": 160.24
     },
     {
      "text": "fundo,",
-     "start": 160.34,
-     "end": 160.68
+     "start": 160.24,
+     "end": 160.58
     },
     {
      "text": "lá",
      "start": 160.7,
-     "end": 160.96
+     "end": 160.82
     },
     {
      "text": "no",
-     "start": 160.96,
-     "end": 161.14
+     "start": 160.82,
+     "end": 161.04
     },
     {
-     "text": "fundo",
-     "start": 161.14,
-     "end": 161.42
+     "text": "fundo,",
+     "start": 161.04,
+     "end": 161.32
     }
-   ]
+   ],
+   "n": 52
   },
   {
-   "n": 57,
-   "start": 161.42,
-   "end": 163.6,
-   "text": "O relógio quebrado não dá o segundo",
+   "start": 161.5,
+   "end": 162.48,
+   "text": "o relógio quebrado",
    "words": [
     {
-     "text": "O",
-     "start": 161.42,
-     "end": 161.7
+     "text": "o",
+     "start": 161.5,
+     "end": 161.62
     },
     {
      "text": "relógio",
-     "start": 161.7,
-     "end": 162.08
+     "start": 161.62,
+     "end": 161.98
     },
     {
      "text": "quebrado",
-     "start": 162.08,
-     "end": 162.58
-    },
-    {
-     "text": "não",
-     "start": 162.58,
-     "end": 162.8
-    },
-    {
-     "text": "dá",
-     "start": 162.8,
-     "end": 163.08
-    },
-    {
-     "text": "o",
-     "start": 163.08,
-     "end": 163.22
-    },
-    {
-     "text": "segundo",
-     "start": 163.22,
-     "end": 163.6
+     "start": 161.98,
+     "end": 162.48
     }
-   ]
+   ],
+   "n": 53
   },
   {
-   "n": 58,
-   "start": 163.6,
-   "end": 165.46,
-   "text": "O segundo de casa pro trabalho",
+   "start": 162.48,
+   "end": 164.26,
+   "text": "Conta os segundos, os segundos,",
    "words": [
     {
-     "text": "O",
-     "start": 163.6,
-     "end": 163.92
+     "text": "Conta",
+     "start": 162.48,
+     "end": 162.92
     },
     {
-     "text": "segundo",
-     "start": 163.92,
-     "end": 164.3
+     "text": "os",
+     "start": 162.92,
+     "end": 163.14
     },
+    {
+     "text": "segundos,",
+     "start": 163.14,
+     "end": 163.62
+    },
+    {
+     "text": "os",
+     "start": 163.86,
+     "end": 163.98
+    },
+    {
+     "text": "segundos,",
+     "start": 163.98,
+     "end": 164.26
+    }
+   ],
+   "n": 54
+  },
+  {
+   "start": 164.26,
+   "end": 165.34,
+   "text": "de casa pro trabalho",
+   "words": [
     {
      "text": "de",
-     "start": 164.3,
-     "end": 164.52
+     "start": 164.26,
+     "end": 164.38
     },
     {
      "text": "casa",
-     "start": 164.52,
-     "end": 164.76
+     "start": 164.38,
+     "end": 164.66
     },
     {
      "text": "pro",
-     "start": 164.76,
-     "end": 165.08
+     "start": 164.66,
+     "end": 164.9
     },
     {
      "text": "trabalho",
-     "start": 165.08,
-     "end": 165.46
+     "start": 164.9,
+     "end": 165.34
     }
-   ]
+   ],
+   "n": 55
   },
   {
-   "n": 59,
-   "start": 165.46,
-   "end": 167.16,
-   "text": "Isso é tão prático, prático",
+   "start": 165.34,
+   "end": 167.18,
+   "text": "Isso é tão prático, prático,",
    "words": [
     {
      "text": "Isso",
-     "start": 165.46,
-     "end": 165.76
+     "start": 165.34,
+     "end": 165.62
     },
     {
      "text": "é",
-     "start": 165.76,
-     "end": 165.84
+     "start": 165.62,
+     "end": 165.74
     },
     {
      "text": "tão",
-     "start": 165.84,
-     "end": 166.08
+     "start": 165.74,
+     "end": 165.94
     },
     {
      "text": "prático,",
-     "start": 166.08,
+     "start": 165.94,
      "end": 166.58
     },
     {
-     "text": "prático",
-     "start": 166.68,
-     "end": 167.16
+     "text": "prático,",
+     "start": 166.78,
+     "end": 167.18
     }
-   ]
+   ],
+   "n": 56
   },
   {
-   "n": 60,
-   "start": 167.16,
-   "end": 168.7,
-   "text": "Quase matemático",
+   "start": 167.44,
+   "end": 168.58,
+   "text": "quase matemático",
    "words": [
     {
-     "text": "Quase",
-     "start": 167.16,
-     "end": 167.82
+     "text": "quase",
+     "start": 167.44,
+     "end": 167.7
     },
     {
      "text": "matemático",
-     "start": 167.82,
-     "end": 168.7
+     "start": 167.7,
+     "end": 168.58
     }
-   ]
+   ],
+   "n": 57
   },
   {
-   "n": 61,
-   "start": 168.7,
-   "end": 171.76,
+   "start": 168.58,
+   "end": 171.68,
    "text": "Difícil seria ser menos sistemático",
    "words": [
     {
      "text": "Difícil",
-     "start": 168.7,
-     "end": 169.56
+     "start": 168.58,
+     "end": 169.46
     },
     {
      "text": "seria",
-     "start": 169.56,
-     "end": 170.02
+     "start": 169.46,
+     "end": 169.7
     },
     {
      "text": "ser",
-     "start": 170.02,
-     "end": 170.4
+     "start": 169.7,
+     "end": 170.26
     },
     {
      "text": "menos",
-     "start": 170.4,
-     "end": 170.92
+     "start": 170.26,
+     "end": 170.78
     },
     {
      "text": "sistemático",
-     "start": 170.92,
-     "end": 171.76
+     "start": 170.78,
+     "end": 171.68
     }
-   ]
+   ],
+   "n": 58
   },
   {
-   "n": 62,
-   "start": 171.76,
-   "end": 172.26,
-   "text": "Tipo",
+   "start": 173.3,
+   "end": 173.9,
+   "text": "(Mático)",
    "words": [
     {
-     "text": "Tipo",
-     "start": 171.76,
-     "end": 172.26
+     "text": "(Mático)",
+     "start": 173.3,
+     "end": 173.9
     }
-   ]
-  },
-  {
-   "n": 63,
-   "start": 173.02,
-   "end": 175.5,
-   "text": "Tipo, e aí",
-   "words": [
-    {
-     "text": "Tipo,",
-     "start": 173.02,
-     "end": 173.72
-    },
-    {
-     "text": "e",
-     "start": 174.28,
-     "end": 174.68
-    },
-    {
-     "text": "aí",
-     "start": 174.68,
-     "end": 175.5
-    }
-   ]
+   ],
+   "n": 59
   }
  ]
 }
