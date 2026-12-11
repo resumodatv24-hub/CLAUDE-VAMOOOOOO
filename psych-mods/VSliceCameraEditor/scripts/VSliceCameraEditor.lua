@@ -4,7 +4,7 @@
 	Recria o fluxo de câmera do Funkin' V-Slice (eventos Focus Camera, Zoom Camera e
 	Set Camera Bop, com easing e duração em steps) e um editor visual com linha do tempo.
 
-	* Durante uma música, aperte F6 para abrir o editor.
+	* Durante uma música, aperte F6 (PC) ou segure o botão CAM (celular) para abrir o editor.
 	* Os keyframes ficam num JSON por música (veja LEIA-ME.txt).
 	* Os mesmos eventos também podem ser colocados no Chart Editor do Psych
 	  (eventos "Focus Camera", "Zoom Camera" e "Set Camera Bop").
@@ -709,6 +709,166 @@ local function setting(name, default)
 	return v
 end
 
+local mobileUI = false            -- interface grande de toque (celular)
+local isMobileDevice = false
+local openBtnEnabled = false
+local openBtnCorner = 'Topo esquerdo'
+
+---------------------------------------------------------------------------
+-- Entrada: toque (FlxG.touches, lido via HScript) com o mouse como reserva
+---------------------------------------------------------------------------
+local inp = {
+	x = 0, y = 0, down = false, pressed = false, released = false,
+	rdown = false, rpressed = false, wheel = 0,
+	n = 0, x2 = 0, y2 = 0, back = false, src = 'mouse', id = -1, touchAvail = false
+}
+local haxeInput = nil
+local hasMouse = getMouseX ~= nil and mousePressed ~= nil and mouseClicked ~= nil
+
+local function initInput()
+	if haxeInput ~= nil then return end
+	haxeInput = false
+	if runHaxeCode == nil or runHaxeFunction == nil then return end
+	runHaxeCode([[
+		function vceInput() {
+			var out = [0, 0];
+			try { if (FlxG.android.justReleased.BACK) out[1] = 1; } catch (e:Dynamic) {}
+			try {
+				var list = FlxG.touches.list;
+				out[0] = 1;
+				for (t in list) {
+					if (!t.pressed) continue;
+					var x:Float = t.screenX;
+					var y:Float = t.screenY;
+					try { var p = t.getScreenPosition(game.camOther); x = p.x; y = p.y; p.put(); } catch (e2:Dynamic) {}
+					out.push(t.touchPointID); out.push(x); out.push(y);
+				}
+			} catch (e:Dynamic) {}
+			return out;
+		}
+		function vceHideCams(hide:Bool) {
+			var list = FlxG.cameras.list;
+			var idx = list.indexOf(game.camOther);
+			if (hide) {
+				var hidden = [];
+				if (idx >= 0) for (i in (idx + 1)...list.length) if (list[i].visible) { list[i].visible = false; hidden.push(list[i]); }
+				setVar('vceHiddenCams', hidden);
+			} else {
+				var hidden = getVar('vceHiddenCams');
+				if (hidden != null) for (c in hidden) c.visible = true;
+				setVar('vceHiddenCams', null);
+			}
+			return true;
+		}
+	]])
+	local r = runHaxeFunction('vceInput')
+	haxeInput = type(r) == 'table'
+	if haxeInput then inp.touchAvail = r[1] == 1 end
+end
+
+local function readInput()
+	local prevDown = inp.down
+	inp.pressed, inp.released, inp.rpressed, inp.wheel, inp.back = false, false, false, 0, false
+
+	local touches, touchAvail = {}, false
+	if haxeInput then
+		local r = runHaxeFunction('vceInput')
+		if type(r) == 'table' then
+			touchAvail = r[1] == 1
+			inp.back = r[2] == 1
+			local i = 3
+			while r[i + 2] ~= nil do
+				touches[#touches + 1] = { id = r[i], x = num(r[i + 1], 0), y = num(r[i + 2], 0) }
+				i = i + 3
+			end
+		end
+	end
+	inp.touchAvail = touchAvail
+
+	if #touches > 0 or (prevDown and inp.src == 'touch') then
+		local prim = nil
+		if prevDown and inp.src == 'touch' then
+			for _, t in ipairs(touches) do if t.id == inp.id then prim = t end end
+			if not prim then inp.down = false inp.released = true end
+		elseif #touches > 0 then
+			prim = touches[1]
+			inp.id = prim.id
+			if not prevDown then inp.pressed = true end
+			inp.down = true
+			inp.src = 'touch'
+		end
+		if prim then inp.x, inp.y = prim.x, prim.y end
+		inp.n = #touches
+		if inp.n >= 2 then
+			for _, t in ipairs(touches) do
+				if t.id ~= inp.id then inp.x2, inp.y2 = t.x, t.y break end
+			end
+		end
+		inp.rdown = false
+		return
+	end
+
+	inp.n = 0
+	if hasMouse then
+		inp.src = 'mouse'
+		inp.x, inp.y = num(getMouseX('other'), 0), num(getMouseY('other'), 0)
+		inp.down = mousePressed('left') == true
+		inp.pressed = mouseClicked('left') == true and not prevDown
+		if inp.down and not prevDown then inp.pressed = true end
+		inp.released = prevDown and not inp.down
+		inp.rpressed = mouseClicked('right') == true
+		inp.rdown = mousePressed('right') == true
+		inp.wheel = num(getPropertyFromClass('flixel.FlxG', 'mouse.wheel'), 0)
+		inp.n = inp.down and 1 or 0
+	else
+		inp.down = false
+		inp.released = prevDown
+	end
+end
+
+---------------------------------------------------------------------------
+-- Botão "CAM" na tela (para abrir o editor sem teclado)
+---------------------------------------------------------------------------
+local openBtn = { made = false, hold = 0, x = 10, y = 10, w = 84, h = 84 }
+local OPEN_HOLD = 0.5
+
+local function makeOpenButton()
+	if openBtn.made then return end
+	openBtn.made = true
+	local W0, H0 = num(screenWidth, 1280), num(screenHeight, 720)
+	local c = openBtnCorner
+	openBtn.x = (c == 'Topo direito' or c == 'Baixo direito') and (W0 - openBtn.w - 10) or 10
+	openBtn.y = (c == 'Baixo esquerdo' or c == 'Baixo direito') and (H0 - openBtn.h - 10) or 10
+	makeLuaSprite('vce_openBg', '', openBtn.x, openBtn.y)
+	makeGraphic('vce_openBg', openBtn.w, openBtn.h, '1C1C22')
+	setObjectCamera('vce_openBg', 'other')
+	setProperty('vce_openBg.alpha', 0.35)
+	addLuaSprite('vce_openBg', true)
+	makeLuaSprite('vce_openBar', '', openBtn.x, openBtn.y + openBtn.h - 10)
+	makeGraphic('vce_openBar', openBtn.w, 10, '4A6CF0')
+	setObjectCamera('vce_openBar', 'other')
+	setProperty('vce_openBar.origin.x', 0)
+	setProperty('vce_openBar.scale.x', 0.001)
+	addLuaSprite('vce_openBar', true)
+	makeLuaText('vce_openTxt', 'CAM', openBtn.w, openBtn.x, openBtn.y + 22)
+	setTextSize('vce_openTxt', 24)
+	setTextAlignment('vce_openTxt', 'center')
+	setObjectCamera('vce_openTxt', 'other')
+	setProperty('vce_openTxt.alpha', 0.6)
+	addLuaText('vce_openTxt')
+	makeLuaText('vce_openTip', 'segure', openBtn.w, openBtn.x, openBtn.y + 52)
+	setTextSize('vce_openTip', 14)
+	setTextAlignment('vce_openTip', 'center')
+	setObjectCamera('vce_openTip', 'other')
+	setProperty('vce_openTip.alpha', 0.5)
+	addLuaText('vce_openTip')
+end
+
+local function showOpenButton(v)
+	if not openBtn.made then return end
+	for _, t in ipairs({ 'vce_openBg', 'vce_openBar', 'vce_openTxt', 'vce_openTip' }) do setProperty(t .. '.visible', v) end
+end
+
 function onCreatePost()
 	local fromScript = tostring(scriptName or ''):match('mods[/\\]([^/\\]+)[/\\]scripts[/\\]')
 	if type(modFolder) == 'string' and modFolder ~= '' then ourMod = modFolder
@@ -731,6 +891,21 @@ function onCreatePost()
 	refreshBases()
 	loadFile()
 	readChartEvents()
+
+	-- celular?
+	initInput()
+	local target = tostring(buildTarget or ''):lower()
+	isMobileDevice = target == 'android' or target == 'ios' or target == 'iphone'
+		or (target == 'unknown' and inp.touchAvail and not hasMouse)
+	local uiMode = tostring(setting('uiMode', 'Auto'))
+	if uiMode == 'Celular' then mobileUI = true
+	elseif uiMode == 'PC' then mobileUI = false
+	else mobileUI = isMobileDevice end
+	local btn = tostring(setting('openButton', 'Auto'))
+	openBtnEnabled = btn == 'Sempre' or (btn ~= 'Nunca' and isMobileDevice)
+	openBtnCorner = tostring(setting('openButtonPos', 'Topo esquerdo'))
+	if openBtnEnabled then makeOpenButton() end
+
 	ready = true
 end
 
@@ -774,17 +949,32 @@ local function applyCamera(t, elapsed)
 end
 
 local function canOpenEditor()
-	return useHotkey and ready and not editorOpen and getProperty('paused') ~= true and getProperty('inCutscene') ~= true
+	return ready and not editorOpen and getProperty('paused') ~= true and getProperty('inCutscene') ~= true
 		and getProperty('endingSong') ~= true and not inGameOver
 end
 
 local openEditor -- definida mais abaixo
 
+local function updateOpenButton(elapsed)
+	readInput()
+	local inside = inp.down and inp.x >= openBtn.x and inp.x < openBtn.x + openBtn.w
+		and inp.y >= openBtn.y and inp.y < openBtn.y + openBtn.h
+	if inside then openBtn.hold = openBtn.hold + elapsed else openBtn.hold = 0 end
+	setProperty('vce_openBar.scale.x', max(0.001, min(1, openBtn.hold / OPEN_HOLD)))
+	setProperty('vce_openBg.alpha', inside and 0.7 or 0.35)
+	return openBtn.hold >= OPEN_HOLD
+end
+
 function onUpdatePost(elapsed)
 	if not ready then return end
-	if canOpenEditor() and keyboardJustPressed(OPEN_KEY) then
-		openEditor()
-		return
+	if canOpenEditor() then
+		if useHotkey and keyboardJustPressed(OPEN_KEY) then openEditor() return end
+		if openBtnEnabled and updateOpenButton(elapsed) then
+			openBtn.hold = 0
+			setProperty('vce_openBar.scale.x', 0.001)
+			openEditor()
+			return
+		end
 	end
 	if applyRuntime and not editorOpen and not inGameOver then
 		local t = num(getSongPosition(), 0)
@@ -810,43 +1000,95 @@ end
 local W, H = 1280, 720
 local C = {} -- cores (FlxColor int), preenchidas na criação da interface
 local uiMade = false
-local made = {}
+local made = {}       -- tags que somem quando a interface é escondida
 local cache = {}
 
--- layout
-local TOP_H = 44
-local PX, PY, PW = 925, 52, 345                -- painel de propriedades
-local ROW_Y0, ROW_H = 96, 26
-local TL_Y = 556                                -- linha do tempo
-local RULER_Y = 560
-local LANE_Y = { focus = 596, zoom = 636, bop = 676 }
-local LANE_H = 34
-local TRACK_X0, TRACK_X1 = 110, 1270
-local PLAYHEAD_X = floor((TRACK_X0 + TRACK_X1) / 2)
-local N_MARK, N_TICK, N_LABEL = 90, 80, 14
-local BTN = {
-	{ id = 'addFocus', label = '+ Foco [1]', x = 935, y = 352 },
-	{ id = 'addZoom', label = '+ Zoom [2]', x = 1047, y = 352 },
-	{ id = 'addBop', label = '+ Bop [3]', x = 1159, y = 352 },
-	{ id = 'delete', label = 'Apagar [Del]', x = 935, y = 386 },
-	{ id = 'save', label = 'Salvar [^S]', x = 1047, y = 386 },
-	{ id = 'import', label = 'Seções [I]', x = 1159, y = 386 },
-	{ id = 'play', label = 'Tocar [Espaço]', x = 935, y = 420 },
-	{ id = 'snap', label = 'Snap: Step', x = 1047, y = 420 },
-	{ id = 'help', label = 'Ajuda [H]', x = 1159, y = 420 },
+-- Dois layouts: PC (mouse/teclado) e celular (toque, tudo maior)
+local LAYOUTS = {
+	pc = {
+		TOP_H = 44, PX = 925, PY = 52, PW = 345, PH = 404, ROW_Y0 = 96, ROW_H = 26, ROWS = 7,
+		RULER_Y = 560, RULER_H = 30, LANE_Y = { focus = 596, zoom = 636, bop = 676 }, LANE_H = 34, TL_Y = 556,
+		TRACK_X0 = 110, TRACK_X1 = 1270, MARK_W = 10, MARK_H = 24, GRAB = 8, DUR_GRAB = 7,
+		TITLE = 20, TEXT = 15, SMALL = 13, LANE_TEXT = 15, BTN_TEXT = 13, PANEL_TITLE = 18,
+		HELP = { 10, 52, 470, 430 }, HELP_TEXT = 14, TAP_MOVE = 4,
+	},
+	mobile = {
+		TOP_H = 58, PX = 860, PY = 64, PW = 412, PH = 448, ROW_Y0 = 124, ROW_H = 54, ROWS = 7,
+		RULER_Y = 522, RULER_H = 34, LANE_Y = { focus = 560, zoom = 612, bop = 664 }, LANE_H = 48, TL_Y = 518,
+		TRACK_X0 = 100, TRACK_X1 = 1272, MARK_W = 16, MARK_H = 38, GRAB = 28, DUR_GRAB = 26,
+		TITLE = 22, TEXT = 19, SMALL = 15, LANE_TEXT = 19, BTN_TEXT = 17, PANEL_TITLE = 22,
+		HELP = { 214, 64, 640, 448 }, HELP_TEXT = 16, TAP_MOVE = 14,
+	},
 }
-local BTN_W, BTN_H = 104, 28
+local L = LAYOUTS.pc
+local PLAYHEAD_X = 690
+local N_MARK, N_TICK, N_LABEL = 90, 80, 14
+
+-- Botões. repeat = segurar repete (para os +/-)
+local BTN = {}
+local function buildButtons()
+	BTN = {}
+	local function b(id, label, x, y, w, h, rep) BTN[#BTN + 1] = { id = id, label = label, x = x, y = y, w = w, h = h, rep = rep } end
+	if not mobileUI then
+		local w, h = 104, 28
+		b('addFocus', '+ Foco [1]', 935, 352, w, h)
+		b('addZoom', '+ Zoom [2]', 1047, 352, w, h)
+		b('addBop', '+ Bop [3]', 1159, 352, w, h)
+		b('delete', 'Apagar [Del]', 935, 386, w, h)
+		b('save', 'Salvar [^S]', 1047, 386, w, h)
+		b('import', 'Seções [I]', 1159, 386, w, h)
+		b('play', 'Tocar [Espaço]', 935, 420, w, h)
+		b('snap', 'Snap: Step', 1047, 420, w, h)
+		b('help', 'Ajuda [H]', 1159, 420, w, h)
+		b('showUI', 'Mostrar [U]', 10, 10, 104, 28)
+		return
+	end
+	-- barra de cima
+	b('close', 'X Fechar', 8, 6, 112, 46)
+	b('play', 'Tocar', 126, 6, 112, 46)
+	b('stepBack', '<', 244, 6, 62, 46, true)
+	b('stepFwd', '>', 310, 6, 62, 46, true)
+	b('undo', 'Desfaz', 924, 6, 112, 46)
+	b('redo', 'Refaz', 1042, 6, 110, 46)
+	b('save', 'Salvar', 1158, 6, 114, 46)
+	-- ferramentas (coluna da esquerda)
+	local tools = {
+		{ 'addFocus', '+ Foco' }, { 'addZoom', '+ Zoom' },
+		{ 'addBop', '+ Bop' }, { 'delete', 'Apagar' },
+		{ 'copy', 'Copiar' }, { 'paste', 'Colar' },
+		{ 'prevKey', '< Key' }, { 'nextKey', 'Key >' },
+		{ 'snap', 'Snap' }, { 'stepMode', 'Passo' },
+		{ 'import', 'Seções' }, { 'help', 'Ajuda' },
+		{ 'dragMode', 'Ponto' }, { 'resetView', 'Centro' },
+		{ 'hideUI', 'Esconder' }, { 'resetXY', 'Zerar XY' },
+	}
+	for i, t in ipairs(tools) do
+		local col = (i - 1) % 2
+		local row = floor((i - 1) / 2)
+		b(t[1], t[2], 8 + col * 102, 64 + row * 56, 98, 50)
+	end
+	-- zoom da linha do tempo
+	b('tlOut', '-', 4, 522, 44, 34, true)
+	b('tlIn', '+', 52, 522, 44, 34, true)
+	-- +/- de cada linha do painel
+	for i = 1, L.ROWS do
+		local y = L.ROW_Y0 + (i - 1) * L.ROW_H
+		b('rm' .. i, '-', L.PX + 140, y + 4, 56, L.ROW_H - 8, true)
+		b('rp' .. i, '+', L.PX + L.PW - 62, y + 4, 56, L.ROW_H - 8, true)
+	end
+	b('showUI', 'Mostrar UI', 8, 6, 150, 46)
+end
 
 -- estado do editor
 local ed = {
-	ph = 0, playing = false, audio = false, msPerPx = 2, snap = 1,
-	sel = nil, row = 1, freeX = 0, freeY = 0, viewZoom = 1, free = false,
+	ph = 0, playing = false, audio = false, msPerPx = 2, snap = 1, stepMode = 1, dragMode = 1,
+	sel = nil, row = 1, freeX = 0, freeY = 0, viewZoom = 1, free = false, hidden = false,
 	help = true, msg = '', msgT = 0, dirty = false, warnedExit = false,
-	undo = {}, redo = {}, clip = nil, drag = nil, lastClick = -10, clock = 0,
-	importArmed = 0, rep = {},
-	orig = {}, lastMouseX = 0, lastMouseY = 0
+	undo = {}, redo = {}, clip = nil, g = nil, lastTap = { t = -10, x = 0, y = 0 }, clock = 0,
+	importArmed = -10, rep = {}, waitRelease = false, orig = {}
 }
 local SNAP_NAMES = { 'Step', 'Beat', '1/4 Step', 'Livre' }
+local STEP_NAMES = { 'x1', 'x10', 'fino' }
 
 local function sp(tag, prop, v)
 	local k = tag .. '|' .. prop
@@ -868,6 +1110,7 @@ local function box(tag, x, y, w, h, color, alpha)
 	setProperty(tag .. '.origin.y', 0)
 	addLuaSprite(tag, true)
 	made[#made + 1] = tag
+	sp(tag, 'x', x) sp(tag, 'y', y)
 	sp(tag, 'scale.x', w) sp(tag, 'scale.y', h)
 	sp(tag, 'color', color) sp(tag, 'alpha', alpha or 1)
 end
@@ -880,6 +1123,7 @@ local function place(tag, x, y, w, h, color, alpha)
 	sp(tag, 'visible', true)
 end
 local function hide(tag) sp(tag, 'visible', false) end
+local function show(tag, v) sp(tag, 'visible', v and true or false) end
 local function label(tag, s, w, x, y, size, align)
 	makeLuaText(tag, s, w, x, y)
 	setTextSize(tag, size or 16)
@@ -889,9 +1133,11 @@ local function label(tag, s, w, x, y, size, align)
 	addLuaText(tag)
 	made[#made + 1] = tag
 	cache[tag .. '|text'] = s
+	cache[tag .. '|x'] = x
+	cache[tag .. '|y'] = y
 end
 
-local HELP_TEXT = table.concat({
+local HELP_PC = table.concat({
 	'CAMERA EDITOR (estilo V-Slice)',
 	'',
 	'ESC / F6 ........ fechar',
@@ -910,21 +1156,48 @@ local HELP_TEXT = table.concat({
 	'R ............... zerar X/Y do foco',
 	'Ctrl+Z / Ctrl+Y . desfazer / refazer',
 	'Ctrl+S .......... salvar',
-	'T ............... trocar snap',
+	'T / U ........... trocar snap / esconder interface',
 	'I (2x) .......... criar focos a partir das seções',
 	'',
-	'MOUSE: clique na régua para pular o cursor (arraste a',
-	'régua para rolar); arraste um keyframe para mudar o tempo; a',
-	'ponta da barra muda a duração; duplo clique',
-	'numa faixa cria um keyframe. Arraste no palco para',
-	'mover o ponto do Foco selecionado. Botão direito',
-	'arrasta a vista livre (F volta).',
+	'MOUSE: clique na régua pula o cursor; arraste a linha',
+	'do tempo para rolar; arraste um keyframe para mudar o',
+	'tempo e a ponta da barra para mudar a duração; duplo',
+	'clique numa faixa cria um keyframe. Arraste no palco',
+	'para mover o ponto do Foco. Botão direito arrasta a',
+	'vista livre (F volta).',
+}, '\n')
+
+local HELP_MOBILE = table.concat({
+	'CAMERA EDITOR - toque aqui para fechar a ajuda',
+	'',
+	'LINHA DO TEMPO (embaixo)',
+	'- Toque na régua: leva o cursor até lá',
+	'- Arraste: rola a música    - Pinça: zoom',
+	'- Toque num keyframe: seleciona; arraste: muda o tempo',
+	'- Arraste a pontinha branca da barra: duração',
+	'- Toque duplo numa faixa: cria keyframe ali',
+	'',
+	'PALCO (meio)',
+	'- Modo "Ponto": arrastar move o ponto do Foco',
+	'- Modo "Vista": arrastar olha em volta',
+	'- Dois dedos: mover e dar zoom na vista ("Centro" volta)',
+	'',
+	'PAINEL (direita): - e + mudam o valor; segure para',
+	'repetir. "Passo" troca entre x1, x10 e fino.',
+	'',
+	'"Seções" (2 toques) cria focos a partir do chart.',
+	'Salvar grava o arquivo. Botão Voltar ou "X" fecha.',
 }, '\n')
 
 local function makeUI()
 	if uiMade then return end
 	uiMade = true
 	W, H = num(screenWidth, 1280), num(screenHeight, 720)
+	L = mobileUI and LAYOUTS.mobile or LAYOUTS.pc
+	PLAYHEAD_X = floor((L.TRACK_X0 + L.TRACK_X1) / 2)
+	if mobileUI then ed.msPerPx = 3 end
+	buildButtons()
+
 	C.panel = getColorFromHex('1C1C22')
 	C.panel2 = getColorFromHex('2A2A33')
 	C.line = getColorFromHex('3D3D4A')
@@ -938,68 +1211,84 @@ local function makeUI()
 	C.bop = getColorFromHex('5BE37D')
 	C.btn = getColorFromHex('34343F')
 	C.btnOn = getColorFromHex('4A6CF0')
+	C.btnDown = getColorFromHex('6A6A80')
 	C.char = {
 		[-1] = getColorFromHex('E6E6E6'), [0] = getColorFromHex('31B0D1'),
 		[1] = getColorFromHex('AF66CE'), [2] = getColorFromHex('E0446B')
 	}
+	local markS = mobileUI and 20 or 14
 
 	-- marcadores no palco
 	for _, c in ipairs({ 0, 1, 2 }) do
-		box('vce_mk' .. c, 0, 0, 14, 14, C.char[c], 0.9)
-		label('vce_mkt' .. c, CHAR_SHORT[c], 60, 0, 0, 14, 'left')
+		box('vce_mk' .. c, 0, 0, markS, markS, C.char[c], 0.9)
+		label('vce_mkt' .. c, CHAR_SHORT[c], 80, 0, 0, L.TEXT, 'left')
 	end
 	box('vce_tgtH', 0, 0, 44, 3, C.white, 1)
 	box('vce_tgtV', 0, 0, 3, 44, C.white, 1)
-	label('vce_tgtT', '', 200, 0, 0, 13, 'left')
+	label('vce_tgtT', '', 240, 0, 0, L.SMALL, 'left')
 	box('vce_cenH', 0, 0, 20, 1, C.grey, 0.8)
 	box('vce_cenV', 0, 0, 1, 20, C.grey, 0.8)
 
 	-- barra de cima
-	box('vce_top', 0, 0, W, TOP_H, C.panel, 0.92)
-	label('vce_title', 'CAMERA EDITOR', 600, 10, 3, 20, 'left')
-	label('vce_status', '', 700, 10, 25, 13, 'left')
-	label('vce_time', '', 560, W - 570, 12, 16, 'right')
-
-	-- ajuda
-	box('vce_helpBg', 10, 52, 470, 430, C.panel, 0.88)
-	label('vce_help', HELP_TEXT, 450, 20, 60, 14, 'left')
+	box('vce_top', 0, 0, W, L.TOP_H, C.panel, 0.92)
+	if mobileUI then
+		label('vce_title', '', 540, 380, 6, L.SMALL + 1, 'center')
+		label('vce_time', '', 540, 380, 26, L.TEXT - 1, 'center')
+		label('vce_status', '', 640, 214, L.TOP_H + 4, L.SMALL, 'left')
+	else
+		label('vce_title', 'CAMERA EDITOR', 600, 10, 3, L.TITLE, 'left')
+		label('vce_status', '', 700, 10, 25, L.SMALL, 'left')
+		label('vce_time', '', 560, W - 570, 12, 16, 'right')
+	end
 
 	-- painel de propriedades
-	box('vce_panel', PX, PY, PW, 404, C.panel, 0.92)
-	label('vce_pTitle', '', PW - 20, PX + 10, PY + 6, 18, 'left')
-	label('vce_pSub', '', PW - 20, PX + 10, PY + 28, 13, 'left')
-	box('vce_rowSel', PX + 4, ROW_Y0, PW - 8, ROW_H - 2, C.row, 0.55)
-	for i = 1, 7 do
-		local y = ROW_Y0 + (i - 1) * ROW_H + 3
-		label('vce_rl' .. i, '', 125, PX + 10, y, 15, 'left')
-		label('vce_rv' .. i, '', 205, PX + 132, y, 15, 'center')
+	box('vce_panel', L.PX, L.PY, L.PW, L.PH, C.panel, 0.92)
+	label('vce_pTitle', '', L.PW - 20, L.PX + 10, L.PY + 6, L.PANEL_TITLE, 'left')
+	label('vce_pSub', '', L.PW - 20, L.PX + 10, L.PY + (mobileUI and 34 or 28), L.SMALL, 'left')
+	box('vce_rowSel', L.PX + 4, L.ROW_Y0, L.PW - 8, L.ROW_H - 2, C.row, 0.55)
+	for i = 1, L.ROWS do
+		local y = L.ROW_Y0 + (i - 1) * L.ROW_H + floor((L.ROW_H - L.TEXT) / 2) - 1
+		if mobileUI then
+			label('vce_rl' .. i, '', 130, L.PX + 10, y, L.TEXT, 'left')
+			label('vce_rv' .. i, '', L.PW - 270, L.PX + 200, y, L.TEXT, 'center')
+		else
+			label('vce_rl' .. i, '', 125, L.PX + 10, y, L.TEXT, 'left')
+			label('vce_rv' .. i, '', 205, L.PX + 132, y, L.TEXT, 'center')
+		end
 	end
-	label('vce_info', '', PW - 20, PX + 10, 284, 13, 'left')
-	for _, b in ipairs(BTN) do
-		box('vce_b_' .. b.id, b.x, b.y, BTN_W, BTN_H, C.btn, 1)
-		label('vce_bt_' .. b.id, b.label, BTN_W, b.x, b.y + 7, 13, 'center')
-	end
+	if not mobileUI then label('vce_info', '', L.PW - 20, L.PX + 10, 284, L.SMALL, 'left') end
 
 	-- linha do tempo
-	box('vce_tl', 0, TL_Y, W, H - TL_Y, C.panel, 0.94)
-	box('vce_ruler', TRACK_X0, RULER_Y, TRACK_X1 - TRACK_X0, 30, C.dark, 1)
+	box('vce_tl', 0, L.TL_Y, W, H - L.TL_Y, C.panel, 0.94)
+	box('vce_ruler', L.TRACK_X0, L.RULER_Y, L.TRACK_X1 - L.TRACK_X0, L.RULER_H, C.dark, 1)
 	for _, ln in ipairs({ 'focus', 'zoom', 'bop' }) do
-		box('vce_lane_' .. ln, TRACK_X0, LANE_Y[ln], TRACK_X1 - TRACK_X0, LANE_H, C.panel2, 1)
+		box('vce_lane_' .. ln, L.TRACK_X0, L.LANE_Y[ln], L.TRACK_X1 - L.TRACK_X0, L.LANE_H, C.panel2, 1)
 	end
-	label('vce_lf', 'FOCO', 95, 10, LANE_Y.focus + 9, 15, 'left')
-	label('vce_lz', 'ZOOM', 95, 10, LANE_Y.zoom + 9, 15, 'left')
-	label('vce_lb', 'BOP', 95, 10, LANE_Y.bop + 9, 15, 'left')
-	label('vce_lr', 'STEP', 95, 10, RULER_Y + 7, 13, 'left')
-	for i = 1, N_TICK do box('vce_tk' .. i, 0, RULER_Y, 1, 10, C.line, 1) end
-	for i = 1, N_LABEL do label('vce_tl' .. i, '', 80, 0, RULER_Y + 2, 12, 'left') end
+	local ly = floor((L.LANE_H - L.LANE_TEXT) / 2)
+	label('vce_lf', 'FOCO', 95, 8, L.LANE_Y.focus + ly, L.LANE_TEXT, 'left')
+	label('vce_lz', 'ZOOM', 95, 8, L.LANE_Y.zoom + ly, L.LANE_TEXT, 'left')
+	label('vce_lb', 'BOP', 95, 8, L.LANE_Y.bop + ly, L.LANE_TEXT, 'left')
+	if not mobileUI then label('vce_lr', 'STEP', 95, 10, L.RULER_Y + 7, L.SMALL, 'left') end
+	for i = 1, N_TICK do box('vce_tk' .. i, 0, L.RULER_Y, 1, 10, C.line, 1) end
+	for i = 1, N_LABEL do label('vce_tl' .. i, '', 80, 0, L.RULER_Y + 2, mobileUI and 15 or 12, 'left') end
 	for i = 1, N_MARK do
-		box('vce_md' .. i, 0, 0, 1, 6, C.white, 0.5)   -- barra da duração
-		box('vce_mo' .. i, 0, 0, 14, 28, C.white, 1)   -- contorno de seleção
-		box('vce_m' .. i, 0, 0, 10, 24, C.white, 1)    -- corpo
+		box('vce_md' .. i, 0, 0, 1, 6, C.white, 0.5)                    -- barra da duração
+		box('vce_mo' .. i, 0, 0, L.MARK_W + 4, L.MARK_H + 4, C.white, 1) -- contorno de seleção
+		box('vce_m' .. i, 0, 0, L.MARK_W, L.MARK_H, C.white, 1)          -- corpo
 	end
-	box('vce_dh', 0, 0, 4, 14, C.white, 1)            -- alça de duração do selecionado
-	box('vce_ph', PLAYHEAD_X - 1, RULER_Y, 2, H - RULER_Y - 6, C.play, 1)
-	box('vce_phTop', PLAYHEAD_X - 6, RULER_Y, 12, 8, C.play, 1)
+	box('vce_dh', 0, 0, mobileUI and 8 or 4, mobileUI and 22 or 14, C.white, 1) -- alça da duração
+	box('vce_ph', PLAYHEAD_X - 1, L.RULER_Y, 2, H - L.RULER_Y - 6, C.play, 1)
+	box('vce_phTop', PLAYHEAD_X - 6, L.RULER_Y, 12, 8, C.play, 1)
+
+	-- botões
+	for _, bt in ipairs(BTN) do
+		box('vce_b_' .. bt.id, bt.x, bt.y, bt.w, bt.h, C.btn, 1)
+		label('vce_bt_' .. bt.id, bt.label, bt.w, bt.x, bt.y + floor((bt.h - L.BTN_TEXT) / 2) - 1, L.BTN_TEXT, 'center')
+	end
+
+	-- ajuda (por cima de tudo)
+	box('vce_helpBg', L.HELP[1], L.HELP[2], L.HELP[3], L.HELP[4], C.panel, 0.92)
+	label('vce_help', mobileUI and HELP_MOBILE or HELP_PC, L.HELP[3] - 20, L.HELP[1] + 10, L.HELP[2] + 8, L.HELP_TEXT, 'left')
 end
 
 local function setUIVisible(v)
@@ -1026,6 +1315,22 @@ local function restoreSnapshot(s)
 	if selKind then
 		for _, k in ipairs(keys[selKind]) do if abs(k.t - selT) < 0.5 and not k.locked then ed.sel = k break end end
 	end
+end
+local function undo()
+	if #ed.undo > 0 then
+		ed.redo[#ed.redo + 1] = serialize()
+		restoreSnapshot(table.remove(ed.undo))
+		ed.dirty = true
+		status('Desfeito.')
+	else status('Nada para desfazer.') end
+end
+local function redo()
+	if #ed.redo > 0 then
+		ed.undo[#ed.undo + 1] = serialize()
+		restoreSnapshot(table.remove(ed.redo))
+		ed.dirty = true
+		status('Refeito.')
+	else status('Nada para refazer.') end
 end
 
 local function snapTime(t)
@@ -1159,24 +1464,28 @@ end
 
 local function easeless(k) return k.ease == 'CLASSIC' or k.ease == 'INSTANT' end
 
+local CHAR_SHORT_LABEL = { [-1] = 'Posição', [0] = 'BF', [1] = 'Dad', [2] = 'GF' }
+
 local function rowsFor(k)
 	if not k then return {} end
 	local rows = {}
 	rows[#rows + 1] = { 'Tempo', string.format('Step %s', fmtNum(round(stepAt(k.t), 0.01))),
 		function(d, big, fine) moveTime(k, d, big, fine) end }
 	if k.kind == 'focus' then
-		rows[#rows + 1] = { 'Alvo', CHAR_LABEL[k.char], function(d) k.char = cycle(CHARS, k.char, d) end }
+		rows[#rows + 1] = { 'Alvo', mobileUI and CHAR_SHORT_LABEL[k.char] or CHAR_LABEL[k.char], function(d) k.char = cycle(CHARS, k.char, d) end }
 		rows[#rows + 1] = { 'X', fmtNum(k.x), function(d, big, fine) k.x = round(k.x + d * (big and 50 or (fine and 1 or 5)), 0.01) end }
 		rows[#rows + 1] = { 'Y', fmtNum(k.y), function(d, big, fine) k.y = round(k.y + d * (big and 50 or (fine and 1 or 5)), 0.01) end }
 		rows[#rows + 1] = { 'Ease', EASE_LABEL[k.ease] or k.ease, function(d) k.ease = cycle(EASES_FOCUS, k.ease, d) end }
 	elseif k.kind == 'zoom' then
 		rows[#rows + 1] = { 'Zoom', fmtNum(k.zoom), function(d, big, fine) k.zoom = max(0.05, round(k.zoom + d * (big and 0.25 or (fine and 0.01 or 0.05)), 0.001)) end }
-		rows[#rows + 1] = { 'Modo', k.mode == 'direct' and 'Direct (absoluto)' or 'Stage (x palco)',
+		rows[#rows + 1] = { 'Modo', k.mode == 'direct' and (mobileUI and 'Direct' or 'Direct (absoluto)') or (mobileUI and 'Stage' or 'Stage (x palco)'),
 			function() k.mode = (k.mode == 'direct') and 'stage' or 'direct' end }
 		rows[#rows + 1] = { 'Ease', EASE_LABEL[k.ease] or k.ease, function(d) k.ease = cycle(EASES_ZOOM, k.ease, d) end }
 	else
-		rows[#rows + 1] = { 'Rate (beats)', k.rate == 0 and '0 (sem bop)' or fmtNum(k.rate), function(d, big) k.rate = clamp(k.rate + d * (big and 4 or 1), 0, 64) end }
-		rows[#rows + 1] = { 'Intensidade', fmtNum(k.intensity), function(d, big, fine) k.intensity = max(0, round(k.intensity + d * (big and 0.5 or (fine and 0.05 or 0.1)), 0.001)) end }
+		rows[#rows + 1] = { mobileUI and 'Rate' or 'Rate (beats)', k.rate == 0 and (mobileUI and '0 (off)' or '0 (sem bop)') or fmtNum(k.rate),
+			function(d, big) k.rate = clamp(k.rate + d * (big and 4 or 1), 0, 64) end }
+		rows[#rows + 1] = { mobileUI and 'Força' or 'Intensidade', fmtNum(k.intensity),
+			function(d, big, fine) k.intensity = max(0, round(k.intensity + d * (big and 0.5 or (fine and 0.05 or 0.1)), 0.001)) end }
 	end
 	if k.kind ~= 'bop' then
 		if easeless(k) or k.ease == 'linear' then
@@ -1185,23 +1494,26 @@ local function rowsFor(k)
 			rows[#rows + 1] = { 'Direção', k.dir, function(d) k.dir = cycle(DIRS, k.dir, d) end }
 		end
 		if easeless(k) then
-			rows[#rows + 1] = { 'Duração', '— (ignorada)', nil }
+			rows[#rows + 1] = { 'Duração', mobileUI and '—' or '— (ignorada)', nil }
 		else
-			rows[#rows + 1] = { 'Duração', fmtNum(k.dur) .. ' steps', function(d, big, fine) k.dur = max(0, round(k.dur + d * (big and 4 or (fine and 0.25 or 1)), 0.01)) end }
+			rows[#rows + 1] = { 'Duração', fmtNum(k.dur) .. (mobileUI and ' st' or ' steps'),
+				function(d, big, fine) k.dur = max(0, round(k.dur + d * (big and 4 or (fine and 0.25 or 1)), 0.01)) end }
 		end
 	end
 	return rows
 end
 
-local function changeRow(d)
+local function changeRow(d, quiet)
 	local k = ed.sel
 	if not k then return end
 	if k.locked then status('Evento do chart (só leitura): edite no Chart Editor do Psych.') return end
 	local rows = rowsFor(k)
 	local r = rows[ed.row]
 	if not r or not r[3] then return end
-	pushUndo()
-	r[3](d, keyboardPressed('SHIFT'), keyboardPressed('CONTROL'))
+	if not quiet then pushUndo() end
+	local big = keyboardPressed('SHIFT') or ed.stepMode == 2
+	local fine = keyboardPressed('CONTROL') or ed.stepMode == 3
+	r[3](d, big, fine)
 end
 
 -- ===== câmera da prévia =====
@@ -1225,9 +1537,6 @@ end
 
 local function worldToScreen(wx, wy, cam)
 	return (wx - cam.x) * cam.z + W / 2, (wy - cam.y) * cam.z + H / 2
-end
-local function screenToWorld(sx, sy, cam)
-	return cam.x + (sx - W / 2) / cam.z, cam.y + (sy - H / 2) / cam.z
 end
 
 -- ===== abrir / fechar =====
@@ -1259,9 +1568,14 @@ local function startPlaying()
 	if ed.audio then audioPlayFrom(ed.ph) end
 end
 
+local function hideOtherCams(v)
+	if haxeInput then runHaxeFunction('vceHideCams', { v }) end
+end
+
 openEditor = function()
 	makeUI()
 	editorOpen = true
+	showOpenButton(false)
 	ed.orig = {
 		followX = num(getProperty('camFollow.x'), 0), followY = num(getProperty('camFollow.y'), 0),
 		scrollX = num(getProperty('camGame.scroll.x'), 0), scrollY = num(getProperty('camGame.scroll.y'), 0),
@@ -1271,28 +1585,32 @@ openEditor = function()
 		music = musicTime(), starting = getProperty('startingSong') == true,
 	}
 	ed.ph = max(0, num(getSongPosition(), 0))
-	ed.playing, ed.audio, ed.drag = false, false, nil
+	ed.playing, ed.audio, ed.g = false, false, nil
 	ed.free, ed.freeX, ed.freeY, ed.viewZoom = false, 0, 0, 1
+	ed.hidden = false
 	ed.warnedExit = false
-	ed.waitRelease = true   -- a mesma tecla F6 não pode fechar o editor no frame em que ele abriu
+	ed.waitRelease = true   -- a tecla/toque que abriu o editor não pode agir nele
 	ed.undo, ed.redo = {}, {}
 	ed.dirty = false
 	setUIVisible(true)
 	setProperty('camHUD.visible', false)
-	setPropertyFromClass('flixel.FlxG', 'mouse.visible', true)
+	if not mobileUI then setPropertyFromClass('flixel.FlxG', 'mouse.visible', true) end
+	hideOtherCams(true)
 	openCustomSubstate(SUB, true)
-	status('Editor aberto. H mostra/esconde a ajuda. Arquivo: ' .. savePath(), 5)
+	status(mobileUI and ('Arquivo: ' .. savePath()) or ('Editor aberto. H mostra/esconde a ajuda. Arquivo: ' .. savePath()), 5)
 end
 
 local function closeEditor(force)
 	if ed.dirty and not force and not ed.warnedExit then
 		ed.warnedExit = true
-		status('Há mudanças não salvas! Ctrl+S salva. ESC de novo sai mesmo assim (as mudanças valem até sair da música).', 6)
+		status(mobileUI and 'Mudanças não salvas! "Salvar" grava; "Fechar" de novo sai assim mesmo.'
+			or 'Há mudanças não salvas! Ctrl+S salva. ESC de novo sai mesmo assim (as mudanças valem até sair da música).', 6)
 		return
 	end
 	stopPlaying()
 	if not ed.orig.starting then audioPause(ed.orig.music) end
 	setUIVisible(false)
+	hideOtherCams(false)
 	setProperty('camHUD.visible', ed.orig.hudVisible)
 	setPropertyFromClass('flixel.FlxG', 'mouse.visible', ed.orig.mouse)
 	setProperty('camFollow.x', ed.orig.followX)
@@ -1302,10 +1620,331 @@ local function closeEditor(force)
 	setProperty('camGame.zoom', ed.orig.zoom)
 	setProperty('defaultCamZoom', ed.orig.defZoom)
 	editorOpen = false
+	showOpenButton(true)
 	closeCustomSubstate()
 end
 
--- ===== entrada =====
+-- ===== geometria =====
+local function inRect(mx, my, x, y, w, h) return mx >= x and mx < x + w and my >= y and my < y + h end
+local function timeAtX(x) return ed.ph + (x - PLAYHEAD_X) * ed.msPerPx end
+local function xAtTime(t) return PLAYHEAD_X + (t - ed.ph) / ed.msPerPx end
+local function laneAtY(y)
+	for _, ln in ipairs({ 'focus', 'zoom', 'bop' }) do
+		if y >= L.LANE_Y[ln] and y < L.LANE_Y[ln] + L.LANE_H then return ln end
+	end
+	return nil
+end
+local function durEndX(k)
+	if k.kind == 'bop' or easeless(k) then return nil end
+	return xAtTime(k.t + k.dur * stepLenAt(k.t))
+end
+local function buttonVisible(bt)
+	if bt.id == 'showUI' then return ed.hidden end
+	if ed.hidden then return false end
+	local i = bt.id:match('^r[mp](%d+)$')
+	if i then
+		local rows = rowsFor(ed.sel)
+		local r = rows[tonumber(i)]
+		return r ~= nil and r[3] ~= nil and not ed.sel.locked
+	end
+	return true
+end
+local function buttonAt(x, y)
+	for _, bt in ipairs(BTN) do
+		if buttonVisible(bt) and inRect(x, y, bt.x, bt.y, bt.w, bt.h) then return bt end
+	end
+	return nil
+end
+local function overUI(x, y)
+	if ed.hidden then return buttonAt(x, y) ~= nil end
+	if y < L.TOP_H or y >= L.TL_Y then return true end
+	if inRect(x, y, L.PX, L.PY, L.PW, L.PH) then return true end
+	if mobileUI and x < 212 and y < L.TL_Y then return true end
+	if ed.help and inRect(x, y, L.HELP[1], L.HELP[2], L.HELP[3], L.HELP[4]) then return true end
+	return buttonAt(x, y) ~= nil
+end
+
+local function stepPlayhead(d)
+	stopPlaying()
+	local stepSize = (keyboardPressed('SHIFT') or ed.stepMode == 2) and 4 or 1
+	ed.ph = clamp(timeAtStep(round(stepAt(ed.ph), stepSize) + d * stepSize), 0, songLen())
+end
+
+local function jumpKey(fwd)
+	local all = allKeysSorted()
+	local pick = nil
+	if fwd then
+		for _, k in ipairs(all) do if k.t > ed.ph + 0.5 then pick = k break end end
+	else
+		for i = #all, 1, -1 do if all[i].t < ed.ph - 0.5 then pick = all[i] break end end
+	end
+	if pick then stopPlaying() ed.ph = pick.t selectKey(pick) else status('Nenhum keyframe nessa direção.') end
+end
+
+local function resetXY()
+	if not (ed.sel and ed.sel.kind == 'focus') then status('Selecione um Foco.') return end
+	if ed.sel.locked then status('Evento do chart (só leitura).') return end
+	pushUndo()
+	ed.sel.x, ed.sel.y = 0, 0
+end
+
+local function buttonAction(id, isRepeat)
+	if id == 'addFocus' then addKey('focus')
+	elseif id == 'addZoom' then addKey('zoom')
+	elseif id == 'addBop' then addKey('bop')
+	elseif id == 'delete' then deleteSel()
+	elseif id == 'copy' then copySel()
+	elseif id == 'paste' then paste()
+	elseif id == 'undo' then undo()
+	elseif id == 'redo' then redo()
+	elseif id == 'close' then closeEditor(false)
+	elseif id == 'stepBack' then stepPlayhead(-1)
+	elseif id == 'stepFwd' then stepPlayhead(1)
+	elseif id == 'prevKey' then jumpKey(false)
+	elseif id == 'nextKey' then jumpKey(true)
+	elseif id == 'save' then
+		local ok, p = saveData()
+		if ok then ed.dirty = false status('Salvo em mods/' .. p) else status('ERRO ao salvar em mods/' .. p) end
+	elseif id == 'import' then
+		if ed.clock - ed.importArmed < 2.5 then importSections() ed.importArmed = -10
+		else ed.importArmed = ed.clock status('Isso troca TODOS os focos do arquivo pelos das seções. De novo para confirmar.') end
+	elseif id == 'play' then if ed.playing then stopPlaying() else startPlaying() end
+	elseif id == 'snap' then ed.snap = (ed.snap % #SNAP_NAMES) + 1 status('Snap: ' .. SNAP_NAMES[ed.snap])
+	elseif id == 'stepMode' then ed.stepMode = (ed.stepMode % #STEP_NAMES) + 1 status('Passo: ' .. STEP_NAMES[ed.stepMode])
+	elseif id == 'dragMode' then
+		ed.dragMode = (ed.dragMode == 1) and 2 or 1
+		status(ed.dragMode == 1 and 'Arrastar no palco move o ponto do Foco.' or 'Arrastar no palco move a vista.')
+	elseif id == 'resetView' then ed.free, ed.freeX, ed.freeY, ed.viewZoom = false, 0, 0, 1 status('Vista centralizada.')
+	elseif id == 'resetXY' then resetXY()
+	elseif id == 'help' then ed.help = not ed.help
+	elseif id == 'hideUI' then ed.hidden = true ed.help = false
+	elseif id == 'showUI' then ed.hidden = false
+	elseif id == 'tlIn' then ed.msPerPx = clamp(ed.msPerPx * 0.8, 0.25, 40)
+	elseif id == 'tlOut' then ed.msPerPx = clamp(ed.msPerPx * 1.25, 0.25, 40)
+	else
+		local m, i = id:match('^r([mp])(%d+)$')
+		if m then
+			ed.row = tonumber(i)
+			changeRow(m == 'p' and 1 or -1, isRepeat)
+		end
+	end
+end
+
+-- ===== gestos (mouse e toque usam o mesmo caminho) =====
+local function dist(ax, ay, bx, by) return sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by)) end
+
+local function revertGesture(g)
+	if g.kind == 'key' and g.moved then g.k.t = g.t0 sortList(keys[g.k.kind]) end
+	if g.kind == 'stage' and g.moved then g.k.x, g.k.y = g.kx, g.ky end
+	if g.kind == 'dur' and g.moved then g.k.dur = g.dur0 end
+end
+
+local function startGesture(cam)
+	local x, y = inp.x, inp.y
+	local bt = buttonAt(x, y)
+	if bt then
+		buttonAction(bt.id)
+		ed.g = { kind = 'button', bt = bt, t = 0.4 }
+		return
+	end
+	if ed.hidden then
+		ed.g = { kind = 'view', sx = x, sy = y, fx = ed.freeX, fy = ed.freeY, cam = cam }
+		return
+	end
+	-- ajuda (no celular, tocar fecha)
+	if ed.help and inRect(x, y, L.HELP[1], L.HELP[2], L.HELP[3], L.HELP[4]) then
+		if mobileUI then ed.help = false end
+		ed.g = { kind = 'none' }
+		return
+	end
+	-- linhas do painel
+	if inRect(x, y, L.PX, L.ROW_Y0, L.PW, L.ROW_H * L.ROWS) then
+		local r = floor((y - L.ROW_Y0) / L.ROW_H) + 1
+		local rows = rowsFor(ed.sel)
+		if rows[r] then
+			ed.row = r
+			if not mobileUI then
+				if x >= L.PX + 132 and x < L.PX + 192 then changeRow(-1)
+				elseif x >= L.PX + 277 then changeRow(1) end
+			end
+		end
+		ed.g = { kind = 'none' }
+		return
+	end
+	-- linha do tempo
+	if y >= L.TL_Y and x >= L.TRACK_X0 then
+		local lane = laneAtY(y)
+		if lane then
+			if ed.sel and ed.sel.kind == lane and not ed.sel.locked then
+				local ex = durEndX(ed.sel)
+				if ex and abs(x - ex) <= L.DUR_GRAB then
+					ed.g = { kind = 'dur', k = ed.sel, sx = x, sy = y, dur0 = ed.sel.dur }
+					return
+				end
+			end
+			local best, bestD = nil, L.GRAB
+			for _, k in ipairs(keys[lane]) do
+				local d = abs(xAtTime(k.t) - x)
+				if d < bestD or (d == bestD and best and best.locked) then best, bestD = k, d end
+			end
+			if best then
+				selectKey(best)
+				if not best.locked then
+					stopPlaying()
+					ed.g = { kind = 'key', k = best, sx = x, sy = y, dt = timeAtX(x) - best.t, t0 = best.t }
+				else
+					ed.g = { kind = 'none' }
+				end
+				return
+			end
+		end
+		ed.g = { kind = 'timeline', lane = lane, sx = x, sy = y, ph = ed.ph }
+		return
+	end
+	if overUI(x, y) then ed.g = { kind = 'none' } return end
+	-- palco
+	local wantPoint = ed.dragMode == 1 and ed.sel and ed.sel.kind == 'focus' and not ed.sel.locked
+	if wantPoint then
+		ed.g = { kind = 'stage', k = ed.sel, sx = x, sy = y, kx = ed.sel.x, ky = ed.sel.y,
+			cam = { x = cam.x, y = cam.y, z = cam.z, realX = cam.realX, realY = cam.realY } }
+	else
+		ed.g = { kind = 'view', sx = x, sy = y, fx = ed.freeX, fy = ed.freeY, cam = cam }
+	end
+end
+
+local function updateGesture(elapsed, cam)
+	local g = ed.g
+	if not g then return end
+	local x, y = inp.x, inp.y
+
+	-- dois dedos: pinça
+	if inp.n >= 2 and g.kind ~= 'pinchTL' and g.kind ~= 'pinchView' and g.kind ~= 'none' and g.kind ~= 'button' then
+		revertGesture(g)
+		local mx, my = (x + inp.x2) / 2, (y + inp.y2) / 2
+		local d0 = max(10, dist(x, y, inp.x2, inp.y2))
+		if g.sy and g.sy >= L.TL_Y then
+			ed.g = { kind = 'pinchTL', d0 = d0, base = ed.msPerPx, mx = mx, ph = ed.ph }
+		else
+			ed.g = { kind = 'pinchView', d0 = d0, base = ed.viewZoom, mx = mx, my = my, fx = ed.freeX, fy = ed.freeY, z = cam.z }
+		end
+		return
+	end
+	if (g.kind == 'pinchTL' or g.kind == 'pinchView') then
+		if inp.n < 2 then ed.g = { kind = 'none' } return end
+		local mx, my = (x + inp.x2) / 2, (y + inp.y2) / 2
+		local ratio = max(10, dist(x, y, inp.x2, inp.y2)) / g.d0
+		if g.kind == 'pinchTL' then
+			ed.msPerPx = clamp(g.base / ratio, 0.25, 40)
+			ed.ph = clamp(g.ph - (mx - g.mx) * ed.msPerPx, 0, songLen())
+		else
+			ed.free = true
+			ed.viewZoom = clamp(g.base * ratio, 0.1, 5)
+			ed.freeX = g.fx - (mx - g.mx) / g.z
+			ed.freeY = g.fy - (my - g.my) / g.z
+		end
+		return
+	end
+
+	if g.sx and not g.moved and dist(x, y, g.sx, g.sy) > L.TAP_MOVE then
+		g.moved = true
+		if g.kind == 'key' or g.kind == 'stage' or g.kind == 'dur' then pushUndo() end
+	end
+
+	if g.kind == 'button' then
+		if g.bt.rep and inRect(x, y, g.bt.x, g.bt.y, g.bt.w, g.bt.h) then
+			g.t = g.t - elapsed
+			if g.t <= 0 then
+				g.t = 0.07
+				if not g.repeated and g.bt.id:match('^r[mp]%d+$') then pushUndo() end -- um "desfazer" para a repetição toda
+				g.repeated = true
+				buttonAction(g.bt.id, true)
+			end
+		end
+	elseif g.kind == 'timeline' then
+		if g.moved then
+			stopPlaying()
+			ed.ph = clamp(g.ph - (x - g.sx) * ed.msPerPx, 0, songLen())
+		end
+	elseif g.kind == 'key' then
+		if g.moved then
+			g.k.t = max(0, snapTime(timeAtX(x) - g.dt))
+			sortList(keys[g.k.kind])
+		end
+	elseif g.kind == 'dur' then
+		if g.moved then
+			local endT = snapTime(timeAtX(x))
+			g.k.dur = max(0, round(stepAt(endT) - stepAt(g.k.t), 0.01))
+		end
+	elseif g.kind == 'stage' then
+		if g.moved then
+			-- move o ponto junto com o dedo/mouse (relativo, como arrastar uma mira)
+			local grid = keyboardPressed('CONTROL') and 1 or (ed.stepMode == 3 and 1 or 5)
+			g.k.x = round(g.kx + (x - g.sx) / g.cam.z, grid)
+			g.k.y = round(g.ky + (y - g.sy) / g.cam.z, grid)
+		end
+	elseif g.kind == 'view' then
+		if g.moved then
+			ed.free = true
+			ed.freeX = g.fx - (x - g.sx) / g.cam.z
+			ed.freeY = g.fy - (y - g.sy) / g.cam.z
+		end
+	end
+end
+
+local function endGesture()
+	local g = ed.g
+	ed.g = nil
+	if not g then return end
+	if g.kind == 'key' then sortList(keys[g.k.kind]) end
+	if g.kind == 'timeline' then
+		if g.moved then
+			ed.ph = clamp(snapTime(ed.ph), 0, songLen())
+		else
+			local x, y = g.sx, g.sy
+			local isDouble = (ed.clock - ed.lastTap.t) < 0.35 and dist(x, y, ed.lastTap.x, ed.lastTap.y) < 40
+			if g.lane then
+				if isDouble then addKey(g.lane, timeAtX(x)) ed.lastTap.t = -10 return end
+				ed.sel = nil
+			else
+				-- régua: pula o cursor
+				stopPlaying()
+				ed.ph = clamp(snapTime(timeAtX(clamp(x, L.TRACK_X0, L.TRACK_X1))), 0, songLen())
+			end
+			ed.lastTap = { t = ed.clock, x = x, y = y }
+		end
+	end
+end
+
+local function handlePointer(cam)
+	-- rodinha do mouse
+	if inp.wheel ~= 0 then
+		if keyboardPressed('CONTROL') then
+			ed.msPerPx = clamp(ed.msPerPx * (inp.wheel > 0 and 0.8 or 1.25), 0.25, 40)
+		elseif not ed.playing then
+			local steps = keyboardPressed('SHIFT') and 4 or 1
+			ed.ph = clamp(timeAtStep(round(stepAt(ed.ph), 1) - inp.wheel * steps), 0, songLen())
+		end
+	end
+	-- botão direito do mouse: vista livre
+	if inp.rpressed then ed.g = { kind = 'rview', sx = inp.x, sy = inp.y, fx = ed.freeX, fy = ed.freeY, z = cam.z } end
+	if ed.g and ed.g.kind == 'rview' then
+		if inp.rdown then
+			ed.free = true
+			ed.freeX = ed.g.fx - (inp.x - ed.g.sx) / ed.g.z
+			ed.freeY = ed.g.fy - (inp.y - ed.g.sy) / ed.g.z
+		else
+			ed.g = nil
+		end
+		return
+	end
+
+	if inp.pressed then startGesture(cam) end
+	if not editorOpen then return end
+	if inp.down then updateGesture(ed.dt or 0.016, cam) end
+	if inp.released or (not inp.down and ed.g) then endGesture() end
+end
+
+-- ===== teclado (PC, ou teclado ligado no celular) =====
 local function keyRepeat(key, elapsed)
 	if keyboardJustPressed(key) then ed.rep[key] = 0.35 return true end
 	if keyboardPressed(key) then
@@ -1315,207 +1954,22 @@ local function keyRepeat(key, elapsed)
 	return false
 end
 
-local function inRect(mx, my, x, y, w, h) return mx >= x and mx < x + w and my >= y and my < y + h end
-local function overPanel(mx, my)
-	if my < TOP_H or my >= TL_Y then return true end
-	if inRect(mx, my, PX, PY, PW, 404) then return true end
-	if ed.help and inRect(mx, my, 10, 52, 470, 430) then return true end
-	return false
-end
-local function timeAtX(x) return ed.ph + (x - PLAYHEAD_X) * ed.msPerPx end
-local function xAtTime(t) return PLAYHEAD_X + (t - ed.ph) / ed.msPerPx end
-local function laneAtY(y)
-	for _, ln in ipairs({ 'focus', 'zoom', 'bop' }) do
-		if y >= LANE_Y[ln] and y < LANE_Y[ln] + LANE_H then return ln end
-	end
-	return nil
-end
-
-local function durEndX(k)
-	if k.kind == 'bop' or easeless(k) then return nil end
-	return xAtTime(k.t + k.dur * stepLenAt(k.t))
-end
-
-local function buttonAction(id)
-	if id == 'addFocus' then addKey('focus')
-	elseif id == 'addZoom' then addKey('zoom')
-	elseif id == 'addBop' then addKey('bop')
-	elseif id == 'delete' then deleteSel()
-	elseif id == 'save' then
-		local ok, p = saveData()
-		if ok then ed.dirty = false status('Salvo em mods/' .. p) else status('ERRO ao salvar em mods/' .. p) end
-	elseif id == 'import' then
-		if ed.clock - ed.importArmed < 2.5 then importSections() ed.importArmed = -10
-		else ed.importArmed = ed.clock status('Isso troca TODOS os focos do arquivo pelos das seções. Aperte de novo para confirmar.') end
-	elseif id == 'play' then if ed.playing then stopPlaying() else startPlaying() end
-	elseif id == 'snap' then ed.snap = (ed.snap % #SNAP_NAMES) + 1 status('Snap: ' .. SNAP_NAMES[ed.snap])
-	elseif id == 'help' then ed.help = not ed.help
-	end
-end
-
-local function handleMouse(cam)
-	local mx, my = num(getMouseX('other'), 0), num(getMouseY('other'), 0)
-	local wheel = num(getPropertyFromClass('flixel.FlxG', 'mouse.wheel'), 0)
-	local ctrl, shift = keyboardPressed('CONTROL'), keyboardPressed('SHIFT')
-
-	if wheel ~= 0 then
-		if ctrl then
-			ed.msPerPx = clamp(ed.msPerPx * (wheel > 0 and 0.8 or 1.25), 0.25, 40)
-		elseif not ed.playing then
-			local steps = shift and 4 or 1
-			ed.ph = max(0, timeAtStep(round(stepAt(ed.ph), 1) - wheel * steps))
-		end
-	end
-
-	-- botão direito: vista livre
-	if mouseClicked('right') then ed.drag = { mode = 'pan', mx = mx, my = my, fx = ed.freeX, fy = ed.freeY } end
-	if ed.drag and ed.drag.mode == 'pan' then
-		if mousePressed('right') then
-			ed.free = true
-			ed.freeX = ed.drag.fx - (mx - ed.drag.mx) / cam.z
-			ed.freeY = ed.drag.fy - (my - ed.drag.my) / cam.z
-		else
-			ed.drag = nil
-		end
-		return
-	end
-
-	if mouseClicked('left') then
-		local dbl = (ed.clock - ed.lastClick) < 0.3
-		ed.lastClick = ed.clock
-		-- botões
-		for _, b in ipairs(BTN) do
-			if inRect(mx, my, b.x, b.y, BTN_W, BTN_H) then buttonAction(b.id) return end
-		end
-		-- linhas do painel
-		if inRect(mx, my, PX, ROW_Y0, PW, ROW_H * 7) then
-			local r = floor((my - ROW_Y0) / ROW_H) + 1
-			local rows = rowsFor(ed.sel)
-			if rows[r] then
-				ed.row = r
-				if mx >= PX + 132 and mx < PX + 132 + 60 then changeRow(-1)
-				elseif mx >= PX + 132 + 145 then changeRow(1) end
-			end
-			return
-		end
-		-- linha do tempo
-		if my >= RULER_Y and mx >= TRACK_X0 then
-			local lane = laneAtY(my)
-			if lane then
-				-- alça de duração do selecionado
-				if ed.sel and ed.sel.kind == lane and not ed.sel.locked then
-					local ex = durEndX(ed.sel)
-					if ex and abs(mx - ex) <= 7 then
-						pushUndo()
-						ed.drag = { mode = 'dur', k = ed.sel }
-						return
-					end
-				end
-				local best, bestD = nil, 8
-				for _, k in ipairs(keys[lane]) do
-					local d = abs(xAtTime(k.t) - mx)
-					if d < bestD or (d == bestD and best and best.locked) then best, bestD = k, d end
-				end
-				if best then
-					selectKey(best)
-					if not best.locked then
-						stopPlaying()
-						pushUndo()
-						ed.drag = { mode = 'key', k = best, dt = timeAtX(mx) - best.t }
-					end
-					return
-				end
-				if dbl then addKey(lane, timeAtX(mx)) else ed.sel = nil end
-				return
-			end
-			-- régua: clique = pula para o tempo; arrastar = "puxa a fita"
-			stopPlaying()
-			ed.drag = { mode = 'scrub', mx = mx, ph = ed.ph, moved = false }
-		elseif not overPanel(mx, my) then
-			-- palco: arrastar o ponto do foco selecionado
-			if ed.sel and ed.sel.kind == 'focus' and not ed.sel.locked then
-				pushUndo()
-				ed.drag = { mode = 'stage', k = ed.sel, cam = { x = cam.x, y = cam.y, z = cam.z },
-					mx = mx, my = my, kx = ed.sel.x, ky = ed.sel.y }
-			end
-		end
-	end
-
-	if ed.drag then
-		local d = ed.drag
-		if not mousePressed('left') then
-			if d.mode == 'key' then sortList(keys[d.k.kind]) end
-			if d.mode == 'scrub' then
-				if d.moved then ed.ph = clamp(snapTime(ed.ph), 0, songLen())
-				else ed.ph = clamp(snapTime(d.ph + (clamp(d.mx, TRACK_X0, TRACK_X1) - PLAYHEAD_X) * ed.msPerPx), 0, songLen()) end
-			end
-			ed.drag = nil
-			return
-		end
-		if d.mode == 'scrub' then
-			if abs(mx - d.mx) > 3 then d.moved = true end
-			if d.moved then ed.ph = clamp(d.ph - (mx - d.mx) * ed.msPerPx, 0, songLen()) end
-		elseif d.mode == 'key' then
-			d.k.t = max(0, snapTime(timeAtX(mx) - d.dt))
-			sortList(keys[d.k.kind])
-		elseif d.mode == 'dur' then
-			local endT = snapTime(timeAtX(mx))
-			local steps = stepAt(endT) - stepAt(d.k.t)
-			d.k.dur = max(0, round(steps, 0.01))
-		elseif d.mode == 'stage' then
-			-- move o ponto junto com o mouse (relativo, como arrastar uma mira)
-			local g = keyboardPressed('CONTROL') and 1 or 5
-			d.k.x = round(d.kx + (mx - d.mx) / d.cam.z, g)
-			d.k.y = round(d.ky + (my - d.my) / d.cam.z, g)
-		end
-	end
-end
-
 local function handleKeys(elapsed)
-	local ctrl, shift = keyboardPressed('CONTROL'), keyboardPressed('SHIFT')
-
-	if keyboardJustPressed('ESCAPE') or keyboardJustPressed(OPEN_KEY) then closeEditor(false) return true end
-	if keyboardJustPressed('SPACE') then if ed.playing then stopPlaying() else startPlaying() end end
-
+	local ctrl = keyboardPressed('CONTROL')
+	if keyboardJustPressed('ESCAPE') or keyboardJustPressed(OPEN_KEY) or inp.back then closeEditor(false) return true end
+	if keyboardJustPressed('SPACE') then buttonAction('play') end
 	if ctrl and keyboardJustPressed('S') then buttonAction('save') return end
-	if ctrl and keyboardJustPressed('Z') then
-		if #ed.undo > 0 then
-			ed.redo[#ed.redo + 1] = serialize()
-			restoreSnapshot(table.remove(ed.undo))
-			ed.dirty = true
-			status('Desfeito.')
-		else status('Nada para desfazer.') end
-		return
-	end
-	if ctrl and keyboardJustPressed('Y') then
-		if #ed.redo > 0 then
-			ed.undo[#ed.undo + 1] = serialize()
-			restoreSnapshot(table.remove(ed.redo))
-			ed.dirty = true
-			status('Refeito.')
-		else status('Nada para refazer.') end
-		return
-	end
+	if ctrl and keyboardJustPressed('Z') then undo() return end
+	if ctrl and keyboardJustPressed('Y') then redo() return end
 
 	if not ed.playing then
-		local stepSize = shift and 4 or 1
-		if keyRepeat('A', elapsed) then ed.ph = max(0, timeAtStep(round(stepAt(ed.ph), stepSize) - stepSize)) end
-		if keyRepeat('D', elapsed) then ed.ph = min(songLen(), timeAtStep(round(stepAt(ed.ph), stepSize) + stepSize)) end
+		if keyRepeat('A', elapsed) then stepPlayhead(-1) end
+		if keyRepeat('D', elapsed) then stepPlayhead(1) end
 		if keyboardJustPressed('HOME') then ed.ph = 0 end
 		if keyboardJustPressed('END') then ed.ph = songLen() end
 	end
-	if keyboardJustPressed('LBRACKET') or keyboardJustPressed('RBRACKET') then
-		local fwd = keyboardJustPressed('RBRACKET')
-		local all = allKeysSorted()
-		local pick = nil
-		if fwd then
-			for _, k in ipairs(all) do if k.t > ed.ph + 0.5 then pick = k break end end
-		else
-			for i = #all, 1, -1 do if all[i].t < ed.ph - 0.5 then pick = all[i] break end end
-		end
-		if pick then stopPlaying() ed.ph = pick.t selectKey(pick) end
-	end
-
+	if keyboardJustPressed('LBRACKET') then jumpKey(false) end
+	if keyboardJustPressed('RBRACKET') then jumpKey(true) end
 	if keyboardJustPressed('ONE') then addKey('focus') end
 	if keyboardJustPressed('TWO') then addKey('zoom') end
 	if keyboardJustPressed('THREE') then addKey('bop') end
@@ -1523,14 +1977,13 @@ local function handleKeys(elapsed)
 	if not ctrl and keyboardJustPressed('C') then copySel() end
 	if not ctrl and keyboardJustPressed('V') then paste() end
 	if keyboardJustPressed('H') then ed.help = not ed.help end
+	if keyboardJustPressed('U') then ed.hidden = not ed.hidden end
 	if keyboardJustPressed('T') then buttonAction('snap') end
 	if keyboardJustPressed('I') then buttonAction('import') end
-	if keyboardJustPressed('F') then ed.free, ed.freeX, ed.freeY, ed.viewZoom = false, 0, 0, 1 status('Vista livre desligada.') end
+	if keyboardJustPressed('F') then buttonAction('resetView') end
 	if keyboardJustPressed('MINUS') then ed.free = true ed.viewZoom = max(0.1, ed.viewZoom * 0.8) end
 	if keyboardJustPressed('PLUS') then ed.free = true ed.viewZoom = min(5, ed.viewZoom * 1.25) end
-	if keyboardJustPressed('R') and ed.sel and ed.sel.kind == 'focus' then
-		if ed.sel.locked then status('Evento do chart (só leitura).') else pushUndo() ed.sel.x, ed.sel.y = 0, 0 end
-	end
+	if keyboardJustPressed('R') then resetXY() end
 
 	local rows = rowsFor(ed.sel)
 	if #rows > 0 then
@@ -1544,14 +1997,13 @@ end
 
 -- ===== desenho =====
 local function drawTimeline()
-	local tStart, tEnd = timeAtX(TRACK_X0), timeAtX(TRACK_X1)
-	-- marcas de beat / compasso
+	local tStart, tEnd = timeAtX(L.TRACK_X0), timeAtX(L.TRACK_X1)
+	local fullH = H - L.RULER_Y - 6
 	local stepPx = stepLenAt(ed.ph) / ed.msPerPx
 	local every = 1
-	while stepPx * every < 6 do every = every * 2 end
-	local s0 = math.ceil(stepAt(max(0, tStart)) / every) * every
+	while stepPx * every < (mobileUI and 9 or 6) do every = every * 2 end
+	local s = math.ceil(stepAt(max(0, tStart)) / every) * every
 	local ti, li = 1, 1
-	local s = s0
 	while ti <= N_TICK do
 		local t = timeAtStep(s)
 		if t > tEnd then break end
@@ -1559,9 +2011,9 @@ local function drawTimeline()
 		local isBar = s % 16 == 0
 		local isBeat = s % 4 == 0
 		local tag = 'vce_tk' .. ti
-		if isBar then place(tag, x, RULER_Y, 2, H - RULER_Y - 6, C.grey, 0.55)
-		elseif isBeat then place(tag, x, RULER_Y + 14, 1, H - RULER_Y - 20, C.line, 0.9)
-		else place(tag, x, RULER_Y + 22, 1, 8, C.line, 0.9) end
+		if isBar then place(tag, x, L.RULER_Y, 2, fullH, C.grey, 0.55)
+		elseif isBeat then place(tag, x, L.RULER_Y + 14, 1, fullH - 14, C.line, 0.9)
+		else place(tag, x, L.RULER_Y + L.RULER_H - 8, 1, 8, C.line, 0.9) end
 		ti = ti + 1
 		if isBar and li <= N_LABEL then
 			local lt = 'vce_tl' .. li
@@ -1575,12 +2027,12 @@ local function drawTimeline()
 	for i = ti, N_TICK do hide('vce_tk' .. i) end
 	for i = li, N_LABEL do hide('vce_tl' .. i) end
 
-	-- keyframes
 	local mi = 1
-	local selDrawn = false
 	hide('vce_dh')
+	local mw, mh = L.MARK_W, L.MARK_H
+	local my0 = floor((L.LANE_H - mh) / 2)
 	for _, lane in ipairs({ 'focus', 'zoom', 'bop' }) do
-		local y = LANE_Y[lane]
+		local y = L.LANE_Y[lane]
 		for _, k in ipairs(keys[lane]) do
 			if mi > N_MARK then break end
 			local endT = k.t
@@ -1589,23 +2041,22 @@ local function drawTimeline()
 				local x = xAtTime(k.t)
 				local color = lane == 'focus' and C.char[k.char] or (lane == 'zoom' and C.zoom or C.bop)
 				local alpha = k.locked and 0.45 or 1
-				-- duração
 				if endT > k.t then
-					local x2 = min(xAtTime(endT), TRACK_X1)
-					local x1 = max(x, TRACK_X0)
-					if x2 > x1 then place('vce_md' .. mi, x1, y + LANE_H - 8, x2 - x1, 6, color, 0.45 * alpha)
+					local x2 = min(xAtTime(endT), L.TRACK_X1)
+					local x1 = max(x, L.TRACK_X0)
+					if x2 > x1 then place('vce_md' .. mi, x1, y + L.LANE_H - 8, x2 - x1, 6, color, 0.45 * alpha)
 					else hide('vce_md' .. mi) end
 				else
 					hide('vce_md' .. mi)
 				end
-				if x >= TRACK_X0 - 6 and x <= TRACK_X1 + 6 then
-					place('vce_m' .. mi, x - 5, y + 3, 10, 24, color, alpha)
+				if x >= L.TRACK_X0 - mw and x <= L.TRACK_X1 + mw then
+					place('vce_m' .. mi, x - mw / 2, y + my0, mw, mh, color, alpha)
 					if k == ed.sel then
-						place('vce_mo' .. mi, x - 7, y + 1, 14, 28, C.sel, 1)
-						selDrawn = true
+						place('vce_mo' .. mi, x - mw / 2 - 2, y + my0 - 2, mw + 4, mh + 4, C.sel, 1)
 						local ex = durEndX(k)
-						if ex and ex >= TRACK_X0 and ex <= TRACK_X1 and not k.locked then
-							place('vce_dh', ex - 2, y + LANE_H - 12, 4, 14, C.sel, 1)
+						if ex and ex >= L.TRACK_X0 and ex <= L.TRACK_X1 and not k.locked then
+							local hw, hh = mobileUI and 8 or 4, mobileUI and 22 or 14
+							place('vce_dh', ex - hw / 2, y + L.LANE_H - hh, hw, hh, C.sel, 1)
 						end
 					else
 						hide('vce_mo' .. mi)
@@ -1625,67 +2076,81 @@ local function drawPanel()
 	local rows = rowsFor(k)
 	if not k then
 		setText('vce_pTitle', 'Nenhum keyframe')
-		setText('vce_pSub', 'Clique num keyframe ou crie um (1, 2, 3).')
+		setText('vce_pSub', mobileUI and 'Toque num keyframe ou crie um.' or 'Clique num keyframe ou crie um (1, 2, 3).')
 	else
 		local title = k.kind == 'focus' and 'FOCUS CAMERA' or (k.kind == 'zoom' and 'ZOOM CAMERA' or 'SET CAMERA BOP')
 		setText('vce_pTitle', title .. (k.locked and '  (chart)' or ''))
 		setText('vce_pSub', fmtTime(k.t) .. '   beat ' .. fmtNum(round(stepAt(k.t) / 4, 0.01)))
 	end
 	if ed.row > #rows then ed.row = max(1, #rows) end
-	for i = 1, 7 do
+	for i = 1, L.ROWS do
 		local r = rows[i]
 		if r then
 			setText('vce_rl' .. i, r[1])
-			setText('vce_rv' .. i, r[3] and ('<  ' .. r[2] .. '  >') or r[2])
-			sp('vce_rl' .. i, 'visible', true)
-			sp('vce_rv' .. i, 'visible', true)
+			if mobileUI then setText('vce_rv' .. i, r[2])
+			else setText('vce_rv' .. i, r[3] and ('<  ' .. r[2] .. '  >') or r[2]) end
+			show('vce_rl' .. i, true)
+			show('vce_rv' .. i, true)
 			sp('vce_rv' .. i, 'alpha', (r[3] and not k.locked) and 1 or 0.5)
 		else
 			hide('vce_rl' .. i) hide('vce_rv' .. i)
 		end
 	end
-	if #rows > 0 then place('vce_rowSel', PX + 4, ROW_Y0 + (ed.row - 1) * ROW_H, PW - 8, ROW_H - 2) else hide('vce_rowSel') end
+	if #rows > 0 then place('vce_rowSel', L.PX + 4, L.ROW_Y0 + (ed.row - 1) * L.ROW_H, L.PW - 8, L.ROW_H - 2) else hide('vce_rowSel') end
 
-	local info
-	if k and k.locked then
-		info = 'Evento do Chart Editor: só leitura aqui.'
-	elseif k and k.kind == 'focus' then
-		info = 'Arraste no palco para mover o ponto. R zera X/Y.'
-	elseif k and k.kind == 'zoom' then
-		info = 'Stage = multiplica o zoom do palco (' .. fmtNum(round(stageZoom, 0.001)) .. ').'
-	elseif k then
-		info = 'Rate 4 = um bop por compasso (padrão).'
+	if not mobileUI then
+		local info
+		if k and k.locked then info = 'Evento do Chart Editor: só leitura aqui.'
+		elseif k and k.kind == 'focus' then info = 'Arraste no palco para mover o ponto. R zera X/Y.'
+		elseif k and k.kind == 'zoom' then info = 'Stage = multiplica o zoom do palco (' .. fmtNum(round(stageZoom, 0.001)) .. ').'
+		elseif k then info = 'Rate 4 = um bop por compasso (padrão).'
+		else info = '' end
+		setText('vce_info', info)
+	end
+
+	local pressedId = ed.g and ed.g.kind == 'button' and inp.down and ed.g.bt.id
+	for _, bt in ipairs(BTN) do
+		local vis = buttonVisible(bt)
+		show('vce_b_' .. bt.id, vis)
+		show('vce_bt_' .. bt.id, vis)
+		if vis then
+			local on = (bt.id == 'play' and ed.playing) or (bt.id == 'help' and ed.help)
+				or (bt.id == 'stepMode' and ed.stepMode ~= 1) or (bt.id == 'dragMode' and ed.dragMode == 2)
+				or (bt.id == 'save' and ed.dirty)
+			sp('vce_b_' .. bt.id, 'color', bt.id == pressedId and C.btnDown or (on and C.btnOn or C.btn))
+		end
+	end
+	if mobileUI then
+		setText('vce_bt_snap', 'Snap ' .. SNAP_NAMES[ed.snap])
+		setText('vce_bt_stepMode', 'Passo ' .. STEP_NAMES[ed.stepMode])
+		setText('vce_bt_dragMode', ed.dragMode == 1 and 'Ponto' or 'Vista')
+		setText('vce_bt_play', ed.playing and 'Pausar' or 'Tocar')
 	else
-		info = ''
+		setText('vce_bt_snap', 'Snap: ' .. SNAP_NAMES[ed.snap])
+		setText('vce_bt_play', ed.playing and 'Pausar [Espaço]' or 'Tocar [Espaço]')
 	end
-	setText('vce_info', info)
-
-	for _, b in ipairs(BTN) do
-		local on = (b.id == 'play' and ed.playing) or (b.id == 'help' and ed.help)
-		sp('vce_b_' .. b.id, 'color', on and C.btnOn or C.btn)
-	end
-	setText('vce_bt_snap', 'Snap: ' .. SNAP_NAMES[ed.snap])
-	setText('vce_bt_play', ed.playing and 'Pausar [Espaço]' or 'Tocar [Espaço]')
 end
 
 local function drawStage(cam)
+	local ms = mobileUI and 20 or 14
 	for _, c in ipairs({ 0, 1, 2 }) do
 		local b = bases[c]
 		local sx, sy = worldToScreen(b[1], b[2], cam)
-		place('vce_mk' .. c, sx - 7, sy - 7, 14, 14)
-		sp('vce_mkt' .. c, 'x', sx + 10)
-		sp('vce_mkt' .. c, 'y', sy - 8)
-		sp('vce_mkt' .. c, 'visible', true)
+		place('vce_mk' .. c, sx - ms / 2, sy - ms / 2, ms, ms)
+		sp('vce_mkt' .. c, 'x', sx + ms / 2 + 4)
+		sp('vce_mkt' .. c, 'y', sy - ms / 2 - 2)
+		show('vce_mkt' .. c, true)
 	end
 	local k = ed.sel
 	if k and k.kind == 'focus' then
 		local tx, ty = focusTarget(k)
 		local sx, sy = worldToScreen(tx, ty, cam)
-		place('vce_tgtH', sx - 22, sy - 1, 44, 3, C.char[k.char], 1)
-		place('vce_tgtV', sx - 1, sy - 22, 3, 44, C.char[k.char], 1)
+		local s = mobileUI and 64 or 44
+		place('vce_tgtH', sx - s / 2, sy - 1, s, 3, C.char[k.char], 1)
+		place('vce_tgtV', sx - 1, sy - s / 2, 3, s, C.char[k.char], 1)
 		sp('vce_tgtT', 'x', sx + 8)
 		sp('vce_tgtT', 'y', sy + 16)
-		sp('vce_tgtT', 'visible', true)
+		show('vce_tgtT', true)
 		setText('vce_tgtT', CHAR_SHORT[k.char] .. ' ' .. fmtNum(k.x) .. ', ' .. fmtNum(k.y))
 	else
 		hide('vce_tgtH') hide('vce_tgtV') hide('vce_tgtT')
@@ -1697,15 +2162,28 @@ local function drawStage(cam)
 	else
 		hide('vce_cenH') hide('vce_cenV')
 	end
-	sp('vce_helpBg', 'visible', ed.help)
-	sp('vce_help', 'visible', ed.help)
+end
+
+-- tudo que não é botão some quando a interface está escondida
+local function applyHidden()
+	if not ed.hidden then
+		show('vce_helpBg', ed.help)
+		show('vce_help', ed.help)
+		return
+	end
+	for _, tag in ipairs(made) do
+		if not tag:match('^vce_bt?_') then sp(tag, 'visible', false) end
+	end
 end
 
 function onCustomSubstateUpdate(name, elapsed)
 	if name ~= SUB or not editorOpen then return end
 	elapsed = num(elapsed, 0.016)
+	ed.dt = elapsed
 	ed.clock = ed.clock + elapsed
 	if ed.msgT > 0 then ed.msgT = ed.msgT - elapsed end
+
+	readInput()
 
 	if ed.playing then
 		if ed.audio then ed.ph = musicTime() else ed.ph = ed.ph + elapsed * 1000 * rate end
@@ -1716,12 +2194,14 @@ function onCustomSubstateUpdate(name, elapsed)
 	local cx, cy, z = previewCamera()
 	local cam = { x = cx, y = cy, z = z, realX = cx, realY = cy }
 	if ed.free then cam.x, cam.y, cam.z = cx + ed.freeX, cy + ed.freeY, z * ed.viewZoom end
-	if ed.drag and ed.drag.mode == 'stage' then cam = ed.drag.cam end
+	if ed.g and ed.g.kind == 'stage' then cam = ed.g.cam end
 
-	if ed.waitRelease and not keyboardPressed(OPEN_KEY) and not keyboardJustPressed(OPEN_KEY) then ed.waitRelease = false end
+	if ed.waitRelease and not keyboardPressed(OPEN_KEY) and not keyboardJustPressed(OPEN_KEY) and not inp.down then
+		ed.waitRelease = false
+	end
 	if not ed.waitRelease then
 		if handleKeys(elapsed) then return end
-		handleMouse(cam)
+		handlePointer(cam)
 	end
 	if not editorOpen then return end
 
@@ -1734,15 +2214,22 @@ function onCustomSubstateUpdate(name, elapsed)
 	drawStage(cam)
 	drawTimeline()
 	drawPanel()
+	applyHidden()
 
 	local song = tostring(songName or '?')
-	setText('vce_title', 'CAMERA EDITOR  -  ' .. song .. (ed.dirty and '  *' or ''))
 	local r, i = evalBop(ed.ph)
-	setText('vce_time', string.format('%s   Step %s   Beat %s   Zoom %s   Bop %s/%s',
-		fmtTime(ed.ph), fmtNum(round(stepAt(ed.ph), 0.01)), fmtNum(round(stepAt(ed.ph) / 4, 0.01)),
-		fmtNum(round(z, 0.001)), fmtNum(r), fmtNum(i)))
-	setText('vce_status', ed.msgT > 0 and ed.msg or ('Snap: ' .. SNAP_NAMES[ed.snap] .. '  |  F' .. #keys.focus ..
-		' Z' .. #keys.zoom .. ' B' .. #keys.bop .. '  |  H = ajuda'))
+	if mobileUI then
+		setText('vce_title', 'CAMERA EDITOR - ' .. song .. (ed.dirty and ' *' or ''))
+		setText('vce_time', string.format('%s  Step %s  Zoom %s', fmtTime(ed.ph), fmtNum(round(stepAt(ed.ph), 0.1)), fmtNum(round(z, 0.01))))
+		setText('vce_status', ed.msgT > 0 and ed.msg or '')
+	else
+		setText('vce_title', 'CAMERA EDITOR  -  ' .. song .. (ed.dirty and '  *' or ''))
+		setText('vce_time', string.format('%s   Step %s   Beat %s   Zoom %s   Bop %s/%s',
+			fmtTime(ed.ph), fmtNum(round(stepAt(ed.ph), 0.01)), fmtNum(round(stepAt(ed.ph) / 4, 0.01)),
+			fmtNum(round(z, 0.001)), fmtNum(r), fmtNum(i)))
+		setText('vce_status', ed.msgT > 0 and ed.msg or ('Snap: ' .. SNAP_NAMES[ed.snap] .. '  |  F' .. #keys.focus ..
+			' Z' .. #keys.zoom .. ' B' .. #keys.bop .. '  |  H = ajuda'))
+	end
 end
 
 function onCustomSubstateDestroy(name)
@@ -1750,7 +2237,9 @@ function onCustomSubstateDestroy(name)
 		-- fechado por outro motivo (ex.: outro script): restaura o básico
 		editorOpen = false
 		setUIVisible(false)
+		hideOtherCams(false)
 		setProperty('camHUD.visible', true)
+		showOpenButton(true)
 	end
 end
 
@@ -1759,4 +2248,5 @@ function onDestroy()
 end
 
 -- acesso para testes/depuração (não é usado pelo jogo)
-VCE_DEBUG = { ed = ed, keys = keys, xAtTime = xAtTime, easeApply = easeApply, E = E, json = json }
+VCE_DEBUG = { ed = ed, keys = keys, xAtTime = xAtTime, easeApply = easeApply, E = E, json = json, inp = inp,
+	layout = function() return L end, buttons = function() return BTN end, mobile = function() return mobileUI end }

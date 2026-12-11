@@ -15,7 +15,7 @@ INSTALAR
 USAR O EDITOR
 -------------
 1. Entre em qualquer música (Freeplay).
-2. Aperte F6. O jogo pausa e o editor abre.
+2. Aperte F6 (no celular: segure o botão CAM). O jogo pausa e o editor abre.
 3. Monte a câmera:
    - 1 = novo Foco (Focus Camera)
    - 2 = novo Zoom (Zoom Camera)
@@ -30,6 +30,30 @@ USAR O EDITOR
      (mustHitSection / gfSection), bom ponto de partida.
 4. Ctrl+S salva. ESC ou F6 fecha e a música continua de onde parou.
    H mostra/esconde a lista de atalhos.
+
+NO CELULAR (Android / iOS)
+--------------------------
+Funciona nos ports mobile do Psych Engine 1.0.x (ex.: Psych Engine Mobile).
+1. Copie a pasta "VSliceCameraEditor" para a pasta "mods" do jogo no celular
+   (a mesma onde ficam os outros mods do port).
+2. Ative o mod em Mods.
+3. Durante a música aparece um botão "CAM" no canto da tela.
+   SEGURE meio segundo para abrir o editor (um toque rápido não abre, para
+   não atrapalhar quando estiver jogando).
+4. O editor fica com botões grandes:
+   - Em cima: Fechar, Tocar, < > (anda 1 step), Desfaz, Refaz, Salvar.
+   - Esquerda: + Foco, + Zoom, + Bop, Apagar, Copiar, Colar, < Key / Key >,
+     Snap, Passo (x1 / x10 / fino), Seções, Ajuda, Ponto/Vista, Centro,
+     Esconder (some com a interface para ver a câmera limpa), Zerar XY.
+   - Direita: cada propriedade com botões - e + (segure para repetir).
+   - Linha do tempo: toque na régua leva o cursor; arraste para rolar;
+     pinça (dois dedos) dá zoom; toque duplo numa faixa cria keyframe;
+     arraste o keyframe ou a pontinha branca da barra.
+   - Palco: no modo "Ponto" arrastar move o ponto do Foco; no modo "Vista"
+     arrastar olha em volta; dois dedos movem e dão zoom na vista.
+   - O botão Voltar do Android fecha o editor.
+Em Options > Mod Settings dá para trocar o canto do botão CAM, deixar o botão
+sempre/nunca, ou usar a interface de celular no PC (e vice-versa).
 
 O QUE CADA COISA FAZ (igual à V-Slice)
 --------------------------------------
@@ -71,4 +95,7 @@ CONFIGURAÇÕES
 Options > Mod Settings > V-Slice Camera Editor:
 - Aplicar câmera V-Slice no jogo
 - Abrir editor com F6
+- Botão CAM na tela (Auto = só no celular / Sempre / Nunca)
+- Posição do botão CAM
+- Interface do editor (Auto / PC / Celular)
 - Salvar na pasta do mod da música
