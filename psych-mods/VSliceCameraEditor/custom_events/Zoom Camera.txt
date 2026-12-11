@@ -1,10 +1,11 @@
 Zoom Camera (estilo V-Slice)
 Muda o zoom da câmera com easing.
 
-Value 1: zoom, modo
+Value 1: zoom, modo[, x, y]
   modo = stage (padrão: multiplica o zoom do palco)
          direct (zoom absoluto)
-  ex.: "1.2"   "0.9, direct"
+  x, y = opcional: a câmera também vai até esse ponto do palco
+  ex.: "1.2"   "0.9, direct"   "1.3, stage, 640, 350"
 
 Value 2: ease, duração em steps
   ex.: "linear, 4"   "expoOut, 16"   "INSTANT"

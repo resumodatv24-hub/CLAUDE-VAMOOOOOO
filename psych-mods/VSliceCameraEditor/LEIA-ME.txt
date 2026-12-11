@@ -88,6 +88,17 @@ Focus Camera
 Zoom Camera
   Zoom + Modo: Stage (multiplica o zoom do palco) ou Direct (zoom absoluto).
   Ease e Duração como no Foco.
+  Mover câmera (extra deste mod): com "Sim", o zoom também leva a câmera até
+  Câmera X / Câmera Y (um ponto do palco), com o mesmo ease e duração.
+  A posição vale até o próximo Foco (ou outro Zoom que mova a câmera).
+  Três jeitos de escolher o ponto:
+  - "Usar câmera atual (X/Y)" (tecla G): enquadre a cena no editor (modo
+    Vista: arraste o palco / pinça no celular) e aperte o botão. A posição
+    que está na tela vira o X/Y do keyframe. Também funciona no Foco.
+  - Arrastar o ponto amarelo no palco (modo Ponto).
+  - Digitar o valor: toque/clique no número (ou Enter no PC) e use o
+    teclado de números que aparece (ou o teclado do PC). Serve para
+    qualquer número do painel: tempo, zoom, X, Y, duração...
 
 Set Camera Bop
   Rate: a cada quantos beats a câmera dá o "pulinho" (padrão 4, 0 = desliga).

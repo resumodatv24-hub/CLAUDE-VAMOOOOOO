@@ -489,12 +489,31 @@ end
 -- Avaliação da câmera num instante (usada pelo jogo E pelo editor)
 ---------------------------------------------------------------------------
 local function focusTarget(k)
+	if k.kind == 'zoom' then return k.x, k.y end   -- zoom que move a câmera: X/Y no mundo
 	local b = bases[k.char] or bases[-1]
 	return b[1] + k.x, b[2] + k.y
 end
 
-local function evalFocus(t)
-	local list = keys.focus
+-- keyframes que mexem na posição: os Focos + os Zooms com "Mover câmera"
+local function posKeys()
+	local moving = false
+	for _, k in ipairs(keys.zoom) do if k.move then moving = true break end end
+	if not moving then return keys.focus end
+	local list = {}
+	for _, k in ipairs(keys.focus) do list[#list + 1] = k end
+	for _, k in ipairs(keys.zoom) do if k.move then list[#list + 1] = k end end
+	table.sort(list, function(a, b) if a.t ~= b.t then return a.t < b.t end return a.id < b.id end)
+	return list
+end
+
+-- tempo do primeiro keyframe de posição (nil = a câmera fica com o Psych)
+local function posStart()
+	local list = posKeys()
+	return list[1] and list[1].t or nil
+end
+
+local function evalFocus(t, list)
+	list = list or posKeys()
 	local b0 = bases[initialChar] or bases[1]
 	local px, py = b0[1], b0[2]
 	for i = 1, #list do
@@ -565,7 +584,8 @@ local function newFocus(t, char, x, y, ease, dir, dur, locked)
 end
 local function newZoom(t, zoom, mode, ease, dir, dur, locked)
 	return { kind = 'zoom', id = nextId(), t = t, zoom = zoom or 1, mode = mode or 'stage',
-		ease = ease or 'linear', dir = dir or 'InOut', dur = dur or 4, locked = locked or false }
+		ease = ease or 'linear', dir = dir or 'InOut', dur = dur or 4, locked = locked or false,
+		move = false, x = 0, y = 0 }
 end
 local function newBop(t, r, intensity, locked)
 	return { kind = 'bop', id = nextId(), t = t, rate = r or 4, intensity = intensity or 1, locked = locked or false }
@@ -580,6 +600,7 @@ local function serialize()
 			if not k.locked then
 				local obj = {}
 				for _, f in ipairs(fields) do obj[f] = k[f] end
+				if k.kind == 'zoom' and not k.move then obj.move, obj.x, obj.y = nil, nil, nil end
 				items[#items + 1] = '\t\t' .. json.encode(obj)
 			end
 		end
@@ -592,7 +613,7 @@ local function serialize()
 		end
 	end
 	block('focus', keys.focus, { 't', 'char', 'x', 'y', 'ease', 'dir', 'dur' })
-	block('zoom', keys.zoom, { 't', 'zoom', 'mode', 'ease', 'dir', 'dur' })
+	block('zoom', keys.zoom, { 't', 'zoom', 'mode', 'ease', 'dir', 'dur', 'move', 'x', 'y' })
 	block('bop', keys.bop, { 't', 'rate', 'intensity' }, true)
 	out[#out + 1] = '}'
 	return table.concat(out, '\n') .. '\n'
@@ -628,8 +649,10 @@ function applyData(data)
 	end
 	for _, o in ipairs(type(data.zoom) == 'table' and data.zoom or {}) do
 		if type(o) == 'table' then
-			table.insert(keys.zoom, newZoom(num(o.t, 0), max(0.01, num(o.zoom, 1)), o.mode == 'direct' and 'direct' or 'stage',
-				validEase(o.ease, EASES_ZOOM), validDir(o.dir), max(0, num(o.dur, 4))))
+			local z = newZoom(num(o.t, 0), max(0.01, num(o.zoom, 1)), o.mode == 'direct' and 'direct' or 'stage',
+				validEase(o.ease, EASES_ZOOM), validDir(o.dir), max(0, num(o.dur, 4)))
+			if o.move == true then z.move, z.x, z.y = true, num(o.x, 0), num(o.y, 0) end
+			table.insert(keys.zoom, z)
 		end
 	end
 	for _, o in ipairs(type(data.bop) == 'table' and data.bop or {}) do
@@ -662,8 +685,13 @@ local function readChartEvents()
 				local b = split(v2, ',')
 				local ease, dir = parseEase(b[1] or '', false)
 				local mode = (a[2] or ''):lower() == 'direct' and 'direct' or 'stage'
-				table.insert(keys.zoom, newZoom(t, max(0.01, num(a[1], 1)), mode, ease or 'linear', dir or 'InOut',
-					max(0, num(b[2], 4))))
+				local z = newZoom(t, max(0.01, num(a[1], 1)), mode, ease or 'linear', dir or 'InOut',
+					max(0, num(b[2], 4)))
+				-- "zoom, modo, x, y": o zoom também leva a câmera até X/Y
+				if tonumber(trim(a[3] or '')) and tonumber(trim(a[4] or '')) then
+					z.move, z.x, z.y = true, tonumber(trim(a[3])), tonumber(trim(a[4]))
+				end
+				table.insert(keys.zoom, z)
 			else
 				table.insert(keys.bop, newBop(t, max(0, floor(num(trim(v1), 4))), num(trim(v2), 1)))
 			end
@@ -1018,7 +1046,8 @@ local function zoomControlled() return #keys.zoom > 0 or #keys.bop > 0 end
 
 local function applyCamera(t, elapsed)
 	refreshBases()
-	if #keys.focus > 0 and t >= keys.focus[1].t then
+	local p0 = posStart()
+	if p0 and t >= p0 then
 		local x, y = evalFocus(t)
 		setProperty('isCameraOnForcedPos', true)
 		setProperty('camFollow.x', x)
@@ -1137,9 +1166,9 @@ local LAYOUTS = {
 		TOP_H = 44, TB_Y = 6, TB_H = 32,
 		PX = 920, PW = 350, PY = 50, PH = 410,
 		PTAB_Y = 54, PTAB_H = 28, PTAB_W = 171,
-		P_TITLE_Y = 88, ROW_Y0 = 112, ROW_H = 32, ROWS = 7,
+		P_TITLE_Y = 88, ROW_Y0 = 112, ROW_H = 30, ROWS = 9,
 		ROW_MINUS_X = 128, ROW_BTN_W = 34, ROW_VAL_X = 166, ROW_VAL_W = 140,
-		INFO_Y = 344,
+		INFO_Y = 386, CAP_Y = 424, CAP_H = 30, PAD_KEY_H = 54, PAD_STEP = 61,
 		LIST_Y0 = 112, LIST_H = 26, LIST_ROWS = 13,
 		TOOL_Y = 468, TOOL_H = 34, TAB_X0 = 10, TAB_W = 84, TAB_STEP = 88, ACT_X0 = 456, ACT_W = 130, ACT_STEP = 136,
 		TL_Y = 510, RULER_Y = 512, RULER_H = 28, LANE_Y = { focus = 544, zoom = 588, bop = 632 }, LANE_H = 40,
@@ -1152,9 +1181,9 @@ local LAYOUTS = {
 		TOP_H = 58, TB_Y = 6, TB_H = 46,
 		PX = 860, PW = 412, PY = 64, PH = 392,
 		PTAB_Y = 68, PTAB_H = 40, PTAB_W = 202,
-		P_TITLE_Y = 114, ROW_Y0 = 142, ROW_H = 44, ROWS = 7,
+		P_TITLE_Y = 114, ROW_Y0 = 140, ROW_H = 40, ROWS = 7,
 		ROW_MINUS_X = 146, ROW_BTN_W = 54, ROW_VAL_X = 202, ROW_VAL_W = 148,
-		INFO_Y = nil,
+		INFO_Y = nil, CAP_Y = 422, CAP_H = 32, PAD_KEY_H = 52, PAD_STEP = 58,
 		LIST_Y0 = 142, LIST_H = 42, LIST_ROWS = 7,
 		TOOL_Y = 462, TOOL_H = 50, TAB_X0 = 8, TAB_W = 96, TAB_STEP = 100, ACT_X0 = 512, ACT_W = 120, ACT_STEP = 126,
 		TL_Y = 518, RULER_Y = 520, RULER_H = 30, LANE_Y = { focus = 554, zoom = 600, bop = 646 }, LANE_H = 42,
@@ -1170,6 +1199,10 @@ local K = {} -- constantes do editor
 K.N_MARK, K.N_TICK, K.N_LABEL, K.N_OV = 90, 80, 14, 160
 
 K.TABS = { 'keys', 'edit', 'view', 'file', 'test' }
+K.PAD_KEYS = { { '7', '7' }, { '8', '8' }, { '9', '9' }, { '4', '4' }, { '5', '5' }, { '6', '6' },
+	{ '1', '1' }, { '2', '2' }, { '3', '3' }, { 'minus', '-' }, { '0', '0' }, { 'dot', '.' },
+	{ 'back', 'Apagar' }, { 'cancel', 'Cancelar' }, { 'ok', 'OK' } }
+K.DIGITS = { [0] = 'ZERO', 'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE' }
 K.TAB_LABEL = { keys = 'Keys', edit = 'Editar', view = 'Vista', file = 'Arquivo', test = 'Teste' }
 K.TAB_ACTIONS = {
 	keys = { { 'addFocus', '+ Foco', '1' }, { 'addZoom', '+ Zoom', '2' }, { 'addBop', '+ Bop', '3' },
@@ -1230,6 +1263,14 @@ local function buildButtons()
 		b('rm' .. i, '-', L.PX + L.ROW_MINUS_X, ry + 3, L.ROW_BTN_W, L.ROW_H - 6, { rep = true, group = 'row' })
 		b('rp' .. i, '+', L.PX + L.PW - L.ROW_BTN_W - 8, ry + 3, L.ROW_BTN_W, L.ROW_H - 6, { rep = true, group = 'row' })
 	end
+	-- pegar a posição da câmera do editor
+	b('useCam', m and 'Usar câmera atual (X/Y)' or 'Usar câmera atual (X/Y) [G]', L.PX + 8, L.CAP_Y, L.PW - 16, L.CAP_H, { group = 'cap' })
+	-- teclado de números (digitar um valor)
+	local kw = floor((L.PW - 32) / 3)
+	for i, kk in ipairs(K.PAD_KEYS) do
+		local col, row = (i - 1) % 3, floor((i - 1) / 3)
+		b('pad_' .. kk[1], kk[2], L.PX + 8 + col * (kw + 8), L.PY + 108 + row * L.PAD_STEP, kw, L.PAD_KEY_H, { group = 'pad' })
+	end
 	-- rolar a lista
 	local lh = L.LIST_H * L.LIST_ROWS
 	local bw = m and 46 or 26
@@ -1245,7 +1286,7 @@ local ed = {
 	help = true, msg = '', msgT = 0, dirty = false, warnedExit = false,
 	undo = {}, redo = {}, clip = nil, g = nil, lastTap = { t = -10, x = 0, y = 0 }, clock = 0,
 	importArmed = -10, discardArmed = -10, rep = {}, waitRelease = false, orig = {},
-	tab = 'keys', ptab = 'props', listTop = 1, recovered = false
+	tab = 'keys', ptab = 'props', listTop = 1, recovered = false, rowTop = 1, typing = nil, lastCam = nil
 }
 K.SNAP_NAMES = { 'Step', 'Beat', '1/4 Step', 'Livre' }
 K.STEP_NAMES = { 'x1', 'x10', 'fino' }
@@ -1310,7 +1351,8 @@ K.HELP_PC = table.concat({
 	'',
 	'A / D anda 1 step (Shift = 1 beat)    [ / ] keyframe anterior / próximo',
 	'1 / 2 / 3 novo Foco / Zoom / Bop      Del apaga    C / V copia / cola',
-	'Cima/Baixo escolhe a propriedade, Esq./Dir. muda (Shift x10, Ctrl fino)',
+	'Cima/Baixo escolhe a propriedade, Esq./Dir. muda (Shift x10, Ctrl fino); Enter ou',
+	'clique no valor = digitar o número. G = usar a posição atual da câmera no keyframe.',
 	'Ctrl+Z / Ctrl+Y desfaz / refaz        Ctrl+S salva a câmera',
 	'',
 	'MOUSE: clique na régua pula o cursor; arraste a linha do tempo para rolar; arraste',
@@ -1336,6 +1378,8 @@ K.HELP_MOBILE = table.concat({
 	'PALCO: modo Ponto arrasta o ponto do Foco; modo Vista olha em',
 	'volta; dois dedos movem e dão zoom ("Centro" volta).',
 	'',
+	'Toque num número do painel para digitar o valor.',
+	'Zoom com "Mover câmera" leva a câmera até um X/Y.',
 	'Arquivo > "Salvar chart" grava o chart inteiro com a câmera.',
 }, '\n')
 
@@ -1402,6 +1446,7 @@ local function makeUI()
 		label('vce_rv' .. i, '', L.ROW_VAL_W, L.PX + L.ROW_VAL_X, y, L.TEXT, 'center')
 	end
 	if L.INFO_Y then label('vce_info', '', L.PW - 20, L.PX + 10, L.INFO_Y, L.SMALL, 'left') end
+	label('vce_rowMore', '', 170, L.PX + L.PW - 180, L.P_TITLE_Y + 3, L.SMALL, 'right')
 	for i = 1, L.LIST_ROWS do
 		local y = L.LIST_Y0 + (i - 1) * L.LIST_H
 		box('vce_lbg' .. i, L.PX + 4, y + 1, L.PW - 60, L.LIST_H - 2, C.row, 0.55)
@@ -1442,6 +1487,12 @@ local function makeUI()
 	for i = 1, K.N_OV do box('vce_ov' .. i, 0, L.OV_Y, 2, L.OV_H, C.white, 1) end
 	box('vce_ovv', 0, L.OV_Y, 10, L.OV_H, C.white, 0.18)
 	box('vce_ovp', 0, L.OV_Y - 2, 2, L.OV_H + 4, C.play, 1)
+
+	-- teclado de números (por cima do painel)
+	box('vce_padBg', L.PX, L.PY, L.PW, L.PH, C.panel, 1)
+	label('vce_padTitle', '', L.PW - 20, L.PX + 10, L.PY + 10, L.TITLE, 'left')
+	box('vce_padBox', L.PX + 8, L.PY + 44, L.PW - 16, 54, C.dark, 1)
+	label('vce_padTxt', '', L.PW - 16, L.PX + 8, L.PY + 54, L.TITLE + 10, 'center')
 
 	-- botões
 	for _, bt in ipairs(BTN) do
@@ -1530,6 +1581,8 @@ end
 local function selectKey(k)
 	ed.sel = k
 	ed.row = 1
+	ed.rowTop = 1
+	ed.typing = nil
 	ensureListShows(k)
 end
 
@@ -1641,27 +1694,46 @@ local function easeless(k) return k.ease == 'CLASSIC' or k.ease == 'INSTANT' end
 
 K.CHAR_SHORT_LABEL = { [-1] = 'Posição', [0] = 'BF', [1] = 'Dad', [2] = 'GF' }
 
+-- cada linha: { nome, texto do valor, muda com -/+ (d, grande, fino), define pelo teclado de números, valor atual }
 local function rowsFor(k)
 	if not k then return {} end
 	local m = mobileUI
 	local rows = {}
+	local function xyRows(lx, ly)
+		rows[#rows + 1] = { lx, fmtNum(k.x), function(d, big, fine) k.x = round(k.x + d * (big and 50 or (fine and 1 or 5)), 0.01) end,
+			function(v) k.x = round(v, 0.01) end, k.x }
+		rows[#rows + 1] = { ly, fmtNum(k.y), function(d, big, fine) k.y = round(k.y + d * (big and 50 or (fine and 1 or 5)), 0.01) end,
+			function(v) k.y = round(v, 0.01) end, k.y }
+	end
 	rows[#rows + 1] = { 'Tempo', string.format('Step %s', fmtNum(round(stepAt(k.t), 0.01))),
-		function(d, big, fine) moveTime(k, d, big, fine) end }
+		function(d, big, fine) moveTime(k, d, big, fine) end,
+		function(v) k.t = max(0, timeAtStep(max(0, v))) sortList(keys[k.kind]) end, round(stepAt(k.t), 0.01) }
 	if k.kind == 'focus' then
 		rows[#rows + 1] = { 'Alvo', K.CHAR_SHORT_LABEL[k.char], function(d) k.char = cycle(CHARS, k.char, d) end }
-		rows[#rows + 1] = { 'X', fmtNum(k.x), function(d, big, fine) k.x = round(k.x + d * (big and 50 or (fine and 1 or 5)), 0.01) end }
-		rows[#rows + 1] = { 'Y', fmtNum(k.y), function(d, big, fine) k.y = round(k.y + d * (big and 50 or (fine and 1 or 5)), 0.01) end }
+		xyRows('X', 'Y')
 		rows[#rows + 1] = { 'Ease', EASE_LABEL[k.ease] or k.ease, function(d) k.ease = cycle(EASES_FOCUS, k.ease, d) end }
 	elseif k.kind == 'zoom' then
-		rows[#rows + 1] = { 'Zoom', fmtNum(k.zoom), function(d, big, fine) k.zoom = max(0.05, round(k.zoom + d * (big and 0.25 or (fine and 0.01 or 0.05)), 0.001)) end }
+		rows[#rows + 1] = { 'Zoom', fmtNum(k.zoom), function(d, big, fine) k.zoom = max(0.05, round(k.zoom + d * (big and 0.25 or (fine and 0.01 or 0.05)), 0.001)) end,
+			function(v) k.zoom = max(0.05, round(v, 0.001)) end, k.zoom }
 		rows[#rows + 1] = { 'Modo', k.mode == 'direct' and 'Direct' or 'Stage',
 			function() k.mode = (k.mode == 'direct') and 'stage' or 'direct' end }
+		rows[#rows + 1] = { m and 'Mover câm.' or 'Mover câmera', k.move and 'Sim' or 'Não', function()
+			if not k.move and k.x == 0 and k.y == 0 then
+				-- começa onde a câmera já está nesse momento (não voa para 0,0)
+				k.x, k.y = evalFocus(k.t)
+				k.x, k.y = round(k.x, 0.01), round(k.y, 0.01)
+			end
+			k.move = not k.move
+		end }
+		if k.move then xyRows('Câmera X', 'Câmera Y') end
 		rows[#rows + 1] = { 'Ease', EASE_LABEL[k.ease] or k.ease, function(d) k.ease = cycle(EASES_ZOOM, k.ease, d) end }
 	else
 		rows[#rows + 1] = { 'Rate', k.rate == 0 and '0 (off)' or fmtNum(k.rate),
-			function(d, big) k.rate = clamp(k.rate + d * (big and 4 or 1), 0, 64) end }
+			function(d, big) k.rate = clamp(k.rate + d * (big and 4 or 1), 0, 64) end,
+			function(v) k.rate = clamp(floor(v + 0.5), 0, 64) end, k.rate }
 		rows[#rows + 1] = { m and 'Força' or 'Intensidade', fmtNum(k.intensity),
-			function(d, big, fine) k.intensity = max(0, round(k.intensity + d * (big and 0.5 or (fine and 0.05 or 0.1)), 0.001)) end }
+			function(d, big, fine) k.intensity = max(0, round(k.intensity + d * (big and 0.5 or (fine and 0.05 or 0.1)), 0.001)) end,
+			function(v) k.intensity = max(0, round(v, 0.001)) end, k.intensity }
 	end
 	if k.kind ~= 'bop' then
 		if easeless(k) or k.ease == 'linear' then
@@ -1673,7 +1745,8 @@ local function rowsFor(k)
 			rows[#rows + 1] = { 'Duração', '—', nil }
 		else
 			rows[#rows + 1] = { 'Duração', fmtNum(k.dur) .. ' steps',
-				function(d, big, fine) k.dur = max(0, round(k.dur + d * (big and 4 or (fine and 0.25 or 1)), 0.01)) end }
+				function(d, big, fine) k.dur = max(0, round(k.dur + d * (big and 4 or (fine and 0.25 or 1)), 0.01)) end,
+				function(v) k.dur = max(0, round(v, 0.01)) end, k.dur }
 		end
 	end
 	return rows
@@ -1691,11 +1764,74 @@ local function changeRow(d, quiet)
 	r[3](d, big, fine)
 end
 
+-- ===== linhas com rolagem, teclado de números e "usar câmera atual" =====
+local UI = {}
+function UI.clampRowTop(n) ed.rowTop = clamp(ed.rowTop, 1, max(1, n - L.ROWS + 1)) end
+function UI.showRow()
+	if ed.row < ed.rowTop then ed.rowTop = ed.row end
+	if ed.row > ed.rowTop + L.ROWS - 1 then ed.rowTop = ed.row - L.ROWS + 1 end
+end
+function UI.openPad(idx)
+	local r = rowsFor(ed.sel)[idx]
+	if not r then return end
+	ed.row = idx
+	if not r[4] then
+		if r[3] then pushUndo() r[3](1) end   -- valores que não são número: tocar troca para o próximo
+		return
+	end
+	ed.typing = { row = idx, text = '', label = r[1], old = r[2] }
+end
+function UI.padKey(c)
+	local tp = ed.typing
+	if not tp then return end
+	if c == 'back' then tp.text = tp.text:sub(1, -2)
+	elseif c == 'minus' then
+		if tp.text:sub(1, 1) == '-' then tp.text = tp.text:sub(2) else tp.text = '-' .. tp.text end
+	elseif c == 'dot' then
+		if not tp.text:find('.', 1, true) then tp.text = tp.text .. (tp.text:gsub('-', '') == '' and '0.' or '.') end
+	elseif #tp.text < 10 then tp.text = tp.text .. c end
+end
+function UI.padConfirm()
+	local tp = ed.typing
+	if not tp then return end
+	local v = tonumber(tp.text)
+	if not v then status('Digite um número (ou Cancelar).') return end
+	local r = rowsFor(ed.sel)[tp.row]
+	ed.typing = nil
+	if r and r[4] then
+		pushUndo()
+		r[4](v)
+		status(tp.label .. ' = ' .. fmtNum(v))
+	end
+end
+function UI.padCancel() ed.typing = nil end
+function UI.captureCam()
+	local k = ed.sel
+	if not k or k.kind == 'bop' then status('Selecione um Foco ou um Zoom para usar a posição da câmera.') return end
+	local cam = ed.lastCam
+	if not cam then return end
+	pushUndo()
+	if k.kind == 'zoom' then
+		k.move = true
+		k.x, k.y = round(cam.x, 0.01), round(cam.y, 0.01)
+	else
+		local b = bases[k.char] or bases[-1]
+		k.x, k.y = round(cam.x - b[1], 0.01), round(cam.y - b[2], 0.01)
+	end
+	-- a vista livre vira a posição do keyframe: tira o deslocamento para não contar duas vezes
+	ed.freeX, ed.freeY = 0, 0
+	ed.free = ed.viewZoom ~= 1
+	local endT = k.t + (easeless(k) and 0 or k.dur * stepLenAt(k.t))
+	if ed.ph < endT then ed.ph = endT end
+	status('Posição da câmera salva no keyframe: X ' .. fmtNum(k.x) .. ', Y ' .. fmtNum(k.y), 4)
+end
+
 -- ===== câmera da prévia =====
 local function previewCamera()
 	refreshBases()
 	local cx, cy, z
-	if #keys.focus > 0 and ed.ph >= keys.focus[1].t then
+	local p0 = posStart()
+	if p0 and ed.ph >= p0 then
 		cx, cy = evalFocus(ed.ph)
 	else
 		cx, cy = ed.orig.followX, ed.orig.followY
@@ -1862,6 +1998,7 @@ local function liveCommon()
 	setUIVisible(true)
 	ed.help = false
 	ed.g = nil
+	ed.typing = nil
 	hideOtherCams(true)
 	showOpenButton(false)
 	if not mobileUI then setPropertyFromClass('flixel.FlxG', 'mouse.visible', true) end
@@ -1951,7 +2088,9 @@ function cameraEvents()
 		out[#out + 1] = { t = k.t, ev = { 'Focus Camera', v1, eventEase(k) } }
 	end
 	for _, k in ipairs(keys.zoom) do
-		out[#out + 1] = { t = k.t, ev = { 'Zoom Camera', fmtNum(k.zoom) .. ', ' .. k.mode, eventEase(k) } }
+		local v1 = fmtNum(k.zoom) .. ', ' .. k.mode
+		if k.move then v1 = v1 .. ', ' .. fmtNum(k.x) .. ', ' .. fmtNum(k.y) end
+		out[#out + 1] = { t = k.t, ev = { 'Zoom Camera', v1, eventEase(k) } }
 	end
 	for _, k in ipairs(keys.bop) do
 		out[#out + 1] = { t = k.t, ev = { 'Set Camera Bop', fmtNum(k.rate), fmtNum(k.intensity) } }
@@ -2063,11 +2202,14 @@ local function buttonVisible(bt)
 	if bt.group == 'show' then return ed.hidden end
 	if ed.hidden then return false end
 	if bt.tab then return bt.tab == ed.tab end
+	if bt.group == 'pad' then return ed.typing ~= nil end
+	if ed.typing and (bt.group == 'row' or bt.group == 'cap' or bt.group == 'ptab' or bt.group == 'list') then return false end
+	if bt.group == 'cap' then return ed.ptab == 'props' and ed.sel ~= nil and ed.sel.kind ~= 'bop' end
 	if bt.group == 'list' then return ed.ptab == 'list' end
 	if bt.group == 'row' then
 		if ed.ptab ~= 'props' then return false end
 		local i = tonumber(bt.id:match('(%d+)$'))
-		local r = rowsFor(ed.sel)[i]
+		local r = rowsFor(ed.sel)[ed.rowTop + i - 1]
 		return r ~= nil and r[3] ~= nil
 	end
 	return true
@@ -2128,6 +2270,12 @@ local function discard()
 end
 
 local function buttonAction(id, isRepeat)
+	local padKey = id:match('^pad_(.+)$')
+	if padKey then
+		if padKey == 'ok' then UI.padConfirm() elseif padKey == 'cancel' then UI.padCancel() else UI.padKey(padKey) end
+		return
+	end
+	if id == 'useCam' then UI.captureCam() return end
 	local tabName = id:match('^tab_(.+)$')
 	if tabName then ed.tab = tabName return end
 	if id == 'ptab_props' then ed.ptab = 'props' return end
@@ -2175,7 +2323,7 @@ local function buttonAction(id, isRepeat)
 	else
 		local m, i = id:match('^r([mp])(%d+)$')
 		if m then
-			ed.row = tonumber(i)
+			ed.row = ed.rowTop + tonumber(i) - 1
 			changeRow(m == 'p' and 1 or -1, isRepeat)
 		end
 	end
@@ -2212,10 +2360,10 @@ local function startGesture(cam)
 	end
 	-- painel
 	if inRect(x, y, L.PX, L.PY, L.PW, L.PH) then
-		if ed.ptab == 'props' and inRect(x, y, L.PX, L.ROW_Y0, L.PW, L.ROW_H * L.ROWS) then
-			local r = floor((y - L.ROW_Y0) / L.ROW_H) + 1
-			if rowsFor(ed.sel)[r] then ed.row = r end
+		if ed.typing then
 			ed.g = { kind = 'none' }
+		elseif ed.ptab == 'props' and inRect(x, y, L.PX, L.ROW_Y0, L.PW, L.ROW_H * L.ROWS) then
+			ed.g = { kind = 'rows', sx = x, sy = y, top0 = ed.rowTop }
 		elseif ed.ptab == 'list' and inRect(x, y, L.PX, L.LIST_Y0, L.PW, L.LIST_H * L.LIST_ROWS) then
 			ed.g = { kind = 'list', sx = x, sy = y, top0 = ed.listTop }
 		else
@@ -2258,7 +2406,7 @@ local function startGesture(cam)
 	end
 	if overUI(x, y) then ed.g = { kind = 'none' } return end
 	-- palco
-	local wantPoint = ed.dragMode == 1 and ed.sel and ed.sel.kind == 'focus'
+	local wantPoint = ed.dragMode == 1 and ed.sel and (ed.sel.kind == 'focus' or (ed.sel.kind == 'zoom' and ed.sel.move))
 	if wantPoint then
 		ed.g = { kind = 'stage', k = ed.sel, sx = x, sy = y, kx = ed.sel.x, ky = ed.sel.y,
 			cam = { x = cam.x, y = cam.y, z = cam.z, realX = cam.realX, realY = cam.realY } }
@@ -2273,7 +2421,7 @@ local function updateGesture(elapsed, cam)
 	local x, y = inp.x, inp.y
 
 	-- dois dedos: pinça
-	if inp.n >= 2 and g.kind ~= 'pinchTL' and g.kind ~= 'pinchView' and g.kind ~= 'none' and g.kind ~= 'button' and g.kind ~= 'list' then
+	if inp.n >= 2 and g.kind ~= 'pinchTL' and g.kind ~= 'pinchView' and g.kind ~= 'none' and g.kind ~= 'button' and g.kind ~= 'list' and g.kind ~= 'rows' then
 		revertGesture(g)
 		local mx, my = (x + inp.x2) / 2, (y + inp.y2) / 2
 		local d0 = max(10, dist(x, y, inp.x2, inp.y2))
@@ -2317,6 +2465,11 @@ local function updateGesture(elapsed, cam)
 		end
 	elseif g.kind == 'ov' then
 		ed.ph = ovT(x)
+	elseif g.kind == 'rows' then
+		if g.moved then
+			ed.rowTop = g.top0 - floor((y - g.sy) / L.ROW_H + 0.5)
+			UI.clampRowTop(#rowsFor(ed.sel))
+		end
 	elseif g.kind == 'list' then
 		if g.moved then
 			local total = #allKeysSorted()
@@ -2359,6 +2512,14 @@ local function endGesture()
 	if not g then return end
 	if g.kind == 'key' then sortList(keys[g.k.kind]) end
 	if g.kind == 'ov' then ed.ph = clamp(snapTime(ed.ph), 0, songLen()) end
+	if g.kind == 'rows' and not g.moved then
+		local idx = ed.rowTop + floor((g.sy - L.ROW_Y0) / L.ROW_H)
+		if rowsFor(ed.sel)[idx] then
+			ed.row = idx
+			-- tocar no valor: digita o número (ou troca a opção)
+			if g.sx >= L.PX + L.ROW_VAL_X and g.sx < L.PX + L.ROW_VAL_X + L.ROW_VAL_W then UI.openPad(idx) end
+		end
+	end
 	if g.kind == 'list' and not g.moved then
 		local idx = ed.listTop + floor((g.sy - L.LIST_Y0) / L.LIST_H)
 		local k = allKeysSorted()[idx]
@@ -2436,6 +2597,18 @@ end
 
 local function handleKeys(elapsed)
 	local ctrl = keyboardPressed('CONTROL')
+	if ed.typing then
+		-- digitando um valor: as teclas viram números
+		if keyboardJustPressed('ESCAPE') or inp.back then UI.padCancel() return false end
+		if keyboardJustPressed('ENTER') then UI.padConfirm() return false end
+		if keyboardJustPressed('BACKSPACE') then UI.padKey('back') end
+		for d = 0, 9 do
+			if keyboardJustPressed(K.DIGITS[d]) or keyboardJustPressed('NUMPAD' .. K.DIGITS[d]) then UI.padKey(tostring(d)) end
+		end
+		if keyboardJustPressed('MINUS') or keyboardJustPressed('NUMPADMINUS') then UI.padKey('minus') end
+		if keyboardJustPressed('PERIOD') or keyboardJustPressed('NUMPADPERIOD') or keyboardJustPressed('COMMA') then UI.padKey('dot') end
+		return false
+	end
 	if keyboardJustPressed('ESCAPE') or keyboardJustPressed(OPEN_KEY) or inp.back then closeEditor(false) return true end
 	if keyboardJustPressed('SPACE') then startPlaytest() return true end
 	if keyboardJustPressed('P') then buttonAction('preview') end
@@ -2466,11 +2639,13 @@ local function handleKeys(elapsed)
 	if keyboardJustPressed('MINUS') then ed.free = true ed.viewZoom = max(0.1, ed.viewZoom * 0.8) end
 	if keyboardJustPressed('PLUS') then ed.free = true ed.viewZoom = min(5, ed.viewZoom * 1.25) end
 	if keyboardJustPressed('R') then resetXY() end
+	if keyboardJustPressed('G') then UI.captureCam() end
+	if keyboardJustPressed('ENTER') and ed.sel then ed.ptab = 'props' UI.openPad(ed.row) end
 
 	local rows = rowsFor(ed.sel)
 	if #rows > 0 then
-		if keyRepeat('UP', elapsed) then ed.row = ((ed.row - 2) % #rows) + 1 ed.ptab = 'props' end
-		if keyRepeat('DOWN', elapsed) then ed.row = (ed.row % #rows) + 1 ed.ptab = 'props' end
+		if keyRepeat('UP', elapsed) then ed.row = ((ed.row - 2) % #rows) + 1 ed.ptab = 'props' UI.showRow() end
+		if keyRepeat('DOWN', elapsed) then ed.row = (ed.row % #rows) + 1 ed.ptab = 'props' UI.showRow() end
 		if keyRepeat('LEFT', elapsed) then changeRow(-1) end
 		if keyRepeat('RIGHT', elapsed) then changeRow(1) end
 	end
@@ -2581,7 +2756,7 @@ local function listText(k)
 		local xy = (k.x ~= 0 or k.y ~= 0) and (' (' .. fmtNum(k.x) .. ',' .. fmtNum(k.y) .. ')') or ''
 		return st .. '  FOCO ' .. CHAR_SHORT[k.char] .. xy .. '  ' .. easeText(k)
 	elseif k.kind == 'zoom' then
-		return st .. '  ZOOM ' .. fmtNum(k.zoom) .. 'x ' .. (k.mode == 'direct' and 'dir' or 'stg') .. '  ' .. easeText(k)
+		return st .. '  ZOOM ' .. fmtNum(k.zoom) .. 'x ' .. (k.mode == 'direct' and 'dir' or 'stg') .. (k.move and ' +cam' or '') .. '  ' .. easeText(k)
 	end
 	return st .. '  BOP ' .. fmtNum(k.rate) .. ' / ' .. fmtNum(k.intensity)
 end
@@ -2603,8 +2778,16 @@ local function drawPanel()
 		setText('vce_pTitle', 'Todos os keyframes (' .. (#keys.focus + #keys.zoom + #keys.bop) .. ')')
 	end
 	if ed.row > #rows then ed.row = max(1, #rows) end
+	UI.clampRowTop(#rows)
+	local top = ed.rowTop
+	if #rows > L.ROWS then
+		setText('vce_rowMore', string.format('%d-%d de %d%s', top, top + L.ROWS - 1, #rows, mobileUI and ' (arraste)' or ''))
+		show('vce_rowMore', true)
+	else
+		hide('vce_rowMore')
+	end
 	for i = 1, L.ROWS do
-		local r = rows[i]
+		local r = rows[top + i - 1]
 		if r then
 			setText('vce_rl' .. i, r[1])
 			setText('vce_rv' .. i, r[2])
@@ -2615,18 +2798,29 @@ local function drawPanel()
 			hide('vce_rl' .. i) hide('vce_rv' .. i)
 		end
 	end
-	if #rows > 0 then place('vce_rowSel', L.PX + 4, L.ROW_Y0 + (ed.row - 1) * L.ROW_H, L.PW - 8, L.ROW_H - 2) else hide('vce_rowSel') end
+	local slot = ed.row - top + 1
+	if #rows > 0 and slot >= 1 and slot <= L.ROWS then place('vce_rowSel', L.PX + 4, L.ROW_Y0 + (slot - 1) * L.ROW_H, L.PW - 8, L.ROW_H - 2) else hide('vce_rowSel') end
 	if L.INFO_Y then
 		local info = ''
 		if props and k then
-			if k.kind == 'focus' then info = 'Arraste no palco para mover o ponto.\nR zera X/Y. Setas mudam os valores.'
-			elseif k.kind == 'zoom' then info = 'Stage = multiplica o zoom do palco (' .. fmtNum(round(stageZoom, 0.001)) .. ').\nDirect = zoom exato.'
+			if k.kind == 'focus' then info = 'Clique num valor para digitar (ou Enter).\nArraste no palco para mover o ponto.'
+			elseif k.kind == 'zoom' then
+				info = k.move and 'A câmera vai até Câmera X/Y junto com o\nzoom. Arraste no palco para mover o ponto.'
+					or 'Mover câmera = Sim: o zoom também leva a\ncâmera até um X/Y. Clique no valor p/ digitar.'
 			else info = 'Rate 4 = um bop por compasso (padrão).\n0 desliga o bop.' end
 		elseif props then
 			info = 'Clique num keyframe na linha do tempo\nou crie um na aba Keys (1, 2, 3).'
 		end
 		setText('vce_info', info)
 		show('vce_info', props)
+	end
+
+	-- teclado de números
+	local tp = ed.typing
+	for _, tag in ipairs({ 'vce_padBg', 'vce_padTitle', 'vce_padBox', 'vce_padTxt' }) do show(tag, tp ~= nil) end
+	if tp then
+		setText('vce_padTitle', 'Digite: ' .. tp.label .. '  (agora ' .. tp.old .. ')')
+		setText('vce_padTxt', tp.text == '' and '_' or tp.text)
 	end
 
 	-- lista
@@ -2688,16 +2882,17 @@ local function drawStage(cam)
 		show('vce_mkt' .. c, true)
 	end
 	local k = ed.sel
-	if k and k.kind == 'focus' then
+	if k and (k.kind == 'focus' or (k.kind == 'zoom' and k.move)) then
 		local tx, ty = focusTarget(k)
 		local sx, sy = worldToScreen(tx, ty, cam)
 		local s = mobileUI and 64 or 44
-		place('vce_tgtH', sx - s / 2, sy - 1, s, 3, C.char[k.char], 1)
-		place('vce_tgtV', sx - 1, sy - s / 2, 3, s, C.char[k.char], 1)
+		local col = k.kind == 'zoom' and C.zoom or C.char[k.char]
+		place('vce_tgtH', sx - s / 2, sy - 1, s, 3, col, 1)
+		place('vce_tgtV', sx - 1, sy - s / 2, 3, s, col, 1)
 		sp('vce_tgtT', 'x', sx + 8)
 		sp('vce_tgtT', 'y', sy + 16)
 		show('vce_tgtT', true)
-		setText('vce_tgtT', CHAR_SHORT[k.char] .. ' ' .. fmtNum(k.x) .. ', ' .. fmtNum(k.y))
+		setText('vce_tgtT', (k.kind == 'zoom' and 'CAM' or CHAR_SHORT[k.char]) .. ' ' .. fmtNum(k.x) .. ', ' .. fmtNum(k.y))
 	else
 		hide('vce_tgtH') hide('vce_tgtV') hide('vce_tgtT')
 	end
@@ -2783,6 +2978,7 @@ function onCustomSubstateUpdate(name, elapsed)
 	local cam = { x = cx, y = cy, z = z, realX = cx, realY = cy }
 	if ed.free then cam.x, cam.y, cam.z = cx + ed.freeX, cy + ed.freeY, z * ed.viewZoom end
 	if ed.g and ed.g.kind == 'stage' then cam = ed.g.cam end
+	ed.lastCam = cam
 
 	if ed.waitRelease and not inp.down and not inp.back then
 		local held = false
@@ -2828,5 +3024,5 @@ end
 -- acesso para testes/depuração (não é usado pelo jogo)
 VCE_DEBUG = { ed = ed, keys = keys, xAtTime = xAtTime, easeApply = easeApply, E = E, json = json, inp = inp, test = test,
 	layout = function() return L end, buttons = function() return BTN end, mobile = function() return mobileUI end,
-	cameraEvents = cameraEvents, chartTarget = chartTarget, ovX = ovX }
+	cameraEvents = cameraEvents, chartTarget = chartTarget, ovX = ovX, rows = rowsFor }
 end
