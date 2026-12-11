@@ -236,3 +236,7 @@ Fica de propósito (último `out/bateria/rev/revisao.md`):
 - **"Theo em 29 % da cena 28"**: a cena começa no Kadu vindo e termina nos dois;
 - **rosto da Lara atrás do poste** na aérea 21 (1 s, longe);
 - as **baterias não giram com a cabeça**: ficam retas em cima, viradas pra câmera, pra dar pra ler.
+
+## Envio pro YouTube
+Enviado em 11/12 pelo Windsor (privado, publica terça 15/12 às 8h de Brasília). Vídeo `8fXBTQT-rMw`:
+https://www.youtube.com/watch?v=8fXBTQT-rMw. Falta no Studio: uso de IA = Não e miniatura = `capa.png`.

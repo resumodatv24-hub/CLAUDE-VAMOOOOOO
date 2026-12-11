@@ -31,6 +31,8 @@ plano e o Kadu rindo atrás)
 
 **Programar:** terça, 15 de dezembro, às 8h (já enviado privado com publicação marcada)
 
+**Enviado:** 11/12, privado, publica 15/12 8h (Brasília). Vídeo `8fXBTQT-rMw`: https://www.youtube.com/watch?v=8fXBTQT-rMw
+
 **Depois de 48 h:** continuaram assistindo (meta 75 %), duração média, o segundo em que a curva cai. Anote no
 `SCRIPT-a-bateria.md`.
 
