@@ -25,7 +25,7 @@ USAR O EDITOR
        Vista   = arrastar Ponto/Vista, Centro, zoom da linha do tempo,
                  Esconder a interface, Ajuda
        Arquivo = Salvar câmera, Salvar chart, Descartar, Onde salva?
-       Teste   = Tocar jogo, Do início, Prévia câm., Botplay, Info
+       Teste   = Tocar fase, Do início, Prévia câm.
    - À direita, o painel com duas abas:
        Propriedades = os valores do keyframe selecionado (- e +)
        Lista        = TODOS os keyframes da música em ordem; clique num para
@@ -38,21 +38,25 @@ USAR O EDITOR
    keyframes na linha do tempo; arraste a pontinha branca da barra para mudar
    a duração. H mostra/esconde a ajuda.
 
-TOCAR = A GAMEPLAY DE VERDADE
------------------------------
-"Tocar" (ou Espaço) fecha o editor e toca a FASE de verdade a partir do
-cursor: notas, personagens, música e a câmera que você editou, em tempo real.
-- Uma faixa em cima mostra o foco, o zoom e o bop que estão valendo.
-- F6 (no celular: um toque no botão VOLTAR) volta ao editor no ponto onde
-  você parou.
-- Se o cursor está antes do ponto atual da música, a música reinicia começando
-  no cursor (as edições não salvas são guardadas e voltam sozinhas).
-- Por padrão o teste usa o botplay. Na aba Teste dá para desligar: aí você
-  joga, mas não morre (modo prática). Nada do teste conta pontuação.
-- Se a música acabar durante o teste, o editor abre de novo. Fechar o editor
+TOCAR = A FASE RODANDO DENTRO DO EDITOR (igual à V-Slice)
+---------------------------------------------------------
+"Tocar" (ou Espaço) faz a fase rodar ali mesmo, a partir do cursor, com o
+editor continuando na tela:
+- SEM HUD: não aparecem notas, barra de vida nem pontuação. Só o palco, os
+  personagens cantando (o botplay fica ligado durante o teste) e os eventos
+  acontecendo, com a câmera que você editou.
+- A linha do tempo anda junto com a música, então dá para ver exatamente
+  qual keyframe está valendo.
+- Para parar: Espaço, Esc, F6 ou um clique em qualquer lugar (no celular, um
+  toque em qualquer lugar ou o botão Voltar). O editor fica parado no ponto
+  onde a música estava, pronto para editar.
+- Se o cursor está antes do ponto atual da música, a fase recarrega começando
+  no cursor (leva um instante; as edições não salvas são guardadas e voltam
+  sozinhas, e o teste já continua rodando dentro do editor).
+- Se a música acabar durante o teste, o editor para no fim. Fechar o editor
   nessa hora sai da música normalmente.
-- "Prévia câm." (tecla P) é a prévia antiga: só a câmera e o áudio, sem sair
-  do editor.
+- "Prévia câm." (tecla P) é a prévia leve: só a câmera e o áudio, com o jogo
+  pausado.
 
 SALVAR
 ------

@@ -6,7 +6,8 @@
 
 	* Durante uma música, aperte F6 (PC) ou segure o botão CAM (celular) para abrir o editor.
 	* Os keyframes ficam num JSON por música (veja LEIA-ME.txt).
-	* "Tocar" toca a gameplay de verdade a partir do cursor; F6 / VOLTAR volta ao editor.
+	* "Tocar" roda a fase dentro do editor (sem HUD, só personagens e eventos); qualquer
+	  tecla/toque para.
 	* Aba Arquivo > "Salvar chart" grava o chart inteiro com a câmera como eventos.
 	* Os mesmos eventos também podem ser colocados no Chart Editor do Psych
 	  (eventos "Focus Camera", "Zoom Camera" e "Set Camera Bop").
@@ -773,7 +774,7 @@ local openBtnEnabled = false
 local openBtnCorner = 'Topo esquerdo'
 
 -- teste com a gameplay de verdade
-local test = { active = false, bot = true, info = true, botWas = nil, practiceWas = nil, ended = false, made = false }
+local test = { live = false, wait = false, botWas = nil, ended = false, resetStart = false, pendingLive = false }
 
 ---------------------------------------------------------------------------
 -- Entrada: toque (FlxG.touches, lido via HScript) com o mouse como reserva
@@ -811,7 +812,8 @@ local function initInput()
 			var list = FlxG.cameras.list;
 			var idx = list.indexOf(game.camOther);
 			if (hide) {
-				var hidden = [];
+				var hidden:Array<Dynamic> = getVar('vceHiddenCams');
+				if (hidden == null) hidden = [];
 				if (idx >= 0) for (i in (idx + 1)...list.length) if (list[i].visible) { list[i].visible = false; hidden.push(list[i]); }
 				setVar('vceHiddenCams', hidden);
 			} else {
@@ -941,44 +943,6 @@ end
 local function showOpenButton(v)
 	if not openBtn.made then return end
 	for _, t in ipairs({ 'vce_openBg', 'vce_openBar', 'vce_openTxt', 'vce_openTip' }) do setProperty(t .. '.visible', v) end
-	setTextString('vce_openTxt', test.active and 'VOLTAR' or 'CAM')
-	setTextSize('vce_openTxt', test.active and 18 or 24)
-	setTextString('vce_openTip', test.active and 'toque' or 'segure')
-end
-
----------------------------------------------------------------------------
--- Faixa do modo teste (aparece por cima da gameplay)
----------------------------------------------------------------------------
-local function makeTestBanner()
-	if test.made then return end
-	test.made = true
-	local W0 = num(screenWidth, 1280)
-	makeLuaSprite('vce_testBg', '', 0, 0)
-	makeGraphic('vce_testBg', W0, 50, '000000')
-	setObjectCamera('vce_testBg', 'other')
-	setProperty('vce_testBg.alpha', 0.55)
-	addLuaSprite('vce_testBg', true)
-	makeLuaText('vce_testTxt', '', W0 - 200, 100, 4)
-	setTextSize('vce_testTxt', 18)
-	setTextAlignment('vce_testTxt', 'center')
-	setTextColor('vce_testTxt', 'FFD34D')
-	setObjectCamera('vce_testTxt', 'other')
-	addLuaText('vce_testTxt')
-	makeLuaText('vce_testInfo', '', W0 - 200, 100, 27)
-	setTextSize('vce_testInfo', 15)
-	setTextAlignment('vce_testInfo', 'center')
-	setObjectCamera('vce_testInfo', 'other')
-	addLuaText('vce_testInfo')
-end
-local function showTestBanner(v)
-	if not test.made then return end
-	setProperty('vce_testBg.visible', v)
-	setProperty('vce_testTxt.visible', v)
-	setProperty('vce_testInfo.visible', v and test.info)
-	if v then
-		local how = mobileUI and 'toque em VOLTAR' or 'F6'
-		setTextString('vce_testTxt', 'TESTE DA CÂMERA' .. (test.bot and ' (botplay)' or '') .. '  -  ' .. how .. ' volta ao editor')
-	end
 end
 
 local function keyAt(list, t)
@@ -991,40 +955,10 @@ local function easeText(k)
 	if k.ease == 'INSTANT' then return 'Instant' end
 	return (EASE_LABEL[k.ease] or k.ease) .. (k.ease == 'linear' and '' or (' ' .. k.dir)) .. ' ' .. fmtNum(k.dur) .. 'st'
 end
-local function updateTestInfo(t)
-	if not test.made or not test.info then return end
-	local f, z = keyAt(keys.focus, t), keyAt(keys.zoom, t)
-	local r, i = evalBop(t)
-	local parts = {}
-	parts[#parts + 1] = 'Foco: ' .. (f and (CHAR_SHORT[f.char] .. ' ' .. easeText(f)) or '(seções do Psych)')
-	parts[#parts + 1] = 'Zoom: ' .. (z and (fmtNum(z.zoom) .. 'x ' .. z.mode .. ' ' .. easeText(z)) or 'palco')
-	parts[#parts + 1] = 'Bop: ' .. fmtNum(r) .. ' / ' .. fmtNum(i)
-	setTextString('vce_testInfo', table.concat(parts, '    '))
-end
-
-local function enterTestMode()
-	test.active = true
-	makeTestBanner()
-	test.botWas = getProperty('cpuControlled')
-	test.practiceWas = getProperty('practiceMode')
-	if test.bot then setProperty('cpuControlled', true)
-	else setProperty('practiceMode', true) end   -- sem botplay: não morre durante o teste
-	showTestBanner(true)
-	showOpenButton(true)
-end
-local function leaveTestMode()
-	if not test.active then return end
-	test.active = false
-	if test.botWas ~= nil then setProperty('cpuControlled', test.botWas == true) end
-	if test.practiceWas ~= nil then setProperty('practiceMode', test.practiceWas == true) end
-	test.botWas, test.practiceWas = nil, nil
-	showTestBanner(false)
-end
-
 ---------------------------------------------------------------------------
 -- Criação
 ---------------------------------------------------------------------------
-local restoreSession -- definida no editor
+local restoreSession, liveUpdate, liveBeginAfterRestart -- definidas no editor
 
 function onCreatePost()
 	local fromScript = tostring(scriptName or ''):match('mods[/\\]([^/\\]+)[/\\]scripts[/\\]')
@@ -1065,6 +999,7 @@ function onCreatePost()
 
 	ready = true
 	restoreSession()
+	if test.pendingLive then test.pendingLive = false liveBeginAfterRestart() end
 end
 
 function onEvent(name, v1, v2)
@@ -1117,11 +1052,6 @@ local function updateOpenButton(elapsed)
 	readInput()
 	local inside = inp.down and inp.x >= openBtn.x and inp.x < openBtn.x + openBtn.w
 		and inp.y >= openBtn.y and inp.y < openBtn.y + openBtn.h
-	if test.active then
-		-- no teste, um toque basta
-		setProperty('vce_openBg.alpha', inside and 0.7 or 0.45)
-		return inp.pressed and inside
-	end
 	if inside then openBtn.hold = openBtn.hold + elapsed else openBtn.hold = 0 end
 	setProperty('vce_openBar.scale.x', max(0.001, min(1, openBtn.hold / OPEN_HOLD)))
 	setProperty('vce_openBg.alpha', inside and 0.7 or 0.35)
@@ -1130,8 +1060,15 @@ end
 
 function onUpdatePost(elapsed)
 	if not ready then return end
+	if test.live then
+		-- teste dentro do editor: a fase roda e o editor fica por cima
+		local t = num(getSongPosition(), 0)
+		if t >= 0 and not inGameOver then applyCamera(t, elapsed) end
+		liveUpdate(elapsed)
+		return
+	end
 	if canOpenEditor() then
-		if (useHotkey or test.active) and keyboardJustPressed(OPEN_KEY) then openEditor() return end
+		if useHotkey and keyboardJustPressed(OPEN_KEY) then openEditor() return end
 		if openBtnEnabled and updateOpenButton(elapsed) then
 			openBtn.hold = 0
 			setProperty('vce_openBar.scale.x', 0.001)
@@ -1142,7 +1079,6 @@ function onUpdatePost(elapsed)
 	if applyRuntime and not editorOpen and not inGameOver then
 		local t = num(getSongPosition(), 0)
 		if t >= 0 then applyCamera(t, elapsed) end
-		if test.active then updateTestInfo(t) end
 	end
 end
 
@@ -1166,13 +1102,21 @@ function onSongStart()
 	end
 end
 
+local liveStop -- definida no editor
+
 -- no teste, o fim da música volta para o editor em vez de sair da fase
 function onEndSong()
-	if test.active and not editorOpen then
+	if test.live then
 		test.ended = true
-		openEditor()
+		liveStop()
 		return Function_Stop
 	end
+	return Function_Continue
+end
+
+-- durante o teste não abre o menu de pausa (o editor fica por cima)
+function onPause()
+	if test.live or editorOpen then return Function_Stop end
 	return Function_Continue
 end
 
@@ -1236,8 +1180,7 @@ K.TAB_ACTIONS = {
 		{ 'tlIn', 'Linha +', '+', true }, { 'hideUI', 'Esconder', 'U' }, { 'help', 'Ajuda', 'H' } },
 	file = { { 'save', 'Salvar câmera', '^S' }, { 'saveChart', 'Salvar chart' }, { 'discard', 'Descartar' },
 		{ 'where', 'Onde salva?' } },
-	test = { { 'playtest', 'Tocar jogo', 'Espaço' }, { 'fromStart', 'Do início' }, { 'preview', 'Prévia câm.', 'P' },
-		{ 'bot', 'Botplay' }, { 'info', 'Info' } },
+	test = { { 'playtest', 'Tocar fase', 'Espaço' }, { 'fromStart', 'Do início' }, { 'preview', 'Prévia câm.', 'P' } },
 }
 
 -- Botões. rep = segurar repete (para os +/-)
@@ -1357,9 +1300,9 @@ end
 K.HELP_PC = table.concat({
 	'CAMERA EDITOR (estilo V-Slice)                     clique aqui ou H fecha esta ajuda',
 	'',
-	'TOCAR [Espaço] fecha o editor e toca a FASE DE VERDADE a partir do cursor (notas,',
-	'personagens e a câmera editada). F6 volta ao editor onde você parou. Botplay e a',
-	'faixa de informações ligam/desligam na aba Teste. P = prévia só da câmera.',
+	'TOCAR [Espaço] roda a FASE dentro do editor a partir do cursor: sem HUD, só os',
+	'personagens cantando e os eventos acontecendo, com a câmera editada e a linha do',
+	'tempo andando junto. Espaço / Esc / clique para e volta a editar. P = só a câmera.',
 	'',
 	'ABAS: Keys (criar/apagar/copiar), Editar (snap, passo, seções), Vista (arrastar',
 	'ponto ou vista, zoom da linha do tempo), Arquivo (salvar câmera ou chart inteiro),',
@@ -1379,8 +1322,8 @@ K.HELP_PC = table.concat({
 K.HELP_MOBILE = table.concat({
 	'CAMERA EDITOR  -  toque aqui para fechar a ajuda',
 	'',
-	'TOCAR: toca a fase de verdade a partir do cursor, com a câmera',
-	'editada. Toque em VOLTAR (canto da tela) para voltar ao editor.',
+	'TOCAR: a fase roda aqui dentro a partir do cursor (sem HUD, só',
+	'personagens e eventos). Toque em qualquer lugar para parar.',
 	'',
 	'ABAS embaixo: Keys, Editar, Vista, Arquivo e Teste.',
 	'Painel: "Propriedades" (- e +, segure para repetir) ou "Lista".',
@@ -1807,7 +1750,7 @@ local function writeSession(restarting)
 	writeSessionRaw({
 		key = sessionKey(), data = serialize(), dirty = ed.dirty, restart = restarting and true or false,
 		snap = ed.snap, stepMode = ed.stepMode, dragMode = ed.dragMode, msPerPx = ed.msPerPx,
-		tab = ed.tab, ptab = ed.ptab, bot = test.bot, info = test.info, loadedFrom = loadedFrom or '',
+		tab = ed.tab, ptab = ed.ptab, loadedFrom = loadedFrom or '',
 		selKind = ed.sel and ed.sel.kind or '', selT = ed.sel and ed.sel.t or -1,
 	})
 end
@@ -1825,8 +1768,6 @@ restoreSession = function()
 	ed.msPerPx = num(s.msPerPx, ed.msPerPx)
 	if K.TAB_LABEL[s.tab] then ed.tab = s.tab end
 	if s.ptab == 'list' or s.ptab == 'props' then ed.ptab = s.ptab end
-	test.bot = s.bot ~= false
-	test.info = s.info ~= false
 	ed.help = false
 	if type(s.loadedFrom) == 'string' and s.loadedFrom ~= '' then loadedFrom = s.loadedFrom end
 	if type(s.selKind) == 'string' and keys[s.selKind] then
@@ -1837,7 +1778,7 @@ restoreSession = function()
 		s.restart = false
 		writeSessionRaw(s)
 		test.resetStart = true
-		enterTestMode()
+		test.pendingLive = true
 	end
 end
 
@@ -1845,7 +1786,6 @@ end
 openEditor = function()
 	makeUI()
 	editorOpen = true
-	leaveTestMode()
 	showOpenButton(false)
 	ed.orig = {
 		followX = num(getProperty('camFollow.x'), 0), followY = num(getProperty('camFollow.y'), 0),
@@ -1912,20 +1852,74 @@ local function closeEditor(force, mode)
 	end
 end
 
--- ===== TOCAR: a gameplay de verdade a partir do cursor =====
+-- ===== TOCAR: a fase roda DENTRO do editor (sem HUD, só personagens e eventos) =====
+local function liveCommon()
+	test.live = true
+	test.wait = true          -- o toque/tecla que mandou tocar não pode parar na hora
+	test.botWas = getProperty('cpuControlled')
+	setProperty('cpuControlled', true)   -- botplay: o BF canta sozinho
+	setProperty('camHUD.visible', false)
+	setUIVisible(true)
+	ed.help = false
+	ed.g = nil
+	hideOtherCams(true)
+	showOpenButton(false)
+	if not mobileUI then setPropertyFromClass('flixel.FlxG', 'mouse.visible', true) end
+	status(mobileUI and 'TOCANDO - toque em qualquer lugar para parar' or 'TOCANDO - Espaço, Esc ou clique para parar', 1e9)
+end
+
+liveBeginAfterRestart = function()
+	makeUI()
+	ed.orig = {
+		followX = num(getProperty('camFollow.x'), 0), followY = num(getProperty('camFollow.y'), 0),
+		scrollX = num(getProperty('camGame.scroll.x'), 0), scrollY = num(getProperty('camGame.scroll.y'), 0),
+		zoom = num(getProperty('camGame.zoom'), 1), defZoom = num(getProperty('defaultCamZoom'), 1),
+		hudVisible = getProperty('camHUD.visible') ~= false,
+		mouse = getPropertyFromClass('flixel.FlxG', 'mouse.visible') == true,
+		music = 0, starting = true,
+	}
+	ed.undo, ed.redo = {}, {}
+	liveCommon()
+end
+
+-- para o teste: pausa a fase onde está e volta a editar
+liveStop = function()
+	if not test.live then return end
+	test.live = false
+	if test.botWas ~= nil then setProperty('cpuControlled', test.botWas == true) end
+	test.botWas = nil
+	ed.ph = clamp(num(getSongPosition(), 0), 0, songLen())
+	ed.orig.music = musicTime()
+	ed.orig.starting = getProperty('startingSong') == true
+	ed.orig.followX, ed.orig.followY = num(getProperty('camFollow.x'), 0), num(getProperty('camFollow.y'), 0)
+	ed.orig.scrollX, ed.orig.scrollY = num(getProperty('camGame.scroll.x'), 0), num(getProperty('camGame.scroll.y'), 0)
+	ed.orig.zoom, ed.orig.defZoom = num(getProperty('camGame.zoom'), 1), num(getProperty('defaultCamZoom'), 1)
+	ed.playing, ed.audio, ed.g = false, false, nil
+	ed.free, ed.freeX, ed.freeY, ed.viewZoom = false, 0, 0, 1
+	ed.waitRelease = true
+	editorOpen = true
+	openCustomSubstate(SUB, true)
+	if test.ended then
+		ed.ph = max(0, songLen() - 2000)
+		status('Fim da música. Tocar testa de novo; Fechar sai da música.', 6)
+	else
+		status('Parado em ' .. fmtTime(ed.ph) .. '.', 3)
+	end
+end
+
 local function startPlaytest(fromT)
 	local t = clamp(fromT or ed.ph, 0, songLen() - 1000)
 	stopPlaying()
 	local cur = num(getSongPosition(), 0)
 	local canSeek = not ed.orig.starting and not test.ended and t >= cur - 30 and t > 0
 	if canSeek then
-		-- para frente: pula direto (remove as notas que ficaram para trás)
+		-- para frente: a fase continua daqui (as notas que ficaram para trás saem)
 		if ed.dirty then writeSession(false) end
-		closeEditor(true, 'test')
+		editorOpen = false
+		closeCustomSubstate()
 		runHaxeCode('var t:Float = ' .. string.format('%.3f', t) .. '; game.setSongTime(t); game.clearNotesBefore(t);'
 			.. ' for (s in [FlxG.sound.music, game.vocals, game.opponentVocals]) if (s != null) s.volume = 1;')
-		enterTestMode()
-		status('')
+		liveCommon()
 	else
 		-- para trás (ou do início): reinicia a música começando no cursor
 		writeSession(true)
@@ -2164,8 +2158,6 @@ local function buttonAction(id, isRepeat)
 	elseif id == 'playtest' then startPlaytest()
 	elseif id == 'fromStart' then startPlaytest(0)
 	elseif id == 'preview' then if ed.playing then stopPlaying() else startPreview() end
-	elseif id == 'bot' then test.bot = not test.bot status(test.bot and 'Teste com botplay.' or 'Teste sem botplay (você joga, mas não morre).')
-	elseif id == 'info' then test.info = not test.info status(test.info and 'Faixa de informações no teste: ligada.' or 'Faixa de informações no teste: desligada.')
 	elseif id == 'snap' then ed.snap = (ed.snap % #K.SNAP_NAMES) + 1 status('Snap: ' .. K.SNAP_NAMES[ed.snap])
 	elseif id == 'stepMode' then ed.stepMode = (ed.stepMode % #K.STEP_NAMES) + 1 status('Passo: ' .. K.STEP_NAMES[ed.stepMode])
 	elseif id == 'dragMode' then
@@ -2663,9 +2655,9 @@ local function drawPanel()
 			local on = (bt.id == 'tab_' .. ed.tab) or (bt.id == 'ptab_' .. ed.ptab)
 				or (bt.id == 'preview' and ed.playing) or (bt.id == 'help' and ed.help)
 				or (bt.id == 'stepMode' and ed.stepMode ~= 1) or (bt.id == 'dragMode' and ed.dragMode == 2)
-				or (bt.id == 'save' and ed.dirty) or (bt.id == 'bot' and test.bot) or (bt.id == 'info' and test.info)
+				or (bt.id == 'save' and ed.dirty)
 			local color = on and C.btnOn or (bt.group == 'tab' and C.tab or C.btn)
-			if bt.id == 'playtest' then color = C.green end
+			if bt.id == 'playtest' then color = test.live and C.play or C.green end
 			sp(bt.tag, 'color', bt.tag == pressedId and C.btnDown or color)
 		end
 	end
@@ -2677,8 +2669,12 @@ local function drawPanel()
 	lab('stepMode', 'Passo ' .. K.STEP_NAMES[ed.stepMode])
 	lab('dragMode', ed.dragMode == 1 and 'Arrastar: Ponto' or 'Arrastar: Vista')
 	lab('preview', (ed.playing and 'Parar prévia' or 'Prévia câm.') .. (m and '' or ' [P]'))
-	lab('bot', 'Botplay: ' .. (test.bot and 'Sim' or 'Não'))
-	lab('info', 'Info: ' .. (test.info and 'Sim' or 'Não'))
+	for _, bt in ipairs(BTN) do
+		if bt.id == 'playtest' then
+			if test.live then setText(bt.ltag, m and 'Parar' or 'Parar [Espaço]')
+			else setText(bt.ltag, bt.label) end
+		end
+	end
 end
 
 local function drawStage(cam)
@@ -2726,6 +2722,48 @@ local function applyHidden()
 	end
 end
 
+local function hideStageMarks()
+	for _, c in ipairs({ 0, 1, 2 }) do hide('vce_mk' .. c) hide('vce_mkt' .. c) end
+	hide('vce_tgtH') hide('vce_tgtV') hide('vce_tgtT') hide('vce_cenH') hide('vce_cenV')
+end
+
+local function drawTopText(z)
+	local song = tostring(songName or '?')
+	local r, i = evalBop(ed.ph)
+	setText('vce_title', (test.live and 'TOCANDO - ' or 'CAMERA EDITOR - ') .. song .. ' [' .. tostring(difficultyName or '') .. ']' .. (ed.dirty and ' *' or ''))
+	if mobileUI then
+		setText('vce_time', string.format('%s  Step %s  Zoom %s', fmtTime(ed.ph), fmtNum(round(stepAt(ed.ph), 0.1)), fmtNum(round(z, 0.01))))
+	else
+		setText('vce_time', string.format('%s   Step %s   Beat %s   Zoom %s   Bop %s/%s',
+			fmtTime(ed.ph), fmtNum(round(stepAt(ed.ph), 0.01)), fmtNum(round(stepAt(ed.ph) / 4, 0.01)),
+			fmtNum(round(z, 0.001)), fmtNum(r), fmtNum(i)))
+	end
+	setText('vce_status', ed.msgT > 0 and ed.msg or '')
+end
+
+-- a cada frame do teste: o editor acompanha a música; qualquer toque/tecla para
+liveUpdate = function(elapsed)
+	ed.clock = ed.clock + elapsed
+	readInput()
+	hideOtherCams(true)   -- controles de toque podem ser criados depois: garante que somem
+	local anyKey = keyboardPressed('SPACE') or keyboardPressed('ESCAPE') or keyboardPressed(OPEN_KEY) or keyboardPressed('ENTER')
+	if test.wait then
+		if not inp.down and not anyKey then test.wait = false end
+	elseif inp.pressed or inp.rpressed or inp.back or keyboardJustPressed('SPACE') or keyboardJustPressed('ESCAPE')
+		or keyboardJustPressed(OPEN_KEY) or keyboardJustPressed('ENTER') then
+		liveStop()
+		return
+	end
+	ed.ph = clamp(num(getSongPosition(), 0), 0, songLen())
+	setProperty('camHUD.visible', false)
+	hideStageMarks()
+	drawTimeline()
+	drawPanel()
+	applyHidden()
+	show('vce_helpBg', false) show('vce_help', false)
+	drawTopText(num(getProperty('camGame.zoom'), 1))
+end
+
 function onCustomSubstateUpdate(name, elapsed)
 	if name ~= SUB or not editorOpen then return end
 	elapsed = num(elapsed, 0.016)
@@ -2746,8 +2784,12 @@ function onCustomSubstateUpdate(name, elapsed)
 	if ed.free then cam.x, cam.y, cam.z = cx + ed.freeX, cy + ed.freeY, z * ed.viewZoom end
 	if ed.g and ed.g.kind == 'stage' then cam = ed.g.cam end
 
-	if ed.waitRelease and not keyboardPressed(OPEN_KEY) and not keyboardJustPressed(OPEN_KEY) and not inp.down then
-		ed.waitRelease = false
+	if ed.waitRelease and not inp.down and not inp.back then
+		local held = false
+		for _, k in ipairs({ OPEN_KEY, 'SPACE', 'ESCAPE', 'ENTER' }) do
+			if keyboardPressed(k) or keyboardJustPressed(k) then held = true end
+		end
+		if not held then ed.waitRelease = false end
 	end
 	if not ed.waitRelease then
 		if handleKeys(elapsed) then return end
@@ -2765,18 +2807,7 @@ function onCustomSubstateUpdate(name, elapsed)
 	drawTimeline()
 	drawPanel()
 	applyHidden()
-
-	local song = tostring(songName or '?')
-	local r, i = evalBop(ed.ph)
-	setText('vce_title', 'CAMERA EDITOR - ' .. song .. ' [' .. tostring(difficultyName or '') .. ']' .. (ed.dirty and ' *' or ''))
-	if mobileUI then
-		setText('vce_time', string.format('%s  Step %s  Zoom %s', fmtTime(ed.ph), fmtNum(round(stepAt(ed.ph), 0.1)), fmtNum(round(z, 0.01))))
-	else
-		setText('vce_time', string.format('%s   Step %s   Beat %s   Zoom %s   Bop %s/%s',
-			fmtTime(ed.ph), fmtNum(round(stepAt(ed.ph), 0.01)), fmtNum(round(stepAt(ed.ph) / 4, 0.01)),
-			fmtNum(round(z, 0.001)), fmtNum(r), fmtNum(i)))
-	end
-	setText('vce_status', ed.msgT > 0 and ed.msg or '')
+	drawTopText(z)
 end
 
 function onCustomSubstateDestroy(name)
@@ -2791,7 +2822,7 @@ function onCustomSubstateDestroy(name)
 end
 
 function onDestroy()
-	if editorOpen then setPropertyFromClass('flixel.FlxG', 'mouse.visible', false) end
+	if editorOpen or test.live then setPropertyFromClass('flixel.FlxG', 'mouse.visible', false) end
 end
 
 -- acesso para testes/depuração (não é usado pelo jogo)
