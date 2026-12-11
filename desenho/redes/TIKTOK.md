@@ -176,3 +176,25 @@ Nessa cidade, todo mundo nasce com uma bateria em cima da cabeça. A do Theo viv
 ```
 Você daria a sua carga pra quem você ama? Comenta CARREGA
 ```
+
+## 9. O Celular
+
+**Título:**
+```
+E se o seu CELULAR soubesse o futuro?
+```
+
+**Vídeo:** https://raw.githubusercontent.com/resumodatv24-hub/claude-vamoooooo/ccr-b949db60-202xcp/videos/tiktok/o-celular.mp4
+(sai quando a narração do ElevenLabs chegar)
+
+**Descrição (copie e cole):**
+```
+Nessa cidade, o celular mostra o seu futuro, dez segundos antes. O da Nina só mostra uma interrogação. Comenta INTERROGAÇÃO
+
+#animacao #desenho3d #celular #historia #fyp
+```
+
+**Comentário pra fixar:**
+```
+Se o seu celular mostrasse o futuro, você ia querer olhar? Comenta INTERROGAÇÃO
+```

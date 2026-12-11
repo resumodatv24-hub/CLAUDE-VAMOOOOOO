@@ -61,7 +61,10 @@ nome; sem água, fogo ou multidão grande.
 - **Primeiro quadro:** close da Nina na praça, cara de susto (`shock`), o celular erguido perto do rosto com o "?"
   grande e brilhando; o título escrito em cima. Desfoque 0 no gancho.
 
-## Postagem no YouTube (descrição, hashtags e tags)
+## Postagem no YouTube (cancelada)
+Em 11/12 o canal do YouTube parou: este vídeo sai só no TikTok (textos em `redes/o-celular.md` e `redes/TIKTOK.md`).
+O bloco abaixo fica só de registro.
+
 Descrição (colar no YouTube Studio; não conta o final):
 ```
 Nessa cidade, o celular mostra o seu futuro, dez segundos antes. E nunca erra.
