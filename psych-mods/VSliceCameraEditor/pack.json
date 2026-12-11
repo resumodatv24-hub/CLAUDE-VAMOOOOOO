@@ -1,6 +1,6 @@
 {
 	"name": "V-Slice Camera Editor",
-	"description": "Editor de câmera no estilo do Funkin' V-Slice para o Psych Engine (PC e celular). F6 no PC, botão CAM no celular. Eventos Focus Camera, Zoom Camera e Set Camera Bop com easing.",
+	"description": "Editor de câmera no estilo do Funkin' V-Slice para o Psych Engine (PC e celular). F6 no PC, botão CAM no celular. Abas, lista de keyframes, teste com a gameplay de verdade e salvar o chart inteiro com a câmera.",
 	"restart": false,
 	"runsGlobally": true,
 	"color": [

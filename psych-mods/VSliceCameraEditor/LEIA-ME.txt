@@ -16,44 +16,59 @@ USAR O EDITOR
 -------------
 1. Entre em qualquer música (Freeplay).
 2. Aperte F6 (no celular: segure o botão CAM). O jogo pausa e o editor abre.
-3. Monte a câmera:
-   - 1 = novo Foco (Focus Camera)
-   - 2 = novo Zoom (Zoom Camera)
-   - 3 = novo Bop (Set Camera Bop)
-   - Setas Cima/Baixo escolhem a propriedade, Esquerda/Direita mudam o valor
-     (Shift = passo grande, Ctrl = passo fino).
-   - Arraste no palco para mover o ponto do foco selecionado.
-   - Arraste os keyframes na linha do tempo; arraste a pontinha branca da barra
-     para mudar a duração.
-   - Espaço toca a música a partir do cursor para ver a câmera em movimento.
-   - "I" duas vezes cria focos automáticos a partir das seções do chart
-     (mustHitSection / gfSection), bom ponto de partida.
-4. Ctrl+S salva. ESC ou F6 fecha e a música continua de onde parou.
-   H mostra/esconde a lista de atalhos.
+3. A tela tem:
+   - Em cima: Fechar, Tocar, < > (anda 1 step), Desfazer, Refazer, Salvar.
+   - Embaixo, as ABAS dos botões:
+       Keys    = + Foco [1], + Zoom [2], + Bop [3], Apagar, Copiar, Colar
+       Editar  = < Key / Key > (pula entre keyframes), Snap, Passo (x1 / x10 /
+                 fino), Zerar XY, Seções (cria focos a partir do chart)
+       Vista   = arrastar Ponto/Vista, Centro, zoom da linha do tempo,
+                 Esconder a interface, Ajuda
+       Arquivo = Salvar câmera, Salvar chart, Descartar, Onde salva?
+       Teste   = Tocar jogo, Do início, Prévia câm., Botplay, Info
+   - À direita, o painel com duas abas:
+       Propriedades = os valores do keyframe selecionado (- e +)
+       Lista        = TODOS os keyframes da música em ordem; clique num para
+                      ir até ele (tecla L troca de aba)
+   - A linha do tempo (Foco / Zoom / Bop) e, embaixo dela, a barra MÚSICA,
+     que mostra a música inteira: clique ou arraste nela para pular.
+4. Teclado: Setas Cima/Baixo escolhem a propriedade, Esquerda/Direita mudam o
+   valor (Shift = passo grande, Ctrl = passo fino). A/D anda 1 step.
+   Arraste no palco para mover o ponto do foco selecionado. Arraste os
+   keyframes na linha do tempo; arraste a pontinha branca da barra para mudar
+   a duração. H mostra/esconde a ajuda.
 
-NO CELULAR (Android / iOS)
---------------------------
-Funciona nos ports mobile do Psych Engine 1.0.x (ex.: Psych Engine Mobile).
-1. Copie a pasta "VSliceCameraEditor" para a pasta "mods" do jogo no celular
-   (a mesma onde ficam os outros mods do port).
-2. Ative o mod em Mods.
-3. Durante a música aparece um botão "CAM" no canto da tela.
-   SEGURE meio segundo para abrir o editor (um toque rápido não abre, para
-   não atrapalhar quando estiver jogando).
-4. O editor fica com botões grandes:
-   - Em cima: Fechar, Tocar, < > (anda 1 step), Desfaz, Refaz, Salvar.
-   - Esquerda: + Foco, + Zoom, + Bop, Apagar, Copiar, Colar, < Key / Key >,
-     Snap, Passo (x1 / x10 / fino), Seções, Ajuda, Ponto/Vista, Centro,
-     Esconder (some com a interface para ver a câmera limpa), Zerar XY.
-   - Direita: cada propriedade com botões - e + (segure para repetir).
-   - Linha do tempo: toque na régua leva o cursor; arraste para rolar;
-     pinça (dois dedos) dá zoom; toque duplo numa faixa cria keyframe;
-     arraste o keyframe ou a pontinha branca da barra.
-   - Palco: no modo "Ponto" arrastar move o ponto do Foco; no modo "Vista"
-     arrastar olha em volta; dois dedos movem e dão zoom na vista.
-   - O botão Voltar do Android fecha o editor.
-Em Options > Mod Settings dá para trocar o canto do botão CAM, deixar o botão
-sempre/nunca, ou usar a interface de celular no PC (e vice-versa).
+TOCAR = A GAMEPLAY DE VERDADE
+-----------------------------
+"Tocar" (ou Espaço) fecha o editor e toca a FASE de verdade a partir do
+cursor: notas, personagens, música e a câmera que você editou, em tempo real.
+- Uma faixa em cima mostra o foco, o zoom e o bop que estão valendo.
+- F6 (no celular: um toque no botão VOLTAR) volta ao editor no ponto onde
+  você parou.
+- Se o cursor está antes do ponto atual da música, a música reinicia começando
+  no cursor (as edições não salvas são guardadas e voltam sozinhas).
+- Por padrão o teste usa o botplay. Na aba Teste dá para desligar: aí você
+  joga, mas não morre (modo prática). Nada do teste conta pontuação.
+- Se a música acabar durante o teste, o editor abre de novo. Fechar o editor
+  nessa hora sai da música normalmente.
+- "Prévia câm." (tecla P) é a prévia antiga: só a câmera e o áudio, sem sair
+  do editor.
+
+SALVAR
+------
+- "Salvar" / Ctrl+S salva só a câmera (arquivo .json, ver abaixo).
+- Aba Arquivo > "Salvar chart" salva o CHART INTEIRO + a câmera:
+  pega o chart da música (notas, seções, BPM, outros eventos... tudo igual) e
+  coloca a câmera nele como eventos "Focus Camera", "Zoom Camera" e
+  "Set Camera Bop" (os eventos de câmera antigos do chart são trocados pelos
+  novos). Também salva o arquivo da câmera.
+  - Na primeira vez é feita uma cópia do chart original: <chart>.json.bak
+  - Chart de um mod: é salvo no próprio arquivo do chart desse mod.
+  - Chart do jogo base: é salvo em
+    mods/VSliceCameraEditor/data/<música>/<chart>.json (os arquivos do jogo
+    não são mexidos).
+  - "Onde salva?" mostra os dois caminhos.
+- "Descartar" (2 toques) volta para o que está salvo no arquivo.
 
 O QUE CADA COISA FAZ (igual à V-Slice)
 --------------------------------------
@@ -86,9 +101,11 @@ PELO CHART EDITOR
 -----------------
 Também dá para colocar os eventos "Focus Camera", "Zoom Camera" e
 "Set Camera Bop" direto no Chart Editor do Psych (a descrição de cada um
-explica o formato). Eles aparecem no editor de câmera como "(chart)", só
-para ver. Eventos FocusCamera/ZoomCamera/SetCameraBop de charts da V-Slice
-importados também são lidos.
+explica o formato). O editor de câmera lê esses eventos e eles podem ser
+editados normalmente. Depois que você salva a câmera, o arquivo da câmera
+passa a valer no lugar deles (assim nada é aplicado duas vezes). Eventos
+FocusCamera/ZoomCamera/SetCameraBop de charts da V-Slice importados também
+são lidos.
 
 CONFIGURAÇÕES
 -------------
