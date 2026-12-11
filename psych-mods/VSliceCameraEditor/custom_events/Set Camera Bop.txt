@@ -1,0 +1,8 @@
+Set Camera Bop (estilo V-Slice)
+Muda o "bop" (pulinho de zoom no ritmo).
+
+Value 1: rate = a cada quantos beats (padrão 4, 0 desliga)
+Value 2: intensidade (padrão 1 = igual ao normal)
+ex.: Value 1 "1", Value 2 "2" = bop forte em todo beat
+
+Precisa do mod V-Slice Camera Editor ativo.

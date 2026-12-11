@@ -1,0 +1,5 @@
+[
+	{"name": "Aplicar câmera V-Slice no jogo", "description": "Usa os keyframes salvos e os eventos Focus/Zoom Camera durante as músicas.", "save": "applyRuntime", "type": "bool", "value": true},
+	{"name": "Abrir editor com F6", "description": "Aperte F6 durante uma música para abrir o Camera Editor.", "save": "editorHotkey", "type": "bool", "value": true},
+	{"name": "Salvar na pasta do mod da música", "description": "Se a música for de um mod, salva em mods/<mod>/data/<música>/vslice-camera.json (assim você pode mandar junto com o mod). Desligado: salva em mods/VSliceCameraEditor/camera-data/.", "save": "saveInSongMod", "type": "bool", "value": true}
+]

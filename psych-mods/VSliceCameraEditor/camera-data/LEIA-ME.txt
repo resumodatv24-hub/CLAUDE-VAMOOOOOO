@@ -1,0 +1,3 @@
+Aqui ficam as câmeras salvas pelo editor quando a música não é de um mod
+(ou quando a opção "Salvar na pasta do mod da música" está desligada).
+Um arquivo por música: <nome-da-musica>.json

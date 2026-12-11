@@ -1,0 +1,9 @@
+{
+	"name": "V-Slice Camera Editor",
+	"description": "Editor de câmera no estilo do Funkin' V-Slice para o Psych Engine. Aperte F6 durante uma música. Eventos Focus Camera, Zoom Camera e Set Camera Bop com easing.",
+	"restart": false,
+	"runsGlobally": true,
+	"color": [74, 108, 240],
+	"discordRPC": "",
+	"iconFramerate": 10
+}

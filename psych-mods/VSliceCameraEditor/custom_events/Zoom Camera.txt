@@ -1,0 +1,12 @@
+Zoom Camera (estilo V-Slice)
+Muda o zoom da câmera com easing.
+
+Value 1: zoom, modo
+  modo = stage (padrão: multiplica o zoom do palco)
+         direct (zoom absoluto)
+  ex.: "1.2"   "0.9, direct"
+
+Value 2: ease, duração em steps
+  ex.: "linear, 4"   "expoOut, 16"   "INSTANT"
+
+Precisa do mod V-Slice Camera Editor ativo.

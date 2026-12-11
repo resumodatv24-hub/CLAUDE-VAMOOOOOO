@@ -1,0 +1,16 @@
+Focus Camera (estilo V-Slice)
+Move a câmera para um personagem ou posição.
+
+Value 1: alvo, x, y
+  alvo = bf, dad, gf ou pos (pos = x/y absolutos)
+  ex.: "dad"   "bf, 50, -20"   "pos, 400, 300"
+
+Value 2: ease, duração em steps
+  ease = CLASSIC (padrão, lerp do Psych), INSTANT,
+  linear, sineIn/Out/InOut, quad..., cube..., quart...,
+  quint..., expo..., smoothStep..., elastic..., back...,
+  bounce..., circ...
+  ex.: "CLASSIC"   "expoOut, 8"   "sineInOut, 4"
+
+Precisa do mod V-Slice Camera Editor ativo. Depois do
+primeiro Focus Camera, a câmera das seções é desligada.

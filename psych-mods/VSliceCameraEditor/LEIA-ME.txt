@@ -1,0 +1,74 @@
+V-SLICE CAMERA EDITOR — para Psych Engine 1.0.x
+===============================================
+
+Recria no Psych o jeito que a câmera funciona na V-Slice (Funkin' 0.5+):
+eventos Focus Camera, Zoom Camera e Set Camera Bop, com easing e duração em
+steps, e um editor visual com linha do tempo, igual à ideia do Camera Editor
+da V-Slice.
+
+INSTALAR
+--------
+1. Copie a pasta "VSliceCameraEditor" para dentro de "mods/" do Psych Engine.
+2. Abra o jogo > Mods e deixe o mod ATIVADO.
+   Ele roda em todas as músicas (runsGlobally), inclusive de outros mods.
+
+USAR O EDITOR
+-------------
+1. Entre em qualquer música (Freeplay).
+2. Aperte F6. O jogo pausa e o editor abre.
+3. Monte a câmera:
+   - 1 = novo Foco (Focus Camera)
+   - 2 = novo Zoom (Zoom Camera)
+   - 3 = novo Bop (Set Camera Bop)
+   - Setas Cima/Baixo escolhem a propriedade, Esquerda/Direita mudam o valor
+     (Shift = passo grande, Ctrl = passo fino).
+   - Arraste no palco para mover o ponto do foco selecionado.
+   - Arraste os keyframes na linha do tempo; arraste a pontinha branca da barra
+     para mudar a duração.
+   - Espaço toca a música a partir do cursor para ver a câmera em movimento.
+   - "I" duas vezes cria focos automáticos a partir das seções do chart
+     (mustHitSection / gfSection), bom ponto de partida.
+4. Ctrl+S salva. ESC ou F6 fecha e a música continua de onde parou.
+   H mostra/esconde a lista de atalhos.
+
+O QUE CADA COISA FAZ (igual à V-Slice)
+--------------------------------------
+Focus Camera
+  Alvo: Player (BF), Oponente (Dad), Girlfriend ou Posição (X/Y absolutos).
+  X/Y: deslocamento a partir do ponto de câmera do personagem.
+  Ease: Classic (o "lerp" normal do jogo, ignora duração), Instant (pula na hora)
+        ou Linear, Sine, Quad, Cube, Quart, Quint, Expo, Smooth Step, Elastic
+        (+ Back, Bounce, Circ), com direção In / Out / InOut.
+  Duração: em steps (4 steps = 1 beat).
+  Depois do primeiro Foco, a câmera automática das seções do Psych desliga.
+
+Zoom Camera
+  Zoom + Modo: Stage (multiplica o zoom do palco) ou Direct (zoom absoluto).
+  Ease e Duração como no Foco.
+
+Set Camera Bop
+  Rate: a cada quantos beats a câmera dá o "pulinho" (padrão 4, 0 = desliga).
+  Intensidade: 1 = normal, 2 = o dobro...
+
+ONDE FICA SALVO
+---------------
+- Música de um mod: mods/<mod da música>/data/<música>/vslice-camera.json
+  (dá para mandar junto com o seu mod; quem jogar precisa deste mod ativado).
+- Músicas do jogo base (ou com a opção desligada nas configurações do mod):
+  mods/VSliceCameraEditor/camera-data/<música>.json
+Vale para todas as dificuldades da música.
+
+PELO CHART EDITOR
+-----------------
+Também dá para colocar os eventos "Focus Camera", "Zoom Camera" e
+"Set Camera Bop" direto no Chart Editor do Psych (a descrição de cada um
+explica o formato). Eles aparecem no editor de câmera como "(chart)", só
+para ver. Eventos FocusCamera/ZoomCamera/SetCameraBop de charts da V-Slice
+importados também são lidos.
+
+CONFIGURAÇÕES
+-------------
+Options > Mod Settings > V-Slice Camera Editor:
+- Aplicar câmera V-Slice no jogo
+- Abrir editor com F6
+- Salvar na pasta do mod da música
