@@ -5,6 +5,10 @@ Kotlin + Views do próprio Android: sem Compose, sem AndroidX, sem bibliotecas.
 
 **APK pronto:** [`apk/DesktopLeve-debug.apk`](apk/DesktopLeve-debug.apk) (debug, assinado, ~42 KB)
 
+<img src="docs/desktop_dark.png" width="220"> <img src="docs/menu_dark.png" width="220"> <img src="docs/menu_light.png" width="220">
+
+*(capturas geradas no Robolectric com apps de teste e um degradê no lugar do papel de parede)*
+
 ## O que tem
 
 - **Launcher de verdade:** a Activity declara `MAIN` + `HOME` + `DEFAULT`, então o Android oferece o app como tela inicial.
