@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Desktop Leve</string>
+    <string name="start">Iniciar</string>
+    <string name="search_hint">Pesquisar apps</string>
+    <string name="task_search">Pesquisar</string>
+    <string name="all_apps">Todos os apps</string>
+    <string name="wallpaper">Papel de parede</string>
+    <string name="settings">Configurações</string>
+    <string name="empty_desktop">Abra o menu Iniciar e segure um app para fixá-lo na área de trabalho</string>
+</resources>
