@@ -1,0 +1,26 @@
+//# script-feature-level(2)
+
+/*
+	Neon Factory Zone - mod de fase nova para o Sonic 3 A.I.R.
+
+	Como funciona (resumo):
+	  - A fase usa o "espaço" da Hidden Palace Zone (zona 0x16, ato 1 = 0x1601).
+	  - Só quando a Neon Factory está ativa (escolhida no Act Select, ou com a
+	    opção de teste ligada) os scripts deste mod trocam os dados da fase.
+	    Fora disso, a Hidden Palace original funciona normalmente.
+	  - Os gráficos, o layout e a colisão vêm dos arquivos em rawdata/
+	    (gerados por ferramentas/build.py a partir dos arquivos de editor/).
+
+	Arquivos:
+	  nfz_estado.lemon          -> chave liga/desliga, opções do mod e menu Act Select
+	  nfz_carregamento.lemon    -> carrega tiles, blocos, chunks, layout, colisão,
+	                               paleta e música no lugar dos da Hidden Palace
+	  nfz_tela.lemon            -> tamanho da fase, posição inicial, câmera,
+	                               desenho do cenário e do fundo com parallax
+	  nfz_objetos_gerado.lemon  -> lista de objetos e anéis (GERADO pelo build)
+*/
+
+include nfz_estado
+include nfz_carregamento
+include nfz_tela
+include nfz_objetos_gerado

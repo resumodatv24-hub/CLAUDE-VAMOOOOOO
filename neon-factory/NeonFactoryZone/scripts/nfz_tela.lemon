@@ -1,0 +1,257 @@
+/*
+	Neon Factory Zone - tamanho da fase, posição inicial, tela e fundo
+
+	As constantes NFZ.LARGURA, NFZ.ALTURA, NFZ.INICIO_* e as funções
+	NFZ.construirObjetos / NFZ.construirAneis estão em nfz_objetos_gerado.lemon.
+*/
+
+
+//-------------------------------------------------------//
+// Limites da fase                                       //
+//-------------------------------------------------------//
+
+// Mesma estrutura da original (maingame.lemon), mas com os limites da Neon Factory
+function void Level.SetupLevelSize()
+{
+	if (!NFZ.ativa())
+	{
+		base.Level.SetupLevelSize()
+		return
+	}
+
+	u8[0xffffee30] = 0
+	u8[0xffffee08] = 0
+	player1.camera_lock = 0
+	player2.camera_lock = 0
+	u8[0xffffee39] = 0
+	camera.update_routine = 0
+	outro.wait_time = 0
+	u16[0xfffff662] = 0
+
+	// Limites da CÂMERA (canto superior esquerdo da tela)
+	u16 minX = 0
+	u16 maxX = NFZ.LARGURA - getScreenWidth()
+	u16 minY = 0
+	u16 maxY = NFZ.ALTURA - getScreenHeight()
+
+	move_area.left = minX
+	move_area.right = maxX
+	move_area.left.target = minX
+	move_area.right.target = maxX
+	move_area.left.player2 = minX
+	move_area.right.player2 = maxX
+
+	level.vertical_wrap = minY
+	move_area.bottom.current = maxY
+	move_area.top.target = minY
+	move_area.bottom.target = maxY
+	level.vertical_wrap.player2 = minY
+	move_area.bottom.current.player2 = maxY
+
+	camera.yoffset.player = 0x60
+	camera.yoffset.tails = 0x60
+	level.width.bitmask = 0xffff
+	level.height.bitmask = 0xffff
+	SetupCharacterAtStartPosition()
+}
+
+
+//-------------------------------------------------------//
+// Posição inicial                                       //
+//-------------------------------------------------------//
+
+function void SetupCharacterAtStartPosition()
+{
+	// Voltando de um starpost, o código original já faz tudo certo
+	if (!NFZ.ativa() || checkpoint.number != 0)
+	{
+		base.SetupCharacterAtStartPosition()
+		return
+	}
+
+	u16 px = NFZ.INICIO_X
+	u16 py = NFZ.INICIO_Y
+	if (isMainCharacter(CHARACTER_KNUCKLES))
+	{
+		px = NFZ.INICIO_KNUCKLES_X
+		py = NFZ.INICIO_KNUCKLES_Y
+	}
+	u16[0xffffb000 + 0x10] = px
+	u16[0xffffb000 + 0x14] = py
+
+	// A Hidden Palace começa com o personagem entrando andando pela esquerda
+	// (objeto "walk into level" criado pelo jogo). A câmera fica adiantada,
+	// com a mesma conta que o original usa para a Hidden Palace.
+	D1.s16 = s16(px) + 0xb0 + getScreenExtend()
+	D1.s16 = max(D1.s16 - getScreenWidth() / 2, 0)
+	if ((D1.u16 & 0x0f) == 0)
+		++D1.u16
+	D1.u16 = min(D1.u16, move_area.right)
+	camera.position.x.u16 = D1.u16
+	camera.position.x.u16.player2 = D1.u16
+
+	D0.s16 = clamp(s16(py) - 96, 0, s16(move_area.bottom.current))
+	camera.position.y.u16 = D0.u16
+	camera.position.y.u16.player2 = D0.u16
+}
+
+
+//-------------------------------------------------------//
+// Objetos e anéis                                       //
+//-------------------------------------------------------//
+
+function void LevelObjectTableBuilder.buildObjects_HPZ1()
+{
+	if (NFZ.ativa())
+	{
+		NFZ.construirObjetos()
+		return
+	}
+	base.LevelObjectTableBuilder.buildObjects_HPZ1()
+}
+
+function void LevelRingsTableBuilder.buildRings_HPZ1()
+{
+	if (NFZ.ativa())
+	{
+		NFZ.construirAneis()
+		return
+	}
+	base.LevelRingsTableBuilder.buildRings_HPZ1()
+}
+
+
+//-------------------------------------------------------//
+// Tela: plano A (cenário) e fundo                       //
+//-------------------------------------------------------//
+
+// Modelo: Death Egg Zone Ato 1 (level/13_dez/level_dez.lemon), que é a fase
+// mais simples do jogo nesse aspecto: o plano A é desenhado com as rotinas
+// padrão e o fundo é um sprite desenhado atrás de tudo.
+
+function void InitLevelDisplay_impl()
+{
+	if (!NFZ.ativa())
+	{
+		base.InitLevelDisplay_impl()
+		return
+	}
+
+	// Mesmas inicializações do original (level/level_display.lemon)
+	level.dualplanecollision = 0
+	knuckles.preventclimbing &= ~0x80
+	u32[0xffffeea4] = 0
+	level.special_scrolling = 0
+	u32[0xffffeebc] = 0
+	u32[0xffffeec0] = 0
+	u32[0xffffeec4] = 0
+	camera.screenshake.state = 0
+	camera.screenshake.offset = 0
+	camera.screenshake.prev_offset = 0
+	u32[0xffffef74] = 0
+	camera.hyper_knux_shake = 0
+	u16[0xffffef68] = 0
+	u16[0xffffef6c] = 0
+	u16[0xfffffac0] = 0
+	u16[0xffffef70] = 0
+	global.fade_timer = 0
+	u32[0xffffeed2] = 0
+	u32[0xffffeed6] = 0
+	u32[0xffffeeda] = 0
+	u32[0xffffeede] = 0
+	level.height.bitmask = 0x0fff
+	level.height.tilemask = 0x0ff0
+	level.chunksize.bitmask = 0x7c
+	camera.foreground.x.u16 = camera.position.x.u16
+	camera.foreground.y.u16 = camera.position.y.u16
+
+	A0 = 0xfffff100
+	A2 = 0xffff9000
+
+	// Plano A (cenário): igual a InitLevelTiles.DEZ1
+	A3 = 0xffff8008
+	D7.u16 = 0xc000
+	Level.GetCameraPosition()
+	Level.InitialTilesFill()
+
+	// Plano B: igual a InitLevelScrolling.DEZ1 (fica vazio; o fundo é desenhado por sprites)
+	A3 = 0xffff800a
+	D7.u16 = 0xe000
+	camera.background.x.u16 = 0
+	camera.background.y.u16 = 0
+	fn04f2f6()
+	Level.InitialTilesFill()
+	WriteScrollOffsets()
+
+	scrolloffset.y.planeA = camera.foreground.y.u16
+	scrolloffset.y.planeB = camera.background.y.u16
+}
+
+
+function void UpdateLevelDisplay()
+{
+	if (!NFZ.ativa())
+	{
+		base.UpdateLevelDisplay()
+		return
+	}
+
+	// Mesmo começo do original (level/level_display.lemon)
+	D6 = 0x20
+	camera.foreground.x.u16 = camera.position.x.u16
+	camera.foreground.y.u16 = camera.position.y.u16
+	Level.UpdateHyperKnucklesScreenShake()
+
+	A0 = 0xfffff100
+	A2 = 0xffff9000
+
+	// Plano A: carrega as colunas/linhas novas que entram na tela (UpdateLevelTiles.DEZ1)
+	A3 = 0xffff8008
+	D7.u16 = 0xc000
+	LoadTileContentDefault()
+
+	// Fundo
+	A3 = 0xffff800a
+	D7.u16 = 0xe000
+	NFZ.desenharFundo()
+	WriteScrollOffsets()
+
+	scrolloffset.y.planeA = camera.foreground.y.u16
+	scrolloffset.y.planeB = camera.background.y.u16
+}
+
+
+//-------------------------------------------------------//
+// Fundo com parallax                                    //
+//-------------------------------------------------------//
+
+// Largura das imagens do fundo (sprites/nfz_bg_*.png); elas se repetem na horizontal
+constant s16 NFZ.LARGURA_FUNDO = 512
+
+// Desenha uma camada repetida até cobrir a largura da tela.
+//  deslocX: quanto a camada já andou para a esquerda (em pixels)
+function void NFZ.desenharCamada(u64 chave, u16 deslocX, s16 py, u8 flags, u16 fila)
+{
+	s16 px = -s16(deslocX % NFZ.LARGURA_FUNDO)
+	while (px < s16(getScreenWidth()))
+	{
+		Renderer.drawSprite(chave, px, py, 0, flags, fila)
+		px += NFZ.LARGURA_FUNDO
+	}
+}
+
+function void NFZ.desenharFundo()
+{
+	// Esconde o plano B do VDP (igual à Death Egg); o fundo é feito de sprites
+	Renderer.enableDefaultPlane(0, false)
+
+	u16 cx = camera.foreground.x.u16
+	s16 cy = s16(camera.foreground.y.u16)
+
+	// Filas de renderização entre o plano B (0x1000) e o cenário: quanto maior, mais na frente.
+	// Quanto mais longe a camada, mais devagar ela anda (efeito parallax).
+	NFZ.desenharCamada("nfz_bg_ceu",     cx / 32, 0,               SPRITE_FLAG_FULLY_OPAQUE, 0x1100)
+	NFZ.desenharCamada("nfz_bg_cidade",  cx / 8,  70 - cy / 32,    0,                        0x1110)
+	NFZ.desenharCamada("nfz_bg_fabrica", cx / 4,  100 - cy / 16,   0,                        0x1120)
+	NFZ.desenharCamada("nfz_bg_perto",   cx / 2,  150 - cy / 8,    0,                        0x1130)
+}

@@ -1,0 +1,42 @@
+{
+	"Metadata":
+	{
+		"Name": "Neon Factory Zone",
+		"UniqueID": "neon-factory-zone",
+		"Author": "Neon Factory Zone mod",
+		"Description": "Uma fase nova: fabrica abandonada a noite, com luzes neon. ETAPA 1 (esqueleto de teste). Escolha 'Neon Factory Zone' no Act Select.",
+		"URL": "",
+		"ModVersion": "0.1.0.0",
+		"GameVersion": "26.08.15.0"
+	},
+	"Settings":
+	{
+		"List":
+		[
+			{
+				"InternalName": "NFZSubstituirHPZ",
+				"DisplayName": "Hidden Palace = Neon Factory (teste)",
+				"Category": "Neon Factory Zone",
+				"Variable": "nfz.opcao.substituir_hpz",
+				"DefaultValue": "0",
+				"Options":
+				{
+					"0": "Desligado",
+					"1": "Ligado"
+				}
+			},
+			{
+				"InternalName": "NFZDiagnostico",
+				"DisplayName": "Mensagem de diagnostico",
+				"Category": "Neon Factory Zone",
+				"Variable": "nfz.opcao.diagnostico",
+				"DefaultValue": "0",
+				"Options":
+				{
+					"0": "Desligado",
+					"1": "Ligado"
+				}
+			}
+		]
+	}
+}

@@ -1,0 +1,22 @@
+MUSICA PROPRIA DA NEON FACTORY ZONE
+===================================
+
+Enquanto voce nao colocar uma musica aqui, a fase toca a musica do
+Flying Battery Zone Ato 1 (do proprio jogo).
+
+Para usar a sua musica:
+
+1. Converta a musica para Ogg Vorbis (.ogg), de preferencia estereo, 48000 Hz
+   (o Audacity faz isso: Arquivo > Exportar > Ogg Vorbis).
+2. Coloque o arquivo nesta pasta (audio/) com o nome:  nfz_musica.ogg
+3. Renomeie o arquivo  audio_replacements.exemplo.txt  para
+   audio_replacements.json  (nesta mesma pasta).
+4. (Opcional) Ajuste o "LoopStart": e o numero da amostra (1/48000 de segundo)
+   onde a musica recomeca ao chegar no fim. Sem ele, ela volta do comeco.
+5. (Opcional) Versao rapida para o tenis de velocidade: uma copia 25% mais
+   rapida chamada nfz_musica_fast.ogg (Audacity: Efeito > Mudar Tempo, 25%),
+   com LoopStart multiplicado por 0,8. Ja esta no exemplo; apague a linha se
+   nao for usar.
+
+O script (scripts/nfz_carregamento.lemon) detecta sozinho se a chave
+"nfz_musica" existe e passa a usar a sua musica.

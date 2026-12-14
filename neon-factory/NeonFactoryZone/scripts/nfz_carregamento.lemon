@@ -1,0 +1,214 @@
+/*
+	Neon Factory Zone - carregamento dos dados da fase
+
+	Ordem em que o jogo carrega uma fase (maingame/maingame.lemon, scripts oficiais):
+	  requestLoadingPatterns(PLC da zona)   -> sprites de objetos da zona
+	  Level.SetupLevelSize()                -> limites da câmera + posição inicial (nfz_tela.lemon)
+	  fn007812()                            -> tiles 8x8 na VRAM
+	  fn01c2b0()                            -> blocos 16x16, chunks 128x128, layout, paleta
+	  InitLevelDisplay()                    -> desenha a tela inicial (nfz_tela.lemon)
+	  fn0076a6()                            -> ponteiros da colisão
+
+	Cada função abaixo substitui a original SÓ quando a Neon Factory está ativa;
+	caso contrário, chama a original com "base.".
+*/
+
+
+// Memória extra do S3AIR (0x800000..0x8fffff) que o jogo original não usa
+// (ver _defines/defines_sharedmemory.lemon). Tem que bater com ferramentas/nfz/config.py.
+constant u32 NFZ.MEM_TILES   = 0x880000
+constant u32 NFZ.MEM_COLISAO = 0x890000
+
+// Lista de padrões (PLC) da Hidden Palace: esmeralda gigante e esmeralda cinza.
+// Na Neon Factory ela não é carregada, para não sobrescrever os tiles da fase.
+// (ID conferido no skdisasm: levartptrs PLCID_48 ... ; HIDDEN PALACE ZONE)
+constant u8 NFZ.PLC_HPZ = 0x48
+
+// Bytes carregados de cada arquivo (para o modo diagnóstico)
+global u32 nfz.diag.tiles
+global u32 nfz.diag.blocos
+global u32 nfz.diag.chunks
+global u32 nfz.diag.layout
+global u32 nfz.diag.colisao
+global u32 nfz.diag.paleta
+
+
+// Carrega um arquivo de rawdata/ (só a versão do mod) no endereço indicado
+function u32 NFZ.carregar(string chave, u32 destino)
+{
+	u32 bytes = System.loadExternalRawData(chave, destino, 0, 0, false, true)
+	if (bytes == 0)
+	{
+		// Isso aparece na tela mesmo sem o modo diagnóstico
+		System.writeDisplayLine(stringformat("Neon Factory: ERRO, nao achei o arquivo '%s'", chave))
+	}
+	return bytes
+}
+
+
+//-------------------------------------------------------//
+// Lista de padrões da zona                              //
+//-------------------------------------------------------//
+
+function void requestLoadingPatterns(u8 index)
+{
+	if (index == NFZ.PLC_HPZ && NFZ.ativa())
+		return
+	base.requestLoadingPatterns(index)
+}
+
+
+//-------------------------------------------------------//
+// Tiles 8x8 -> VRAM                                     //
+//-------------------------------------------------------//
+
+function void fn007812()
+{
+	if (!NFZ.ativa())
+	{
+		base.fn007812()
+		return
+	}
+
+	// Copia os tiles para a memória extra e de lá para o começo da VRAM
+	u32 bytes = NFZ.carregar("nfz_tiles", NFZ.MEM_TILES)
+	nfz.diag.tiles = bytes
+	if (bytes > 0)
+	{
+		VDP.setupVRAMWrite(0x0000)
+		VDP.setWriteIncrement(2)
+		VDP.copyToVRAM(NFZ.MEM_TILES, u16(bytes))
+	}
+
+	// Mesmo laço de espera do original: deixa as filas de descompressão
+	// (sprites de objetos etc.) terminarem antes de seguir
+	while (true)
+	{
+		global.frame_state = 0x0c
+		Kosinski.ProcessDecompressionQueue()
+		waitForNextFrame()
+
+		LoadRequiredSpritePatterns()
+		Kosinski.ProcessModules()
+		if (kosinski.waiting_modules == 0)
+			break
+	}
+}
+
+
+//-------------------------------------------------------//
+// Blocos 16x16, chunks 128x128, layout e paleta         //
+//-------------------------------------------------------//
+
+function void fn01c2b0()
+{
+	if (!NFZ.ativa())
+	{
+		base.fn01c2b0()
+		return
+	}
+
+	zeroMemory(0xffff9000, 0x1800)		// blocos 16x16 (0x300 blocos de 8 bytes)
+	nfz.diag.blocos = NFZ.carregar("nfz_blocos", 0xffff9000)
+
+	zeroMemory(0xffff0000, 0x8000)		// chunks 128x128 (256 chunks de 0x80 bytes)
+	nfz.diag.chunks = NFZ.carregar("nfz_chunks", 0xffff0000)
+
+	fn01c362()
+
+	// Linhas de paleta 1 a 3 na paleta "sem fade" (o fade-in parte dela)
+	nfz.diag.paleta = NFZ.carregar("nfz_paleta", 0xfffffca0)
+}
+
+
+function void fn01c362()
+{
+	if (!NFZ.ativa())
+	{
+		base.fn01c362()
+		return
+	}
+
+	zeroMemory(0xffff8000, 0x1000)
+	nfz.diag.layout = NFZ.carregar("nfz_layout", 0xffff8000)
+}
+
+
+//-------------------------------------------------------//
+// Colisão                                               //
+//-------------------------------------------------------//
+
+function void fn0076a6()
+{
+	if (!NFZ.ativa())
+	{
+		base.fn0076a6()
+		return
+	}
+
+	// Tabela no formato "intercalado" do Sonic & Knuckles:
+	// byte par = forma no caminho 1, byte ímpar = forma no caminho 2
+	// (lida em maingame/collision.lemon como u8[base + bloco * 2])
+	nfz.diag.colisao = NFZ.carregar("nfz_colisao", NFZ.MEM_COLISAO)
+	u32[0xfffff7b4] = NFZ.MEM_COLISAO
+	u32[0xfffff7b8] = NFZ.MEM_COLISAO + 1
+	u32[0xfffff796] = u32[0xfffff7b4]
+
+	if (nfz.opcao.diagnostico)
+	{
+		System.writeDisplayLine(stringformat("NFZ: tiles %d, blocos %d, chunks %d, layout %d, colisao %d, paleta %d", nfz.diag.tiles, nfz.diag.blocos, nfz.diag.chunks, nfz.diag.layout, nfz.diag.colisao, nfz.diag.paleta))
+	}
+}
+
+
+//-------------------------------------------------------//
+// Animações e efeitos de paleta da Hidden Palace        //
+//-------------------------------------------------------//
+
+function void LevelTilesAnimation()
+{
+	// A Hidden Palace copia tiles animados para a VRAM, o que estragaria
+	// os tiles da Neon Factory. Nesta etapa a fábrica ainda não tem animação.
+	if (NFZ.ativa())
+		return
+	base.LevelTilesAnimation()
+}
+
+
+function void UpdatePaletteEffects.Default()
+{
+	if (NFZ.ativa())
+	{
+		// Mantém só o efeito das formas Super/Hyper; sem o ciclo de cores da Hidden Palace
+		UpdatePaletteEffects.SuperForm()
+		return
+	}
+	base.UpdatePaletteEffects.Default()
+}
+
+
+//-------------------------------------------------------//
+// Música                                                //
+//-------------------------------------------------------//
+
+// Para usar sua própria música: coloque o arquivo .ogg na pasta audio/ do mod
+// e registre a chave "nfz_musica" em audio/audio_replacements.json (veja o README).
+// Enquanto ela não existir, toca a música do Flying Battery Zone Ato 1.
+constant u8 NFZ.MUSICA_RESERVA = MUSIC_FBZ1
+
+function u64 Standalone.getModdedSoundKey(u64 soundKey, u8 sfxId, u8 soundRegType)
+{
+	if (NFZ.ativa() && sfxId != 0)
+	{
+		// ID da música da Hidden Palace, lido da mesma tabela que o jogo usa
+		// para escolher a música da fase (maingame.lemon: u8[0x005f82 + zona * 2 + ato])
+		u8 musicaHPZ = u8[0x005f82 + 0x16 * 2 + 1]
+		if (sfxId == musicaHPZ)
+		{
+			if (Audio.getAudioKeyType("nfz_musica") == AudioKeyType.MODDED)
+				return "nfz_musica"
+			return NFZ.MUSICA_RESERVA
+		}
+	}
+	return base.Standalone.getModdedSoundKey(soundKey, sfxId, soundRegType)
+}

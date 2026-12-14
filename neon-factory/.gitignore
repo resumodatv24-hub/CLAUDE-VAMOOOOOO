@@ -1,0 +1,5 @@
+# Gerados localmente / temporários
+ferramentas/cache/
+__pycache__/
+*.pyc
+ferramentas/verificador_lemon/build/

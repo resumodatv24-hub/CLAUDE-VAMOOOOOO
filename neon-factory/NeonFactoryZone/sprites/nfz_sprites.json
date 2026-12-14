@@ -1,0 +1,28 @@
+{
+    "nfz_bg_ceu": {
+        "File": "nfz_bg_ceu.png",
+        "Rect": "0,0,512,224",
+        "Center": "0,0"
+    },
+    "nfz_bg_cidade": {
+        "File": "nfz_bg_cidade.png",
+        "Rect": "0,0,512,200",
+        "Center": "0,0"
+    },
+    "nfz_bg_fabrica": {
+        "File": "nfz_bg_fabrica.png",
+        "Rect": "0,0,512,220",
+        "Center": "0,0"
+    },
+    "nfz_bg_perto": {
+        "File": "nfz_bg_perto.png",
+        "Rect": "0,0,512,240",
+        "Center": "0,0"
+    },
+    "nfz_preview_a": {
+        "File": "nfz_preview_a.bmp"
+    },
+    "nfz_preview_b": {
+        "File": "nfz_preview_b.bmp"
+    }
+}

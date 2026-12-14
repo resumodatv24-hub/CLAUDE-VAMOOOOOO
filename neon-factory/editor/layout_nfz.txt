@@ -1,0 +1,34 @@
+; =============================================================================
+;  NEON FACTORY ZONE - layout (ETAPA 1: esqueleto de teste)
+; =============================================================================
+;  Cada caractere = 1 chunk de 128x128 pixels. Linha 0 = topo da fase.
+;  Coluna N começa em x = N*128; linha N começa em y = N*128.
+;  Linhas começando com ';' são comentários.
+;  Depois de editar, rode:  python3 ferramentas/build.py
+;  e confira as imagens em preview/ (grade.png mostra as coordenadas).
+;
+;  Legenda:
+;   .  ar
+;   #  bloco sólido
+;   /  rampa 45° subindo (para a direita)     \  rampa 45° descendo
+;   (  rampa suave subindo, metade de baixo   )  rampa suave subindo, metade de cima
+;   [  rampa suave descendo, metade de cima   ]  rampa suave descendo, metade de baixo
+;   _  chão na metade da altura do chunk
+;   -  plataforma fina atravessável por baixo
+;   =  viga fina sólida
+;   O  canto superior esquerdo de um loop 2x2; as outras 3 casas são 'o'.
+;      O chão do loop é o topo da linha logo abaixo dele (precisa ser '#').
+;
+;  Limites do motor: até 32 linhas; layout inteiro (largura x altura) até
+;  ~3900 chunks; até 255 chunks DIFERENTES (o build avisa se passar).
+; =============================================================================
+@mapa
+.......................................#
+.......................................#
+.......................................#
+.....................----......====....#
+...........Oo......./..................#
+....()##\..oo...../##...../##[]........#
+#####################....##########____#
+########################################
+@fim
