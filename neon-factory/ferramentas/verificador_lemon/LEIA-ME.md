@@ -20,6 +20,10 @@ mkdir build && cd build
 cmake -DS3AIR=/caminho/para/sonic3air .. && make -j8
 ```
 
+Para conferir contra uma versão específica do jogo (ex.: a estável 26.03.28.0,
+que é a do Android), clone com `--branch v26.03.28.0-stable` e monte com
+`cmake -DS3AIR=... -DGAMEAPP=0x26032800 ..`.
+
 Uso:
 
 ```bash

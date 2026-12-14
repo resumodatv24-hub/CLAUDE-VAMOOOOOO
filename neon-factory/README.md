@@ -1,7 +1,9 @@
 # Neon Factory Zone: fase nova para o Sonic 3 A.I.R.
 
 Uma fábrica abandonada à noite, com luzes neon. Este é um mod para o
-**Sonic 3 A.I.R.** (versão 26.08.15.0 ou mais nova).
+**Sonic 3 A.I.R.** versão **26.03.28.0 (estável)** ou mais nova: funciona na
+versão de Android/celular e na de PC. Os scripts foram conferidos contra o
+código da 26.03.28.0 estável e da 26.08.15.0 de testes.
 
 > **Situação: ETAPA 1 de 3 (esqueleto de teste).**
 > A fase carrega com cenário, colisão, fundo com parallax, rampa, loop, molas,
@@ -13,7 +15,8 @@ Uma fábrica abandonada à noite, com luzes neon. Este é um mod para o
 ## 1. Instalar
 
 1. Abra o Sonic 3 A.I.R. e vá em **Mods**. Use o botão que abre a pasta de mods
-   (no Windows ela fica em `%APPDATA%\Sonic3AIR\mods`).
+   (no Windows ela fica em `%APPDATA%\Sonic3AIR\mods`; no Android, use a opção
+   do próprio menu Mods para abrir/importar a pasta).
 2. Copie a pasta **`NeonFactoryZone`** inteira para essa pasta de mods.
    Se você baixou o `NeonFactoryZone.zip`, extraia ele lá dentro: tem que ficar
    `mods/NeonFactoryZone/mod.json`.

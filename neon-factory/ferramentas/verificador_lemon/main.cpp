@@ -36,6 +36,14 @@ public:
 	std::vector<const DataTypeDefinition*> getParameterTypes() const override { return mParams; }
 };
 
+// addCustomDataType devolve referência nas versões novas e ponteiro nas antigas (ex.: 26.03.28 estável)
+template<typename T> static const DataTypeDefinition* comoPonteiro(T* p) { return p; }
+template<typename T> static const DataTypeDefinition* comoPonteiro(T& r) { return &r; }
+
+#ifndef LEMONCHECK_GAMEAPP
+	#define LEMONCHECK_GAMEAPP 0x26081500
+#endif
+
 static std::string trim(const std::string& s)
 {
 	size_t a = s.find_first_not_of(" \t\r\n"), b = s.find_last_not_of(" \t\r\n");
@@ -62,16 +70,16 @@ int main(int argc, char** argv)
 	lemonCore.startCompiling(coreLookup);
 	StandardLibrary::registerBindings(lemonCore);
 	lemonCore.addPreprocessorDefinition("STANDALONE", 1);
-	lemonCore.addPreprocessorDefinition("GAMEAPP", 0x26081500);
+	lemonCore.addPreprocessorDefinition("GAMEAPP", LEMONCHECK_GAMEAPP);
 	coreLookup.addDefinitionsFromModule(lemonCore);
 
 	// Modulo OxygenCore (bindings do motor), a partir do dump de referencia
 	Module oxyCore("OxygenCore");
 	oxyCore.startCompiling(coreLookup);
 	{
-		gTypes["SpriteHandle"] = &oxyCore.addCustomDataType("SpriteHandle", BaseType::UINT_32);
-		gTypes["AudioInstance"] = &oxyCore.addCustomDataType("AudioInstance", BaseType::UINT_32);
-		gTypes["JsonReader"] = &oxyCore.addCustomDataType("JsonReader", BaseType::UINT_64);
+		gTypes["SpriteHandle"] = comoPonteiro(oxyCore.addCustomDataType("SpriteHandle", BaseType::UINT_32));
+		gTypes["AudioInstance"] = comoPonteiro(oxyCore.addCustomDataType("AudioInstance", BaseType::UINT_32));
+		gTypes["JsonReader"] = comoPonteiro(oxyCore.addCustomDataType("JsonReader", BaseType::UINT_64));
 
 		const char* regs[16] = { "D0","D1","D2","D3","D4","D5","D6","D7","A0","A1","A2","A3","A4","A5","A6","A7" };
 		static int64 dummy[16];
