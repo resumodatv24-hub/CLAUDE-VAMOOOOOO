@@ -7,6 +7,9 @@ Imagens de conferência (pasta neon-factory/preview/):
                   laranja = caminho 2, branco = os dois) por cima da arte
   - grade.png:    a fase com a grade de chunks 128x128 e as coordenadas,
                   para ajudar a editar o layout_nfz.txt e o objetos_nfz.txt
+  - objetos.png:  cada objeto com a caixa do desenho real (tamanhos dos mapas
+                  oficiais) sobre a colisão: verde = apoiado no chão,
+                  vermelho = flutuando (vão de 2 a 48 px até o chão)
 """
 
 import os
@@ -16,6 +19,7 @@ from PIL import Image, ImageDraw
 
 from . import config as C
 from .arte import paleta_rgb
+from .objetos import CAIXAS
 
 COR_FUNDO = (24, 12, 40)
 
@@ -85,25 +89,82 @@ def gerar(fat, objetos, pasta=C.PASTA_PREVIEW):
             d.text((cx * T + 3, cy * T + 12), "x=%d" % (cx * T), fill=(130, 130, 130))
     g.save(os.path.join(pasta, "grade.png"))
 
+    # --- objetos.png ---------------------------------------------------------
+    _objetos_png(rgb, col, objetos, os.path.join(pasta, "objetos.png"))
+
+
+def tipo_caixa(const, sub):
+    """Qual caixa de CAIXAS usar para um objeto da lista gerada."""
+    return {
+        "OBJECTTABLE2_01": "monitor",
+        "OBJECTTABLE2_07": "mola_h" if (sub & 0x10) else "mola",
+        "OBJECTTABLE2_08": "espinhos",
+        "OBJECTTABLE2_34": "starpost",
+    }.get(const)
+
+
+def vao_ate_o_chao(ter, x, y_baixo):
+    """Pixels entre a parte de baixo do desenho e o primeiro chão logo abaixo (None = nenhum)."""
+    col = ter.p1[:, x] | ter.p2[:, x]
+    y0 = max(0, y_baixo - 2)
+    idx = np.nonzero(col[y0:])[0]
+    if len(idx) == 0:
+        return None
+    return int(y0 + idx[0]) - y_baixo
+
+
+def objetos_flutuando(objetos):
+    """Lista de (comentário, x, y, vão) dos objetos que parecem estar no ar."""
+    ruins = []
+    for (x, y, const, sub, flags, com) in objetos.objs:
+        tipo = tipo_caixa(const, sub)
+        if tipo is None:
+            continue
+        vao = vao_ate_o_chao(objetos.ter, x, y + CAIXAS[tipo][3])
+        if vao is not None and 2 <= vao <= 48:
+            ruins.append((com, x, y, vao))
+    return ruins
+
+
+def _objetos_png(rgb, col, objetos, caminho):
+    c = (rgb.astype(np.float32) * 0.45).astype(np.uint8)
+    c[col != 0] = (110, 110, 130)
+    im = Image.fromarray(c, "RGB")
+    d = ImageDraw.Draw(im)
+    for (x, y) in objetos.aneis:
+        l, t, r, b = CAIXAS["anel"]
+        d.ellipse([x + l, y + t, x + r - 1, y + b - 1], outline=(255, 220, 0))
+    ruins = {(x, y) for (_, x, y, _) in objetos_flutuando(objetos)}
+    for (x, y, const, sub, flags, com) in objetos.objs:
+        tipo = tipo_caixa(const, sub)
+        if tipo is None:
+            continue
+        l, t, r, b = CAIXAS[tipo]
+        cor = (255, 40, 40) if (x, y) in ruins else (40, 255, 80)
+        d.rectangle([x + l, y + t, x + r - 1, y + b - 1], outline=cor)
+        d.text((x + l, y + t - 11), com, fill=cor)
+    im.save(caminho)
+
 
 # ---------------------------------------------------------------------------
 # Imagens do Act Select (480x80, 8 bits com paleta, como as originais em
 # data/sprites/zone_preview/ do jogo)
 # ---------------------------------------------------------------------------
 
-def _quadro(rgb_fase, camadas, camx, camy, larg=480, alt=224):
+def _quadro(rgb_fase, camadas, camx, camy, ref_y, larg=480, alt=224):
     """Monta um quadro como o jogo desenharia: fundo com parallax + cenário."""
     q = np.zeros((alt, larg, 3), np.uint8)
-    params = [  # (chave, fator x, y base, divisor y) -- igual a nfz_tela.lemon
+    params = [  # (chave, fator x, y base, divisor y) -- igual a NFZ.desenharFundo (nfz_tela.lemon)
         ("nfz_bg_ceu", 32, 0, 0),
-        ("nfz_bg_cidade", 8, 70, 32),
-        ("nfz_bg_fabrica", 4, 100, 16),
-        ("nfz_bg_perto", 2, 150, 8),
+        ("nfz_bg_cidade", 8, -62, 16),
+        ("nfz_bg_fabrica", 4, -38, 8),
+        ("nfz_bg_perto", 2, -54, 4),
     ]
+    ddy = max(-0x300, min(0x300, camy - ref_y))
     for chave, fx, yb, dy in params:
         cam = camadas[chave]
         h, w = cam.shape[:2]
-        py = yb - (camy // dy if dy else 0)
+        py = yb - (int(ddy / dy) if dy else 0)
         desl = (camx // fx) % w
         for y in range(alt):
             sy = y - py
@@ -119,7 +180,7 @@ def _quadro(rgb_fase, camadas, camx, camy, larg=480, alt=224):
     return q
 
 
-def gerar_act_select(fat, pasta_sprites, posicoes):
+def gerar_act_select(fat, pasta_sprites, posicoes, ref_y):
     """posicoes: lista de (camx, camy, y_recorte) para cada imagem."""
     img, _ = fat.reconstruir()
     rgb = _rgb(img)
@@ -130,9 +191,30 @@ def gerar_act_select(fat, pasta_sprites, posicoes):
     for i, (camx, camy, yr) in enumerate(posicoes):
         camx = max(0, min(camx, rgb.shape[1] - 480))
         camy = max(0, min(camy, rgb.shape[0] - 224))
-        q = _quadro(rgb, camadas, camx, camy)[yr:yr + 80]
+        q = _quadro(rgb, camadas, camx, camy, ref_y)[yr:yr + 80]
         nome = "nfz_preview_%s" % "ab"[i]
         im = Image.fromarray(q, "RGB").quantize(colors=255, method=Image.MEDIANCUT, dither=Image.NONE)
         im.save(os.path.join(pasta_sprites, nome + ".bmp"))
         entradas[nome] = {"File": nome + ".bmp"}
     return entradas
+
+
+def gerar_quadros(fat, pasta_sprites, ref_y, objetos, pasta=C.PASTA_PREVIEW):
+    """
+    preview/quadros.png: 4 telas simuladas (480x224) seguindo o chão da fase,
+    para conferir fundo + cenário como o jogo mostra.
+    """
+    img, _ = fat.reconstruir()
+    rgb = _rgb(img)
+    camadas = {}
+    for chave in ("nfz_bg_ceu", "nfz_bg_cidade", "nfz_bg_fabrica", "nfz_bg_perto"):
+        camadas[chave] = np.array(Image.open(os.path.join(pasta_sprites, chave + ".png")).convert("RGBA"))
+    ter = objetos.ter
+    xs = [objetos.inicio[0], ter.largura // 4, ter.largura // 2, ter.largura * 3 // 4]
+    quadros = []
+    for x in xs:
+        chao = ter.superficie(min(x, ter.largura - 1)) or ter.altura
+        camx = max(0, min(x - 160, rgb.shape[1] - 480))
+        camy = max(0, min(chao - 0x13 - 0x60, rgb.shape[0] - 224))
+        quadros.append(_quadro(rgb, camadas, camx, camy, ref_y))
+    Image.fromarray(np.concatenate(quadros, axis=0), "RGB").save(os.path.join(pasta, "quadros.png"))

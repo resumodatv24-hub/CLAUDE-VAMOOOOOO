@@ -13,13 +13,30 @@ import re
 from . import config as C
 
 # tipo -> (constante, deslocamento do chão até o centro do objeto)
+# Cada deslocamento é a distância do centro até a parte de baixo do desenho,
+# tirada dos mapas de sprite oficiais (skdisasm, General/Sprites/...):
+#   monitor   Map - Monitor.asm      peça 32x32 de -0x10 a +0x10  -> 0x10
+#   mola      Map - Spring.asm       mola p/ cima de -8 a +8      -> 0x08
+#   espinhos  Map - Spikes.asm       peças de -0x10 a +0x10       -> 0x10
+#   starpost  Map - Starpost.asm     base de -8 a +0x18           -> 0x18
 OBJ_RING = 0x00
 TIPOS = {
     "monitor":  ("OBJECTTABLE2_01", 0x10),
     "pathswap": ("OBJECTTABLE2_02", 0),
     "mola":     ("OBJECTTABLE2_07", 0x08),
     "espinhos": ("OBJECTTABLE2_08", 0x10),
-    "starpost": ("OBJECTTABLE2_34", 0x20),
+    "starpost": ("OBJECTTABLE2_34", 0x18),
+}
+
+# Caixa do desenho de cada tipo (esquerda, cima, direita, baixo) em relação ao
+# centro, dos mesmos mapas oficiais. Usada só pela prévia (preview/objetos.png).
+CAIXAS = {
+    "monitor":  (-0x10, -0x10, 0x10, 0x10),
+    "mola":     (-0x10, -0x08, 0x10, 0x08),
+    "mola_h":   (-0x08, -0x10, 0x08, 0x10),
+    "espinhos": (-0x10, -0x10, 0x10, 0x10),
+    "starpost": (-0x08, -0x28, 0x08, 0x18),
+    "anel":     (-0x08, -0x08, 0x08, 0x08),
 }
 
 MONITORES = {
@@ -107,6 +124,15 @@ class Objetos:
                 else:
                     yi = self._y(xi, p[2], DESLOC_ANEL)
                 self.aneis.append((xi, yi))
+        elif tipo == "circulo":
+            # circulo X Y raio [qtd]: anéis em volta de um centro (ex.: dentro de um loop)
+            import math
+            cy = _numero(p[2])
+            raio = _numero(p[3])
+            qtd = int(p[4], 0) if len(p) > 4 else 8
+            for i in range(qtd):
+                a = 2 * math.pi * i / qtd
+                self.aneis.append((int(round(x + raio * math.cos(a))), int(round(cy - raio * math.sin(a)))))
         elif tipo == "mola":
             sub, flags = 0x00, 0
             if "amarela" in extra:
@@ -147,6 +173,8 @@ class Objetos:
         L.append("constant u16 NFZ.INICIO_KNUCKLES_Y = 0x%04x" % self.inicio_knuckles[1])
         L.append("constant u16 NFZ.LARGURA = 0x%04x" % self.ter.largura)
         L.append("constant u16 NFZ.ALTURA = 0x%04x" % self.ter.altura)
+        L.append("// Altura da câmera no começo da fase: o fundo é posicionado em relação a ela")
+        L.append("constant s16 NFZ.FUNDO_REF_Y = 0x%04x" % max(0, self.inicio[1] - 0x60))
         L.append("")
         L.append("")
         L.append("// Chamada com A0 apontando para a tabela de objetos (0x810000)")

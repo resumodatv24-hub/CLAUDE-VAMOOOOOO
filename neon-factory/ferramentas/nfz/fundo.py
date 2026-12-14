@@ -18,6 +18,13 @@ from PIL import Image
 from .arte import NIVEIS_MD
 
 LARG = 512
+# Altura extra (preenchida) embaixo das camadas: quando a câmera desce, as camadas
+# sobem (parallax) e essa base evita aparecer um buraco de céu embaixo delas.
+EXTRA = 160
+
+# Onde a linha do "chão" de cada camada fica na tela quando a câmera está na
+# altura de referência (o começo da fase). O chão da fase fica em y ~ 118 na tela.
+# (usado pelo nfz_tela.lemon através das constantes geradas)
 
 
 def md(r, g, b):
@@ -66,14 +73,16 @@ def camada_ceu(caminho):
 
 def camada_cidade(caminho):
     """Prédios distantes com janelas acesas."""
-    H = 200
+    H = 200 + EXTRA
     pal = [(0, 0, 0), md(1, 0, 2), md(2, 1, 3), md(6, 5, 1), md(0, 4, 5), md(6, 1, 5), md(1, 1, 3)]
     a = np.zeros((H, LARG), np.uint8)
+    a[200:, :] = 1          # base sólida (aparece quando a câmera desce)
+    H = 200
     rnd = random.Random(11)
     x = 0
     while x < LARG:
         w = rnd.randrange(24, 56)
-        h = rnd.randrange(50, 150)
+        h = rnd.randrange(30, 95)
         top = H - h
         a[top:, x:min(LARG, x + w)] = 1
         a[top, x:min(LARG, x + w)] = 2
@@ -92,7 +101,7 @@ def camada_cidade(caminho):
 
 def camada_fabrica(caminho):
     """Silhueta da fábrica: chaminés, tanques e letreiros neon."""
-    H = 220
+    H = 220 + EXTRA
     pal = [(0, 0, 0), md(0, 0, 1), md(1, 0, 2), md(2, 1, 3), md(7, 1, 6), md(0, 6, 7),
            md(7, 1, 1), md(4, 0, 3), md(0, 3, 4)]
     a = np.zeros((H, LARG), np.uint8)
@@ -138,25 +147,28 @@ def camada_fabrica(caminho):
 
 def camada_perto(caminho):
     """Cerca e canos escuros mais perto da câmera."""
-    H = 240
+    H = 240 + EXTRA
     pal = [(0, 0, 0), md(0, 0, 1), md(1, 0, 2), md(1, 1, 2), md(0, 4, 5)]
     a = np.zeros((H, LARG), np.uint8)
     top = 170
     a[top:, :] = 1
     # cano horizontal
-    a[top - 30:top - 18, :] = 2
-    a[top - 30, :] = 3
-    a[top - 25, ::3] = 3
+    a[top - 20:top - 12, :] = 2
+    a[top - 20, :] = 3
+    a[top - 16, ::3] = 3
     for x in range(0, LARG, 64):
-        a[top - 34:top - 14, x:x + 6] = 3      # braçadeira
-    # cerca
+        a[top - 23:top - 9, x:x + 5] = 3       # braçadeira
+    # cerca baixa
     for x in range(0, LARG, 32):
-        a[top - 60:top, x:x + 3] = 2
-    for y in range(top - 60, top, 8):
+        a[top - 34:top, x:x + 2] = 2
+    for y in range(top - 34, top, 6):
         for x in range(LARG):
-            if (x + y) % 16 == 0 or (x - y) % 16 == 0:
+            if (x + y) % 12 == 0 or (x - y) % 12 == 0:
                 a[y:y + 1, x] = 2
-    a[top - 61, :] = 3
+    a[top - 35, :] = 3
+    # luzinhas neon nos postes
+    for x in range(0, LARG, 64):
+        a[top - 37:top - 35, x:x + 2] = 4
     return _salvar(a, pal, caminho)
 
 

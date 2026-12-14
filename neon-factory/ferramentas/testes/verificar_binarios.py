@@ -43,9 +43,11 @@ def main():
     assert len(lay) <= 0x1000, "layout grande demais"
     assert len(chk) % 0x80 == 0 and len(chk) // 0x80 <= 256
     assert len(blo) % 8 == 0 and len(blo) // 8 <= 0x300
+    # Paleta: só as linhas 2 e 3 (0x40 bytes). Se tiver mais, ela apagaria a
+    # linha 1 do jogo (cores dos anéis e das molas) ou passaria da paleta.
+    assert len(pal) == 0x40, "a paleta deve ter só as linhas 2 e 3 (0x40 bytes), tem 0x%x" % len(pal)
     assert len(col) == 0x600
     assert len(til) % 32 == 0 and len(til) // 32 <= C.MAX_TILES
-    assert len(pal) == 0x60
     w, bgw, h, bgh = (u16(lay, i) for i in (0, 2, 4, 6))
     assert (w, h) == (ter.larg_chunks, ter.alt_chunks), "tamanho do layout não bate com o mapa"
 

@@ -246,12 +246,17 @@ function void NFZ.desenharFundo()
 	Renderer.enableDefaultPlane(0, false)
 
 	u16 cx = camera.foreground.x.u16
-	s16 cy = s16(camera.foreground.y.u16)
+
+	// Quanto a câmera está abaixo (+) ou acima (-) da altura do começo da fase.
+	// Com dy = 0, a "linha de chão" de cada camada fica logo atrás do chão da fase
+	// (que aparece em y ~ 118 na tela), para os prédios e a fábrica ficarem visíveis.
+	s16 dy = s16(camera.foreground.y.u16) - NFZ.FUNDO_REF_Y
+	dy = clamp(dy, -0x300, 0x300)
 
 	// Filas de renderização entre o plano B (0x1000) e o cenário: quanto maior, mais na frente.
 	// Quanto mais longe a camada, mais devagar ela anda (efeito parallax).
-	NFZ.desenharCamada("nfz_bg_ceu",     cx / 32, 0,               SPRITE_FLAG_FULLY_OPAQUE, 0x1100)
-	NFZ.desenharCamada("nfz_bg_cidade",  cx / 8,  70 - cy / 32,    0,                        0x1110)
-	NFZ.desenharCamada("nfz_bg_fabrica", cx / 4,  100 - cy / 16,   0,                        0x1120)
-	NFZ.desenharCamada("nfz_bg_perto",   cx / 2,  150 - cy / 8,    0,                        0x1130)
+	NFZ.desenharCamada("nfz_bg_ceu",     cx / 32, 0,              SPRITE_FLAG_FULLY_OPAQUE, 0x1100)
+	NFZ.desenharCamada("nfz_bg_cidade",  cx / 8,  -62 - dy / 16,  0,                        0x1110)
+	NFZ.desenharCamada("nfz_bg_fabrica", cx / 4,  -38 - dy / 8,   0,                        0x1120)
+	NFZ.desenharCamada("nfz_bg_perto",   cx / 2,  -54 - dy / 4,   0,                        0x1130)
 }

@@ -36,8 +36,13 @@ MAT_AR = 0
 MAT_METAL = 1       # chão/paredes de metal da fábrica
 MAT_VIGA = 2        # vigas e plataformas finas (amarelas)
 
-# Raio interno e espessura do loop (em pixels)
-LOOP_RAIO = 112
+# Raio interno e espessura do tubo do loop (em pixels).
+# O tubo tem que caber no quadrado de 2x2 pedaços (256 px): RAIO + ESPESSURA <= 128.
+LOOP_RAIO = 104
+LOOP_ESPESSURA = 24
+# Quanto cada metade do loop passa do meio, para o personagem não "cair" no
+# instante em que troca de caminho lá no alto.
+LOOP_SOBREPOSICAO = 16
 
 
 def _peca(ch):
@@ -107,22 +112,39 @@ class Terreno:
                 self.material[ys, xs][s] = mat
 
     def _loop(self, cx, cy):
-        # Confere as 3 casas 'o'
+        """
+        Loop de 2x2 pedaços: só o TUBO (um anel de LOOP_ESPESSURA px), aberto por
+        fora, como nos loops do S3K. A parte de baixo do anel encosta no chão,
+        que é o topo da linha de baixo do mapa.
+
+        Colisão: metade direita só no caminho 1 e metade esquerda só no caminho 2.
+        Assim, vindo pela esquerda no caminho 1, o personagem atravessa a metade
+        esquerda, sobe pela direita, troca para o caminho 2 lá em cima (path
+        swapper) e desce pela esquerda. Na saída, outro swapper volta ao caminho 1.
+        """
         for dx, dy in ((1, 0), (0, 1), (1, 1)):
             if cy + dy >= self.alt_chunks or self.linhas[cy + dy][cx + dx] != 'o':
                 raise ValueError("loop em (%d,%d): as casas à direita/abaixo devem ser 'o'" % (cx, cy))
+        if cy + 2 >= self.alt_chunks or self.linhas[cy + 2][cx] != '#' or self.linhas[cy + 2][cx + 1] != '#':
+            raise ValueError("loop em (%d,%d): as duas casas embaixo do loop devem ser '#' (o chão)" % (cx, cy))
         L = 2 * T
         y, x = np.mgrid[0:L, 0:L]
-        cxp, cyp = L / 2 - 0.5, L - LOOP_RAIO - 0.5   # centro do círculo interno
-        fora = (x - cxp) ** 2 + (y - cyp) ** 2 > LOOP_RAIO ** 2
-        # Lado direito sólido no caminho 1, lado esquerdo no caminho 2
-        # (é assim que os loops do S3K funcionam: os "path swappers" trocam o caminho)
-        direita = x >= L // 2
+        cxp, cyp = self.centro_loop_local()
+        d2 = (x - cxp) ** 2 + (y - cyp) ** 2
+        tubo = (d2 > LOOP_RAIO ** 2) & (d2 <= (LOOP_RAIO + LOOP_ESPESSURA) ** 2)
+        direita = x >= L // 2 - LOOP_SOBREPOSICAO
+        esquerda = x < L // 2 + LOOP_SOBREPOSICAO
         ys, xs = slice(cy * T, cy * T + L), slice(cx * T, cx * T + L)
-        self.p1[ys, xs] |= fora & direita
-        self.p2[ys, xs] |= fora & ~direita
-        self.material[ys, xs][fora] = MAT_METAL
+        self.p1[ys, xs] |= tubo & direita
+        self.p2[ys, xs] |= tubo & esquerda
+        self.material[ys, xs][tubo] = MAT_METAL
         self.loops.append((cx * T, cy * T))
+
+    @staticmethod
+    def centro_loop_local():
+        """Centro do círculo do loop, relativo ao canto superior esquerdo do 'O'."""
+        L = 2 * T
+        return L / 2 - 0.5, L - LOOP_RAIO - 0.5
 
     def objetos_automaticos(self):
         """

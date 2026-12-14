@@ -5,10 +5,11 @@ Uma fábrica abandonada à noite, com luzes neon. Este é um mod para o
 versão de Android/celular e na de PC. Os scripts foram conferidos contra o
 código da 26.03.28.0 estável e da 26.08.15.0 de testes.
 
-> **Situação: ETAPA 1 de 3 (esqueleto de teste).**
-> A fase carrega com cenário, colisão, fundo com parallax, rampa, loop, molas,
-> anéis, monitores, espinhos e starposts. Ainda **não** tem badniks, esteiras,
-> chefe, placa de fim de ato nem a fase em tamanho completo (etapas 2 e 3).
+> **Situação: Parte A de 3 (correções do primeiro teste).**
+> Corrigido o que apareceu nas suas capturas: cores das molas e dos anéis
+> (paleta), starpost flutuando, loop com paredes estranhas e fundo mal posicionado.
+> Próximas partes: **B** = Ato 1 completo com esteiras, 2 badniks e mini Boss;
+> **C** = Ato 2 com Boss e as duas músicas originais.
 
 ---
 
@@ -147,6 +148,7 @@ Resumo:
   (procura a partir da altura Y, útil quando há plataformas por cima).
   Com `chao`, o build já põe cada objeto na altura certa.
 - Tipos: `inicio`, `inicio_knuckles`, `anel`, `aneis` (fileira),
+  `circulo` (anéis em círculo, ex.: dentro do loop),
   `mola` (vermelha/`amarela`, `cima`/`baixo`/`direita`/`esquerda`),
   `monitor` (`vida`, `eggman`, `aneis`, `tenis`, `escudo_fogo`, `escudo_raio`,
   `escudo_bolha`, `invencivel`), `starpost`, `espinhos`.
@@ -156,6 +158,8 @@ Resumo:
 
 - Cores do cenário: `PALETA_TERRENO` em `ferramentas/nfz/arte.py`. São 16 cores,
   cada canal de 0 a 7, como no Mega Drive; a cor 0 é transparente.
+  O cenário usa as **linhas de paleta 2 e 3**. As linhas 0 (personagem) e 1
+  (anéis, molas, explosões) são do próprio jogo e o mod não mexe nelas.
 - Desenho do metal/vigas: `desenhar_terreno()` no mesmo arquivo.
 - Fundo: `ferramentas/nfz/fundo.py` (4 camadas de 512 px que se repetem).
 
@@ -163,29 +167,32 @@ Resumo:
 
 ## 5. O que testar nesta etapa (e o que me mandar)
 
+### Parte A (correções)
+
 Teste com **Sonic**, depois com **Tails** e com **Knuckles**:
 
-1. [ ] O mod aparece em **Mods** com o ícone e ativa sem erro.
-2. [ ] **Neon Factory Zone** aparece no fim do **Act Select**, com 2 imagens de prévia.
-3. [ ] A fase carrega (o letreiro ainda diz "Hidden Palace"; isso é esperado).
-4. [ ] O personagem entra andando sozinho pela esquerda e depois obedece o controle.
-5. [ ] O cenário aparece certo (metal com bordas neon ciano, faixas amarelas),
-       **sem tiles embaralhados**, e o fundo (céu roxo, lua, cidade e fábrica)
-       se move mais devagar que o cenário.
-6. [ ] Dá para andar no chão, subir e descer a rampa suave e a de 45°.
-7. [ ] O **loop** funciona indo para a direita em velocidade, e também passando
-       por ele para a esquerda (sem cair através dele nem ficar preso).
-8. [ ] As **plataformas finas** (lá em cima, depois da rampa de lançamento) dão
-       para atravessar por baixo e ficar em pé em cima.
-9. [ ] A **mola vermelha** no fundo do poço com espinhos joga de volta para cima.
-       A **mola amarela** deitada empurra para a direita.
-10. [ ] Os **monitores** quebram e dão o item; os **anéis** são coletados.
-11. [ ] Os **2 starposts** acendem. Morra de propósito nos espinhos e veja se
-        volta no último starpost, com o cenário certo.
-12. [ ] A **música** é a do Flying Battery 1.
-13. [ ] Com o mod ativo e a opção de teste **desligada**, a Hidden Palace
-        original ainda funciona normalmente (Act Select → Hidden Palace).
-14. [ ] Em tela larga (widescreen) o fundo cobre a tela inteira.
+1. [ ] **Cores**: a mola amarela deitada (depois do poço) é **amarela**, a mola
+       do poço é **vermelha**, e o brilho ao pegar anéis é amarelo/branco (antes
+       saíam brancos, vermelhos ou com degradê estranho).
+2. [ ] **Starposts** encostam no chão (antes ficavam uns pixels no ar).
+       Monitores, molas e espinhos também apoiados no chão.
+3. [ ] **Loop**: agora é só um tubo redondo, sem paredes de neon dos lados.
+       Funciona correndo para a direita em velocidade (dá a volta inteira e sai
+       pela direita) e também passando para a esquerda.
+4. [ ] Andando devagar até o loop, sem velocidade: o personagem não fica preso
+       nem atravessa o chão.
+5. [ ] **Fundo**: atrás do chão aparecem a cidade com janelas, a fábrica com
+       chaminés e uma cerca baixa; o céu roxo e a lua ficam em cima. Sem
+       retângulos escuros soltos atrás do personagem.
+6. [ ] Pulando bem alto (mola do poço) e descendo no poço, o fundo acompanha
+       sem abrir buraco.
+7. [ ] O resto da etapa 1 continua funcionando: rampas, plataformas finas,
+       monitores, morrer e voltar no starpost.
+8. [ ] Com o mod ativo e a opção de teste **desligada**, a Hidden Palace
+       original ainda funciona normalmente (Act Select → Hidden Palace),
+       **com as cores certas**.
+
+A música ainda é a do Flying Battery: as músicas próprias chegam na Parte C.
 
 **Me mande:**
 
@@ -197,10 +204,13 @@ Teste com **Sonic**, depois com **Tails** e com **Knuckles**:
 - Se aparecer uma **janela de erro de script**, o texto dela (print ou copiar).
 - Ligue **Opções → Mods → Neon Factory Zone → "Mensagem de diagnóstico"** e
   me diga a linha que aparece na tela ao entrar na fase (começa com `NFZ: tiles ...`).
-  Os números esperados são: tiles 7072, blocos 1248, chunks 4480, layout 504,
-  colisão 1536, paleta 96. Se aparecer
+  Os números esperados são: tiles 10368, blocos 1288, chunks 4480, layout 504,
+  colisão 1536, paleta 64. Se aparecer
   `Neon Factory: ERRO, nao achei o arquivo ...`, me mande esse texto também.
 - Se usar o Dev Mode: um print com a visualização de colisão ligada, no loop.
+- Para conferir sem o jogo: `preview/objetos.png` (caixa verde = objeto apoiado,
+  vermelha = flutuando), `preview/colisao.png` (o loop em verde/laranja) e
+  `preview/quadros.png` (telas simuladas com o fundo).
 
 ---
 
@@ -218,7 +228,8 @@ Teste com **Sonic**, depois com **Tails** e com **Knuckles**:
   - as filas de desenho do fundo (sprites atrás do cenário);
   - a suavidade do loop (a colisão usa as formas prontas do S3K; o preview
     `colisao.png` mostra a curva que o jogo vai usar);
-  - a altura de alguns objetos em relação ao chão.
+  - a altura dos objetos em relação ao chão (o build agora avisa se algum
+    objeto ficar no ar, e o `preview/objetos.png` mostra as caixas reais).
 
 ---
 

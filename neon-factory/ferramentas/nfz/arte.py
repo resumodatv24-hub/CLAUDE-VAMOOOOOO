@@ -35,6 +35,10 @@ PALETA_TERRENO = [
     (3, 2, 4),   # 15 roxo claro
 ]
 
+# Linha de paleta 3: reservada para partes do cenário com outras cores
+# (por enquanto igual à linha 2).
+PALETA_TERRENO_3 = list(PALETA_TERRENO)
+
 
 def cor_rgb(c):
     return tuple(NIVEIS_MD[v] for v in c)
@@ -52,9 +56,9 @@ def palavra_md(c):
 
 def paleta_bin(linhas):
     """
-    Gera os bytes das linhas de paleta 1..3 (48 cores, big-endian), que o script
-    carrega em 0xfffffca0 (paleta sem fade, linhas 1 a 3).
-    'linhas' é uma lista com 3 listas de 16 cores (R,G,B 0..7).
+    Gera os bytes das linhas de paleta 2 e 3 (32 cores, big-endian), que o script
+    carrega em 0xfffffcc0 (paleta sem fade, linha 2 em diante).
+    'linhas' é uma lista de listas de 16 cores (R,G,B 0..7).
     """
     out = bytearray()
     for linha in linhas:

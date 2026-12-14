@@ -69,9 +69,10 @@ def main():
         "nfz_chunks": fat.bin_chunks(),
         "nfz_colisao": fat.bin_colisao(),
         "nfz_layout": fat.bin_layout(),
-        # Linhas de paleta 1, 2 e 3. A linha 2 é a do cenário. As linhas 1 e 3
-        # ficam com a mesma paleta por enquanto (badniks e efeitos usam a 1 na etapa 2).
-        "nfz_paleta": arte.paleta_bin([arte.PALETA_TERRENO] * 3),
+        # Só as linhas de paleta 2 e 3 (cenário). A linha 0 é do personagem e a
+        # linha 1 é dos objetos comuns (anéis, molas, explosões): essas duas vêm
+        # do próprio jogo e não podem ser trocadas.
+        "nfz_paleta": arte.paleta_bin([arte.PALETA_TERRENO, arte.PALETA_TERRENO_3]),
     }
     for chave, dados in bins.items():
         _escrever(os.path.join(pasta_raw, C.ARQUIVOS_RAWDATA[chave]), dados)
@@ -93,7 +94,9 @@ def main():
         sprites[chave] = {"File": nome, "Rect": "0,0,%d,%d" % (w, h), "Center": "0,0"}
 
     # Imagens do menu Act Select (480x80): o loop e as plataformas
-    sprites.update(preview.gerar_act_select(fat, pasta_spr, [(1300, 420, 70), (2560, 250, 90)]))
+    ref_y = max(0, obj.inicio[1] - 0x60)       # igual a NFZ.FUNDO_REF_Y
+    sprites.update(preview.gerar_act_select(fat, pasta_spr, [(1300, 500, 60), (2560, 250, 90)], ref_y))
+    preview.gerar_quadros(fat, pasta_spr, ref_y, obj)
     _json(os.path.join(pasta_spr, "nfz_sprites.json"), sprites)
 
     icone.gerar(C.PASTA_MOD)
@@ -109,6 +112,10 @@ def main():
     print("Layout:         %4d / %d bytes" % (len(bins["nfz_layout"]), C.MAX_LAYOUT_BYTES))
     print("Objetos: %d   Anéis: %d" % (len(obj.objs), len(obj.aneis)))
     print("Blocos com colisão aproximada (erro alto): %d" % fat.erros_colisao)
+    flut = preview.objetos_flutuando(obj)
+    for (com, x, y, vao) in flut:
+        print("AVISO: '%s' em x=%d parece estar %d px acima do chão" % (com, x, vao))
+    print("Objetos flutuando: %d" % len(flut))
     print("Imagens de conferência em: %s" % C.PASTA_PREVIEW)
     print("OK")
 

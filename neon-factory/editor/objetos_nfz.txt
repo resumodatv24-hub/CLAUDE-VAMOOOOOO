@@ -21,6 +21,9 @@
 #                              escudo_raio, escudo_bolha, invencivel
 #   starpost X Y               checkpoint (numerados automaticamente na ordem)
 #   espinhos X Y               espinhos para cima
+#   circulo X Y raio [qtd]     anéis em círculo em volta de (X, Y), padrão 8
+#                              (centro de um loop 'O' no pedaço cx,cy:
+#                               X = cx*128 + 128,  Y = cy*128 + 152)
 #
 #  Os "path swappers" dos loops são colocados sozinhos pelo build.
 # =============================================================================
@@ -36,14 +39,7 @@ aneis     9:16     chao   4
 
 # --- loop (chunks 11-12) -----------------------------------------------------
 aneis     10:0     chao   3
-anel 1571 571
-anel 1620 620
-anel 1620 691
-anel 1571 740
-anel 1500 740
-anel 1451 691
-anel 1451 620
-anel 1500 571
+circulo   1536     664    80   8          # 8 anéis por dentro do loop
 starpost  14:0     chao
 monitor   16:40    chao   escudo_raio
 

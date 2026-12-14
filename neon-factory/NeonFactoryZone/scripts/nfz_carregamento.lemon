@@ -18,6 +18,7 @@
 // (ver _defines/defines_sharedmemory.lemon). Tem que bater com ferramentas/nfz/config.py.
 constant u32 NFZ.MEM_TILES   = 0x880000
 constant u32 NFZ.MEM_COLISAO = 0x890000
+constant u32 NFZ.MEM_PALETA = 0xfffffcc0		// linha de paleta 2 (as linhas 2 e 3 são do cenário)
 
 // Lista de padrões (PLC) da Hidden Palace: esmeralda gigante e esmeralda cinza.
 // Na Neon Factory ela não é carregada, para não sobrescrever os tiles da fase.
@@ -116,8 +117,14 @@ function void fn01c2b0()
 
 	fn01c362()
 
-	// Linhas de paleta 1 a 3 na paleta "sem fade" (o fade-in parte dela)
-	nfz.diag.paleta = NFZ.carregar("nfz_paleta", 0xfffffca0)
+	// Paleta: primeiro carrega a paleta original da fase (igual ao fn01c2b0 oficial,
+	// maingame.lemon). A linha 1 tem as cores dos objetos comuns: anéis, molas
+	// amarelas, brilhos e explosões. Por isso ela NÃO pode ser trocada.
+	A2 = MainGame.getLevelDataPointer()
+	Level.loadNonfadingPaletteData(u8[A2+8])
+
+	// Depois troca só as linhas 2 e 3 (cenário) na paleta "sem fade" (0xfffffc80 + 2 * 0x20)
+	nfz.diag.paleta = NFZ.carregar("nfz_paleta", NFZ.MEM_PALETA)
 }
 
 

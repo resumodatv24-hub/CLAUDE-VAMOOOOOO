@@ -6,17 +6,17 @@
     },
     "nfz_bg_cidade": {
         "File": "nfz_bg_cidade.png",
-        "Rect": "0,0,512,200",
+        "Rect": "0,0,512,360",
         "Center": "0,0"
     },
     "nfz_bg_fabrica": {
         "File": "nfz_bg_fabrica.png",
-        "Rect": "0,0,512,220",
+        "Rect": "0,0,512,380",
         "Center": "0,0"
     },
     "nfz_bg_perto": {
         "File": "nfz_bg_perto.png",
-        "Rect": "0,0,512,240",
+        "Rect": "0,0,512,400",
         "Center": "0,0"
     },
     "nfz_preview_a": {
