@@ -54,6 +54,8 @@ function void NFZ.prepararTabelaObjetos()
 	u32[NFZ.MEM_TABELA_OBJ + u16(NFZ.OBJ_PRENSINHA) * 4]     = addressof(NFZ.Prensinha.Init)
 	u32[NFZ.MEM_TABELA_OBJ + u16(NFZ.OBJ_PAREDE) * 4]        = addressof(NFZ.Parede.Init)
 	u32[NFZ.MEM_TABELA_OBJ + u16(NFZ.OBJ_PRENSA_MESTRA) * 4] = addressof(NFZ.PrensaMestra.Init)
+	u32[NFZ.MEM_TABELA_OBJ + u16(NFZ.OBJ_EGGMAN) * 4]        = addressof(NFZ.Eggman.Init)
+	u32[NFZ.MEM_TABELA_OBJ + u16(NFZ.OBJ_EMPACOTADORA) * 4]  = addressof(NFZ.Empacotadora.Init)
 
 	level.object_type_table = NFZ.MEM_TABELA_OBJ
 }
@@ -94,8 +96,24 @@ function bool Standalone.onWriteToSpriteTable(s16 px, s16 py, u16 renderQueue)
 	{
 		if (NFZ.desenharObjeto(px, py, renderQueue))
 			return true
+		if (NFZ.desenharTitleCard(px, py, renderQueue))
+			return true
 	}
 	return base.Standalone.onWriteToSpriteTable(px, py, renderQueue)
+}
+
+
+// Title card: no lugar do nome "HIDDEN PALACE" (quadro 0x11 do mapa do title
+// card, ver TitleCard.TextElement.Init em maingame/hud/titlecard.lemon) desenha
+// "NEON FACTORY" (sprites/nfz_titulo.png). O número do ato vem do próprio jogo.
+function bool NFZ.desenharTitleCard(s16 px, s16 py, u16 fila)
+{
+	if (objA0.update_address == addressof(TitleCard.TextElement.Update) && objA0.animation.sprite == 0x11)
+	{
+		Renderer.drawSprite("nfz_titulo", px, py, 0, 0, fila)
+		return true
+	}
+	return false
 }
 
 
@@ -135,6 +153,32 @@ function bool NFZ.desenharObjeto(s16 px, s16 py, u16 fila)
 	if (rotina == addressof(NFZ.PrensaMestra.Update))
 	{
 		NFZ.PrensaMestra.desenhar(px, py, fila)
+		return true
+	}
+	// (o Eggman NÃO entra aqui: a nave é a oficial, desenhada pelo jogo)
+	if (rotina == addressof(NFZ.Garra.Update))
+	{
+		NFZ.Garra.desenhar(px, py, fila)
+		return true
+	}
+	if (rotina == addressof(NFZ.RaioNeon.Update))
+	{
+		Renderer.drawSprite((level.framecounter & 4) ? "nfz_raio_neon_1" : "nfz_raio_neon_0", px, py, 0, 0, fila)
+		return true
+	}
+	if (rotina == addressof(NFZ.Empacotadora.Update))
+	{
+		NFZ.Empacotadora.desenhar(px, py, fila)
+		return true
+	}
+	if (rotina == addressof(NFZ.Peca.Update))
+	{
+		NFZ.Peca.desenhar(px, py, fila)
+		return true
+	}
+	if (rotina == addressof(NFZ.CaixaChegando.Update))
+	{
+		Renderer.drawSprite("nfz_caixa_1", px, py, 0, 0, fila)
 		return true
 	}
 	return false

@@ -105,6 +105,7 @@ def tipo_caixa(const, sub):
         "NFZ.OBJ_PAREDE": "parede",
         "NFZ.OBJ_PRENSINHA": "prensinha",
         "NFZ.OBJ_PRENSA_MESTRA": "prensa_mestra",
+        "NFZ.OBJ_EGGMAN": "eggman",
     }.get(const)
 
 
@@ -197,8 +198,9 @@ def _quadro(rgb_fase, camadas, camx, camy, ref_y, larg=480, alt=224):
     return q
 
 
-def gerar_act_select(fat, pasta_sprites, posicoes, ref_y):
-    """posicoes: lista de (camx, camy, y_recorte) para cada imagem."""
+def gerar_act_select(fat, pasta_sprites, posicoes, ref_y, ato=1):
+    """posicoes: lista de (camx, camy, y_recorte) para cada imagem.
+    Gera nfz_preview_<ato>_a.bmp, nfz_preview_<ato>_b.bmp ..."""
     img, _ = fat.reconstruir()
     rgb = _rgb(img)
     camadas = {}
@@ -209,7 +211,7 @@ def gerar_act_select(fat, pasta_sprites, posicoes, ref_y):
         camx = max(0, min(camx, rgb.shape[1] - 480))
         camy = max(0, min(camy, rgb.shape[0] - 224))
         q = _quadro(rgb, camadas, camx, camy, ref_y)[yr:yr + 80]
-        nome = "nfz_preview_%s" % "ab"[i]
+        nome = "nfz_preview_%d_%s" % (ato, "ab"[i])
         im = Image.fromarray(q, "RGB").quantize(colors=255, method=Image.MEDIANCUT, dither=Image.NONE)
         im.save(os.path.join(pasta_sprites, nome + ".bmp"))
         entradas[nome] = {"File": nome + ".bmp"}

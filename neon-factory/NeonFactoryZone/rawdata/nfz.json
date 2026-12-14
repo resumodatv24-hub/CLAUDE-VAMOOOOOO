@@ -16,5 +16,23 @@
     },
     "nfz1_paleta": {
         "File": "nfz1_paleta.bin"
+    },
+    "nfz2_tiles": {
+        "File": "nfz2_tiles.bin"
+    },
+    "nfz2_blocos": {
+        "File": "nfz2_blocos.bin"
+    },
+    "nfz2_chunks": {
+        "File": "nfz2_chunks.bin"
+    },
+    "nfz2_colisao": {
+        "File": "nfz2_colisao.bin"
+    },
+    "nfz2_layout": {
+        "File": "nfz2_layout.bin"
+    },
+    "nfz2_paleta": {
+        "File": "nfz2_paleta.bin"
     }
 }

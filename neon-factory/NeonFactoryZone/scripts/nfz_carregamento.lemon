@@ -60,7 +60,12 @@ function u32 NFZ.carregar(string chave, u32 destino)
 function void requestLoadingPatterns(u8 index)
 {
 	if (index == NFZ.PLC_HPZ && NFZ.ativa())
+	{
+		// Esta é a lista de padrões da zona, pedida no começo de cada carga
+		// da fase (maingame.lemon), antes da música e do title card
+		NFZ.ajustarAtoAparente()
 		return
+	}
 	base.requestLoadingPatterns(index)
 }
 
@@ -204,23 +209,29 @@ function void UpdatePaletteEffects.Default()
 // Música                                                //
 //-------------------------------------------------------//
 
-// Para usar sua própria música: coloque o arquivo .ogg na pasta audio/ do mod
-// e registre a chave "nfz_musica" em audio/audio_replacements.json (veja o README).
-// Enquanto ela não existir, toca a música do Flying Battery Zone Ato 1.
-constant u8 NFZ.MUSICA_RESERVA = MUSIC_FBZ1
+// Músicas da fase: audio/nfz_musica_ato1.ogg e audio/nfz_musica_ato2.ogg,
+// registradas em audio/audio_replacements.json (veja audio/LEIA-ME_musica.txt).
+// O jogo procura sozinho a versão "_fast" (tênis de velocidade) com o mesmo nome.
+// Se a chave não existir (arquivo apagado), toca a música do Flying Battery.
+constant u8 NFZ.MUSICA_RESERVA_ATO1 = MUSIC_FBZ1
+constant u8 NFZ.MUSICA_RESERVA_ATO2 = MUSIC_FBZ2
 
 function u64 Standalone.getModdedSoundKey(u64 soundKey, u8 sfxId, u8 soundRegType)
 {
 	if (NFZ.ativa() && sfxId != 0)
 	{
-		// ID da música da Hidden Palace, lido da mesma tabela que o jogo usa
-		// para escolher a música da fase (maingame.lemon: u8[0x005f82 + zona * 2 + ato])
-		u8 musicaHPZ = u8[0x005f82 + 0x16 * 2 + 1]
-		if (sfxId == musicaHPZ)
+		// ID que o jogo pede como música da fase (ver NFZ.musicaDaFase)
+		if (sfxId == NFZ.musicaDaFase())
 		{
-			if (Audio.getAudioKeyType("nfz_musica") == AudioKeyType.MODDED)
-				return "nfz_musica"
-			return NFZ.MUSICA_RESERVA
+			if (NFZ.ato() == 2)
+			{
+				if (Audio.getAudioKeyType("nfz_musica_ato2") == AudioKeyType.MODDED)
+					return "nfz_musica_ato2"
+				return NFZ.MUSICA_RESERVA_ATO2
+			}
+			if (Audio.getAudioKeyType("nfz_musica_ato1") == AudioKeyType.MODDED)
+				return "nfz_musica_ato1"
+			return NFZ.MUSICA_RESERVA_ATO1
 		}
 	}
 	return base.Standalone.getModdedSoundKey(soundKey, sfxId, soundRegType)

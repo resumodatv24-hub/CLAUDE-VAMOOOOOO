@@ -1,0 +1,58 @@
+; =============================================================================
+;  NEON FACTORY ZONE - ATO 2 - layout
+; =============================================================================
+;  Cada caractere = 1 chunk de 128x128 pixels. Linha 0 = topo da fase.
+;  Coluna N começa em x = N*128; linha N começa em y = N*128.
+;  Linhas começando com ';' são comentários.
+;  Depois de editar, rode:  python3 ferramentas/build.py
+;  e confira as imagens em preview/ (grade.png mostra as coordenadas).
+;
+;  Legenda:
+;   .  ar
+;   #  bloco sólido
+;   /  rampa 45° subindo (para a direita)     \  rampa 45° descendo
+;   (  rampa suave subindo, metade de baixo   )  rampa suave subindo, metade de cima
+;   [  rampa suave descendo, metade de cima   ]  rampa suave descendo, metade de baixo
+;   _  chão na metade da altura do chunk
+;   -  plataforma fina atravessável por baixo
+;   =  viga fina sólida
+;   O  canto superior esquerdo de um loop 2x2; as outras 3 casas são 'o'.
+;      O chão do loop é o topo da linha logo abaixo dele (precisa ser '#').
+;
+;  Arquivos por ato: layout_nfz1.txt / objetos_nfz1.txt = Ato 1,
+;  layout_nfz2.txt / objetos_nfz2.txt = Ato 2 (o build acha sozinho).
+;
+;  Limites do motor: até 32 linhas; layout inteiro (largura x altura) até
+;  ~3900 chunks; até 255 chunks DIFERENTES (o build avisa se passar).
+; =============================================================================
+;  Guia do Ato 2 (colunas) - mais vertical, 70x16 chunks:
+;   0-9   começo (chão em y=1280), lombada    10-11  loop
+;   12-21 esteira longa + botão; ROTA ALTA: mola -> plataformas finas
+;         (linha 8) -> mola -> vigas (linha 6, colunas 20-35)
+;   22-34 ROTA BAIXA: buraco na col 22 -> túnel com Prensinhas -> mola na col 34
+;         ROTA MÉDIA: chão sobre o túnel, com esteiras e Faíscas
+;   35-37 quartinho no fim do túnel, fechado por parede (só Knuckles/Super)
+;   36-38 subida em rampa até o andar de cima (y=896)
+;   39-56 esteiras em sequência + botão; teto com Prensinhas (cols 44-53)
+;   56    SUBIDA FINAL: mola vermelha encostada na parede (o Knuckles escala)
+;   57-68 andar do alto (y=512); arena do Boss nas colunas 63-68
+;   69    parede do fim
+; =============================================================================
+@mapa
+.....................................................................#
+.....................................................................#
+.....................................................................#
+............................................##########...............#
+............................................##########...#############
+.........................................................#############
+....................====.=====.=====.....................#############
+....................................../###############################
+..........Oo..------................./################################
+..()##[]..oo......................../#################################
+######################.###########.###################################
+######################.###########.###################################
+######################.............###################################
+######################................################################
+######################################################################
+######################################################################
+@fim

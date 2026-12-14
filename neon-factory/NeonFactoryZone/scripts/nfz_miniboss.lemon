@@ -17,8 +17,8 @@
 	    fn085bda/fn085c00/fn085c1a (bosses/bosses_shared.lemon), só que no fim,
 	    em vez de ir para o próximo ato da zona original, chama NFZ.fimDoAto()
 
-	A arena é a última tela da fase: termina na parede do fim do mapa
-	(NFZ.largura() - 128). O objeto fica no editor/objetos_nfz1.txt
+	A arena é a última tela antes da primeira parede à direita do objeto
+	(o build mede e põe no subtipo). O objeto fica no editor/objetos_nfz1.txt
 	("prensa_mestra X chao"); a posição Y dele é o chão da arena.
 
 	Estados (base_state):
@@ -34,10 +34,12 @@
 	  20  esperando para soltar a placa
 	  22  esperando a placa e os resultados
 	  24  esperando o fim dos resultados
+	  26  esperando a empacotadora (nfz_cena.lemon) começar a cena
 
 	Campos:
 	  u16[A0 + 0x30] = y do chão da arena
 	  u16[A0 + 0x32] = x da câmera presa (esquerda da arena)
+	  u16[A0 + 0x3c] = x da parede da direita da arena (NFZ.fimDaArena)
 	  s16[A0 + 0x3a] = velocidade de queda (1/256 px)
 	  objA0.state    = contador do piscar depois de um acerto
 */
@@ -49,16 +51,26 @@ constant s16 NFZ.PRENSA_MEIA_ALTURA = 28		// do centro até a base do desenho (9
 constant s16 NFZ.PRENSA_ALTURA_VOO = 0x70		// quanto a base fica acima do chão
 
 
-// Música da Hidden Palace (a que o mod troca pela música da Neon Factory)
+// ID da música que o jogo toca na fase: a mesma tabela que o jogo usa
+// (maingame.lemon: u8[0x005f82 + zona * 2 + act.apparent]). Com o ato aparente
+// 0 (Ato 1) ou 1 (Ato 2), dá IDs diferentes; o Standalone.getModdedSoundKey
+// (nfz_carregamento.lemon) troca esse ID pela música do ato.
 function u8 NFZ.musicaDaFase()
 {
-	return u8[0x005f82 + 0x16 * 2 + 1]
+	return u8[0x005f82 + 0x16 * 2 + global.act.apparent]
 }
 
-// Direita da arena: a parede do fim do mapa
+// Direita da arena: a primeira parede à direita do objeto. O build mede essa
+// distância e guarda no subtipo (em passos de 8 px); o Init guarda o x final
+// em u16[A0 + 0x3c]. Vale para a Prensa-Mestra e para o Eggman (nfz_boss.lemon).
 function u16 NFZ.fimDaArena()
 {
-	return NFZ.largura() - 128
+	return u16[A0 + 0x3c]
+}
+
+function void NFZ.guardarFimDaArena()
+{
+	u16[A0 + 0x3c] = objA0.position.x.u16 + u16(objA0.subtype2c) * 8
 }
 
 
@@ -66,6 +78,7 @@ function u16 NFZ.fimDaArena()
 function void NFZ.PrensaMestra.Init()
 {
 	NFZ.iniciarObjeto(48, 0x7f, 0x200, 0)
+	NFZ.guardarFimDaArena()
 	u16[A0 + 0x30] = objA0.position.y.u16
 	objA0.base_state = 2
 	objA0.state = 0
@@ -382,27 +395,42 @@ function void NFZ.PrensaMestra.fimDoAto()
 		stopCharacterWinPose(0xffffb000)
 		stopCharacterWinPose(0xffffb04a)
 	}
-	else
+	else if (objA0.base_state == 24)
 	{
 		if (!level.results_done)
 			return
 
-		NFZ.fimDoAto()
-		UnloadObject()
+		// Começa a cena "Empacotado!" (nfz_cena.lemon). Se a empacotadora não
+		// responder em alguns quadros, passa direto para o Ato 2.
+		nfz.cena.pedido = 1
+		objA0.base_state = 26
+		objA0.countdown_value = 20
+	}
+	else
+	{
+		if (nfz.cena.pedido == 2)
+		{
+			UnloadObject()
+			return
+		}
+		--objA0.countdown_value
+		if (objA0.countdown_value < 0)
+		{
+			NFZ.irParaAto2()
+			UnloadObject()
+		}
 	}
 }
 
 
-// Depois dos resultados de um ato
-function void NFZ.fimDoAto()
+// Fim do Ato 1: carrega o Ato 2 do começo. Pontos e vidas continuam.
+// Mesmo jeito que o jogo passa para a próxima fase (level/level_shared.lemon).
+function void NFZ.irParaAto2()
 {
-	// PARTE B: o Ato 2 ainda não existe. Se houver um próximo ato, vai para ele;
-	// senão recomeça o último ato do começo. A Parte C troca isto pela
-	// transição completa para o Ato 2.
-	if (NFZ.ato() < NFZ.NUM_ATOS)
-		nfz.ato = NFZ.ato() + 1
-
-	// Mesmo jeito que o jogo passa para a próxima fase (level/level_shared.lemon)
+	nfz.ato = 2
+	nfz.cena.caixa_chegando = 1		// o Ato 2 começa com a caixa caindo
+	nfz.cena.pedido = 0
+	global.zone_act.apparent = NFZ.ZONA_ATO
 	level.restart = 1
 	checkpoint.number = 0
 	global.stage_type = 0

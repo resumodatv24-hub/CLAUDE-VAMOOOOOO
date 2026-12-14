@@ -1,22 +1,33 @@
-MUSICA PROPRIA DA NEON FACTORY ZONE
-===================================
+MUSICAS DA NEON FACTORY ZONE
+============================
 
-Enquanto voce nao colocar uma musica aqui, a fase toca a musica do
-Flying Battery Zone Ato 1 (do proprio jogo).
+Esta pasta ja vem com duas musicas ORIGINAIS, compostas por codigo
+(ferramentas/musica/ no projeto), em estilo FM de Mega Drive:
 
-Para usar a sua musica:
+  nfz_musica_ato1.ogg       Ato 1 "Turno da Noite"  (synthwave, 140 BPM)
+  nfz_musica_ato1_fast.ogg  a mesma, 25% mais rapida (tenis de velocidade)
+  nfz_musica_ato2.ogg       Ato 2 "Hora Extra"      (mais tensa, 156 BPM)
+  nfz_musica_ato2_fast.ogg  a mesma, 25% mais rapida
 
-1. Converta a musica para Ogg Vorbis (.ogg), de preferencia estereo, 48000 Hz
-   (o Audacity faz isso: Arquivo > Exportar > Ogg Vorbis).
-2. Coloque o arquivo nesta pasta (audio/) com o nome:  nfz_musica.ogg
-3. Renomeie o arquivo  audio_replacements.exemplo.txt  para
-   audio_replacements.json  (nesta mesma pasta).
-4. (Opcional) Ajuste o "LoopStart": e o numero da amostra (1/48000 de segundo)
-   onde a musica recomeca ao chegar no fim. Sem ele, ela volta do comeco.
-5. (Opcional) Versao rapida para o tenis de velocidade: uma copia 25% mais
-   rapida chamada nfz_musica_fast.ogg (Audacity: Efeito > Mudar Tempo, 25%),
-   com LoopStart multiplicado por 0,8. Ja esta no exemplo; apague a linha se
-   nao for usar.
+As lutas de chefe usam o tema oficial do jogo (mini Boss e Boss).
 
-O script (scripts/nfz_carregamento.lemon) detecta sozinho se a chave
-"nfz_musica" existe e passa a usar a sua musica.
+TROCAR POR UMA MUSICA SUA
+-------------------------
+1. Converta a musica para Ogg Vorbis (.ogg), estereo, 48000 Hz
+   (Audacity: Arquivo > Exportar > Ogg Vorbis).
+2. Substitua o arquivo desta pasta com O MESMO NOME
+   (ex.: nfz_musica_ato1.ogg).
+3. Abra audio_replacements.json e ajuste o "LoopStart" dessa musica:
+   e o numero da amostra (1/48000 de segundo) onde ela recomeca ao chegar
+   no fim. Ex.: recomecar em 12,5 s  ->  12,5 x 48000 = 600000.
+   Use "0" para voltar do comeco.
+4. Versao rapida (_fast): uma copia 25% mais rapida
+   (Audacity: Efeito > Mudar Tempo, 25%), com LoopStart x 0,8.
+   Se trocar a normal e nao fizer a _fast, apague o arquivo _fast e a
+   entrada "_fast" do json, senao o tenis toca a musica antiga.
+
+Se uma chave sumir do json (ou o arquivo faltar), o script
+(scripts/nfz_carregamento.lemon) percebe e toca uma musica do proprio jogo
+no lugar (Flying Battery 1 ou 2), sem travar.
+
+Para gerar as originais de novo:  python3 ferramentas/musica/gerar_musica.py

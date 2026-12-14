@@ -22,6 +22,10 @@ global u8 nfz.opcao.diagnostico
 // A fase continua sendo a 0x1601 para o jogo; quem escolhe os arquivos é esta variável.
 global u8 nfz.ato
 
+// 1 = o Ato 2 começa com a caixa caindo do canhão (cena "Empacotado!",
+// nfz_cena.lemon). Ligada no fim do Ato 1, desligada quando a caixa abre.
+global u8 nfz.cena.caixa_chegando
+
 // 1 = todas as esteiras andam no sentido contrário ao do editor.
 // O botão e o mini Boss trocam; volta a 0 a cada carga da fase (nfz_tela.lemon).
 global u8 nfz.esteira.invertida
@@ -42,6 +46,8 @@ constant u8 NFZ.OBJ_FAISCA        = 0xc2
 constant u8 NFZ.OBJ_PRENSINHA     = 0xc3
 constant u8 NFZ.OBJ_PAREDE        = 0xc4
 constant u8 NFZ.OBJ_PRENSA_MESTRA = 0xc5
+constant u8 NFZ.OBJ_EGGMAN        = 0xc6
+constant u8 NFZ.OBJ_EMPACOTADORA  = 0xc7
 
 
 //-------------------------------------------------------//
@@ -58,6 +64,19 @@ function bool NFZ.ativa()
 function u8 NFZ.ato()
 {
 	return (nfz.ato == 0) ? 1 : nfz.ato
+}
+
+// Para o jogo, a fase é sempre a 0x1601 (Hidden Palace). O "ato aparente"
+// (global.act.apparent) é o que decide:
+//  - o número no title card e nos resultados (maingame/hud/titlecard.lemon e
+//    levelresults.lemon: apparent 0 = "ACT 1", senão "ACT 2");
+//  - a música da fase (maingame.lemon: u8[0x005f82 + zona * 2 + act.apparent]);
+//  - a música de chefe (character.lemon: apparent 1 = tema de Boss, 0 = mini Boss).
+// Chamada no começo de cada carga da fase (ver requestLoadingPatterns em
+// nfz_carregamento.lemon), antes de o jogo escolher a música e o title card.
+function void NFZ.ajustarAtoAparente()
+{
+	global.act.apparent = NFZ.ato() - 1
 }
 
 
@@ -89,7 +108,7 @@ function string ActSelect.GetZoneName(u8 zoneNumber)
 function u8 ActSelect.GetNumActs(u8 zoneNumber)
 {
 	if (NFZ.ehZonaDoActSelect(zoneNumber))
-		return 1
+		return 2
 	return base.ActSelect.GetNumActs(zoneNumber)
 }
 
@@ -99,7 +118,8 @@ function u16 ActSelect.TranslateZoneAct(u8 zoneNumber, u8 act)
 	if (NFZ.ehZonaDoActSelect(zoneNumber))
 	{
 		nfz.ativo = 1
-		nfz.ato = 1
+		nfz.ato = act + 1				// act: 0 = Ato 1, 1 = Ato 2
+		nfz.cena.caixa_chegando = 0
 		return NFZ.ZONA_ATO
 	}
 	nfz.ativo = 0
@@ -109,7 +129,12 @@ function u16 ActSelect.TranslateZoneAct(u8 zoneNumber, u8 act)
 function string ActSelect.GetZonePreviewKey(u8 zone, u8 act, u8 image)
 {
 	if (NFZ.ehZonaDoActSelect(zone))
-		return (image % 2 == 0) ? "nfz_preview_a" : "nfz_preview_b"
+	{
+		// Imagens geradas pelo build: nfz_preview_<ato>_a.bmp e _b.bmp
+		if (act == 1)
+			return (image % 2 == 0) ? "nfz_preview_2_a" : "nfz_preview_2_b"
+		return (image % 2 == 0) ? "nfz_preview_1_a" : "nfz_preview_1_b"
+	}
 	return base.ActSelect.GetZonePreviewKey(zone, act, image)
 }
 

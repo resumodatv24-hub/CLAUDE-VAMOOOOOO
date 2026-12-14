@@ -110,6 +110,11 @@ function void LevelObjectTableBuilder.buildObjects_HPZ1()
 		nfz.esteira.invertida = 0
 		NFZ.prepararTabelaObjetos()
 		NFZ.construirObjetos()
+
+		// Cena "Empacotado!": nenhum pedido pendente; e, no começo do Ato 2
+		// (vindo do canhão), cria a caixa que cai do céu com o personagem
+		nfz.cena.pedido = 0
+		NFZ.Cena.criarCaixaChegando()
 		return
 	}
 	base.LevelObjectTableBuilder.buildObjects_HPZ1()

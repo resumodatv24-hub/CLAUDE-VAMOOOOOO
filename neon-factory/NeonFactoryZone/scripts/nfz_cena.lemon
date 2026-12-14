@@ -1,0 +1,522 @@
+/*
+	Neon Factory Zone - cena "Empacotado!" (entre o Ato 1 e o Ato 2)
+
+	Depois dos resultados do Ato 1:
+	  1. o personagem perde o controle e corre sozinho para a direita;
+	  2. o alçapão no fim da arena abre e ele cai na sala da empacotadora;
+	  3. uma garra magnética desce do teto, pega o personagem e o leva até
+	     uma caixa de papelão; a caixa fecha (o personagem some lá dentro);
+	  4. a caixa vai até o canhão neon, que treme e atira a caixa para cima;
+	  5. a fase do Ato 2 carrega. Lá, a caixa cai do céu no ponto de partida,
+	     quebra e o personagem pula para fora.
+	Apertar Start durante a cena pula direto para o Ato 2.
+
+	Peças oficiais usadas (cada uma conferida nos scripts do S3AIR):
+	  - tirar o controle e "apertar" direita pelo jogador:
+	      player1.control_override = 0xff e control.player1.state |= botão
+	      (level/06_lbz/lbz2_post_boss_cutscene.lemon)
+	  - congelar o personagem para um objeto mover: u8[A1 + 0x2e] (char.control_flags)
+	      com control_flag.DISABLE_* (mesmo arquivo)
+	  - esconder o personagem: char.state.DISAPPEARED + animation.sprite = 0
+	      (level/11_hpz/hpz_emeraldcave.lemon, objects/basics/giantring.lemon)
+	  - personagem pego por uma garra: char.state.GRABBED (aranha da Flying Battery)
+	  - pulo para fora da caixa: igual a uma mola vertical
+	      (objects/basics/spring.lemon)
+	  - chão sólido do alçapão: fn01dc56 (igual à cápsula, objects/basics/capsule.lemon)
+
+	Objeto "empacotadora" (editor/objetos_nfz1.txt):
+	  empacotadora X Y canhao=X2
+	  X = meio do alçapão (128 px de largura), Y = topo do alçapão (chão da arena).
+	  O chão da sala fica em Y + 384 e o teto em Y + 128; o canhão fica em X2
+	  (o build guarda (X2 - X) / 8 no subtipo).
+
+	Campos da empacotadora:
+	  u16[A0 + 0x30] = Y do chão da sala
+	  u16[A0 + 0x32] = x do canhão
+	  u16[A0 + 0x3a] = garra   (endereço do objeto, 16 bits)
+	  u16[A0 + 0x3c] = caixa
+	  u16[A0 + 0x3e] = canhão
+	  s16[A0 + 0x40] = velocidade da caixa (1/256 px por quadro)
+	  objA0.countdown_value = contador de quadros de cada passo
+	  objA0.animation.sprite = 0 alçapão fechado, 1 aberto
+
+	As peças (garra, caixa, canhão) são objetos NFZ.Peca: só se desenham;
+	quem as move é a empacotadora. Subtipo: 0 garra, 2 caixa, 4 canhão.
+	animation.sprite = quadro do desenho (0xff = escondida).
+*/
+
+
+// Estado da cena, conversado entre o mini Boss e a empacotadora:
+//  0 = nada, 1 = o mini Boss pediu a cena (fim dos resultados), 2 = a cena começou
+global u8 nfz.cena.pedido
+
+constant u16 NFZ.SALA_PROFUNDIDADE = 384		// do chão da arena até o chão da sala
+constant u16 NFZ.SALA_TETO         = 128		// do chão da arena até o teto da sala
+constant u16 NFZ.CAIXA_DISTANCIA   = 320		// do alçapão até onde a caixa espera
+constant s16 NFZ.CAIXA_MEIA_ALTURA = 18			// do centro da caixa até o chão
+
+constant u8 NFZ.PECA_GARRA  = 0
+constant u8 NFZ.PECA_CAIXA  = 2
+constant u8 NFZ.PECA_CANHAO = 4
+
+// Personagem preso por um objeto: sem interação, sem movimento próprio
+constant u8 NFZ.CONTROLE_PRESO       = 0x81		// DISABLE_INTERACTION | DISABLE_UPDATE (anima sozinho)
+constant u8 NFZ.CONTROLE_ESCONDIDO   = 0x83		// ... | DISABLE_ANIMATION
+
+
+//-------------------------------------------------------//
+// Empacotadora                                          //
+//-------------------------------------------------------//
+
+//# address-hook(0x3f8110) end(0x3f8110)
+function void NFZ.Empacotadora.Init()
+{
+	NFZ.iniciarObjeto(64, 64, 0x200, 0)
+	u16[A0 + 0x30] = objA0.position.y.u16 + NFZ.SALA_PROFUNDIDADE
+	u16[A0 + 0x32] = objA0.position.x.u16 + u16(objA0.subtype2c) * 8
+	objA0.animation.sprite = 0
+	objA0.base_state = 2
+
+	// Peças: garra no teto, em cima do alçapão; caixa e canhão no chão da sala
+	u16 chao = u16[A0 + 0x30]
+	u16 x = objA0.position.x.u16
+	u16 y = objA0.position.y.u16
+	u16[A0 + 0x3a] = NFZ.Empacotadora.criarPeca(NFZ.PECA_GARRA, x, y + NFZ.SALA_TETO + 20, 0xff)
+	u16[A0 + 0x3c] = NFZ.Empacotadora.criarPeca(NFZ.PECA_CAIXA, x + NFZ.CAIXA_DISTANCIA, chao - NFZ.CAIXA_MEIA_ALTURA, 0)
+	u16[A0 + 0x3e] = NFZ.Empacotadora.criarPeca(NFZ.PECA_CANHAO, u16[A0 + 0x32], chao, 0)
+
+	objA0.update_address = addressof(NFZ.Empacotadora.Update)
+	NFZ.Empacotadora.Update()
+}
+
+
+// Cria uma peça e devolve o endereço dela (16 bits, como u16[A0 + 0x46] dos filhos)
+function u16 NFZ.Empacotadora.criarPeca(u8 tipo, u16 x, u16 y, u8 quadro)
+{
+	if (!allocDynamicObjectAfterA0())
+		return 0
+	objA1.update_address = addressof(NFZ.Peca.Update)
+	objA1.render_flags = render_flag.WORLD
+	objA1.subtype2c = tipo
+	objA1.position.x.u16 = x
+	objA1.position.y.u16 = y
+	objA1.animation.sprite = quadro
+	objA1.mapping_offset = 0
+	if (tipo == NFZ.PECA_CANHAO)
+	{
+		objA1.box_size.x = 32
+		objA1.box_size.y = 0x7f
+		objA1.sprite_priority = 0x100		// na frente da caixa
+	}
+	else if (tipo == NFZ.PECA_GARRA)
+	{
+		objA1.box_size.x = 32
+		objA1.box_size.y = 0x7f				// o cabo sobe até o teto
+		objA1.sprite_priority = 0x100
+	}
+	else
+	{
+		objA1.box_size.x = 24
+		objA1.box_size.y = 32
+		objA1.sprite_priority = 0x180
+	}
+	u16[A1 + 0x46] = A0.u16
+	return A1.u16
+}
+
+
+//# address-hook(0x3f8120) end(0x3f8120)
+function void NFZ.Empacotadora.Update()
+{
+	u8 estado = objA0.base_state
+	if (estado == 2)
+	{
+		NFZ.Empacotadora.esperar()
+	}
+	else if (estado < 30)
+	{
+		// Start pula a cena
+		if (control.pad1.pressed & CONTROL_START)
+		{
+			NFZ.irParaAto2()
+			objA0.base_state = 30
+		}
+		else
+		{
+			NFZ.Empacotadora.cena()
+		}
+	}
+
+	// O alçapão é chão sólido enquanto estiver fechado (igual à cápsula)
+	if (objA0.animation.sprite == 0)
+	{
+		D1 = 64 + 11
+		D2 = 8
+		D3 = 8
+		D4.u16 = objA0.position.x.u16
+		u16 backupY = objA0.position.y.u16
+		objA0.position.y.u16 += 8		// a caixa sólida fica com o topo no chão
+		fn01dc56()
+		objA0.position.y.u16 = backupY
+	}
+	DrawObject()
+}
+
+
+// Estado 2: luta / esperando o pedido do mini Boss
+function void NFZ.Empacotadora.esperar()
+{
+	if (nfz.cena.pedido != 1)
+		return
+
+	nfz.cena.pedido = 2
+	objA0.base_state = 4
+	objA0.countdown_value = 300		// segurança: se não chegar ao alçapão, é levado até lá
+
+	// Sem pausa (Start pula a cena) e sem controle
+	global.pause_disabled = 1
+	player1.control_override = 0xff
+	control.player1 = 0
+	player2.control_override = 0xff
+	control.tails = 0
+
+	// A câmera pode seguir o personagem até a sala e o canhão
+	move_area.right = NFZ.largura() - getScreenWidth()
+
+	// A caixa aparece aberta, esperando
+	A1 = 0xffff0000 + u16[A0 + 0x3c]
+	objA1.animation.sprite = 0
+}
+
+
+function void NFZ.Empacotadora.cena()
+{
+	u8 estado = objA0.base_state
+	u32 jogador = 0xffffb000						// o personagem principal
+	u32 garra = 0xffff0000 + u16[A0 + 0x3a]
+	u32 caixa = 0xffff0000 + u16[A0 + 0x3c]
+	u32 canhao = 0xffff0000 + u16[A0 + 0x3e]
+	u16 chao = u16[A0 + 0x30]
+	u16 teto = objA0.position.y.u16 + NFZ.SALA_TETO
+
+	if (estado == 4)
+	{
+		// 1. Corre para a direita até ficar em cima do alçapão
+		control.player1 = 0
+		control.player1.state |= CONTROL_RIGHT
+		s16 dx = u16[jogador + 0x10] - objA0.position.x.u16
+		--objA0.countdown_value
+		if (objA0.countdown_value < 0)
+		{
+			u16[jogador + 0x10] = objA0.position.x.u16
+			dx = 0
+		}
+		if (abs(dx) < 56 && (u8[jogador + 0x2a] & char.flag.IN_AIR) == 0)
+		{
+			// 2. O alçapão abre
+			objA0.animation.sprite = 1
+			control.player1 = 0
+			playSound(SFX_SPIKESMOVE)
+			objA0.base_state = 6
+		}
+	}
+	else if (estado == 6)
+	{
+		// Caindo: espera chegar no chão da sala
+		control.player1 = 0
+		if ((u8[jogador + 0x2a] & char.flag.IN_AIR) == 0 && u16[jogador + 0x14] > teto)
+		{
+			NFZ.Cena.prender(jogador, NFZ.CONTROLE_ESCONDIDO)
+			u8[garra + 0x22] = 0									// garra aparece, aberta
+			u16[garra + 0x10] = u16[jogador + 0x10]
+			u16[garra + 0x14] = teto + 20
+			objA0.base_state = 8
+			playSound(SFX_SPINDASH_CHARGE)
+		}
+	}
+	else if (estado == 8)
+	{
+		// 3. A garra desce até o personagem
+		u16[garra + 0x14] += 4
+		if (u16[garra + 0x14] >= u16[jogador + 0x14] - 12)
+		{
+			u8[garra + 0x22] = 2									// fecha
+			playSound(SFX_GRAB)
+			u8[jogador + 0x20] = char.state.GRABBED
+			u8[jogador + 0x2e] = NFZ.CONTROLE_PRESO
+			objA0.countdown_value = 20
+			objA0.base_state = 10
+		}
+	}
+	else if (estado == 10)
+	{
+		// Levanta o personagem
+		--objA0.countdown_value
+		if (objA0.countdown_value < 0 && u16[garra + 0x14] > teto + 60)
+			u16[garra + 0x14] -= 3
+		NFZ.Cena.seguirGarra(jogador, garra)
+		if (objA0.countdown_value < 0 && u16[garra + 0x14] <= teto + 60)
+			objA0.base_state = 12
+	}
+	else if (estado == 12)
+	{
+		// Leva até a caixa
+		u16[garra + 0x10] = min(u16[garra + 0x10] + 3, u16[caixa + 0x10])
+		NFZ.Cena.seguirGarra(jogador, garra)
+		if (u16[garra + 0x10] == u16[caixa + 0x10])
+			objA0.base_state = 14
+	}
+	else if (estado == 14)
+	{
+		// Desce dentro da caixa
+		u16[garra + 0x14] += 2
+		NFZ.Cena.seguirGarra(jogador, garra)
+		if (u16[jogador + 0x14] >= u16[caixa + 0x14] - 4)
+		{
+			// A caixa fecha com o personagem dentro
+			NFZ.Cena.esconder(jogador)
+			u8[caixa + 0x22] = 1
+			u8[garra + 0x22] = 0
+			playSound(SFX_CLICK)
+			objA0.countdown_value = 30
+			objA0.base_state = 16
+		}
+	}
+	else if (estado == 16)
+	{
+		// A garra volta para o teto; depois a caixa anda até o canhão
+		if (u16[garra + 0x14] > teto + 20)
+			u16[garra + 0x14] -= 4
+		--objA0.countdown_value
+		if (objA0.countdown_value < 0)
+		{
+			u16[caixa + 0x10] += 2
+			if (u16[caixa + 0x10] >= u16[canhao + 0x10])
+			{
+				// Entrou no canhão
+				u16[caixa + 0x10] = u16[canhao + 0x10]
+				u8[caixa + 0x22] = 0xff
+				objA0.countdown_value = 50
+				objA0.base_state = 18
+				playSound(SFX_SPINDASH_CHARGE)
+			}
+		}
+		NFZ.Cena.seguirCaixa(jogador, caixa)
+	}
+	else if (estado == 18)
+	{
+		// 4. O canhão carrega e treme
+		u8[canhao + 0x22] = (level.framecounter & 4) ? 1 : 0
+		u16[canhao + 0x10] = u16[A0 + 0x32] + ((level.framecounter & 2) ? 1 : 0)
+		NFZ.Cena.seguirCaixa(jogador, caixa)
+		--objA0.countdown_value
+		if (objA0.countdown_value < 0)
+		{
+			// Fogo!
+			u16[canhao + 0x10] = u16[A0 + 0x32]
+			u8[canhao + 0x22] = 2								// clarão na boca
+			u8[caixa + 0x22] = 1
+			u16[caixa + 0x14] = chao - 96
+			s16[A0 + 0x40] = -0x0c00
+			camera.screenshake.state = 0x14
+			playSound(0xb4)										// explosão grande
+			objA0.countdown_value = 100
+			objA0.base_state = 20
+		}
+	}
+	else if (estado == 20)
+	{
+		// 5. A caixa voa para cima (a câmera segue, porque o personagem está nela)
+		u16[caixa + 0x14] += (s16[A0 + 0x40] >> 8)
+		NFZ.Cena.seguirCaixa(jogador, caixa)
+		--objA0.countdown_value
+		if (objA0.countdown_value == 90)
+			u8[canhao + 0x22] = 0
+		if (objA0.countdown_value < 0)
+		{
+			NFZ.irParaAto2()
+			objA0.base_state = 30
+		}
+	}
+}
+
+
+//-------------------------------------------------------//
+// Personagem durante a cena                             //
+//-------------------------------------------------------//
+
+// Prende o personagem (em A1) para a cena mover
+function void NFZ.Cena.prender(u32 personagem, u8 flags)
+{
+	A1 = personagem
+	objA1.velocity.x = 0
+	objA1.velocity.y = 0
+	objA1.groundspeed = 0
+	u8[A1 + 0x2e] = flags
+}
+
+// Esconde o personagem (igual à caverna da esmeralda da Hidden Palace)
+function void NFZ.Cena.esconder(u32 personagem)
+{
+	A1 = personagem
+	objA1.state = char.state.DISAPPEARED
+	objA1.animation.sprite = 0
+	NFZ.Cena.prender(personagem, NFZ.CONTROLE_ESCONDIDO)
+}
+
+// Personagem pendurado na garra
+function void NFZ.Cena.seguirGarra(u32 jogador, u32 garra)
+{
+	u16[jogador + 0x10] = u16[garra + 0x10]
+	u16[jogador + 0x14] = u16[garra + 0x14] + 12
+}
+
+// Personagem escondido dentro da caixa: a câmera segue a caixa
+function void NFZ.Cena.seguirCaixa(u32 jogador, u32 caixa)
+{
+	u16[jogador + 0x10] = u16[caixa + 0x10]
+	u16[jogador + 0x14] = u16[caixa + 0x14]
+}
+
+
+//-------------------------------------------------------//
+// Peças: garra, caixa e canhão                          //
+//-------------------------------------------------------//
+
+//# address-hook(0x3f8130) end(0x3f8130)
+function void NFZ.Peca.Update()
+{
+	// Some junto com a empacotadora (que nunca sai da memória durante a fase)
+	if (objA0.animation.sprite != 0xff)
+		DrawObject()
+}
+
+
+function void NFZ.Peca.desenhar(s16 px, s16 py, u16 fila)
+{
+	u8 quadro = objA0.animation.sprite
+	if (quadro == 0xff)
+		return
+
+	if (objA0.subtype2c == NFZ.PECA_GARRA)
+	{
+		// Cabo até o teto da sala (a empacotadora fica na altura do alçapão)
+		u32 pai = 0xffff0000 + u16[A0 + 0x46]
+		s16 tetoNaTela = py - s16(objA0.position.y.u16 - (u16[pai + 0x14] + NFZ.SALA_TETO))
+		s16 y = py - 28
+		while (y > tetoNaTela - 8 && y > -8)
+		{
+			Renderer.drawSprite("nfz_cabo", px, y, 0, 0, fila)
+			y -= 8
+		}
+		Renderer.drawSprite(stringformat("nfz_garra_%d", quadro), px, py, 0, 0, fila)
+	}
+	else if (objA0.subtype2c == NFZ.PECA_CAIXA)
+	{
+		Renderer.drawSprite(stringformat("nfz_caixa_%d", quadro), px, py, 0, 0, fila)
+	}
+	else
+	{
+		Renderer.drawSprite((quadro == 1) ? "nfz_canhao_1" : "nfz_canhao_0", px, py, 0, 0, fila)
+		if (quadro == 2)
+			Renderer.drawSprite("nfz_canhao_fogo", px, py - 96, 0, 0, fila)
+	}
+}
+
+
+function void NFZ.Empacotadora.desenhar(s16 px, s16 py, u16 fila)
+{
+	Renderer.drawSprite((objA0.animation.sprite == 0) ? "nfz_alcapao_0" : "nfz_alcapao_1", px, py, 0, 0, fila)
+}
+
+
+//-------------------------------------------------------//
+// Ato 2: a caixa chega do céu                           //
+//-------------------------------------------------------//
+
+// Chamada por LevelObjectTableBuilder.buildObjects_HPZ1 (nfz_tela.lemon)
+function void NFZ.Cena.criarCaixaChegando()
+{
+	if (NFZ.ato() != 2 || nfz.cena.caixa_chegando == 0 || checkpoint.number != 0)
+		return
+	if (!allocDynamicObjectStd())
+		return
+
+	objA1.update_address = addressof(NFZ.CaixaChegando.Update)
+	objA1.render_flags = render_flag.WORLD
+	objA1.box_size.x = 24
+	objA1.box_size.y = 32
+	objA1.sprite_priority = 0x100
+	objA1.mapping_offset = 0
+	objA1.animation.sprite = 1
+	objA1.position.x.u16 = NFZ.inicioX()
+	objA1.position.y.u16 = NFZ.inicioY() - 260
+	objA1.base_state = 0
+	s16[A1 + 0x3a] = 0
+}
+
+
+//# address-hook(0x3f8140) end(0x3f8140)
+function void NFZ.CaixaChegando.Update()
+{
+	// Chão no ponto de partida (o centro do personagem fica 0x13 acima)
+	u16 alvo = NFZ.inicioY() + 0x13 - NFZ.CAIXA_MEIA_ALTURA
+
+	// Mantém o personagem escondido dentro da caixa (todo quadro, porque o
+	// jogo ainda pode estar iniciando o personagem nos primeiros quadros)
+	u32 jogador = 0xffffb000
+	player1.control_override = 0xff
+	control.player1 = 0
+	NFZ.Cena.esconder(jogador)
+
+	s16[A0 + 0x3a] = min(s16[A0 + 0x3a] + 0x40, 0x0c00)
+	objA0.position.y.u16 += (s16[A0 + 0x3a] >> 8)
+	if (objA0.position.y.u16 < alvo)
+	{
+		u16[jogador + 0x10] = objA0.position.x.u16
+		u16[jogador + 0x14] = objA0.position.y.u16
+		DrawObject()
+		return
+	}
+
+	// Bateu no chão: a caixa quebra e o personagem pula para fora
+	objA0.position.y.u16 = alvo
+	camera.screenshake.state = 0x10
+	playSound(SFX_COLLAPSE)
+	for (u8 i = 0; i < 6; ++i)
+	{
+		if (!allocDynamicObjectStd())
+			break
+		objA1.update_address = addressof(NFZ.Destroco.Update)
+		objA1.render_flags = render_flag.WORLD
+		objA1.box_size.x = 8
+		objA1.box_size.y = 8
+		objA1.sprite_priority = 0x180
+		objA1.mapping_offset = 0
+		objA1.animation.sprite = 2 + (i & 1)		// pedaços de papelão
+		objA1.position.x.u16 = objA0.position.x.u16 + u16(i) * 8 - 20
+		objA1.position.y.u16 = objA0.position.y.u16 - 8
+		objA1.velocity.x = s16(i) * 0xa0 - 0x190
+		objA1.velocity.y = -0x400 - s16(getRandomNumber() & 0x1ff)
+	}
+
+	// Pulo para fora: igual a uma mola vertical (objects/basics/spring.lemon)
+	A1 = jogador
+	u16[A1 + 0x10] = objA0.position.x.u16
+	u16[A1 + 0x14] = NFZ.inicioY() - 8
+	u8[A1 + 0x2e] = 0
+	objA1.velocity.x = 0
+	objA1.groundspeed = 0
+	objA1.velocity.y = -0x600
+	objA1.state = char.state.STRAIGHTJUMP
+	u8[A1 + 0x05] = base_state.NORMAL
+	objA1.flags2a |= char.flag.IN_AIR
+	objA1.flags2a &= ~char.flag.ON_OBJECT
+	u8[A1 + 0x2f] = 0
+	u8[A1 + 0x40] = 0
+	player1.control_override = 0
+	playSound(SFX_SPRING)
+
+	nfz.cena.caixa_chegando = 0
+	UnloadObject()
+}

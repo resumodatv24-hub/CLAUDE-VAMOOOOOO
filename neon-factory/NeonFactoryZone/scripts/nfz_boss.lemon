@@ -1,0 +1,527 @@
+/*
+	Neon Factory Zone - Boss "Eggman Neon Crusher" (fim do Ato 2)
+
+	O Eggman vem na nave OFICIAL (Egg Mobile), com a cabeça e o fogo do escapamento
+	oficiais. Embaixo da nave fica uma garra magnética nova (arte em sprites/):
+	  - ÍMÃ:   a garra acende e puxa o jogador para baixo da nave; depois a garra
+	           desce com tudo até o chão (encostar nela machuca);
+	  - RAIOS: a garra atira três bolas de energia neon para baixo (com menos
+	           vida, atira duas vezes).
+	Leva 8 acertos: pule na nave. Ao vencer, a nave foge, a cápsula oficial
+	desce voando, os resultados aparecem e o jogo volta ao menu principal.
+
+	Partes oficiais usadas (conferidas nos scripts do S3AIR):
+	  - nave:    setupObjectAttributesFull(0x0664ee) + arte addPatternLoadingCue(0x064516)
+	             (level/11_hpz/hpz_cutscene.lemon, a mesma nave da Hidden Palace)
+	  - cabeça:  spawnChildObject(0x067cd2, 0, 0, -28) (bosses/robotnikhead.lemon);
+	             mostra a cara de dor com flags2a 0x40 e a de derrota com 0x80;
+	             some quando flags38 tem 0x20
+	  - fogo:    spawnChildObject(0x068062, 0, 30, 0); aparece quando velocity.x != 0;
+	             some quando flags38 tem 0x10 (objects/basics/capsule.lemon)
+	  - flutuar: fn0685e2 + fn0847e6 (enemies/shared.lemon)
+	  - cápsula: fn0694aa, a cápsula voadora usada depois dos chefes da AIZ 2 e MGZ 2
+	             (bosses/bosses_shared.lemon)
+	  - música, acertos e câmera presa: iguais ao mini Boss (nfz_miniboss.lemon)
+	  - menu principal: Game.returnToMainMenu() (maingame/game_pause.lemon)
+
+	Estados (base_state):
+	   2  esperando o jogador chegar na arena
+	   4  carregando a arte da nave
+	   6  entrando (desce do alto)
+	   8  patrulha (vai e volta)
+	  10  ímã ligado (puxa o jogador)
+	  12  garra descendo
+	  14  garra no chão / subindo
+	  16  raios
+	  18  derrotado: explosões
+	  20  fugindo para a direita
+	  22  cápsula e resultados; depois volta ao menu
+
+	Campos:
+	  u16[A0 + 0x30] = y do chão da arena
+	  u16[A0 + 0x32] = x da câmera presa (esquerda da arena)
+	  u16[A0 + 0x3c] = x da parede da direita (NFZ.fimDaArena, nfz_miniboss.lemon)
+	   u8[A0 + 0x3a] = número do próximo ataque (par = ímã, ímpar = raios)
+	   u8[A0 + 0x3b] = rajadas de raios já atiradas
+	  s16[A0 + 0x42] = quanto a garra desceu além do normal (px)
+	  u16[A0 + 0x44] = garra (endereço do objeto, 16 bits)
+	  (0x3e, 0x40 e o bit 0 de flags38 são do movimento de flutuar oficial)
+*/
+
+
+constant u8  NFZ.EGGMAN_ACERTOS     = 8
+constant u8  NFZ.EGGMAN_COLISAO     = 0x0f		// collision.flag.DESTRUCTIBLE | collision.size.24x24 (igual à nave da HPZ)
+constant u8  NFZ.GARRA_COLISAO      = 0x86		// collision.flag.THREAT (0x80) | collision.size.16x16 (0x06)
+constant u8  NFZ.RAIO_COLISAO       = 0x8b		// collision.flag.THREAT (0x80) | collision.size.8x8 (0x0b)
+constant s16 NFZ.EGGMAN_ALTURA_VOO  = 0x68		// do chão até o centro da nave
+constant s16 NFZ.GARRA_DISTANCIA    = 44		// do centro da nave até o centro da garra
+
+
+//# address-hook(0x3f80d0) end(0x3f80d0)
+function void NFZ.Eggman.Init()
+{
+	NFZ.iniciarObjeto(32, 32, 0x200, 0)
+	NFZ.guardarFimDaArena()
+	u16[A0 + 0x30] = objA0.position.y.u16
+	objA0.base_state = 2
+	objA0.state = 0
+	u8[A0 + 0x3a] = 0
+	u8[A0 + 0x3b] = 0
+	s16[A0 + 0x42] = 0
+	objA0.update_address = addressof(NFZ.Eggman.Update)
+	NFZ.Eggman.Update()
+}
+
+
+//# address-hook(0x3f80e0) end(0x3f80e0)
+function void NFZ.Eggman.Update()
+{
+	u8 estado = objA0.base_state
+	if (estado == 2)
+	{
+		NFZ.Eggman.esperar()
+		return
+	}
+	if (estado == 4)
+	{
+		NFZ.Eggman.carregar()
+		return
+	}
+
+	// Câmera presa na arena até o fim
+	move_area.left = min(camera.position.x.u16, u16[A0 + 0x32])
+
+	if (estado == 6)
+		NFZ.Eggman.entrar()
+	else if (estado == 8)
+		NFZ.Eggman.patrulhar()
+	else if (estado == 10)
+		NFZ.Eggman.ima()
+	else if (estado == 12)
+		NFZ.Eggman.garraDescendo()
+	else if (estado == 14)
+		NFZ.Eggman.garraSubindo()
+	else if (estado == 16)
+		NFZ.Eggman.raios()
+	else if (estado == 18)
+		NFZ.Eggman.explodir()
+	else if (estado == 20)
+		NFZ.Eggman.fugir()
+	else
+	{
+		NFZ.Eggman.resultados()
+		return
+	}
+
+	if (objA0.base_state >= 8 && objA0.base_state <= 16)
+	{
+		// Flutua (sobe e desce devagar) e anda com a velocidade
+		fn0847e6()
+		UpdateMovementStraightSimple()
+		NFZ.Eggman.olharParaJogador()
+
+		NFZ.Eggman.verificarAcerto()
+		if (objA0.base_state == 18)
+			return
+	}
+
+	if (objA0.base_state >= 22)
+		return
+	if (objA0.collision_attributes != 0)
+		AddAsDynamicObject()
+	DrawObject()
+}
+
+
+function u16 NFZ.Eggman.yDeVoo()
+{
+	return u16[A0 + 0x30] - NFZ.EGGMAN_ALTURA_VOO
+}
+
+
+// Estado 2: começa quando o jogador chega na última tela antes da parede
+function void NFZ.Eggman.esperar()
+{
+	u16 esquerda = NFZ.fimDaArena() - getScreenWidth()
+	if (u16[0xffffb000 + 0x10] < esquerda + 0x30)
+	{
+		if (shouldUnloadObjectAtPosition(objA0.position.x.u16))
+			Enemy.UnloadDelayed()
+		return
+	}
+
+	u16[A0 + 0x32] = esquerda
+	move_area.right = esquerda
+	level.boss_encounter = 1
+
+	// Tema de Boss do jogo (MUSIC_MAINBOSS)
+	if (allocDynamicObjectStd())
+	{
+		objA1.update_address = 0x085b30
+		objA1.subtype2c = MUSIC_MAINBOSS
+	}
+
+	// Arte da nave do Eggman (a mesma que a Hidden Palace carrega)
+	addPatternLoadingCue(0x064516)
+	objA0.base_state = 4
+	objA0.countdown_value = 60
+}
+
+
+// Estado 4: espera a arte descomprimir; então monta a nave
+function void NFZ.Eggman.carregar()
+{
+	move_area.left = min(camera.position.x.u16, u16[A0 + 0x32])
+	--objA0.countdown_value
+	if (objA0.countdown_value >= 0)
+		return
+
+	setupObjectAttributesFull(0x0664ee)			// nave oficial (muda base_state, por isso vem antes)
+	objA0.base_state = 6
+	objA0.collision_attributes = 0
+	boss.remaining_hits = NFZ.EGGMAN_ACERTOS
+	objA0.position.x.u16 = u16[A0 + 0x32] + getScreenWidth() / 2
+	objA0.position.y.u16 = camera.position.y.u16 - 0x40
+	objA0.velocity.x = 0
+	objA0.velocity.y = 0
+
+	spawnChildObject(0x067cd2, 0x00, 0, -28)	// cabeça do Eggman
+	spawnChildObject(0x068062, 0x00, 30, 0)		// fogo do escapamento
+
+	// Garra magnética (nova)
+	if (spawnChildObject(addressof(NFZ.Garra.Update), 0x00, 0, NFZ.GARRA_DISTANCIA))
+	{
+		u16[A0 + 0x44] = A1.u16
+		objA1.render_flags = render_flag.WORLD
+		objA1.mapping_offset = 0
+		objA1.box_size.x = 32
+		objA1.box_size.y = 32
+		objA1.sprite_priority = 0x280				// atrás da nave
+		objA1.animation.sprite = 0
+		objA1.collision_attributes = 0
+	}
+}
+
+
+// Estado 6: desce até a altura de voo
+function void NFZ.Eggman.entrar()
+{
+	objA0.position.y.u16 += 2
+	if (objA0.position.y.u16 >= NFZ.Eggman.yDeVoo())
+	{
+		objA0.position.y.u16 = NFZ.Eggman.yDeVoo()
+		objA0.collision_attributes = NFZ.EGGMAN_COLISAO
+		fn0685e2()									// começa a flutuar
+		NFZ.Eggman.voltarAPatrulha(60)
+	}
+}
+
+
+function void NFZ.Eggman.voltarAPatrulha(s16 tempo)
+{
+	objA0.base_state = 8
+	objA0.countdown_value = tempo
+	s16[A0 + 0x42] = 0
+	NFZ.Eggman.quadroDaGarra(0)
+	objA0.velocity.x = (u16[0xffffb000 + 0x10] < objA0.position.x.u16) ? -0x100 : 0x100
+}
+
+
+function void NFZ.Eggman.quadroDaGarra(u8 quadro)
+{
+	if (u16[A0 + 0x44] != 0)
+		u8[0xffff0000 + u16[A0 + 0x44] + 0x22] = quadro
+}
+
+
+// A nave olha para o lado do jogador (a cabeça e o fogo viram junto)
+function void NFZ.Eggman.olharParaJogador()
+{
+	if (u16[0xffffb000 + 0x10] > objA0.position.x.u16)
+		objA0.render_flags |= render_flag.FLIP_X
+	else
+		objA0.render_flags &= ~render_flag.FLIP_X
+}
+
+
+// Estado 8: vai e volta; de tempos em tempos, ataca
+function void NFZ.Eggman.patrulhar()
+{
+	// Mais rápido com menos vida
+	s16 vel = 0x100 + s16(NFZ.EGGMAN_ACERTOS - boss.remaining_hits) * 0x20
+	if (objA0.position.x.u16 <= u16[A0 + 0x32] + 0x50)
+		objA0.velocity.x = vel
+	else if (objA0.position.x.u16 >= NFZ.fimDaArena() - 0x50)
+		objA0.velocity.x = -vel
+	else
+		objA0.velocity.x = (objA0.velocity.x < 0) ? -vel : vel
+
+	--objA0.countdown_value
+	if (objA0.countdown_value >= 0)
+		return
+
+	objA0.velocity.x = 0
+	if ((u8[A0 + 0x3a] & 1) == 0)
+	{
+		objA0.base_state = 10
+		objA0.countdown_value = 90
+		NFZ.Eggman.quadroDaGarra(1)
+		playSound(SFX_SPINDASH_CHARGE)
+	}
+	else
+	{
+		objA0.base_state = 16
+		objA0.countdown_value = 30
+		u8[A0 + 0x3b] = 0
+	}
+	++u8[A0 + 0x3a]
+}
+
+
+// Estado 10: o ímã puxa quem estiver no chão para baixo da nave
+function void NFZ.Eggman.ima()
+{
+	u16 forca = (boss.remaining_hits <= 4) ? 2 : 1
+	A1 = 0xffffb000
+	NFZ.Eggman.puxar(forca)
+	A1 = 0xffffb04a
+	if (objA1.update_address != 0)
+		NFZ.Eggman.puxar(forca)
+
+	--objA0.countdown_value
+	if (objA0.countdown_value < 0)
+	{
+		objA0.base_state = 12
+		NFZ.Eggman.quadroDaGarra(2)
+	}
+}
+
+function void NFZ.Eggman.puxar(u16 forca)
+{
+	// Só no chão e se não estiver machucado/morto (igual à esteira)
+	if (u8[A1 + 0x2a] & char.flag.IN_AIR)
+		return
+	if (u8[A1 + 0x05] >= base_state.HURT)
+		return
+	s16 dx = objA0.position.x.u16 - objA1.position.x.u16
+	if (dx > 4)
+		objA1.position.x.u16 += forca
+	else if (dx < -4)
+		objA1.position.x.u16 -= forca
+}
+
+
+// Estado 12: a garra desce com tudo até o chão
+function void NFZ.Eggman.garraDescendo()
+{
+	s16[A0 + 0x42] += 6
+	s16 fundo = s16(u16[A0 + 0x30]) - s16(objA0.position.y.u16) - NFZ.GARRA_DISTANCIA - 18
+	if (s16[A0 + 0x42] >= fundo)
+	{
+		s16[A0 + 0x42] = fundo
+		objA0.base_state = 14
+		objA0.countdown_value = 25
+		camera.screenshake.state = 0x10
+		playSound(SFX_COLLAPSE)
+	}
+}
+
+
+// Estado 14: espera um pouco no chão e sobe
+function void NFZ.Eggman.garraSubindo()
+{
+	--objA0.countdown_value
+	if (objA0.countdown_value >= 0)
+		return
+	s16[A0 + 0x42] -= 3
+	if (s16[A0 + 0x42] <= 0)
+		NFZ.Eggman.voltarAPatrulha(100)
+}
+
+
+// Estado 16: a garra pisca e atira três raios para baixo
+function void NFZ.Eggman.raios()
+{
+	NFZ.Eggman.quadroDaGarra((level.framecounter & 4) ? 1 : 0)
+	--objA0.countdown_value
+	if (objA0.countdown_value >= 0)
+		return
+
+	NFZ.Eggman.atirar(-0x200, 0x300)
+	NFZ.Eggman.atirar(0, 0x380)
+	NFZ.Eggman.atirar(0x200, 0x300)
+	playSound(SFX_LIGHTNINGSHIELD)
+
+	++u8[A0 + 0x3b]
+	if (boss.remaining_hits <= 4 && u8[A0 + 0x3b] < 2)
+		objA0.countdown_value = 30					// segunda rajada
+	else
+		NFZ.Eggman.voltarAPatrulha(100)
+}
+
+function void NFZ.Eggman.atirar(s16 vx, s16 vy)
+{
+	if (!allocDynamicObjectStd())
+		return
+	objA1.update_address = addressof(NFZ.RaioNeon.Update)
+	objA1.render_flags = render_flag.WORLD
+	objA1.box_size.x = 8
+	objA1.box_size.y = 8
+	objA1.sprite_priority = 0x100
+	objA1.mapping_offset = 0
+	objA1.collision_attributes = NFZ.RAIO_COLISAO
+	objA1.position.x.u16 = objA0.position.x.u16
+	objA1.position.y.u16 = objA0.position.y.u16 + NFZ.GARRA_DISTANCIA + 16
+	objA1.velocity.x = vx
+	objA1.velocity.y = vy
+	u16[A1 + 0x30] = u16[A0 + 0x30]				// chão da arena
+}
+
+
+// Acertos: igual ao mini Boss (fn088a62, enemies/mgz_driller.lemon)
+function void NFZ.Eggman.verificarAcerto()
+{
+	if (objA0.collision_attributes != 0)
+		return
+
+	if (boss.remaining_hits == 0)
+	{
+		objA0.base_state = 18
+		AddScoreForBossEnemy()
+		objA0.countdown_value = 120
+		objA0.velocity.x = 0
+		objA0.velocity.y = 0
+		objA0.state = 0
+		return
+	}
+
+	if (objA0.state == 0)
+	{
+		objA0.state = 0x20
+		playSound(0x6e)						// som de acerto em chefe
+		objA0.flags2a |= 0x40				// cabeça com cara de dor
+	}
+
+	--objA0.state
+	if (objA0.state == 0)
+	{
+		objA0.flags2a &= ~0x40
+		objA0.collision_attributes = u8[A0 + 0x25]
+	}
+}
+
+
+// Estado 18: explosões em volta da nave
+function void NFZ.Eggman.explodir()
+{
+	if ((level.framecounter & 7) == 0)
+		NFZ.PrensaMestra.explosao()
+
+	--objA0.countdown_value
+	if (objA0.countdown_value >= 0)
+		return
+
+	// Volta a música da fase e a nave foge para a direita
+	level.default_music.u8 = NFZ.musicaDaFase()
+	playMusic(NFZ.musicaDaFase())
+	objA0.base_state = 20
+	objA0.render_flags |= render_flag.FLIP_X
+	objA0.velocity.x = 0x300
+	objA0.velocity.y = -0x60
+}
+
+
+// Estado 20: foge; fora da tela, chama a cápsula voadora oficial
+function void NFZ.Eggman.fugir()
+{
+	UpdateMovementStraightSimple()
+	if (objA0.position.x.u16 < camera.position.x.u16 + getScreenWidth() + 0x60)
+		return
+
+	objA0.flags38 |= 0x30					// cabeça e fogo somem
+	objA0.collision_attributes = 0
+	objA0.velocity.x = 0
+	objA0.velocity.y = 0
+	fn0694aa()								// cápsula voadora + espera dos resultados
+	objA0.base_state = 22
+}
+
+
+// Estado 22: depois dos resultados, volta ao menu principal
+function void NFZ.Eggman.resultados()
+{
+	move_area.left = min(camera.position.x.u16, u16[A0 + 0x32])
+	if (objA0.base_state == 22 && level.results_done)
+	{
+		objA0.base_state = 24
+		Game.returnToMainMenu()
+	}
+}
+
+
+//-------------------------------------------------------//
+// Garra magnética                                       //
+//-------------------------------------------------------//
+
+//# address-hook(0x3f80f0) end(0x3f80f0)
+function void NFZ.Garra.Update()
+{
+	u32 nave = 0xffff0000 + u16[A0 + 0x46]
+	u8 estadoNave = u8[nave + 0x05]
+	if (estadoNave >= 18)
+	{
+		// Nave derrotada: a garra explode
+		NFZ.PrensaMestra.explosao()
+		UnloadObject()
+		return
+	}
+
+	objA0.position.x.u16 = u16[nave + 0x10]
+	objA0.position.y.u16 = u16[nave + 0x14] + NFZ.GARRA_DISTANCIA + s16[nave + 0x42]
+	objA0.collision_attributes = (estadoNave == 12 || estadoNave == 14) ? NFZ.GARRA_COLISAO : 0
+	if (objA0.collision_attributes != 0)
+		AddAsDynamicObject()
+	DrawObject()
+}
+
+
+function void NFZ.Garra.desenhar(s16 px, s16 py, u16 fila)
+{
+	u32 nave = 0xffff0000 + u16[A0 + 0x46]
+
+	// Cabo da nave até a garra
+	s16 baseDaNave = py - s16(objA0.position.y.u16 - u16[nave + 0x14]) + 16
+	s16 y = py - 28
+	while (y > baseDaNave - 8)
+	{
+		Renderer.drawSprite("nfz_cabo", px, y, 0, 0, fila)
+		y -= 8
+	}
+
+	Renderer.drawSprite(stringformat("nfz_garra_%d", objA0.animation.sprite), px, py, 0, 0, fila)
+
+	// Ondas do ímã
+	if (u8[nave + 0x05] == 10)
+		Renderer.drawSprite((level.framecounter & 8) ? "nfz_ima_1" : "nfz_ima_0", px, py + 20, 0, 0, fila)
+}
+
+
+//-------------------------------------------------------//
+// Raio neon                                             //
+//-------------------------------------------------------//
+
+//# address-hook(0x3f8100) end(0x3f8100)
+function void NFZ.RaioNeon.Update()
+{
+	UpdateMovementStraightSimple()
+	if (objA0.position.y.u16 >= u16[A0 + 0x30] - 8)
+	{
+		// Bateu no chão: vira uma faísca (explosão pequena, sem bichinho)
+		objA0.update_address = addressof(SmallExplosion.BaseUpdate)
+		objA0.base_state = 2
+		objA0.collision_attributes = 0
+		return
+	}
+	AddAsDynamicObject()
+	DrawObject()
+}

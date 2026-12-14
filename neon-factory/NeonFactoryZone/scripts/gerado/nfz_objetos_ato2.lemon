@@ -1,0 +1,194 @@
+// ARQUIVO GERADO AUTOMATICAMENTE por ferramentas/build.py
+// Não edite aqui: edite editor/objetos_nfz2.txt e rode o build de novo.
+
+constant u16 NFZ.Ato2.INICIO_X = 0x0060
+constant u16 NFZ.Ato2.INICIO_Y = 0x04ed
+constant u16 NFZ.Ato2.INICIO_KNUCKLES_X = 0x0060
+constant u16 NFZ.Ato2.INICIO_KNUCKLES_Y = 0x04ed
+constant u16 NFZ.Ato2.LARGURA = 0x2300
+constant u16 NFZ.Ato2.ALTURA = 0x0800
+// Altura da câmera no começo do ato: o fundo é posicionado em relação a ela
+constant s16 NFZ.Ato2.FUNDO_REF_Y = 0x048d
+
+
+// Chamada com A0 apontando para a tabela de objetos (0x810000)
+function void NFZ.Ato2.construirObjetos()
+{
+	LevelObjectTableBuilder.addObject(0x01c0, 0x048f, OBJECTTABLE2_01, 0x03, 0)		// monitor aneis
+	LevelObjectTableBuilder.addObject(0x0460, 0x04f0, NFZ.OBJ_FAISCA, 0x04, 0)		// faisca
+	LevelObjectTableBuilder.addObject(0x04c0, 0x04e8, OBJECTTABLE2_34, 0x01, 0)		// starpost 1
+	LevelObjectTableBuilder.addObject(0x04f0, 0x0480, OBJECTTABLE2_02, 0x02, 0)		// automático (loop)
+	LevelObjectTableBuilder.addObject(0x0580, 0x0440, OBJECTTABLE2_02, 0x11, 0)		// automático (loop)
+	LevelObjectTableBuilder.addObject(0x0610, 0x0480, OBJECTTABLE2_02, 0x12, 0)		// automático (loop)
+	LevelObjectTableBuilder.addObject(0x0610, 0x04f8, NFZ.OBJ_BOTAO, 0x00, 0)		// botao
+	LevelObjectTableBuilder.addObject(0x0660, 0x04f8, OBJECTTABLE2_07, 0x00, 0)		// mola 
+	LevelObjectTableBuilder.addObject(0x0700, 0x0500, NFZ.OBJ_ESTEIRA, 0x18, 0)		// esteira 256 px direita
+	LevelObjectTableBuilder.addObject(0x0800, 0x0500, NFZ.OBJ_ESTEIRA, 0x08, 0)		// esteira 256 px direita
+	LevelObjectTableBuilder.addObject(0x0840, 0x04f0, NFZ.OBJ_FAISCA, 0x08, 0)		// faisca
+	LevelObjectTableBuilder.addObject(0x08c0, 0x03f0, OBJECTTABLE2_01, 0x04, 0)		// monitor tenis
+	LevelObjectTableBuilder.addObject(0x0900, 0x0500, NFZ.OBJ_ESTEIRA, 0x08, 0)		// esteira 256 px direita
+	LevelObjectTableBuilder.addObject(0x09c0, 0x04f0, NFZ.OBJ_FAISCA, 0x06, 0)		// faisca
+	LevelObjectTableBuilder.addObject(0x09e0, 0x03f8, OBJECTTABLE2_07, 0x00, 0)		// mola 
+	LevelObjectTableBuilder.addObject(0x0a00, 0x0500, NFZ.OBJ_ESTEIRA, 0x28, 0)		// esteira 256 px direita
+	LevelObjectTableBuilder.addObject(0x0cc0, 0x0600, NFZ.OBJ_PRENSINHA, 0x3a, 0)		// prensinha (desce 232 px)
+	LevelObjectTableBuilder.addObject(0x0d00, 0x04f0, NFZ.OBJ_FAISCA, 0x06, 0)		// faisca
+	LevelObjectTableBuilder.addObject(0x0d00, 0x0500, NFZ.OBJ_ESTEIRA, 0x18, 1)		// esteira 256 px esquerda
+	LevelObjectTableBuilder.addObject(0x0d40, 0x02f0, OBJECTTABLE2_01, 0x06, 0)		// monitor escudo_raio
+	LevelObjectTableBuilder.addObject(0x0e00, 0x0500, NFZ.OBJ_ESTEIRA, 0x08, 1)		// esteira 256 px esquerda
+	LevelObjectTableBuilder.addObject(0x0e40, 0x06f0, OBJECTTABLE2_01, 0x05, 0)		// monitor escudo_fogo
+	LevelObjectTableBuilder.addObject(0x0ec0, 0x0600, NFZ.OBJ_PRENSINHA, 0x3a, 0)		// prensinha (desce 232 px)
+	LevelObjectTableBuilder.addObject(0x0f00, 0x0500, NFZ.OBJ_ESTEIRA, 0x28, 1)		// esteira 256 px esquerda
+	LevelObjectTableBuilder.addObject(0x0f40, 0x04f0, NFZ.OBJ_FAISCA, 0x06, 0)		// faisca
+	LevelObjectTableBuilder.addObject(0x0f80, 0x06f0, NFZ.OBJ_FAISCA, 0x06, 0)		// faisca
+	LevelObjectTableBuilder.addObject(0x1040, 0x02f0, OBJECTTABLE2_01, 0x01, 0)		// monitor vida
+	LevelObjectTableBuilder.addObject(0x1040, 0x04e8, OBJECTTABLE2_34, 0x02, 0)		// starpost 2
+	LevelObjectTableBuilder.addObject(0x1040, 0x0600, NFZ.OBJ_PRENSINHA, 0x3a, 0)		// prensinha (desce 232 px)
+	LevelObjectTableBuilder.addObject(0x1140, 0x06f8, OBJECTTABLE2_07, 0x00, 0)		// mola 
+	LevelObjectTableBuilder.addObject(0x1190, 0x06c0, NFZ.OBJ_PAREDE, 0x00, 0)		// parede
+	LevelObjectTableBuilder.addObject(0x1240, 0x06f0, OBJECTTABLE2_01, 0x01, 0)		// monitor vida
+	LevelObjectTableBuilder.addObject(0x12a0, 0x06f0, OBJECTTABLE2_01, 0x08, 0)		// monitor invencivel
+	LevelObjectTableBuilder.addObject(0x13c0, 0x0378, NFZ.OBJ_BOTAO, 0x00, 0)		// botao
+	LevelObjectTableBuilder.addObject(0x14c0, 0x0380, NFZ.OBJ_ESTEIRA, 0x38, 0)		// esteira 256 px direita
+	LevelObjectTableBuilder.addObject(0x1580, 0x0370, NFZ.OBJ_FAISCA, 0x05, 0)		// faisca
+	LevelObjectTableBuilder.addObject(0x15c0, 0x0380, NFZ.OBJ_ESTEIRA, 0x18, 1)		// esteira 256 px esquerda
+	LevelObjectTableBuilder.addObject(0x1680, 0x0380, NFZ.OBJ_ESTEIRA, 0x24, 1)		// esteira 128 px esquerda
+	LevelObjectTableBuilder.addObject(0x16c0, 0x0280, NFZ.OBJ_PRENSINHA, 0x3a, 0)		// prensinha (desce 232 px)
+	LevelObjectTableBuilder.addObject(0x1740, 0x0380, NFZ.OBJ_ESTEIRA, 0x18, 0)		// esteira 256 px direita
+	LevelObjectTableBuilder.addObject(0x1840, 0x0380, NFZ.OBJ_ESTEIRA, 0x28, 0)		// esteira 256 px direita
+	LevelObjectTableBuilder.addObject(0x1880, 0x0280, NFZ.OBJ_PRENSINHA, 0x3a, 0)		// prensinha (desce 232 px)
+	LevelObjectTableBuilder.addObject(0x1940, 0x0380, NFZ.OBJ_ESTEIRA, 0x18, 1)		// esteira 256 px esquerda
+	LevelObjectTableBuilder.addObject(0x1a40, 0x0280, NFZ.OBJ_PRENSINHA, 0x3a, 0)		// prensinha (desce 232 px)
+	LevelObjectTableBuilder.addObject(0x1a40, 0x0380, NFZ.OBJ_ESTEIRA, 0x28, 1)		// esteira 256 px esquerda
+	LevelObjectTableBuilder.addObject(0x1b00, 0x0370, OBJECTTABLE2_01, 0x03, 0)		// monitor aneis
+	LevelObjectTableBuilder.addObject(0x1ba0, 0x0368, OBJECTTABLE2_34, 0x03, 0)		// starpost 3
+	LevelObjectTableBuilder.addObject(0x1c60, 0x0378, OBJECTTABLE2_07, 0x00, 0)		// mola 
+	LevelObjectTableBuilder.addObject(0x1dc0, 0x01f0, OBJECTTABLE2_01, 0x03, 0)		// monitor aneis
+	LevelObjectTableBuilder.addObject(0x1e80, 0x01f0, OBJECTTABLE2_01, 0x07, 0)		// monitor escudo_bolha
+	LevelObjectTableBuilder.addObject(0x1f40, 0x01e8, OBJECTTABLE2_34, 0x04, 0)		// starpost 4
+	LevelObjectTableBuilder.addObject(0x2180, 0x0200, NFZ.OBJ_EGGMAN, 0x20, 0)		// eggman (arena até x=8832)
+	u16[A0] = 0xffff		// fim da lista
+	A0 += 2
+}
+
+
+// Chamada com A1 apontando para a tabela de anéis (0x814000)
+function void NFZ.Ato2.construirAneis()
+{
+	LevelRingsTableBuilder.addRing(0x0000, 0x0000)		// entrada inicial obrigatória
+	LevelRingsTableBuilder.addRing(0x00c8, 0x04f0)
+	LevelRingsTableBuilder.addRing(0x00e0, 0x04f0)
+	LevelRingsTableBuilder.addRing(0x00f8, 0x04f0)
+	LevelRingsTableBuilder.addRing(0x0110, 0x04e7)
+	LevelRingsTableBuilder.addRing(0x0128, 0x04db)
+	LevelRingsTableBuilder.addRing(0x0280, 0x0470)
+	LevelRingsTableBuilder.addRing(0x0294, 0x0470)
+	LevelRingsTableBuilder.addRing(0x02a8, 0x0470)
+	LevelRingsTableBuilder.addRing(0x02bc, 0x0470)
+	LevelRingsTableBuilder.addRing(0x0530, 0x0498)
+	LevelRingsTableBuilder.addRing(0x0547, 0x045f)
+	LevelRingsTableBuilder.addRing(0x0547, 0x04d1)
+	LevelRingsTableBuilder.addRing(0x0580, 0x0448)
+	LevelRingsTableBuilder.addRing(0x0580, 0x04e8)
+	LevelRingsTableBuilder.addRing(0x05b9, 0x045f)
+	LevelRingsTableBuilder.addRing(0x05b9, 0x04d1)
+	LevelRingsTableBuilder.addRing(0x05d0, 0x0498)
+	LevelRingsTableBuilder.addRing(0x0700, 0x04f0)
+	LevelRingsTableBuilder.addRing(0x0718, 0x04f0)
+	LevelRingsTableBuilder.addRing(0x0730, 0x04f0)
+	LevelRingsTableBuilder.addRing(0x0748, 0x04f0)
+	LevelRingsTableBuilder.addRing(0x0760, 0x04f0)
+	LevelRingsTableBuilder.addRing(0x0778, 0x04f0)
+	LevelRingsTableBuilder.addRing(0x0780, 0x03f0)
+	LevelRingsTableBuilder.addRing(0x0790, 0x04f0)
+	LevelRingsTableBuilder.addRing(0x0798, 0x03f0)
+	LevelRingsTableBuilder.addRing(0x07a8, 0x04f0)
+	LevelRingsTableBuilder.addRing(0x07b0, 0x03f0)
+	LevelRingsTableBuilder.addRing(0x07c8, 0x03f0)
+	LevelRingsTableBuilder.addRing(0x07e0, 0x03f0)
+	LevelRingsTableBuilder.addRing(0x07f8, 0x03f0)
+	LevelRingsTableBuilder.addRing(0x0a80, 0x02f0)
+	LevelRingsTableBuilder.addRing(0x0a94, 0x02f0)
+	LevelRingsTableBuilder.addRing(0x0aa8, 0x02f0)
+	LevelRingsTableBuilder.addRing(0x0abc, 0x02f0)
+	LevelRingsTableBuilder.addRing(0x0ad0, 0x02f0)
+	LevelRingsTableBuilder.addRing(0x0ae4, 0x02f0)
+	LevelRingsTableBuilder.addRing(0x0b40, 0x04b6)
+	LevelRingsTableBuilder.addRing(0x0b40, 0x04e6)
+	LevelRingsTableBuilder.addRing(0x0b40, 0x0516)
+	LevelRingsTableBuilder.addRing(0x0b40, 0x0546)
+	LevelRingsTableBuilder.addRing(0x0c00, 0x04f0)
+	LevelRingsTableBuilder.addRing(0x0c00, 0x06f0)
+	LevelRingsTableBuilder.addRing(0x0c14, 0x06f0)
+	LevelRingsTableBuilder.addRing(0x0c18, 0x04f0)
+	LevelRingsTableBuilder.addRing(0x0c28, 0x06f0)
+	LevelRingsTableBuilder.addRing(0x0c30, 0x04f0)
+	LevelRingsTableBuilder.addRing(0x0c3c, 0x06f0)
+	LevelRingsTableBuilder.addRing(0x0c48, 0x04f0)
+	LevelRingsTableBuilder.addRing(0x0c50, 0x06f0)
+	LevelRingsTableBuilder.addRing(0x0c64, 0x06f0)
+	LevelRingsTableBuilder.addRing(0x0d80, 0x06f0)
+	LevelRingsTableBuilder.addRing(0x0d94, 0x06f0)
+	LevelRingsTableBuilder.addRing(0x0da8, 0x06f0)
+	LevelRingsTableBuilder.addRing(0x0dbc, 0x06f0)
+	LevelRingsTableBuilder.addRing(0x0dc0, 0x02f0)
+	LevelRingsTableBuilder.addRing(0x0dd0, 0x06f0)
+	LevelRingsTableBuilder.addRing(0x0dd4, 0x02f0)
+	LevelRingsTableBuilder.addRing(0x0de8, 0x02f0)
+	LevelRingsTableBuilder.addRing(0x0dfc, 0x02f0)
+	LevelRingsTableBuilder.addRing(0x0e10, 0x02f0)
+	LevelRingsTableBuilder.addRing(0x0e80, 0x04f0)
+	LevelRingsTableBuilder.addRing(0x0e98, 0x04f0)
+	LevelRingsTableBuilder.addRing(0x0eb0, 0x04f0)
+	LevelRingsTableBuilder.addRing(0x0ec8, 0x04f0)
+	LevelRingsTableBuilder.addRing(0x0ee0, 0x04f0)
+	LevelRingsTableBuilder.addRing(0x0ef8, 0x04f0)
+	LevelRingsTableBuilder.addRing(0x1080, 0x04f0)
+	LevelRingsTableBuilder.addRing(0x1098, 0x04f0)
+	LevelRingsTableBuilder.addRing(0x10b0, 0x04f0)
+	LevelRingsTableBuilder.addRing(0x1100, 0x02f0)
+	LevelRingsTableBuilder.addRing(0x1114, 0x02f0)
+	LevelRingsTableBuilder.addRing(0x1128, 0x02f0)
+	LevelRingsTableBuilder.addRing(0x113c, 0x02f0)
+	LevelRingsTableBuilder.addRing(0x1150, 0x02f0)
+	LevelRingsTableBuilder.addRing(0x1200, 0x06f0)
+	LevelRingsTableBuilder.addRing(0x1218, 0x06f0)
+	LevelRingsTableBuilder.addRing(0x1230, 0x06f0)
+	LevelRingsTableBuilder.addRing(0x1280, 0x046f)
+	LevelRingsTableBuilder.addRing(0x1290, 0x045f)
+	LevelRingsTableBuilder.addRing(0x12a0, 0x044f)
+	LevelRingsTableBuilder.addRing(0x1480, 0x0370)
+	LevelRingsTableBuilder.addRing(0x1494, 0x0370)
+	LevelRingsTableBuilder.addRing(0x14a8, 0x0370)
+	LevelRingsTableBuilder.addRing(0x14bc, 0x0370)
+	LevelRingsTableBuilder.addRing(0x14d0, 0x0370)
+	LevelRingsTableBuilder.addRing(0x1780, 0x0370)
+	LevelRingsTableBuilder.addRing(0x1794, 0x0370)
+	LevelRingsTableBuilder.addRing(0x17a8, 0x0370)
+	LevelRingsTableBuilder.addRing(0x17bc, 0x0370)
+	LevelRingsTableBuilder.addRing(0x17d0, 0x0370)
+	LevelRingsTableBuilder.addRing(0x17e4, 0x0370)
+	LevelRingsTableBuilder.addRing(0x1800, 0x0170)
+	LevelRingsTableBuilder.addRing(0x1818, 0x0170)
+	LevelRingsTableBuilder.addRing(0x1830, 0x0170)
+	LevelRingsTableBuilder.addRing(0x1848, 0x0170)
+	LevelRingsTableBuilder.addRing(0x1860, 0x0170)
+	LevelRingsTableBuilder.addRing(0x1878, 0x0170)
+	LevelRingsTableBuilder.addRing(0x1890, 0x0170)
+	LevelRingsTableBuilder.addRing(0x18a8, 0x0170)
+	LevelRingsTableBuilder.addRing(0x1940, 0x0370)
+	LevelRingsTableBuilder.addRing(0x1954, 0x0370)
+	LevelRingsTableBuilder.addRing(0x1968, 0x0370)
+	LevelRingsTableBuilder.addRing(0x197c, 0x0370)
+	LevelRingsTableBuilder.addRing(0x1990, 0x0370)
+	LevelRingsTableBuilder.addRing(0x19a4, 0x0370)
+	LevelRingsTableBuilder.addRing(0x1c60, 0x0220)
+	LevelRingsTableBuilder.addRing(0x1c60, 0x0250)
+	LevelRingsTableBuilder.addRing(0x1c60, 0x0280)
+	LevelRingsTableBuilder.addRing(0x1d00, 0x01f0)
+	LevelRingsTableBuilder.addRing(0x1d14, 0x01f0)
+	LevelRingsTableBuilder.addRing(0x1d28, 0x01f0)
+	LevelRingsTableBuilder.addRing(0x1d3c, 0x01f0)
+	LevelRingsTableBuilder.addRing(0x1d50, 0x01f0)
+	u32[A1] = 0xffffffff		// fim da lista
+	A1 += 4
+}

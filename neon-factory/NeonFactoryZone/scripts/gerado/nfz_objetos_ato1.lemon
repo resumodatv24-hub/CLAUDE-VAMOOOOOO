@@ -5,7 +5,7 @@ constant u16 NFZ.Ato1.INICIO_X = 0x0060
 constant u16 NFZ.Ato1.INICIO_Y = 0x03ed
 constant u16 NFZ.Ato1.INICIO_KNUCKLES_X = 0x0060
 constant u16 NFZ.Ato1.INICIO_KNUCKLES_Y = 0x03ed
-constant u16 NFZ.Ato1.LARGURA = 0x2b00
+constant u16 NFZ.Ato1.LARGURA = 0x3000
 constant u16 NFZ.Ato1.ALTURA = 0x0600
 // Altura da câmera no começo do ato: o fundo é posicionado em relação a ela
 constant s16 NFZ.Ato1.FUNDO_REF_Y = 0x038d
@@ -63,8 +63,9 @@ function void NFZ.Ato1.construirObjetos()
 	LevelObjectTableBuilder.addObject(0x2760, 0x03f0, OBJECTTABLE2_01, 0x03, 0)		// monitor aneis
 	LevelObjectTableBuilder.addObject(0x2800, 0x0400, NFZ.OBJ_ESTEIRA, 0x18, 0)		// esteira 256 px direita
 	LevelObjectTableBuilder.addObject(0x2900, 0x0400, NFZ.OBJ_ESTEIRA, 0x08, 0)		// esteira 256 px direita
-	LevelObjectTableBuilder.addObject(0x2900, 0x0400, NFZ.OBJ_PRENSA_MESTRA, 0x00, 0)		// prensa_mestra
-	LevelObjectTableBuilder.addObject(0x2a00, 0x0400, NFZ.OBJ_ESTEIRA, 0x28, 0)		// esteira 256 px direita
+	LevelObjectTableBuilder.addObject(0x2900, 0x0400, NFZ.OBJ_PRENSA_MESTRA, 0x30, 0)		// prensa_mestra (arena até x=10880)
+	LevelObjectTableBuilder.addObject(0x29c0, 0x0400, NFZ.OBJ_ESTEIRA, 0x24, 0)		// esteira 128 px direita
+	LevelObjectTableBuilder.addObject(0x2a40, 0x0400, NFZ.OBJ_EMPACOTADORA, 0x80, 0)		// empacotadora (canhão em x=11840)
 	u16[A0] = 0xffff		// fim da lista
 	A0 += 2
 }

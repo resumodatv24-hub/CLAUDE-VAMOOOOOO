@@ -1,0 +1,26 @@
+{
+	"nfz_musica_ato1": {
+		"Name": "Neon Factory - Turno da Noite",
+		"File": "nfz_musica_ato1.ogg",
+		"Type": "Music",
+		"LoopStart": "329143"
+	},
+	"nfz_musica_ato1_fast": {
+		"Name": "Neon Factory - Turno da Noite (fast)",
+		"File": "nfz_musica_ato1_fast.ogg",
+		"Type": "Music",
+		"LoopStart": "263314"
+	},
+	"nfz_musica_ato2": {
+		"Name": "Neon Factory - Hora Extra",
+		"File": "nfz_musica_ato2.ogg",
+		"Type": "Music",
+		"LoopStart": "147692"
+	},
+	"nfz_musica_ato2_fast": {
+		"Name": "Neon Factory - Hora Extra (fast)",
+		"File": "nfz_musica_ato2_fast.ogg",
+		"Type": "Music",
+		"LoopStart": "118154"
+	}
+}

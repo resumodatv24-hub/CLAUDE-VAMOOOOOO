@@ -34,7 +34,11 @@
 #                              até perto do chão quando alguém passa embaixo
 #   parede X Y                 parede quebrável (32x128): só Knuckles ou Super
 #   prensa_mestra X Y          mini Boss; X = meio da arena, Y = chao. A arena
-#                              é a tela que termina na parede do fim da fase.
+#                              é a tela que termina na primeira parede à direita.
+#   eggman X Y                 Boss "Eggman Neon Crusher" (mesma regra da arena)
+#   empacotadora X Y canhao=X2 cena do fim do Ato 1: alçapão de 128 px com o
+#                              meio em X e o topo em Y; a sala fica 384 px abaixo
+#                              (chão em Y+384) e o canhão em X2, no chão da sala
 #   circulo X Y raio [qtd]     anéis em círculo em volta de (X, Y), padrão 8
 #                              (centro de um loop 'O' no pedaço cx,cy:
 #                               X = cx*128 + 128,  Y = cy*128 + 152)
@@ -127,5 +131,10 @@ starpost  78:32    chao
 monitor   78:96    chao   aneis
 
 # --- arena do mini Boss (colunas 79-84) --------------------------------------
-esteira       82:0     chao   768
-prensa_mestra 82:0     chao
+esteira       81:64    chao   640          # termina antes do alçapão (coluna 84)
+prensa_mestra 82:0     chao                 # a arena vai até a parede da coluna 85
+
+# --- cena "Empacotado!" depois dos resultados (colunas 84-94) -----------------
+# O alçapão fica no chão da arena (y=1024) e serve de chão durante a luta.
+# Embaixo: a sala da empacotadora (chão em y=1408) e o canhão no poço da col 92.
+empacotadora  84:64    1024   canhao=92:64

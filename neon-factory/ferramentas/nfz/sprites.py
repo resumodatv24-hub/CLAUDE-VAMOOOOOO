@@ -289,8 +289,16 @@ def parede():
     return t
 
 
+PAPELAO = md(5, 3, 1)
+PAPELAO_CLARO = md(6, 4, 2)
+PAPELAO_ESC = md(3, 2, 0)
+
+
 def destroco(quadro):
+    """0 e 1: pedaços de metal (parede). 2 e 3: pedaços de papelão (caixa)."""
     t = Tela(16, 16)
+    papelao = quadro >= 2
+    quadro &= 1
     if quadro == 0:
         pts = [(2, 4), (12, 1), (14, 10), (5, 14)]
     else:
@@ -300,9 +308,101 @@ def destroco(quadro):
     for i in range(4):
         (x0, y0), (x1, y1) = pts[i], pts[(i + 1) % 4]
         m &= (x1 - x0) * (y - y0) - (y1 - y0) * (x - x0) >= 0
-    t.a[m] = ACO
-    t.a[m & (y < 6)] = ACO_CLARO
+    t.a[m] = PAPELAO if papelao else ACO
+    t.a[m & (y < 6)] = PAPELAO_CLARO if papelao else ACO_CLARO
     t.contornar()
+    return t
+
+
+# ---------------------------------------------------------------------------
+# Cena "Empacotado!" (fim do Ato 1)
+# ---------------------------------------------------------------------------
+
+def alcapao(aberto):
+    """Fechado: 128x16 (topo = chão). Aberto: as duas folhas penduradas, 128x64."""
+    if not aberto:
+        t = Tela(128, 16)
+        t.ret(0, 0, 127, 15, ACO)
+        t.ret(0, 0, 127, 2, ACO_CLARO)
+        for x in range(0, 128):
+            if ((x + 2) // 6) % 2 == 0:
+                t.ret(x, 5, x, 10, AMARELO)
+        t.ret(0, 4, 127, 4, CONTORNO)
+        t.ret(0, 11, 127, 11, CONTORNO)
+        t.ret(63, 0, 64, 15, CONTORNO)             # emenda das duas folhas
+        t.ret(0, 14, 127, 15, ACO_ESC)
+        return t
+    t = Tela(128, 64)
+    for x0 in (0, 120):
+        t.ret(x0, 0, x0 + 7, 61, ACO)
+        t.ret(x0, 0, x0 + 1, 61, ACO_CLARO)
+        for y in range(4, 58):
+            if ((y + 2) // 6) % 2 == 0:
+                t.ret(x0 + 3, y, x0 + 5, y, AMARELO)
+    t.contornar()
+    return t
+
+
+def caixa(fechada):
+    """40x40, referência no centro (o personagem fica no meio da caixa)."""
+    t = Tela(40, 48)
+    t.ret(2, 14, 37, 45, PAPELAO)
+    t.ret(2, 14, 37, 16, PAPELAO_CLARO)
+    t.ret(30, 14, 37, 45, PAPELAO_ESC)
+    if fechada:
+        t.ret(2, 8, 37, 14, PAPELAO_CLARO)          # tampa
+        t.ret(17, 8, 22, 45, ROXO_CLARO)            # fita
+        # carimbo neon "frágil": seta para cima e um raio
+        t.ret(6, 24, 13, 25, ROSA)
+        t.linha(9, 20, 9, 33, ROSA)
+        t.linha(9, 20, 6, 23, ROSA)
+        t.linha(9, 20, 12, 23, ROSA)
+        t.linha(28, 22, 25, 30, CIANO)
+        t.linha(25, 30, 30, 30, CIANO)
+        t.linha(30, 30, 27, 38, CIANO)
+    else:
+        # abas abertas para os lados
+        t.linha(2, 14, -4, 4, PAPELAO_CLARO)
+        for d in range(4):
+            t.linha(2 + d, 14, -4 + d, 4, PAPELAO_CLARO)
+            t.linha(37 - d, 14, 43 - d, 4, PAPELAO)
+        t.ret(5, 15, 34, 18, PAPELAO_ESC)           # fundo escuro aparecendo
+    t.contornar()
+    return t
+
+
+def canhao(quadro):
+    """64x96, referência no meio de baixo (fica no chão). Cano para cima.
+    quadro 1 = brilhando (carregando / atirando)."""
+    t = Tela(64, 96)
+    luz = (ROSA, BRANCO) if quadro == 1 else (ROSA_ESC, ROSA)
+    # base
+    t.ret(4, 78, 59, 95, ACO_ESC)
+    t.ret(4, 78, 59, 80, ACO)
+    for x in range(8, 56, 8):
+        t.ret(x, 84, x + 3, 88, AMARELO)
+    # cano
+    t.ret(14, 6, 49, 77, ACO)
+    t.ret(14, 6, 21, 77, ACO_CLARO)
+    t.ret(42, 6, 49, 77, ACO_ESC)
+    t.ret(10, 0, 53, 9, ACO_CLARO)                 # boca
+    t.ret(18, 2, 45, 7, CONTORNO)
+    # anéis neon no cano
+    for y in (20, 40, 60):
+        t.ret(12, y, 51, y + 3, luz[0])
+        t.ret(12, y + 1, 51, y + 1, luz[1])
+    t.contornar()
+    return t
+
+
+def fogo_canhao():
+    """Clarão da boca do canhão: 48x40, referência no meio de baixo."""
+    t = Tela(48, 40)
+    y, x = np.mgrid[0:40, 0:48]
+    d = ((x - 23.5) / 22) ** 2 + ((y - 39) / 38) ** 2
+    t.a[d < 1.0] = ROSA
+    t.a[d < 0.55] = AMARELO
+    t.a[d < 0.2] = BRANCO
     return t
 
 
@@ -370,6 +470,116 @@ def prensa_haste():
 
 
 # ---------------------------------------------------------------------------
+# Boss "Eggman Neon Crusher": garra magnética (a nave e o Eggman são os oficiais)
+# ---------------------------------------------------------------------------
+
+def garra(estado):
+    """48x40; o ponto de referência é o topo do meio (onde o cabo prende).
+    estado: 0 aberta, 1 ímã ligado (brilha), 2 fechada (descendo para pegar)."""
+    t = Tela(48, 40)
+    # cabeçote do ímã
+    t.ret(14, 0, 33, 5, ACO_ESC)
+    t.ret(10, 6, 37, 17, ACO)
+    t.ret(10, 6, 37, 8, ACO_CLARO)
+    t.ret(10, 16, 37, 17, ACO_ESC)
+    # bobina neon do ímã (acende quando ligado)
+    bob = (ROSA, BRANCO) if estado == 1 else (CIANO_ESC, CIANO)
+    for i, x in enumerate(range(13, 35, 4)):
+        t.ret(x, 10, x + 1, 14, bob[i % 2])
+    # dedos da garra
+    if estado == 2:
+        dedos = [((14, 18), (16, 30), (21, 37)), ((33, 18), (31, 30), (26, 37))]
+    else:
+        dedos = [((14, 18), (6, 28), (9, 37)), ((33, 18), (41, 28), (38, 37))]
+    for a, b, c in dedos:
+        for d in range(-1, 2):
+            t.linha(a[0] + d, a[1], b[0] + d, b[1], ACO_CLARO)
+            t.linha(b[0] + d, b[1], c[0] + d, c[1], ACO)
+        t.ret(c[0] - 1, c[1] - 1, c[0] + 1, c[1] + 1, AMARELO)
+    # dedo do meio fixo
+    t.ret(22, 18, 25, 30, ACO)
+    t.ret(22, 18, 23, 30, ACO_CLARO)
+    t.ret(22, 31, 25, 33, AMARELO)
+    t.contornar()
+    return t
+
+
+def cabo():
+    t = Tela(6, 8)
+    t.ret(1, 0, 4, 7, ACO_ESC)
+    t.ret(2, 0, 3, 7, ACO_CLARO)
+    t.ret(1, 3, 4, 4, CONTORNO)
+    return t
+
+
+def onda_ima(quadro):
+    """Ondas do ímã (arcos rosa) embaixo da garra: 64x24, referência no topo do meio."""
+    t = Tela(64, 24)
+    y, x = np.mgrid[0:24, 0:64]
+    d = np.sqrt((x - 31.5) ** 2 + (y * 1.6) ** 2)
+    for r in (10, 22, 34):
+        rr = r + quadro * 6
+        anel = (np.abs(d - rr) < 1.5) & (y > 1)
+        t.a[anel] = ROSA if r != 22 else CIANO
+    return t
+
+
+def raio_neon(quadro):
+    """Bola de energia neon que a garra atira: 16x16, referência no centro."""
+    t = Tela(16, 16)
+    t.circulo(7.5, 7.5, 6.5, ROSA)
+    t.circulo(7.5, 7.5, 4.5, BRANCO if quadro == 0 else CIANO)
+    t.circulo(7.5, 7.5, 2, BRANCO)
+    if quadro == 1:
+        for (x0, y0, x1, y1) in ((0, 7, 3, 7), (12, 8, 15, 8), (7, 0, 7, 3), (8, 12, 8, 15)):
+            t.linha(x0, y0, x1, y1, BRANCO)
+    return t
+
+
+# ---------------------------------------------------------------------------
+# Nome da fase no title card (no lugar de "HIDDEN PALACE")
+# ---------------------------------------------------------------------------
+
+# Letras 5x7 (só as que o nome usa); '#' = pixel aceso
+FONTE = {
+    "N": ["#...#", "##..#", "#.#.#", "#.#.#", "#..##", "#...#", "#...#"],
+    "E": ["#####", "#....", "#....", "####.", "#....", "#....", "#####"],
+    "O": [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+    "F": ["#####", "#....", "#....", "####.", "#....", "#....", "#...."],
+    "A": [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
+    "C": [".####", "#....", "#....", "#....", "#....", "#....", ".####"],
+    "T": ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."],
+    "R": ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"],
+    "Y": ["#...#", "#...#", ".#.#.", "..#..", "..#..", "..#..", "..#.."],
+}
+
+
+def titulo(texto="NEON FACTORY"):
+    """Letras grossas como as do title card do S3K: 16 px por letra, 8 px no
+    espaço, 24 px de altura. Branco em cima, ciano embaixo, contorno preto."""
+    largura = sum(8 if c == " " else 16 for c in texto)
+    t = Tela(largura, 24)
+    x = 0
+    for c in texto:
+        if c == " ":
+            x += 8
+            continue
+        for ly, linha in enumerate(FONTE[c]):
+            for lx, ch in enumerate(linha):
+                if ch == "#":
+                    cor = BRANCO if ly < 3 else (BRILHO if ly < 4 else CIANO)
+                    t.ret(x + 1 + lx * 3, 1 + ly * 3, x + 3 + lx * 3, 3 + ly * 3, cor)
+        x += 16
+    t.contornar()
+    # sombra de 1 px para baixo/direita, como no jogo
+    sombra = (t.a[:, :, 3] > 0)
+    s2 = np.zeros_like(sombra)
+    s2[1:, 1:] = sombra[:-1, :-1]
+    t.a[s2 & ~sombra] = CONTORNO
+    return t
+
+
+# ---------------------------------------------------------------------------
 
 def gerar(pasta):
     """Salva todos os PNGs em 'pasta' e devolve as entradas do nfz_sprites.json."""
@@ -391,9 +601,26 @@ def gerar(pasta):
     prensinha_haste().salvar(pasta, "nfz_prensinha_haste", (4, 0), s)
     prensinha_base().salvar(pasta, "nfz_prensinha_base", (12, 0), s)
     parede().salvar(pasta, "nfz_parede", (16, 64), s)
-    for q in range(2):
+    for q in range(4):
         destroco(q).salvar(pasta, "nfz_destroco_%d" % q, (8, 8), s)
+    alcapao(False).salvar(pasta, "nfz_alcapao_0", (64, 0), s)
+    alcapao(True).salvar(pasta, "nfz_alcapao_1", (64, 0), s)
+    caixa(False).salvar(pasta, "nfz_caixa_0", (20, 28), s)
+    caixa(True).salvar(pasta, "nfz_caixa_1", (20, 28), s)
+    canhao(0).salvar(pasta, "nfz_canhao_0", (32, 96), s)
+    canhao(1).salvar(pasta, "nfz_canhao_1", (32, 96), s)
+    fogo_canhao().salvar(pasta, "nfz_canhao_fogo", (24, 40), s)
     for e in range(3):
         prensa(e).salvar(pasta, "nfz_prensa_%d" % e, (48, 28), s)
     prensa_haste().salvar(pasta, "nfz_prensa_haste", (12, 0), s)
+    for e in range(3):
+        garra(e).salvar(pasta, "nfz_garra_%d" % e, (24, 20), s)
+    cabo().salvar(pasta, "nfz_cabo", (3, 0), s)
+    for q in range(2):
+        onda_ima(q).salvar(pasta, "nfz_ima_%d" % q, (32, 0), s)
+        raio_neon(q).salvar(pasta, "nfz_raio_neon_%d" % q, (8, 8), s)
+    # Referência 56 px para a direita da borda esquerda: o "HIDDEN PALACE"
+    # original começa 0x38 px à esquerda da posição do objeto
+    # (skdisasm, General/Sprites/Title Card/Map - Title Card.asm, Map_TitleCard_HPZ)
+    titulo().salvar(pasta, "nfz_titulo", (56, 0), s)
     return s

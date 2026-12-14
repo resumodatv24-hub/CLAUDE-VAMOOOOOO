@@ -147,10 +147,15 @@ def main():
         sprites[chave] = {"File": nome, "Rect": "0,0,%d,%d" % (w, h), "Center": "0,0"}
     sprites.update(objsprites.gerar(pasta_spr))
 
-    # Imagens do menu Act Select (480x80), do ato 1: o loop e a área das esteiras
-    fat1, obj1, _ = resultados[atos[0]]
-    ref_y = max(0, obj1.inicio[1] - 0x60)       # igual a NFZ.fundoRefY()
-    sprites.update(preview.gerar_act_select(fat1, pasta_spr, [(1400, 690, 60), (3000, 560, 80)], ref_y))
+    # Imagens do menu Act Select (480x80) de cada ato: (câmera x, câmera y, recorte y)
+    POSICOES_ACT_SELECT = {
+        1: [(1400, 690, 60), (3000, 560, 80)],      # loop 1 e a área das esteiras
+        2: [(1100, 1080, 60), (5500, 700, 70)],     # loop e as esteiras do andar de cima
+    }
+    for ato in atos:
+        fat, obj, _ = resultados[ato]
+        ref_y = max(0, obj.inicio[1] - 0x60)        # igual a NFZ.fundoRefY()
+        sprites.update(preview.gerar_act_select(fat, pasta_spr, POSICOES_ACT_SELECT[ato], ref_y, ato))
     for ato in atos:
         fat, obj, _ = resultados[ato]
         preview.gerar_quadros(fat, pasta_spr, max(0, obj.inicio[1] - 0x60), obj,

@@ -1,49 +1,73 @@
 // ARQUIVO GERADO AUTOMATICAMENTE por ferramentas/build.py
 
 // Atos que existem neste build
-constant u8 NFZ.NUM_ATOS = 1
+constant u8 NFZ.NUM_ATOS = 2
 
 function u16 NFZ.inicioX()
 {
+	if (NFZ.ato() == 2)
+		return NFZ.Ato2.INICIO_X
 	return NFZ.Ato1.INICIO_X
 }
 
 function u16 NFZ.inicioY()
 {
+	if (NFZ.ato() == 2)
+		return NFZ.Ato2.INICIO_Y
 	return NFZ.Ato1.INICIO_Y
 }
 
 function u16 NFZ.inicioKnucklesX()
 {
+	if (NFZ.ato() == 2)
+		return NFZ.Ato2.INICIO_KNUCKLES_X
 	return NFZ.Ato1.INICIO_KNUCKLES_X
 }
 
 function u16 NFZ.inicioKnucklesY()
 {
+	if (NFZ.ato() == 2)
+		return NFZ.Ato2.INICIO_KNUCKLES_Y
 	return NFZ.Ato1.INICIO_KNUCKLES_Y
 }
 
 function u16 NFZ.largura()
 {
+	if (NFZ.ato() == 2)
+		return NFZ.Ato2.LARGURA
 	return NFZ.Ato1.LARGURA
 }
 
 function u16 NFZ.altura()
 {
+	if (NFZ.ato() == 2)
+		return NFZ.Ato2.ALTURA
 	return NFZ.Ato1.ALTURA
 }
 
 function s16 NFZ.fundoRefY()
 {
+	if (NFZ.ato() == 2)
+		return NFZ.Ato2.FUNDO_REF_Y
 	return NFZ.Ato1.FUNDO_REF_Y
 }
 
 function void NFZ.construirObjetos()
 {
+	if (NFZ.ato() == 2)
+	{
+		NFZ.Ato2.construirObjetos()
+		return
+	}
 	NFZ.Ato1.construirObjetos()
 }
 
 function void NFZ.construirAneis()
 {
+	if (NFZ.ato() == 2)
+	{
+		NFZ.Ato2.construirAneis()
+		return
+	}
 	NFZ.Ato1.construirAneis()
 }

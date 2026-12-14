@@ -1,0 +1,131 @@
+# =============================================================================
+#  NEON FACTORY ZONE - ATO 2 - objetos e anéis
+# =============================================================================
+#  Uma linha por objeto:   tipo  X  Y  [opções...]
+#  Tudo depois de '#' é comentário.
+#
+#  X pode ser:  300   0x12c   ou  chunk:desloc  (ex: 12:64 = 12*128+64)
+#  Y pode ser:  um número (centro do objeto)
+#               chao        -> procura o chão de cima para baixo nessa coluna
+#               chao@Y      -> procura o chão a partir da altura Y para baixo
+#                              (útil quando há plataformas por cima)
+#  Com 'chao', o build já ajusta a altura certa de cada tipo de objeto.
+#
+#  Tipos:
+#   inicio X Y                 posição inicial (Sonic e Tails)
+#   inicio_knuckles X Y        posição inicial do Knuckles (opcional)
+#   anel X Y                   um anel
+#   aneis X Y [qtd] [espaco=N] [vertical]   fileira de anéis (padrão: 3, 24 px)
+#   mola X Y [amarela] [cima|baixo|direita|esquerda]   (padrão: vermelha, cima)
+#   monitor X Y tipo           tipo = vida, eggman, aneis, tenis, escudo_fogo,
+#                              escudo_raio, escudo_bolha, invencivel
+#   starpost X Y               checkpoint (numerados automaticamente na ordem)
+#   espinhos X Y               espinhos para cima
+#   teto@Y (no lugar do Y)     procura o TETO para cima a partir da altura Y
+#
+#  Objetos novos da Neon Factory:
+#   esteira X Y largura [esquerda]   esteira rolante; X = centro, Y = chao.
+#                              largura múltipla de 32 (32 a 4096). Empurra
+#                              para a direita (ou para a esquerda).
+#   botao X Y                  inverte o sentido de TODAS as esteiras
+#   faisca X Y [alcance=N]     badnik tomada-robô: anda N px para cada lado
+#                              (padrão 64) e solta um choque de vez em quando
+#   prensinha X teto@Y         badnik pistão preso no teto; desce sozinho
+#                              até perto do chão quando alguém passa embaixo
+#   parede X Y                 parede quebrável (32x128): só Knuckles ou Super
+#   prensa_mestra X Y          mini Boss; X = meio da arena, Y = chao. A arena
+#                              é a tela que termina na primeira parede à direita.
+#   eggman X Y                 Boss "Eggman Neon Crusher" (mesma regra da arena)
+#   circulo X Y raio [qtd]     anéis em círculo em volta de (X, Y), padrão 8
+#                              (centro de um loop 'O' no pedaço cx,cy:
+#                               X = cx*128 + 128,  Y = cy*128 + 152)
+#
+#  Os "path swappers" dos loops são colocados sozinhos pelo build.
+# =============================================================================
+
+
+inicio            0x60     chao
+inicio_knuckles   0x60     chao
+
+# --- começo (colunas 0-11): chão em y=1280 ------------------------------------
+aneis     200      chao   5
+monitor   3:64     chao   aneis
+aneis     5:0      chao   4   espaco=20     # em cima da lombada
+faisca    8:96     chao   alcance=32
+starpost  9:64     chao
+circulo   1408     1176   80   8            # anéis dentro do loop (10*128+128, 8*128+152)
+
+# --- esteira longa + botão (colunas 12-21) -----------------------------------
+botao     12:16    chao
+mola      12:96    chao                     # vermelha: sobe nas plataformas finas
+esteira   17:0     chao@1100  1024          # chao@1100: o chão, não as plataformas
+aneis     14:0     chao@1100  8   espaco=24
+faisca    16:64    chao@1100  alcance=64
+faisca    19:64    chao@1100  alcance=48
+# em cima das plataformas finas (linha 8)
+aneis     15:0     chao@1000  6   espaco=24
+monitor   17:64    chao@1000  tenis
+mola      19:96    chao@1000                # vermelha: sobe para as vigas (rota alta)
+
+# --- ROTA ALTA: vigas (colunas 20-35, y=768) ---------------------------------
+aneis     21:0     chao@700   6   espaco=20
+monitor   26:64    chao@700   escudo_raio
+aneis     27:64    chao@700   5   espaco=20
+monitor   32:64    chao@700   vida
+aneis     34:0     chao@700   5   espaco=20
+
+# --- ROTA MÉDIA: chão sobre o túnel (colunas 23-33, y=1280) ------------------
+aneis     24:0     chao@1100  4
+esteira   28:0     chao@1100  768   esquerda
+faisca    26:0     chao@1100  alcance=48
+faisca    30:64    chao@1100  alcance=48
+aneis     29:0     chao@1100  6   espaco=24
+starpost  32:64    chao@1100
+aneis     33:0     chao@1100  3
+
+# --- ROTA BAIXA: túnel (colunas 22-34, chão y=1792, teto y=1536) -------------
+aneis     22:64    1350   4   vertical espaco=48   # caindo pelo buraco
+aneis     24:0     chao@1600  6   espaco=20
+prensinha 25:64    teto@1700
+aneis     27:0     chao@1600  5   espaco=20
+monitor   28:64    chao@1600  escudo_fogo
+prensinha 29:64    teto@1700
+faisca    31:0     chao@1600  alcance=48
+prensinha 32:64    teto@1700
+mola      34:64    chao@1600                # vermelha: volta para a rota média
+# quartinho do Knuckles (colunas 35-37, corredor de 128 px)
+parede    35:16    chao@1700
+aneis     36:0     chao@1700  3
+monitor   36:64    chao@1700  vida
+monitor   37:32    chao@1700  invencivel
+
+# --- subida em rampa (colunas 36-38) -----------------------------------------
+aneis     37:0     chao   3   espaco=16
+
+# --- andar de cima: esteiras em sequência (colunas 39-56, y=896) -------------
+botao     39:64    chao
+esteira   41:64    chao       256
+esteira   44:0     chao@700   384   esquerda
+esteira   47:64    chao@700   512
+esteira   51:64    chao@700   512   esquerda
+aneis     41:0     chao   5   espaco=20
+faisca    43:0     chao   alcance=40
+prensinha 45:64    teto@700
+aneis     47:0     chao@700   6   espaco=20
+prensinha 49:0     teto@700
+aneis     50:64    chao@700   6   espaco=20
+prensinha 52:64    teto@700
+aneis     48:0     chao   8   espaco=24     # em cima do teto (Tails voando)
+monitor   54:0     chao   aneis
+starpost  55:32    chao
+
+# --- SUBIDA FINAL (coluna 56): mola encostada na parede ----------------------
+mola      56:96    chao                     # vermelha: sobe para o andar do alto
+aneis     56:96    640    3   vertical espaco=48
+
+# --- andar do alto e arena do Boss (colunas 57-68, y=512) --------------------
+aneis     58:0     chao   5   espaco=20
+monitor   59:64    chao   aneis
+monitor   61:0     chao   escudo_bolha
+starpost  62:64    chao
+eggman    67:0     chao

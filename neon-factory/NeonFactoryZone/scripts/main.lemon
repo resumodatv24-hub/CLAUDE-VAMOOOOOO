@@ -19,7 +19,11 @@
 	                               desenho do cenário e do fundo com parallax
 	  nfz_objetos.lemon         -> objetos novos: esteira, botão, badniks Faísca e
 	                               Prensinha, parede quebrável (e como são desenhados)
-	  nfz_miniboss.lemon        -> mini Boss Prensa-Mestra e fim do ato
+	  nfz_miniboss.lemon        -> mini Boss Prensa-Mestra e fim do Ato 1
+	  nfz_cena.lemon            -> cena "Empacotado!" (alçapão, garra, caixa e
+	                               canhão) e a caixa que cai no começo do Ato 2
+	  nfz_boss.lemon            -> Boss Eggman Neon Crusher (nave oficial + garra
+	                               magnética nova), cápsula e volta ao menu
 	  gerado/                   -> GERADOS pelo build: listas de objetos e anéis de
 	                               cada ato e os dados de cada ato (nfz_atos_gerado)
 */
@@ -30,3 +34,5 @@ include nfz_carregamento
 include nfz_tela
 include nfz_objetos
 include nfz_miniboss
+include nfz_cena
+include nfz_boss

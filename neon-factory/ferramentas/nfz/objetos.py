@@ -34,6 +34,8 @@ TIPOS = {
     "prensinha":     ("NFZ.OBJ_PRENSINHA", 0),       # posição = embaixo do teto
     "parede":        ("NFZ.OBJ_PAREDE", 0x40),       # parede de 32x128
     "prensa_mestra": ("NFZ.OBJ_PRENSA_MESTRA", 0),   # posição = chão no meio da arena
+    "eggman":        ("NFZ.OBJ_EGGMAN", 0),          # Boss do Ato 2; posição = chão no meio da arena
+    "empacotadora":  ("NFZ.OBJ_EMPACOTADORA", 0),    # cena do fim do Ato 1; posição = topo do alçapão
 }
 
 # Caixa do desenho de cada tipo (esquerda, cima, direita, baixo) em relação ao
@@ -51,6 +53,7 @@ CAIXAS = {
     "parede":   (-0x10, -0x40, 0x10, 0x40),
     "prensinha": (-0x10, 0, 0x10, 0x14),
     "prensa_mestra": (-0x30, -0x60, 0x30, 0),
+    "eggman":        (-0x20, -0x80, 0x20, 0),
 }
 
 MONITORES = {
@@ -102,6 +105,14 @@ class Objetos:
             raise ErroObjetos("falta a linha 'inicio x y' em " + caminho)
         if self.inicio_knuckles is None:
             self.inicio_knuckles = self.inicio
+
+    def _parede_a_direita(self, x, y):
+        """Primeiro x à direita de (x, y) que é sólido."""
+        linha = self.ter.p1[y, :] | self.ter.p2[y, :]
+        for xx in range(x, len(linha)):
+            if linha[xx]:
+                return xx
+        raise ErroObjetos("não há parede à direita de x=%d (y=%d)" % (x, y))
 
     def _y(self, x, txt, desloc):
         """
@@ -202,8 +213,28 @@ class Objetos:
                 self.objs.append((esq + feito + pedaco // 2, y, TIPOS["esteira"][0], sub, flags,
                                   "esteira %d px %s" % (pedaco, "esquerda" if flags else "direita")))
                 feito += pedaco
-        elif tipo in ("botao", "parede", "prensa_mestra"):
+        elif tipo in ("botao", "parede"):
             self.objs.append((x, self._y(x, p[2], TIPOS[tipo][1]), TIPOS[tipo][0], 0, 0, tipo))
+        elif tipo in ("prensa_mestra", "eggman"):
+            # Subtipo = distância até a parede à direita / 8: é onde a arena termina
+            y = self._y(x, p[2], TIPOS[tipo][1])
+            xp = self._parede_a_direita(x, y - 24)
+            sub = (xp - x) // 8
+            if not 16 <= sub <= 255:
+                raise ErroObjetos("%s: a parede do fim da arena tem que ficar entre 128 e 2040 px "
+                                  "à direita (achei %d px)" % (tipo, xp - x))
+            self.objs.append((x, y, TIPOS[tipo][0], sub, 0, "%s (arena até x=%d)" % (tipo, xp)))
+        elif tipo == "empacotadora":
+            # empacotadora X Y canhao=X2: X = meio do alçapão, Y = topo do alçapão
+            # (= chão da arena). Subtipo = (X2 - X) / 8.
+            canhao = None
+            for e in extra:
+                if e.startswith("canhao="):
+                    canhao = _numero(e[7:])
+            if canhao is None or not 0 < (canhao - x) // 8 <= 255:
+                raise ErroObjetos("empacotadora: falta 'canhao=X' (até 2040 px à direita)")
+            self.objs.append((x, _numero(p[2]), TIPOS[tipo][0], (canhao - x) // 8, 0,
+                              "empacotadora (canhão em x=%d)" % canhao))
         elif tipo == "faisca":
             alcance = 64
             for e in extra:

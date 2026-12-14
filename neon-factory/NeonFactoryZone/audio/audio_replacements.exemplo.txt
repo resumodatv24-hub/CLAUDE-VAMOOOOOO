@@ -1,5 +1,0 @@
-{
-	// Musica da Neon Factory Zone (veja LEIA-ME_musica.txt)
-	"nfz_musica":      { "File": "nfz_musica.ogg",      "Type": "Music", "LoopStart": "0" },
-	"nfz_musica_fast": { "File": "nfz_musica_fast.ogg", "Type": "Music", "LoopStart": "0" }
-}
