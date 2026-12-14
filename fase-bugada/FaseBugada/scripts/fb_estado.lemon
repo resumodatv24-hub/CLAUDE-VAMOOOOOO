@@ -1,0 +1,295 @@
+/*
+	Fase Bugada - estado, relógio e ganchos no jogo
+
+	Ganchos (funções oficiais substituídas, sempre chamando a original com base.):
+	  - RenderSprites (general/rendering.lemon): chamada uma vez por quadro no laço
+	    das fases e bônus (maingame/maingame.lemon) e no do Blue Spheres
+	    (level/special/bluespheres.lemon), depois que a tela do quadro já foi
+	    calculada e antes de ela ir para a tela (waitForNextFrame). Durante a pausa
+	    ela não é chamada, então os efeitos param sozinhos.
+	    Também é chamada nos menus: por isso o mod só age com global.game_mode
+	    0x0c (fases e bônus) ou 0x34 (Blue Spheres).
+	  - initializeMainGame (maingame/maingame.lemon): cada vez que a fase é
+	    (re)carregada: começo, morte, volta do Special Stage. O jogo recarrega
+	    tudo da ROM, então o mod só zera o relógio e esquece o registro.
+	  - Standalone.onLevelStart (standalone/gamecallbacks.lemon): também é chamada
+	    na passagem do Ato 1 para o Ato 2 (maingame/hud/levelresults.lemon).
+	  - Standalone.onLevelFinished: fim dos resultados (cura a fase, por garantia).
+	  - Standalone.onRestartAtCheckpoint: morte ou "recomeçar" no menu de pausa.
+	  - Standalone.onResumeAfterPause: depois do menu de pausa (as opções do mod
+	    podem ter mudado).
+	  - EntryFunctions.sharedInit (standalone/entryfunctions.lemon): o jogo entra
+	    por um menu (Act Select, Data Select, Level Select...). Zera tudo; o jogo
+	    também desliga o som abafado aqui.
+*/
+
+
+//-------------------------------------------------------//
+// Opções (mod.json)                                     //
+//-------------------------------------------------------//
+
+global u8 fb.opcao.ligado			// 1 = ligado
+global u8 fb.opcao.atraso			// segundos até começar (5, 10, 20, 30)
+global u8 fb.opcao.intensidade		// 1 = fraca, 2 = média, 3 = forte
+
+
+//-------------------------------------------------------//
+// Estado                                                //
+//-------------------------------------------------------//
+
+constant u8 FB.ESPERANDO	= 0		// fase normal, contando o tempo
+constant u8 FB.BUGANDO		= 1
+constant u8 FB.PARADO		= 2		// ato terminou ou personagem morreu: parado até a fase recarregar
+
+constant u8 FB.MODO_FASE	= 0x0c	// global.game_mode: fases normais, chefes e bônus
+constant u8 FB.MODO_ESFERAS	= 0x34	// global.game_mode: Blue Spheres (Special Stage)
+
+global u16 fb.quadros				// quadros contados com o relógio da fase andando
+global u8  fb.situacao
+global u8  fb.modo					// global.game_mode do quadro anterior (sem o bit 0x80)
+global u8  fb.redesenhar			// 1 = redesenhar a tela no fim do quadro
+
+
+//-------------------------------------------------------//
+// Ganchos                                               //
+//-------------------------------------------------------//
+
+function void RenderSprites()
+{
+	FaseBugada.quadro()
+	base.RenderSprites()
+}
+
+
+function void initializeMainGame()
+{
+	base.initializeMainGame()
+
+	// A fase acabou de ser carregada da ROM: nada para desfazer
+	FaseBugada.esquecerTudo()
+	FaseBugada.reiniciar()
+}
+
+
+function void EntryFunctions.sharedInit()
+{
+	base.EntryFunctions.sharedInit()
+
+	// Entrando no jogo por um menu: o que estava na memória não vale mais
+	FaseBugada.esquecerTudo()
+	FaseBugada.reiniciar()
+	fb.modo = 0xff
+}
+
+
+function void Standalone.onLevelStart()
+{
+	base.Standalone.onLevelStart()
+
+	// Começo de fase ou passagem de ato: desfaz o que sobrou e recomeça a contagem
+	FaseBugada.curar(false)
+	FaseBugada.reiniciar()
+}
+
+
+function void Standalone.onLevelFinished()
+{
+	base.Standalone.onLevelFinished()
+	FaseBugada.curar(true)
+	fb.situacao = FB.PARADO
+}
+
+
+function void Standalone.onRestartAtCheckpoint()
+{
+	base.Standalone.onRestartAtCheckpoint()
+
+	// O jogo vai recarregar a fase: só para os efeitos (o registro é esquecido
+	// em initializeMainGame, quando a fase já foi recarregada)
+	FaseBugada.pararEfeitos()
+	fb.situacao = FB.PARADO
+}
+
+
+function void Standalone.onResumeAfterPause()
+{
+	base.Standalone.onResumeAfterPause()
+
+	// Mod desligado no menu de pausa: a fase volta ao normal na hora
+	if (fb.opcao.ligado == 0)
+	{
+		FaseBugada.curar(true)
+		FaseBugada.reiniciar()
+	}
+}
+
+
+//-------------------------------------------------------//
+// Quadro a quadro                                       //
+//-------------------------------------------------------//
+
+function void FaseBugada.reiniciar()
+{
+	FaseBugada.pararEfeitos()
+	FaseBugada.esquecerRegistro()
+	fb.quadros = 0
+	fb.situacao = FB.ESPERANDO
+	fb.redesenhar = 0
+}
+
+
+// A memória da fase foi trocada pelo jogo: esquece o registro e o lixo da VRAM
+// sem desfazer nada (desfazer escreveria dados velhos por cima dos novos)
+function void FaseBugada.esquecerTudo()
+{
+	FaseBugada.esquecerRegistro()
+	FaseBugada.Tela.esquecerVRAM()
+}
+
+
+// Termina todos os efeitos que têm duração (som, tinta, rasgo, lixo na VRAM)
+function void FaseBugada.pararEfeitos()
+{
+	FaseBugada.Som.parar()
+	FaseBugada.Tela.parar()
+}
+
+
+function void FaseBugada.quadro()
+{
+	u8 modo = global.game_mode & 0x7f
+	if (modo != fb.modo)
+	{
+		// Mudou de modo (fase -> Special Stage, menu -> fase...): a memória da
+		// fase foi trocada, então nada é desfeito; recomeça do zero
+		fb.modo = modo
+		FaseBugada.esquecerTudo()
+		FaseBugada.reiniciar()
+	}
+	if (modo != FB.MODO_FASE && modo != FB.MODO_ESFERAS)
+		return
+	if (fb.opcao.ligado == 0)
+		return
+
+	// Passagem interna de ato (ex.: Angel Island pegando fogo): o jogo trocou os
+	// dados da fase, então o registro antigo não vale mais
+	FaseBugada.conferirZona()
+
+	// O ato terminou (placa, cápsula ou chefe vencido): a fase se "cura"
+	if (modo == FB.MODO_FASE && level.wait_for_results != 0 && fb.situacao == FB.BUGANDO)
+	{
+		FaseBugada.curar(true)
+		fb.situacao = FB.PARADO
+	}
+
+	// Relógio: só anda com o tempo da fase andando (não conta o letreiro de
+	// entrada). No Blue Spheres e nos bônus não tem relógio: conta sempre.
+	bool contar = (modo == FB.MODO_ESFERAS) || FaseBugada.ehBonus() || (hud.dirty.timer != 0)
+	if (contar && fb.quadros < 0xfff0)
+		++fb.quadros
+
+	// Efeitos com duração andam sempre (para poderem terminar)
+	FaseBugada.Som.contarTempo()
+	FaseBugada.Tela.contarTempo(modo)
+
+	if (fb.situacao != FB.PARADO)
+	{
+		u16 inicio = u16(fb.opcao.atraso) * 60
+		if (fb.quadros >= inicio)
+		{
+			fb.situacao = FB.BUGANDO
+			u16 segundos = (fb.quadros - inicio) / 60
+			u8 estagio = FaseBugada.estagio(segundos)
+
+			// "peso" = quanto bug por quadro: cresce com a intensidade e com o estágio
+			u16 peso = u16(FaseBugada.forca()) * estagio
+
+			FaseBugada.Tela.quadro(modo, estagio, peso)
+			FaseBugada.Som.quadro(modo, estagio, peso)
+			if (estagio >= 2)
+			{
+				FaseBugada.Estrutura.quadro(modo, estagio, peso)
+			}
+		}
+	}
+
+	// Efeitos que precisam ser escritos todo quadro (rolagem da tela)
+	FaseBugada.Tela.aplicar(modo)
+
+	if (fb.redesenhar)
+	{
+		fb.redesenhar = 0
+		FaseBugada.redesenharTela()
+	}
+}
+
+
+function u8 FaseBugada.forca()
+{
+	return clamp(fb.opcao.intensidade, 1, 3)
+}
+
+
+// Estágio pelo tempo desde que começou a bugar
+//  - fraca: estágio 2 aos 30 s, estágio 3 aos 70 s
+//  - média: estágio 2 aos 20 s, estágio 3 aos 40 s
+//  - forte: estágio 2 aos 10 s, estágio 3 aos 25 s
+function u8 FaseBugada.estagio(u16 segundos)
+{
+	u16 t2 = 20
+	u16 t3 = 40
+	if (FaseBugada.forca() == 1)
+	{
+		t2 = 30
+		t3 = 70
+	}
+	else if (FaseBugada.forca() == 3)
+	{
+		t2 = 10
+		t3 = 25
+	}
+
+	if (segundos >= t3)
+		return 3
+	if (segundos >= t2)
+		return 2
+	return 1
+}
+
+
+// Bônus: Gumball (0x13), Glowing Spheres (0x14) e caça-níquel (0x15)
+function bool FaseBugada.ehBonus()
+{
+	return (global.zone >= 0x13 && global.zone <= 0x15)
+}
+
+
+// Redesenha o plano da frente da tela inteira a partir do layout e dos chunks,
+// do mesmo jeito que a Launch Base faz (level/06_lbz/level_lbz.lemon)
+function void FaseBugada.redesenharTela()
+{
+	if ((global.game_mode & 0x7f) != FB.MODO_FASE)
+		return
+	if (global.zone == 0x15)		// caça-níquel: o cenário é desenhado de outro jeito
+		return
+	fillPlaneA_Default(camera.foreground.x.u16, camera.foreground.y.u16, getScreenWidth(), getScreenHeight())
+}
+
+
+//-------------------------------------------------------//
+// Sorteio                                               //
+//-------------------------------------------------------//
+
+// Número de 0 a n-1 (System.rand: o mesmo que Standalone.onLevelStart usa)
+function u32 FaseBugada.sorte(u32 n)
+{
+	if (n == 0)
+		return 0
+	return System.rand() % n
+}
+
+// Verdadeiro com chance de "porMil" em 1000
+function bool FaseBugada.chance(u16 porMil)
+{
+	return (System.rand() % 1000) < porMil
+}

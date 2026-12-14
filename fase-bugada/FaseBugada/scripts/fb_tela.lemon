@@ -1,0 +1,267 @@
+/*
+	Fase Bugada - efeitos de tela
+
+	  - RASGO: uma faixa de linhas da tela anda para o lado (só nas fases).
+	    O jogo guarda a rolagem de cada linha em 0xffffe000 (4 bytes por linha:
+	    plano A e plano B) e manda para o vídeo no fim do quadro (VInt, chamado em
+	    waitForNextFrame). O plano A normal é -camera.foreground.x
+	    (ver fn04f0de em level/level_display.lemon).
+	  - TREMEDEIRA (estágio 3): todas as linhas tremem um pouco.
+	  - TREMOR: camera.screenshake.state, o mesmo tremor dos chefes.
+	  - TINTA: flash de cor na tela toda (negativo, vermelho, verde, escuro,
+	    estourado). Usa as variáveis globalComponent* que o jogo manda para
+	    Renderer.setGlobalComponentTint em waitForNextFrame
+	    (standalone/standalone.lemon). Cor final = adicionada + cor x tinta / 255.
+	    Só acontece quando a tela está normal (sem fade do jogo).
+	  - PALETA: cores trocadas na paleta (0xfffffc00, 4 linhas x 16 cores).
+	    Anotado no registro e desfeito quando a fase cura.
+	  - LIXO NA VRAM: algumas words de tiles da memória de vídeo viram lixo e
+	    voltam ao normal depois de um tempo (os valores antigos ficam guardados em
+	    0x8d0000). Só a área dos tiles (abaixo de 0xc000), nunca os planos.
+*/
+
+constant u32 FB.VRAM_SALVO	= 0x8d0000		// u16 endereço + u16 valor antigo, até 256 words
+
+global u8  fb.tela.tinta			// quadros restantes do flash de cor
+global u8  fb.tela.rasgo			// quadros restantes do rasgo
+global u16 fb.tela.rasgo.linha
+global u16 fb.tela.rasgo.altura
+global s16 fb.tela.rasgo.desloc
+global u8  fb.tela.tremedeira		// quadros restantes da tremedeira
+global u8  fb.tela.limpar			// 1 = devolver a rolagem normal às linhas
+global u8  fb.vram.tempo			// quadros até o lixo da VRAM sumir
+global u16 fb.vram.qtd
+global u16 fb.vram.zona			// global.zone_act quando a VRAM foi suja
+
+
+function void FaseBugada.Tela.quadro(u8 modo, u8 estagio, u16 peso)
+{
+	bool fase = (modo == FB.MODO_FASE)
+
+	// Rasgo
+	if (fase && fb.tela.rasgo == 0 && FaseBugada.chance(6 * peso))
+	{
+		u16 maximo = 32 * u16(estagio)
+		fb.tela.rasgo.linha  = u16(FaseBugada.sorte(getScreenHeight()))
+		fb.tela.rasgo.altura = 4 + u16(FaseBugada.sorte(20 * u32(estagio)))
+		fb.tela.rasgo.desloc = s16(FaseBugada.sorte(maximo * 2)) - s16(maximo)
+		if (fb.tela.rasgo.desloc == 0)
+			fb.tela.rasgo.desloc = 12
+		fb.tela.rasgo = 2 + u8(FaseBugada.sorte(6 + 4 * u32(estagio)))
+	}
+
+	// Tremedeira
+	if (fase && estagio >= 3 && fb.tela.tremedeira == 0 && FaseBugada.chance(peso))
+	{
+		fb.tela.tremedeira = 4 + u8(FaseBugada.sorte(20))
+	}
+
+	// Tremor da câmera
+	if (fase && camera.screenshake.state == 0 && FaseBugada.chance(peso))
+	{
+		camera.screenshake.state = 0x08 + u16(FaseBugada.sorte(0x10))
+	}
+
+	// Flash de cor
+	if (fb.tela.tinta == 0 && FaseBugada.Tela.tintaNormal() && FaseBugada.chance(2 * peso))
+	{
+		FaseBugada.Tela.flash(u8(FaseBugada.sorte(5)))
+		fb.tela.tinta = 2 + u8(FaseBugada.sorte(3 * u32(estagio)))
+	}
+
+	// Cores trocadas na paleta
+	if (FaseBugada.chance(4 * peso))
+	{
+		u8 quantas = 1 + u8(FaseBugada.sorte(estagio))
+		for (u8 i = 0; i < quantas; ++i)
+		{
+			u32 cor = 0xfffffc00 + FaseBugada.sorte(64) * 2
+			FaseBugada.escreverU16(cor, u16(System.rand()) & 0x0eee)
+		}
+	}
+
+	// Lixo na VRAM
+	if (fb.vram.qtd == 0 && FaseBugada.chance(3 * peso))
+	{
+		FaseBugada.Tela.sujarVRAM(estagio)
+	}
+}
+
+
+// Conta o tempo dos efeitos e termina os que acabaram
+function void FaseBugada.Tela.contarTempo(u8 modo)
+{
+	if (fb.tela.tinta > 0)
+	{
+		--fb.tela.tinta
+		if (fb.tela.tinta == 0)
+			FaseBugada.Tela.tintaVoltar()
+	}
+	if (fb.tela.rasgo > 0)
+	{
+		--fb.tela.rasgo
+		if (fb.tela.rasgo == 0)
+			fb.tela.limpar = 1
+	}
+	if (fb.tela.tremedeira > 0)
+	{
+		--fb.tela.tremedeira
+		if (fb.tela.tremedeira == 0)
+			fb.tela.limpar = 1
+	}
+	if (fb.vram.tempo > 0)
+	{
+		--fb.vram.tempo
+		if (fb.vram.tempo == 0)
+			FaseBugada.Tela.limparVRAM()
+	}
+}
+
+
+// Escreve a rolagem das linhas (todo quadro, depois de o jogo calcular a dele)
+function void FaseBugada.Tela.aplicar(u8 modo)
+{
+	if (modo != FB.MODO_FASE)
+		return
+
+	u16 altura = getScreenHeight()
+	u16 normal = 0 - camera.foreground.x.u16
+
+	if (fb.tela.limpar)
+	{
+		fb.tela.limpar = 0
+		for (u16 linha = 0; linha < altura; ++linha)
+			u16[0xffffe000 + u32(linha) * 4] = normal
+	}
+
+	if (fb.tela.tremedeira > 0)
+	{
+		for (u16 linha = 0; linha < altura; ++linha)
+			u16[0xffffe000 + u32(linha) * 4] = normal + u16(FaseBugada.sorte(5)) - 2
+	}
+
+	if (fb.tela.rasgo > 0)
+	{
+		u16 fim = min(fb.tela.rasgo.linha + fb.tela.rasgo.altura, altura)
+		for (u16 linha = fb.tela.rasgo.linha; linha < fim; ++linha)
+			u16[0xffffe000 + u32(linha) * 4] = normal + u16(fb.tela.rasgo.desloc)
+	}
+}
+
+
+function void FaseBugada.Tela.parar()
+{
+	if (fb.tela.tinta > 0)
+	{
+		fb.tela.tinta = 0
+		FaseBugada.Tela.tintaVoltar()
+	}
+	if (fb.tela.rasgo > 0 || fb.tela.tremedeira > 0)
+	{
+		fb.tela.limpar = 1
+	}
+	fb.tela.rasgo = 0
+	fb.tela.tremedeira = 0
+	FaseBugada.Tela.limparVRAM()
+}
+
+
+//-------------------------------------------------------//
+// Flash de cor                                          //
+//-------------------------------------------------------//
+
+// Tela normal = sem fade nem efeito do jogo
+function bool FaseBugada.Tela.tintaNormal()
+{
+	bool tintaBranca = (globalComponentTintColorR == 0xff && globalComponentTintColorG == 0xff && globalComponentTintColorB == 0xff)
+	bool semAdicionar = (globalComponentAddedColorR == 0 && globalComponentAddedColorG == 0 && globalComponentAddedColorB == 0)
+	return (tintaBranca && semAdicionar)
+}
+
+function void FaseBugada.Tela.tintaVoltar()
+{
+	globalComponentTintColorR = 0xff
+	globalComponentTintColorG = 0xff
+	globalComponentTintColorB = 0xff
+	globalComponentAddedColorR = 0
+	globalComponentAddedColorG = 0
+	globalComponentAddedColorB = 0
+}
+
+function void FaseBugada.Tela.tinta(s16 r, s16 g, s16 b, s16 ar, s16 ag, s16 ab)
+{
+	globalComponentTintColorR = r
+	globalComponentTintColorG = g
+	globalComponentTintColorB = b
+	globalComponentAddedColorR = ar
+	globalComponentAddedColorG = ag
+	globalComponentAddedColorB = ab
+}
+
+function void FaseBugada.Tela.flash(u8 tipo)
+{
+	if (tipo == 0)
+		FaseBugada.Tela.tinta(-0xff, -0xff, -0xff, 0xff, 0xff, 0xff)	// negativo
+	else if (tipo == 1)
+		FaseBugada.Tela.tinta(0xff, 0x30, 0x30, 0x40, 0, 0)			// vermelho
+	else if (tipo == 2)
+		FaseBugada.Tela.tinta(0x20, 0xff, 0x40, 0, 0x10, 0)				// verde
+	else if (tipo == 3)
+		FaseBugada.Tela.tinta(0x50, 0x50, 0x60, 0, 0, 0)				// escuro
+	else
+		FaseBugada.Tela.tinta(0xff, 0xff, 0xff, 0x80, 0x80, 0x80)		// estourado
+}
+
+
+//-------------------------------------------------------//
+// Lixo na memória de vídeo                              //
+//-------------------------------------------------------//
+
+function void FaseBugada.Tela.sujarVRAM(u8 estagio)
+{
+	// Área dos tiles: de 0x0020 (o tile 0 é o "vazio" da tela toda) até 0xc000
+	u16 base = (0x0020 + u16(FaseBugada.sorte(0xbfe0))) & 0xfffe
+	u16 quantas = 4 + u16(FaseBugada.sorte(12 * u32(estagio)))
+
+	for (u16 i = 0; i < quantas; ++i)
+	{
+		u16 endereco = base + i * 2
+		if (endereco >= 0xc000)
+			break
+
+		VDP.setupVRAMRead(endereco)
+		u16 antigo = VDP.readData16()
+
+		u32 e = FB.VRAM_SALVO + u32(fb.vram.qtd) * 4
+		u16[e] = endereco
+		u16[e + 2] = antigo
+		++fb.vram.qtd
+
+		VDP.setupVRAMWrite(endereco)
+		VDP.writeData16(u16(System.rand()))
+	}
+	fb.vram.tempo = 8 + u8(FaseBugada.sorte(30 * u32(estagio)))
+	fb.vram.zona = global.zone_act
+}
+
+function void FaseBugada.Tela.esquecerVRAM()
+{
+	fb.vram.qtd = 0
+	fb.vram.tempo = 0
+}
+
+function void FaseBugada.Tela.limparVRAM()
+{
+	// Outra zona/ato na memória: não devolve nada
+	if (global.zone_act != fb.vram.zona)
+		FaseBugada.Tela.esquecerVRAM()
+
+	while (fb.vram.qtd > 0)
+	{
+		--fb.vram.qtd
+		u32 e = FB.VRAM_SALVO + u32(fb.vram.qtd) * 4
+		VDP.setupVRAMWrite(u16[e])
+		VDP.writeData16(u16[e + 2])
+	}
+	fb.vram.tempo = 0
+}

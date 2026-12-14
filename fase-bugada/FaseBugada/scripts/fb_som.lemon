@@ -1,0 +1,137 @@
+/*
+	Fase Bugada - efeitos de som
+
+	  - ENGASGO: a música para por alguns quadros e volta
+	    (Audio.pauseChannel / Audio.resumeChannel; canal 0 = música).
+	  - ACELERA: a música acelera aos trancos, com o mesmo recurso do tênis
+	    (Audio.enableAudioModifier(0, 0, "_fast", velocidade), ver
+	    standalone/audio.lemon). Na trilha original (emulada) o andamento acelera;
+	    na remasterizada a música pula para a versão "_fast". Não acontece com o
+	    tênis ativo, para não brigar com ele (fastMusicFlags).
+	  - ABAFADO: o som fica como se estivesse embaixo d'água
+	    (Game.setUnderwaterAudioEffect, o mesmo da água das fases).
+	  - SONS ALEATÓRIOS: efeitos sonoros do jogo tocando do nada.
+*/
+
+global u8 fb.som.engasgo			// quadros restantes com a música parada
+global u8 fb.som.acelera			// quadros restantes com a música acelerada
+global u8 fb.som.abafado			// quadros restantes com o som abafado
+
+
+function void FaseBugada.Som.quadro(u8 modo, u8 estagio, u16 peso)
+{
+	// Engasgo
+	if (fb.som.engasgo == 0 && FaseBugada.chance(3 * peso))
+	{
+		Audio.pauseChannel(0)
+		fb.som.engasgo = 3 + u8(FaseBugada.sorte(6 * u32(estagio)))
+	}
+
+	// Acelera (só nas fases, sem tênis; no Blue Spheres o jogo já acelera a música)
+	if (modo == FB.MODO_FASE && fb.som.acelera == 0 && fastMusicFlags == 0 && FaseBugada.chance(peso + 1))
+	{
+		float maximo = 1.6f + 0.4f * float(estagio)
+		Audio.enableAudioModifier(0, 0, "_fast", System.randRange(1.15f, maximo))
+		fb.som.acelera = 30 + u8(FaseBugada.sorte(90))
+	}
+
+	// Abafado
+	if (fb.som.abafado == 0 && FaseBugada.chance(peso + 1))
+	{
+		Game.setUnderwaterAudioEffect(0x80 + u8(FaseBugada.sorte(0x80)))
+		fb.som.abafado = 20 + u8(FaseBugada.sorte(70))
+	}
+
+	// Sons aleatórios
+	if (FaseBugada.chance(2 * peso))
+	{
+		playSound(FaseBugada.Som.sorteado())
+	}
+}
+
+
+function void FaseBugada.Som.contarTempo()
+{
+	if (fb.som.engasgo > 0)
+	{
+		--fb.som.engasgo
+		if (fb.som.engasgo == 0)
+			Audio.resumeChannel(0)
+	}
+	if (fb.som.acelera > 0)
+	{
+		--fb.som.acelera
+		if (fb.som.acelera == 0)
+			FaseBugada.Som.velocidadeNormal()
+	}
+	if (fb.som.abafado > 0)
+	{
+		--fb.som.abafado
+		if (fb.som.abafado == 0)
+			Game.setUnderwaterAudioEffect(0)		// embaixo d'água, o jogo volta a pôr o efeito no quadro seguinte
+	}
+}
+
+
+function void FaseBugada.Som.parar()
+{
+	if (fb.som.engasgo > 0)
+	{
+		fb.som.engasgo = 0
+		Audio.resumeChannel(0)
+	}
+	if (fb.som.acelera > 0)
+	{
+		fb.som.acelera = 0
+		FaseBugada.Som.velocidadeNormal()
+	}
+	if (fb.som.abafado > 0)
+	{
+		fb.som.abafado = 0
+		Game.setUnderwaterAudioEffect(0)
+	}
+}
+
+
+// Volta a velocidade da música; se o tênis foi pego no meio, fica a velocidade dele
+// (os mesmos valores de Standalone.setFastMusicFlag, standalone/audio.lemon)
+function void FaseBugada.Som.velocidadeNormal()
+{
+	if (fastMusicFlags != 0)
+		Audio.enableAudioModifier(0, 0, "_fast", 1.25f)
+	else
+		Audio.disableAudioModifier(0, 0)
+}
+
+
+function u8 FaseBugada.Som.sorteado()
+{
+	u32 n = FaseBugada.sorte(14)
+	if (n == 0)
+		return SFX_RING
+	if (n == 1)
+		return SFX_JUMP
+	if (n == 2)
+		return SFX_SPRING
+	if (n == 3)
+		return SFX_HITSPIKES
+	if (n == 4)
+		return SFX_SPINDASH_CHARGE
+	if (n == 5)
+		return SFX_SPINDASH_RELEASE
+	if (n == 6)
+		return SFX_POP
+	if (n == 7)
+		return SFX_COLLAPSE
+	if (n == 8)
+		return SFX_CLICK
+	if (n == 9)
+		return SFX_BRAKE
+	if (n == 10)
+		return SFX_SPILLRINGS
+	if (n == 11)
+		return SFX_LIGHTNINGSHIELD
+	if (n == 12)
+		return SFX_BOMBFALL
+	return SFX_UNDERWATER_BELL
+}

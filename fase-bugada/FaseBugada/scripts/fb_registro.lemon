@@ -1,0 +1,115 @@
+/*
+	Fase Bugada - registro das mudanças e a "cura" da fase
+
+	Toda mudança permanente que o mod faz na memória da fase (layout, chunks,
+	blocos, paleta) passa por FaseBugada.escreverU8 / escreverU16, que anotam o
+	endereço e o valor antigo. Para curar a fase, o registro é desfeito de trás
+	para a frente (assim, um endereço mudado duas vezes volta ao valor original).
+
+	O registro fica na memória compartilhada do S3AIR (0x800000..0x8fffff, ver
+	_defines/defines_sharedmemory.lemon). O jogo usa até 0x818080 e o mod
+	Neon Factory Zone usa 0x880000..0x8affff; este mod usa 0x8c0000..0x8cffff.
+	Cada anotação tem 8 bytes:
+	  u32 endereço, u16 valor antigo, u8 tipo (1 = byte, 2 = word), u8 livre
+*/
+
+constant u32 FB.REGISTRO		= 0x8c0000
+constant u16 FB.REGISTRO_MAX	= 0x1f00		// 7936 anotações (62 KB)
+constant u8  FB.TIPO_U8			= 1
+constant u8  FB.TIPO_U16		= 2
+
+global u16 fb.registro.qtd
+global u16 fb.registro.zona			// global.zone_act quando a primeira mudança foi anotada
+
+
+function void FaseBugada.esquecerRegistro()
+{
+	fb.registro.qtd = 0
+}
+
+
+function bool FaseBugada.cabeNoRegistro()
+{
+	return (fb.registro.qtd < FB.REGISTRO_MAX)
+}
+
+
+function void FaseBugada.anotar(u32 endereco, u16 antigo, u8 tipo)
+{
+	if (fb.registro.qtd == 0)
+		fb.registro.zona = global.zone_act
+
+	u32 e = FB.REGISTRO + u32(fb.registro.qtd) * 8
+	u32[e] = endereco
+	u16[e + 4] = antigo
+	u8[e + 6] = tipo
+	++fb.registro.qtd
+}
+
+
+// Escreve um byte, anotando o valor antigo. Falso se nada mudou (ou registro cheio).
+function bool FaseBugada.escreverU8(u32 endereco, u8 valor)
+{
+	if (!FaseBugada.cabeNoRegistro())
+		return false
+	u8 antigo = u8[endereco]
+	if (antigo == valor)
+		return false
+	FaseBugada.anotar(endereco, antigo, FB.TIPO_U8)
+	u8[endereco] = valor
+	return true
+}
+
+
+// Escreve uma word, anotando o valor antigo. Falso se nada mudou (ou registro cheio).
+function bool FaseBugada.escreverU16(u32 endereco, u16 valor)
+{
+	if (!FaseBugada.cabeNoRegistro())
+		return false
+	u16 antigo = u16[endereco]
+	if (antigo == valor)
+		return false
+	FaseBugada.anotar(endereco, antigo, FB.TIPO_U16)
+	u16[endereco] = valor
+	return true
+}
+
+
+// Se o jogo trocou de zona/ato por dentro (ex.: Angel Island 1 pegando fogo),
+// ele carregou dados novos por cima: o registro antigo não serve mais
+function void FaseBugada.conferirZona()
+{
+	if (fb.registro.qtd != 0 && global.zone_act != fb.registro.zona)
+		FaseBugada.esquecerRegistro()
+}
+
+
+// Desfaz todas as mudanças anotadas (de trás para a frente)
+function void FaseBugada.curar(bool redesenhar)
+{
+	FaseBugada.pararEfeitos()
+	FaseBugada.conferirZona()
+	if (fb.registro.qtd == 0)
+		return
+
+	u16 i = fb.registro.qtd
+	while (i > 0)
+	{
+		--i
+		u32 e = FB.REGISTRO + u32(i) * 8
+		u32 endereco = u32[e]
+		u16 antigo = u16[e + 4]
+		if (u8[e + 6] == FB.TIPO_U8)
+		{
+			u8[endereco] = u8(antigo)
+		}
+		else
+		{
+			u16[endereco] = antigo
+		}
+	}
+	fb.registro.qtd = 0
+
+	if (redesenhar)
+		FaseBugada.redesenharTela()
+}

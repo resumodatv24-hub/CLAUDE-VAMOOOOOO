@@ -1,0 +1,57 @@
+{
+	"Metadata":
+	{
+		"Name": "Fase Bugada",
+		"UniqueID": "fase-bugada",
+		"Author": "Fase Bugada mod",
+		"Description": "5 segundos depois que qualquer fase comeca, tudo comeca a bugar: musica, tela, cores e a propria fase (chao, paredes e colisao). Piora com o tempo. Morreu? Volta ao normal e recomeca.",
+		"URL": "",
+		"ModVersion": "1.0.0.0",
+		"GameVersion": "26.03.28.0"
+	},
+	"Settings":
+	{
+		"List":
+		[
+			{
+				"InternalName": "FBLigado",
+				"DisplayName": "Fase Bugada",
+				"Category": "Fase Bugada",
+				"Variable": "fb.opcao.ligado",
+				"DefaultValue": "1",
+				"Options":
+				{
+					"0": "Desligado",
+					"1": "Ligado"
+				}
+			},
+			{
+				"InternalName": "FBAtraso",
+				"DisplayName": "Comeca a bugar depois de",
+				"Category": "Fase Bugada",
+				"Variable": "fb.opcao.atraso",
+				"DefaultValue": "5",
+				"Options":
+				{
+					"5": "5 segundos",
+					"10": "10 segundos",
+					"20": "20 segundos",
+					"30": "30 segundos"
+				}
+			},
+			{
+				"InternalName": "FBIntensidade",
+				"DisplayName": "Intensidade",
+				"Category": "Fase Bugada",
+				"Variable": "fb.opcao.intensidade",
+				"DefaultValue": "2",
+				"Options":
+				{
+					"1": "Fraca",
+					"2": "Media",
+					"3": "Forte"
+				}
+			}
+		]
+	}
+}

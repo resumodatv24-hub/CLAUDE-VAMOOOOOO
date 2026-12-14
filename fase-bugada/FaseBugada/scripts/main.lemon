@@ -1,0 +1,31 @@
+//# script-feature-level(2)
+
+/*
+	Fase Bugada - mod para o Sonic 3 A.I.R.
+
+	5 segundos depois que qualquer fase começa (contando só com o relógio da
+	fase andando), tudo começa a bugar, e piora com o tempo:
+	  - estágio 1: tela e som (linhas da tela rasgando, tremor, cores erradas,
+	               flashes, tiles com lixo; música engasgando, acelerando,
+	               abafada, sons aleatórios)
+	  - estágio 2: a estrutura da fase começa a quebrar (blocos trocados, chão
+	               que some, arte dos blocos corrompida) - muda a colisão também
+	  - estágio 3: tudo mais forte, e chunks inteiros da fase são trocados
+	No Blue Spheres a "estrutura" são as esferas, que trocam de tipo.
+
+	Ao morrer, a fase é recarregada pelo jogo e volta ao normal. Ao terminar o
+	ato, o mod desfaz tudo o que mudou (usa um registro das mudanças).
+
+	Arquivos:
+	  fb_estado.lemon     -> opções, relógio, estágios e ganchos no jogo
+	  fb_registro.lemon   -> registro das mudanças e a "cura" da fase
+	  fb_tela.lemon       -> efeitos de tela (rolagem, tremor, tinta, paleta, VRAM)
+	  fb_som.lemon        -> efeitos de som
+	  fb_estrutura.lemon  -> blocos, chunks e colisão; esferas do Blue Spheres
+*/
+
+include fb_estado
+include fb_registro
+include fb_tela
+include fb_som
+include fb_estrutura

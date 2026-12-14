@@ -1,0 +1,197 @@
+/*
+	Fase Bugada - a estrutura da fase quebrando (estágios 2 e 3)
+
+	Como a fase fica na memória (_defines/defines_global.lemon e
+	Debug.changeChunkAtScreenPosition em standalone/debugging.lemon):
+	  - layout: para cada linha de chunks (128 px), u16[0xffff8008 + linha * 4] é o
+	    endereço (dentro de 0xffff0000) da lista de chunks daquela linha, 1 byte
+	    por chunk. Só 32 linhas (linha & 0x1f).
+	  - chunk de 128x128: 8x8 words; o endereço do chunk N é
+	    0xffff0000 + u16[0x00f02a + N * 2] (ver fillPlane_DefaultUncropped em
+	    level/level_display.lemon). Cada word (maingame/collision.lemon):
+	      bits 0-9   = bloco 16x16
+	      bit  10/11 = espelhado na horizontal / vertical
+	      bits 12-15 = solidez (caminho 1 por cima, caminho 1 dos lados,
+	                   caminho 2 por cima, caminho 2 dos lados)
+	    A colisão vem do número do bloco e da solidez: trocar a word troca o
+	    desenho E a colisão. O chunk 0 é o "vazio" usado no mapa todo: não é mexido.
+	  - blocos 16x16: 0xffff9000 + bloco * 8, 4 words de tiles 8x8 (só desenho).
+	Os chunks são compartilhados: mudar um chunk muda todos os lugares da fase
+	que usam o mesmo chunk (como num bug de verdade).
+
+	Tudo passa pelo registro (fb_registro.lemon) para poder ser desfeito.
+
+	No Blue Spheres, a "estrutura" é o mapa de esferas: 32x32 bytes em 0xfffff100
+	(level/special/bluespheres.lemon): 1 = vermelha, 2 = azul, 3 = para-choque,
+	4 = anel. A contagem de azuis (bluespheres.blue_remaining) e de anéis
+	(bluespheres.rings_remaining) é corrigida junto, para a fase continuar
+	podendo ser vencida; a última azul nunca é trocada.
+*/
+
+
+function void FaseBugada.Estrutura.quadro(u8 modo, u8 estagio, u16 peso)
+{
+	if (modo == FB.MODO_ESFERAS)
+	{
+		if (FaseBugada.chance(4 * peso))
+			FaseBugada.Estrutura.trocarEsfera()
+		return
+	}
+
+	// Caça-níquel: o labirinto que gira é desenhado de outro jeito
+	if (global.zone == 0x15)
+		return
+
+	if (FaseBugada.chance(5 * peso))
+		FaseBugada.Estrutura.trocarBloco()
+	if (FaseBugada.chance(2 * peso))
+		FaseBugada.Estrutura.chaoSome()
+	if (FaseBugada.chance(3 * peso))
+		FaseBugada.Estrutura.sujarBloco()
+	if (estagio >= 3 && FaseBugada.chance(2 * peso))
+		FaseBugada.Estrutura.trocarChunk()
+}
+
+
+//-------------------------------------------------------//
+// Endereços                                             //
+//-------------------------------------------------------//
+
+// Byte do layout na posição (x, y) da fase; 0 se estiver fora do mapa
+function u32 FaseBugada.Estrutura.celula(u16 x, u16 y)
+{
+	u16 coluna = x / 128
+	if (coluna >= level.num_foreground_chunks_x)
+		return 0
+	u16 linha = (y / 128) & 0x1f
+	return 0xffff0000 + u16[0xffff8008 + u32(linha) * 4] + coluna
+}
+
+// Endereço dos dados do chunk de número "tipo"
+function u32 FaseBugada.Estrutura.chunk(u8 tipo)
+{
+	return 0xffff0000 + u16[0x00f02a + u32(tipo) * 2]
+}
+
+function u16 FaseBugada.Estrutura.xNaTela()
+{
+	return camera.foreground.x.u16 + u16(FaseBugada.sorte(getScreenWidth()))
+}
+
+function u16 FaseBugada.Estrutura.yNaTela()
+{
+	return camera.foreground.y.u16 + u16(FaseBugada.sorte(getScreenHeight()))
+}
+
+// Word de um bloco 16x16 sorteado na tela (0 se cair no chunk vazio ou fora do mapa)
+function u32 FaseBugada.Estrutura.blocoNaTela()
+{
+	u16 x = FaseBugada.Estrutura.xNaTela()
+	u16 y = FaseBugada.Estrutura.yNaTela()
+	u32 celula = FaseBugada.Estrutura.celula(x, y)
+	if (celula == 0)
+		return 0
+	u8 tipo = u8[celula]
+	if (tipo == 0)
+		return 0
+	return FaseBugada.Estrutura.chunk(tipo) + u32((y % 128) / 16) * 16 + u32((x % 128) / 16) * 2
+}
+
+
+//-------------------------------------------------------//
+// Mudanças                                              //
+//-------------------------------------------------------//
+
+// Um bloco da tela vira a cópia de outro bloco qualquer da tela (desenho e colisão);
+// se o outro for vazio, abre um buraco
+function void FaseBugada.Estrutura.trocarBloco()
+{
+	u32 alvo = FaseBugada.Estrutura.blocoNaTela()
+	if (alvo == 0)
+		return
+
+	u16 valor = 0
+	u32 celula = FaseBugada.Estrutura.celula(FaseBugada.Estrutura.xNaTela(), FaseBugada.Estrutura.yNaTela())
+	if (celula != 0)
+	{
+		u32 origem = FaseBugada.Estrutura.chunk(u8[celula]) + FaseBugada.sorte(64) * 2
+		valor = u16[origem]
+	}
+
+	if (FaseBugada.escreverU16(alvo, valor))
+		fb.redesenhar = 1
+}
+
+
+// Um bloco sólido da tela perde a solidez: continua aparecendo, mas não segura
+// mais ninguém (tenta até 8 lugares para achar um bloco sólido)
+function void FaseBugada.Estrutura.chaoSome()
+{
+	for (u8 tentativa = 0; tentativa < 8; ++tentativa)
+	{
+		u32 alvo = FaseBugada.Estrutura.blocoNaTela()
+		if (alvo != 0 && (u16[alvo] & 0xf000) != 0)
+		{
+			FaseBugada.escreverU16(alvo, u16[alvo] & 0x0fff)
+			return
+		}
+	}
+}
+
+
+// O desenho de um bloco 16x16 fica com tiles errados (só desenho)
+function void FaseBugada.Estrutura.sujarBloco()
+{
+	u32 alvo = 0xffff9000 + FaseBugada.sorte(0x300) * 8 + FaseBugada.sorte(4) * 2
+	u16 valor = u16[alvo] ^ (u16(System.rand()) & 0x7fff)
+	if (FaseBugada.escreverU16(alvo, valor))
+		fb.redesenhar = 1
+}
+
+
+// Estágio 3: um chunk inteiro da tela vira outro chunk qualquer da fase
+function void FaseBugada.Estrutura.trocarChunk()
+{
+	u32 alvo = FaseBugada.Estrutura.celula(FaseBugada.Estrutura.xNaTela(), FaseBugada.Estrutura.yNaTela())
+	if (alvo == 0)
+		return
+
+	u16 linhas = min(level.num_foreground_chunks_y, 32)
+	u16 x = u16(FaseBugada.sorte(level.num_foreground_chunks_x)) * 128
+	u16 y = u16(FaseBugada.sorte(linhas)) * 128
+	u32 origem = FaseBugada.Estrutura.celula(x, y)
+	if (origem == 0)
+		return
+
+	if (FaseBugada.escreverU8(alvo, u8[origem]))
+		fb.redesenhar = 1
+}
+
+
+// Blue Spheres: uma esfera troca de tipo
+function void FaseBugada.Estrutura.trocarEsfera()
+{
+	u32 alvo = 0xfffff100 + FaseBugada.sorte(0x400)
+	u8 antes = u8[alvo]
+	if (antes < 1 || antes > 4)
+		return
+	u8 depois = 1 + u8(FaseBugada.sorte(4))
+	if (depois == antes)
+		return
+
+	if (antes == 2)
+	{
+		// Nunca some com a última esfera azul
+		if (bluespheres.blue_remaining <= 1)
+			return
+		--bluespheres.blue_remaining
+	}
+	if (depois == 2)
+		++bluespheres.blue_remaining
+	if (antes == 4 && bluespheres.rings_remaining > 0)
+		--bluespheres.rings_remaining
+	if (depois == 4)
+		++bluespheres.rings_remaining
+
+	u8[alvo] = depois
+}
