@@ -1,0 +1,596 @@
+/*
+	Neon Factory Zone - objetos novos
+
+	  Esteira     : esteira rolante; empurra quem está em pé em cima dela
+	  Botão       : inverte o sentido de TODAS as esteiras
+	  Faísca      : badnik tomada-robô que anda e solta um choque (arco elétrico)
+	  Prensinha   : badnik pistão preso no teto que desce quando alguém passa embaixo
+	  Parede      : parede quebrável (só Knuckles ou forma Super)
+
+	Como os objetos entram no jogo:
+	  - Cada objeto da lista de objetos da fase tem um "tipo" (1 byte). O jogo
+	    procura o endereço do código do tipo em uma tabela (level.object_type_table,
+	    ver general/objectspawning.lemon). A Hidden Palace usa a "tabela 2" do S&K,
+	    que só vai até o tipo 0xb8.
+	  - NFZ.prepararTabelaObjetos() copia essa tabela para a memória extra do
+	    S3AIR e acrescenta os tipos 0xc0.. apontando para as funções abaixo.
+	  - Para isso, cada função de objeto tem um endereço próprio no comentário
+	    "address-hook" (0x3f8000 em diante, livre: os scripts oficiais vão só até
+	    ~0x240000). É isso que permite usar addressof() com elas.
+
+	Como os objetos são desenhados:
+	  - Os objetos não usam a arte do Mega Drive: Standalone.onWriteToSpriteTable
+	    (o mesmo gancho que o S3AIR usa para os sprites novos dos personagens,
+	    ver standalone/rendering/renderhooks.lemon) desenha os PNGs da pasta
+	    sprites/ (gerados por ferramentas/nfz/sprites.py) com Renderer.drawSprite.
+
+	Campos dos objetos usados aqui (ver _defines/defines_objects.lemon):
+	  0x30..0x33 e 0x3a..0x41 são livres para cada objeto usar como quiser.
+*/
+
+
+// Memória extra do S3AIR, livre (0x880000 = tiles, 0x890000 = colisão)
+constant u32 NFZ.MEM_TABELA_OBJ = 0x8a0000
+
+// Tabela de tipos de objeto original da Hidden Palace (objectspawning.lemon)
+constant u32 NFZ.TABELA_OBJ_ORIGINAL = 0x0952a2
+
+
+//-------------------------------------------------------//
+// Tabela de tipos de objeto                             //
+//-------------------------------------------------------//
+
+// Chamada por LevelObjectTableBuilder.buildObjects_HPZ1 (nfz_tela.lemon), que
+// roda dentro de DynamicObjectsLoading.Init, DEPOIS de o jogo escolher a tabela
+// e ANTES de ela ser usada para criar os objetos.
+function void NFZ.prepararTabelaObjetos()
+{
+	// 256 tipos x 4 bytes
+	copyMemory(NFZ.MEM_TABELA_OBJ, NFZ.TABELA_OBJ_ORIGINAL, 0x400)
+
+	u32[NFZ.MEM_TABELA_OBJ + u16(NFZ.OBJ_ESTEIRA) * 4]       = addressof(NFZ.Esteira.Init)
+	u32[NFZ.MEM_TABELA_OBJ + u16(NFZ.OBJ_BOTAO) * 4]         = addressof(NFZ.Botao.Init)
+	u32[NFZ.MEM_TABELA_OBJ + u16(NFZ.OBJ_FAISCA) * 4]        = addressof(NFZ.Faisca.Init)
+	u32[NFZ.MEM_TABELA_OBJ + u16(NFZ.OBJ_PRENSINHA) * 4]     = addressof(NFZ.Prensinha.Init)
+	u32[NFZ.MEM_TABELA_OBJ + u16(NFZ.OBJ_PAREDE) * 4]        = addressof(NFZ.Parede.Init)
+	u32[NFZ.MEM_TABELA_OBJ + u16(NFZ.OBJ_PRENSA_MESTRA) * 4] = addressof(NFZ.PrensaMestra.Init)
+
+	level.object_type_table = NFZ.MEM_TABELA_OBJ
+}
+
+
+// Ajustes comuns a todos os objetos novos (o que o SetupObjectAttributesBasic
+// oficial faz a partir de uma tabela na ROM)
+function void NFZ.iniciarObjeto(u8 meiaLargura, u8 meiaAltura, u16 prioridade, u8 colisao)
+{
+	objA0.render_flags |= render_flag.WORLD
+	objA0.box_size.x = meiaLargura		// metade da largura do desenho (para saber se está na tela)
+	objA0.box_size.y = meiaAltura
+	objA0.sprite_priority = prioridade	// 0x000 = na frente ... 0x380 = atrás
+	objA0.collision_attributes = colisao
+	objA0.mapping_offset = 0			// nunca é lido: o desenho é feito por NFZ.desenharObjeto
+}
+
+
+// Algum personagem (A1) está em pé perto da posição (x, chão)?
+function bool NFZ.personagemNoChao(u16 x, u16 chao, u16 meiaLargura)
+{
+	if (u8[A1 + 0x2a] & char.flag.IN_AIR)
+		return false
+	s16 dx = objA1.position.x.u16 - x
+	s16 dy = chao - objA1.position.y.u16		// do centro do personagem até o chão
+	return (abs(dx) < meiaLargura && dy >= 0 && dy < 0x30)
+}
+
+
+//-------------------------------------------------------//
+// Desenho                                               //
+//-------------------------------------------------------//
+
+function bool Standalone.onWriteToSpriteTable(s16 px, s16 py, u16 renderQueue)
+{
+	// px, py = posição do objeto na tela
+	if (NFZ.ativa())
+	{
+		if (NFZ.desenharObjeto(px, py, renderQueue))
+			return true
+	}
+	return base.Standalone.onWriteToSpriteTable(px, py, renderQueue)
+}
+
+
+function bool NFZ.desenharObjeto(s16 px, s16 py, u16 fila)
+{
+	u32 rotina = objA0.update_address
+	if (rotina == addressof(NFZ.Esteira.Update))
+	{
+		NFZ.Esteira.desenhar(px, py, fila)
+		return true
+	}
+	if (rotina == addressof(NFZ.Botao.Update))
+	{
+		Renderer.drawSprite(stringformat("nfz_botao_%d", objA0.animation.sprite), px, py, 0, 0, fila)
+		return true
+	}
+	if (rotina == addressof(NFZ.Faisca.Update))
+	{
+		NFZ.Faisca.desenhar(px, py, fila)
+		return true
+	}
+	if (rotina == addressof(NFZ.Prensinha.Update))
+	{
+		NFZ.Prensinha.desenhar(px, py, fila)
+		return true
+	}
+	if (rotina == addressof(NFZ.Parede.Update))
+	{
+		Renderer.drawSprite("nfz_parede", px, py, 0, 0, fila)
+		return true
+	}
+	if (rotina == addressof(NFZ.Destroco.Update))
+	{
+		Renderer.drawSprite(stringformat("nfz_destroco_%d", objA0.animation.sprite), px, py, 0, 0, fila)
+		return true
+	}
+	if (rotina == addressof(NFZ.PrensaMestra.Update))
+	{
+		NFZ.PrensaMestra.desenhar(px, py, fila)
+		return true
+	}
+	return false
+}
+
+
+//-------------------------------------------------------//
+// Esteira                                               //
+//-------------------------------------------------------//
+
+// Modelo: esteira da Death Egg (objects/13_dez/dez_conveyorbelt.lemon).
+// Posição do objeto = meio da esteira, no topo do chão.
+// Subtipo: bits 0-3 = largura / 32; bit 4 = desenhar ponta esquerda;
+//          bit 5 = desenhar ponta direita. Espelhado (flip X) = anda para a esquerda.
+// u16[A0 + 0x30] = metade da largura
+
+//# address-hook(0x3f8000) end(0x3f8000)
+function void NFZ.Esteira.Init()
+{
+	u16[A0 + 0x30] = u16(objA0.subtype2c & 0x0f) * 16
+	NFZ.iniciarObjeto(u8(u16[A0 + 0x30]) + 16, 16, 0x300, 0)
+	objA0.update_address = addressof(NFZ.Esteira.Update)
+	NFZ.Esteira.Update()
+}
+
+//# address-hook(0x3f8010) end(0x3f8010)
+function void NFZ.Esteira.Update()
+{
+	s16 velocidade = NFZ.Esteira.velocidade()
+
+	A1 = 0xffffb000
+	NFZ.Esteira.empurrar(velocidade)
+	A1 = 0xffffb04a
+	NFZ.Esteira.empurrar(velocidade)
+
+	DrawOrUnloadObject()
+}
+
+// Pixels por quadro: positivo = para a direita
+function s16 NFZ.Esteira.velocidade()
+{
+	bool esquerda = (objA0.flags2a & 0x01) != 0
+	if (nfz.esteira.invertida)
+		esquerda = !esquerda
+	return esquerda ? -2 : 2
+}
+
+function void NFZ.Esteira.empurrar(s16 velocidade)
+{
+	if (u8[A1 + 0x2a] & char.flag.IN_AIR)
+		return
+
+	// Faixa [esquerda, direita): sem buraco na emenda entre dois pedaços
+	s16 dx = objA1.position.x.u16 - objA0.position.x.u16
+	s16 dy = objA0.position.y.u16 - objA1.position.y.u16
+	s16 meia = u16[A0 + 0x30]
+	if (dx >= -meia && dx < meia && dy >= 0 && dy < 0x30)
+	{
+		objA1.position.x.u16 += velocidade
+	}
+}
+
+function void NFZ.Esteira.desenhar(s16 px, s16 py, u16 fila)
+{
+	s16 velocidade = NFZ.Esteira.velocidade()
+	// Os quadros do PNG andam 2 px para a esquerda a cada quadro seguinte
+	u8 quadro = (velocidade < 0) ? (level.framecounter & 3) : (3 - (level.framecounter & 3))
+	s16 meia = u16[A0 + 0x30]
+	s16 x = px - meia
+	while (x < px + meia)
+	{
+		Renderer.drawSprite(stringformat("nfz_esteira_%d", quadro), x, py, 0, 0, fila)
+		x += 32
+	}
+	if (objA0.subtype2c & 0x10)
+		Renderer.drawSprite(stringformat("nfz_esteira_ponta_%d", quadro), px - meia, py, 0, 0, fila)
+	if (objA0.subtype2c & 0x20)
+		Renderer.drawSprite(stringformat("nfz_esteira_ponta_%d", quadro), px + meia, py, 0, SPRITE_FLAG_FLIP_X, fila)
+
+	// Setas neon mostrando o sentido: ciano = direita, rosa = esquerda
+	u64 seta = "nfz_seta_ciano"
+	u8 flags = 0
+	if (velocidade < 0)
+	{
+		seta = "nfz_seta_rosa"
+		flags = SPRITE_FLAG_FLIP_X
+	}
+	x = px - meia + 32
+	while (x < px + meia)
+	{
+		Renderer.drawSprite(seta, x, py + 9, 0, flags, fila + 1)
+		x += 64
+	}
+}
+
+
+//-------------------------------------------------------//
+// Botão                                                 //
+//-------------------------------------------------------//
+
+// Posição = centro do desenho de 32x16 (o chão fica 8 px abaixo).
+// Ao ser pisado, inverte todas as esteiras (uma vez a cada pisada).
+
+//# address-hook(0x3f8020) end(0x3f8020)
+function void NFZ.Botao.Init()
+{
+	NFZ.iniciarObjeto(16, 8, 0x280, 0)
+	objA0.animation.sprite = 0
+	objA0.update_address = addressof(NFZ.Botao.Update)
+	NFZ.Botao.Update()
+}
+
+//# address-hook(0x3f8030) end(0x3f8030)
+function void NFZ.Botao.Update()
+{
+	u16 chao = objA0.position.y.u16 + 8
+	A1 = 0xffffb000
+	bool apertado = NFZ.personagemNoChao(objA0.position.x.u16, chao, 16)
+	A1 = 0xffffb04a
+	apertado = apertado || NFZ.personagemNoChao(objA0.position.x.u16, chao, 16)
+
+	if (apertado && objA0.animation.sprite == 0)
+	{
+		nfz.esteira.invertida ^= 1
+		playSound(SFX_CLICK)
+	}
+	objA0.animation.sprite = apertado ? 1 : 0
+
+	DrawOrUnloadObject()
+}
+
+
+//-------------------------------------------------------//
+// Badnik "Faísca"                                       //
+//-------------------------------------------------------//
+
+// Anda para os lados em volta de onde nasceu. De tempos em tempos para,
+// "carrega" (pisca) e solta um arco elétrico: durante o choque ele não pode
+// ser atacado (colisão de perigo, como espinhos); fora dele é um inimigo
+// normal, destruído pulando ou rolando em cima.
+// Subtipo = alcance / 8. Estados (base_state): 2 andando, 4 carregando, 6 choque.
+// u16[A0 + 0x30] = x de origem, u16[A0 + 0x32] = alcance
+
+constant u8 NFZ.FAISCA_COLISAO_NORMAL = 0x1a		// collision.flag.DESTRUCTIBLE (0x00) | collision.size.12x12 (0x1a)
+constant u8 NFZ.FAISCA_COLISAO_CHOQUE = 0x81		// collision.flag.THREAT (0x80) | collision.size.20x20 (0x01)
+
+//# address-hook(0x3f8040) end(0x3f8040)
+function void NFZ.Faisca.Init()
+{
+	NFZ.iniciarObjeto(24, 24, 0x200, NFZ.FAISCA_COLISAO_NORMAL)
+	u16[A0 + 0x30] = objA0.position.x.u16
+	u16[A0 + 0x32] = u16(objA0.subtype2c) * 8
+	objA0.velocity.x = -0x80			// meio pixel por quadro
+	objA0.base_state = 2
+	objA0.countdown_value = 90 + (getRandomNumber() & 0x3f)
+	objA0.update_address = addressof(NFZ.Faisca.Update)
+	NFZ.Faisca.Update()
+}
+
+//# address-hook(0x3f8050) end(0x3f8050)
+function void NFZ.Faisca.Update()
+{
+	--objA0.countdown_value
+	if (objA0.base_state == 2)
+	{
+		UpdateMovementStraightSimple()
+		s16 dx = objA0.position.x.u16 - u16[A0 + 0x30]
+		if (dx <= -s16(u16[A0 + 0x32]) && objA0.velocity.x < 0)
+			objA0.velocity.x = 0x80
+		else if (dx >= s16(u16[A0 + 0x32]) && objA0.velocity.x > 0)
+			objA0.velocity.x = -0x80
+
+		if (objA0.countdown_value < 0)
+		{
+			objA0.base_state = 4
+			objA0.countdown_value = 40
+		}
+	}
+	else if (objA0.base_state == 4)
+	{
+		if (objA0.countdown_value < 0)
+		{
+			objA0.base_state = 6
+			objA0.countdown_value = 50
+			objA0.collision_attributes = NFZ.FAISCA_COLISAO_CHOQUE
+			playSound(SFX_LIGHTNINGSHIELD)
+		}
+	}
+	else
+	{
+		if (objA0.countdown_value < 0)
+		{
+			objA0.base_state = 2
+			objA0.countdown_value = 100 + (getRandomNumber() & 0x3f)
+			objA0.collision_attributes = NFZ.FAISCA_COLISAO_NORMAL
+		}
+	}
+
+	// Adiciona à lista de colisão e desenha (ou descarrega longe da câmera)
+	Enemy.DrawOrUnload()
+}
+
+function void NFZ.Faisca.desenhar(s16 px, s16 py, u16 fila)
+{
+	u8 quadro = (level.framecounter >> 3) & 1
+	if (objA0.base_state == 4)
+		quadro = ((level.framecounter >> 2) & 1) ? 2 : 0
+	else if (objA0.base_state == 6)
+		quadro = 2
+	Renderer.drawSprite(stringformat("nfz_faisca_%d", quadro), px, py, 0, 0, fila)
+
+	if (objA0.base_state == 6)
+	{
+		Renderer.drawSprite(stringformat("nfz_faisca_raio_%d", (level.framecounter >> 1) & 1), px, py, 0, 0, fila + 1)
+	}
+}
+
+
+//-------------------------------------------------------//
+// Badnik "Prensinha"                                    //
+//-------------------------------------------------------//
+
+// Preso no teto. Quando um personagem passa embaixo, a cabeça desce rápido,
+// espera um pouco e volta devagar. A cabeça é um inimigo normal (dá para
+// destruir rolando/pulando nela). A posição do objeto acompanha a cabeça,
+// porque a colisão com os personagens usa a posição do objeto.
+// Subtipo = quanto desce, em unidades de 4 px.
+// Estados: 2 esperando, 4 descendo, 6 parado embaixo, 8 subindo, 10 recarregando
+// u16[A0 + 0x30] = y do teto, u16[A0 + 0x32] = quanto desceu, u16[A0 + 0x3a] = máximo
+
+constant u8 NFZ.PRENSINHA_ALTURA_CABECA = 10		// do topo da cabeça até o centro
+
+//# address-hook(0x3f8060) end(0x3f8060)
+function void NFZ.Prensinha.Init()
+{
+	NFZ.iniciarObjeto(16, 0xf0, 0x280, (collision.flag.DESTRUCTIBLE | collision.size.16x8))
+	u16[A0 + 0x30] = objA0.position.y.u16
+	u16[A0 + 0x32] = 0
+	u16[A0 + 0x3a] = u16(objA0.subtype2c) * 4
+	objA0.base_state = 2
+	objA0.update_address = addressof(NFZ.Prensinha.Update)
+	NFZ.Prensinha.Update()
+}
+
+//# address-hook(0x3f8070) end(0x3f8070)
+function void NFZ.Prensinha.Update()
+{
+	u16 desceu = u16[A0 + 0x32]
+	if (objA0.base_state == 2)
+	{
+		A1 = 0xffffb000
+		bool alguem = NFZ.Prensinha.alguemEmbaixo()
+		A1 = 0xffffb04a
+		alguem = alguem || NFZ.Prensinha.alguemEmbaixo()
+		if (alguem)
+		{
+			objA0.base_state = 4
+			playSound(SFX_SPIKESMOVE)
+		}
+	}
+	else if (objA0.base_state == 4)
+	{
+		desceu = min(desceu + 6, u16[A0 + 0x3a])
+		if (desceu == u16[A0 + 0x3a])
+		{
+			objA0.base_state = 6
+			objA0.countdown_value = 30
+		}
+	}
+	else if (objA0.base_state == 6)
+	{
+		--objA0.countdown_value
+		if (objA0.countdown_value < 0)
+			objA0.base_state = 8
+	}
+	else if (objA0.base_state == 8)
+	{
+		if (desceu > 0)
+			--desceu
+		if (desceu == 0)
+		{
+			objA0.base_state = 10
+			objA0.countdown_value = 60
+		}
+	}
+	else
+	{
+		--objA0.countdown_value
+		if (objA0.countdown_value < 0)
+			objA0.base_state = 2
+	}
+
+	u16[A0 + 0x32] = desceu
+	objA0.position.y.u16 = u16[A0 + 0x30] + desceu + NFZ.PRENSINHA_ALTURA_CABECA
+	Enemy.DrawOrUnload()
+}
+
+function bool NFZ.Prensinha.alguemEmbaixo()
+{
+	s16 dx = objA1.position.x.u16 - objA0.position.x.u16
+	s16 dy = objA1.position.y.u16 - u16[A0 + 0x30]
+	return (abs(dx) < 0x30 && dy > 0 && dy < s16(u16[A0 + 0x3a]) + 0x40)
+}
+
+function void NFZ.Prensinha.desenhar(s16 px, s16 py, u16 fila)
+{
+	// Base no teto e a haste até a cabeça
+	s16 teto = py - NFZ.PRENSINHA_ALTURA_CABECA - s16(u16[A0 + 0x32])
+	s16 y = teto
+	while (y < py - NFZ.PRENSINHA_ALTURA_CABECA)
+	{
+		Renderer.drawSprite("nfz_prensinha_haste", px, y, 0, 0, fila)
+		y += 8
+	}
+	Renderer.drawSprite("nfz_prensinha_base", px, teto, 0, 0, fila)
+
+	u8 bravo = (objA0.base_state == 4 || objA0.base_state == 6) ? 1 : 0
+	Renderer.drawSprite(stringformat("nfz_prensinha_%d", bravo), px, py, 0, 0, fila + 1)
+}
+
+
+//-------------------------------------------------------//
+// Parede quebrável                                      //
+//-------------------------------------------------------//
+
+// Modelo: parede quebrável oficial (objects/level/wall.lemon, fn021568 e fn02165a).
+// É sólida (fn01dc56). Quebra quando o Knuckles (ou qualquer um na forma
+// Super/Hyper) empurra ela. Tamanho 32x128: tampa um corredor de 1 chunk.
+// u16[A0 + 0x30] e u16[A0 + 0x32] = velocidade X dos dois personagens ANTES
+// da colisão (a colisão sólida zera a velocidade de quem empurra)
+
+//# address-hook(0x3f8080) end(0x3f8080)
+function void NFZ.Parede.Init()
+{
+	NFZ.iniciarObjeto(16, 64, 0x280, 0)
+	objA0.update_address = addressof(NFZ.Parede.Update)
+	NFZ.Parede.Update()
+}
+
+//# address-hook(0x3f8090) end(0x3f8090)
+function void NFZ.Parede.Update()
+{
+	u16[A0 + 0x30] = u16[0xffffb000 + 0x18]
+	u16[A0 + 0x32] = u16[0xffffb04a + 0x18]
+
+	// Objeto sólido (mesmos parâmetros da parede oficial)
+	D1 = objA0.box_size.x + 11
+	D2 = objA0.box_size.y
+	D3.u16 = D2.u16 + 1
+	D4.u16 = objA0.position.x.u16
+	fn01dc56()
+
+	// Quem está empurrando: bit 0 = personagem 1, bit 1 = personagem 2
+	D6 = (D6 << 16) + (D6 >> 16)
+	D6.u16 &= 0x03
+	if (D6.u16 & 0x01)
+	{
+		A1 = 0xffffb000
+		if (NFZ.Parede.podeQuebrar())
+		{
+			NFZ.Parede.quebrar(u16[A0 + 0x30])
+			return
+		}
+	}
+	if (D6.u16 & 0x02)
+	{
+		A1 = 0xffffb04a
+		if (NFZ.Parede.podeQuebrar())
+		{
+			NFZ.Parede.quebrar(u16[A0 + 0x32])
+			return
+		}
+	}
+
+	DrawOrUnloadObject()
+}
+
+function bool NFZ.Parede.podeQuebrar()
+{
+	// Igual à parede oficial: forma Super/Hyper ou Knuckles
+	return (super.active || u8[A1 + 0x38] == CHARACTER_KNUCKLES)
+}
+
+function void NFZ.Parede.quebrar(u16 velocidadeX)
+{
+	// Devolve ao personagem a velocidade que ele tinha (como em fn02165a)
+	objA1.velocity.x = velocidadeX
+	if (objA0.position.x.u16 >= objA1.position.x.u16)
+		objA1.position.x.u16 -= 4
+	else
+		objA1.position.x.u16 += 4
+
+	if (u8[A1 + 0x38] == CHARACTER_KNUCKLES && u8[A1 + 0x2f] == 1)
+	{
+		// Knuckles planando
+		objA1.groundspeed = abs(objA1.velocity.x)
+	}
+	else
+	{
+		objA1.groundspeed = objA1.velocity.x
+	}
+	u8[A1 + 0x2a] &= ~char.flag.PUSHING
+
+	// Pedaços voando
+	playSound(SFX_COLLAPSE)
+	for (u8 i = 0; i < 8; ++i)
+	{
+		if (!allocDynamicObjectStd())
+			break
+		objA1.update_address = addressof(NFZ.Destroco.Update)
+		objA1.render_flags = render_flag.WORLD
+		objA1.box_size.x = 8
+		objA1.box_size.y = 8
+		objA1.sprite_priority = 0x180
+		objA1.mapping_offset = 0
+		objA1.animation.sprite = i & 1
+		objA1.position.x.u16 = objA0.position.x.u16 + ((i & 1) ? 8 : -8)
+		objA1.position.y.u16 = objA0.position.y.u16 - 48 + u16(i / 2) * 32
+		objA1.velocity.x = ((i & 1) ? 0x100 : -0x100) + s16(getRandomNumber() & 0xff) - 0x80
+		objA1.velocity.y = -0x300 - s16(getRandomNumber() & 0x1ff)
+	}
+
+	// A parede some e não volta enquanto a fase não recomeçar
+	// (o objeto continua marcado como "já criado" na tabela de reaparecimento)
+	UnloadObject()
+}
+
+
+//# address-hook(0x3f80a0) end(0x3f80a0)
+function void NFZ.Destroco.Update()
+{
+	UpdateMovementSimple()		// velocidade + gravidade
+	if (objA0.position.y.u16 > camera.position.y.u16 + getScreenHeight() + 0x20)
+	{
+		UnloadObject()
+		return
+	}
+	DrawObject()
+}
+
+
+//-------------------------------------------------------//
+// Explosão dos badniks                                  //
+//-------------------------------------------------------//
+
+// Badnik destruído vira SmallExplosion (maingame/character/character.lemon) e
+// a explosão solta um bichinho (FreedAnimal). A arte dos bichinhos não é
+// carregada na Neon Factory (seria lixo na tela), e os robôs daqui são de
+// sucata: então pula direto para a parte da explosão (SmallExplosion.Init2).
+function void SmallExplosion.Init1()
+{
+	if (NFZ.ativa())
+	{
+		objA0.base_state += 2
+		SmallExplosion.Init2()
+		return
+	}
+	base.SmallExplosion.Init1()
+}

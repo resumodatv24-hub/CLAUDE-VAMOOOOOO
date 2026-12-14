@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Relê os arquivos .bin de NeonFactoryZone/rawdata do jeito que o jogo lê e
-confere se batem com o mapa (editor/layout_nfz.txt):
+confere se batem com o mapa de cada ato (editor/layout_nfzN.txt):
 
   - layout: cabeçalho + ponteiros "0x8000 + deslocamento" (todas as linhas válidas)
   - chunks: palavras de 16 bits (bloco, espelhamento, bits de solidez)
@@ -31,11 +31,23 @@ def u16(b, i):
 
 
 def main():
+    falhas = 0
+    for ato in range(1, 10):
+        mapa = os.path.join(C.PASTA_EDITOR, "layout_nfz%d.txt" % ato)
+        if os.path.exists(mapa):
+            print("-- Ato %d --" % ato)
+            falhas += verificar_ato(ato, mapa)
+    print("RESULTADO: %s" % ("OK" if not falhas else "FALHOU"))
+    sys.exit(1 if falhas else 0)
+
+
+def verificar_ato(ato, mapa):
     raw = os.path.join(C.PASTA_MOD, "rawdata")
-    ler = lambda k: open(os.path.join(raw, C.ARQUIVOS_RAWDATA[k]), "rb").read()
-    lay, chk, blo, col, til, pal = (ler(k) for k in ("nfz_layout", "nfz_chunks", "nfz_blocos",
-                                                      "nfz_colisao", "nfz_tiles", "nfz_paleta"))
-    ter = Terreno(ler_mapa(os.path.join(C.PASTA_EDITOR, "layout_nfz.txt")))
+    arquivos = C.arquivos_rawdata(ato)
+    ler = lambda n: open(os.path.join(raw, arquivos["nfz%d_%s" % (ato, n)]), "rb").read()
+    lay, chk, blo, col, til, pal = (ler(n) for n in ("layout", "chunks", "blocos",
+                                                     "colisao", "tiles", "paleta"))
+    ter = Terreno(ler_mapa(mapa))
     tab = TabelaColisao()
     falhas = 0
 
@@ -111,8 +123,7 @@ def main():
     # A colisão do S3K é feita de formas prontas; pequenas diferenças em curvas são normais.
     if dif1 > 0.01 * ter.p1.sum() or dif2 > 0.01 * ter.p2.sum():
         falhas += 1
-    print("RESULTADO: %s" % ("OK" if not falhas else "FALHOU"))
-    sys.exit(1 if falhas else 0)
+    return falhas
 
 
 if __name__ == "__main__":

@@ -61,12 +61,14 @@ LINHA_PALETA_TERRENO = 2
 ENDERECO_TILES_TEMP = 0x880000      # memória extra do S3AIR (0x800000..0x8fffff)
 ENDERECO_COLISAO = 0x890000
 
-# Arquivos gerados (chave do rawdata -> nome do arquivo)
-ARQUIVOS_RAWDATA = {
-    "nfz_tiles": "nfz_tiles.bin",
-    "nfz_blocos": "nfz_blocos.bin",
-    "nfz_chunks": "nfz_chunks.bin",
-    "nfz_colisao": "nfz_colisao.bin",
-    "nfz_layout": "nfz_layout.bin",
-    "nfz_paleta": "nfz_paleta.bin",
-}
+# Arquivos gerados de cada ato (chave do rawdata -> nome do arquivo).
+# Os scripts montam a chave com stringformat("nfz%d_tiles", NFZ.ato()) etc.
+NOMES_RAWDATA = ("tiles", "blocos", "chunks", "colisao", "layout", "paleta")
+
+
+def arquivos_rawdata(ato):
+    return {"nfz%d_%s" % (ato, n): "nfz%d_%s.bin" % (ato, n) for n in NOMES_RAWDATA}
+
+
+# Pasta dos scripts gerados pelo build (incluída por main.lemon com "include gerado/?")
+PASTA_SCRIPTS_GERADOS = os.path.join(PASTA_MOD, "scripts", "gerado")

@@ -1,0 +1,49 @@
+// ARQUIVO GERADO AUTOMATICAMENTE por ferramentas/build.py
+
+// Atos que existem neste build
+constant u8 NFZ.NUM_ATOS = 1
+
+function u16 NFZ.inicioX()
+{
+	return NFZ.Ato1.INICIO_X
+}
+
+function u16 NFZ.inicioY()
+{
+	return NFZ.Ato1.INICIO_Y
+}
+
+function u16 NFZ.inicioKnucklesX()
+{
+	return NFZ.Ato1.INICIO_KNUCKLES_X
+}
+
+function u16 NFZ.inicioKnucklesY()
+{
+	return NFZ.Ato1.INICIO_KNUCKLES_Y
+}
+
+function u16 NFZ.largura()
+{
+	return NFZ.Ato1.LARGURA
+}
+
+function u16 NFZ.altura()
+{
+	return NFZ.Ato1.ALTURA
+}
+
+function s16 NFZ.fundoRefY()
+{
+	return NFZ.Ato1.FUNDO_REF_Y
+}
+
+function void NFZ.construirObjetos()
+{
+	NFZ.Ato1.construirObjetos()
+}
+
+function void NFZ.construirAneis()
+{
+	NFZ.Ato1.construirAneis()
+}

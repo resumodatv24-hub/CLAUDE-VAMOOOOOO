@@ -6,7 +6,7 @@ Imagens de conferência (pasta neon-factory/preview/):
   - colisao.png:  a colisão que o jogo vai usar (verde = caminho 1,
                   laranja = caminho 2, branco = os dois) por cima da arte
   - grade.png:    a fase com a grade de chunks 128x128 e as coordenadas,
-                  para ajudar a editar o layout_nfz.txt e o objetos_nfz.txt
+                  para ajudar a editar o layout_nfzN.txt e o objetos_nfzN.txt
   - objetos.png:  cada objeto com a caixa do desenho real (tamanhos dos mapas
                   oficiais) sobre a colisão: verde = apoiado no chão,
                   vermelho = flutuando (vão de 2 a 48 px até o chão)
@@ -100,6 +100,11 @@ def tipo_caixa(const, sub):
         "OBJECTTABLE2_07": "mola_h" if (sub & 0x10) else "mola",
         "OBJECTTABLE2_08": "espinhos",
         "OBJECTTABLE2_34": "starpost",
+        "NFZ.OBJ_BOTAO": "botao",
+        "NFZ.OBJ_FAISCA": "faisca",
+        "NFZ.OBJ_PAREDE": "parede",
+        "NFZ.OBJ_PRENSINHA": "prensinha",
+        "NFZ.OBJ_PRENSA_MESTRA": "prensa_mestra",
     }.get(const)
 
 
@@ -136,11 +141,23 @@ def _objetos_png(rgb, col, objetos, caminho):
         d.ellipse([x + l, y + t, x + r - 1, y + b - 1], outline=(255, 220, 0))
     ruins = {(x, y) for (_, x, y, _) in objetos_flutuando(objetos)}
     for (x, y, const, sub, flags, com) in objetos.objs:
+        if const == "NFZ.OBJ_ESTEIRA":
+            # esteira: faixa da largura toda logo abaixo do topo do chão + seta do sentido
+            meia = (sub & 0x0f) * 16
+            d.rectangle([x - meia, y, x + meia - 1, y + 15], outline=(0, 230, 255))
+            seta = -1 if flags & 1 else 1
+            d.line([x - 20 * seta, y + 8, x + 20 * seta, y + 8], fill=(0, 230, 255), width=3)
+            d.line([x + 20 * seta, y + 8, x + 12 * seta, y + 2], fill=(0, 230, 255), width=3)
+            d.text((x - meia, y + 18), com, fill=(0, 230, 255))
+            continue
         tipo = tipo_caixa(const, sub)
         if tipo is None:
             continue
         l, t, r, b = CAIXAS[tipo]
         cor = (255, 40, 40) if (x, y) in ruins else (40, 255, 80)
+        if tipo == "prensinha":
+            # alcance da descida (subtipo * 4 px)
+            d.line([x, y, x, y + sub * 4 + b], fill=(255, 0, 200))
         d.rectangle([x + l, y + t, x + r - 1, y + b - 1], outline=cor)
         d.text((x + l, y + t - 11), com, fill=cor)
     im.save(caminho)

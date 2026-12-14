@@ -1,20 +1,20 @@
 {
-    "nfz_tiles": {
-        "File": "nfz_tiles.bin"
+    "nfz1_tiles": {
+        "File": "nfz1_tiles.bin"
     },
-    "nfz_blocos": {
-        "File": "nfz_blocos.bin"
+    "nfz1_blocos": {
+        "File": "nfz1_blocos.bin"
     },
-    "nfz_chunks": {
-        "File": "nfz_chunks.bin"
+    "nfz1_chunks": {
+        "File": "nfz1_chunks.bin"
     },
-    "nfz_colisao": {
-        "File": "nfz_colisao.bin"
+    "nfz1_colisao": {
+        "File": "nfz1_colisao.bin"
     },
-    "nfz_layout": {
-        "File": "nfz_layout.bin"
+    "nfz1_layout": {
+        "File": "nfz1_layout.bin"
     },
-    "nfz_paleta": {
-        "File": "nfz_paleta.bin"
+    "nfz1_paleta": {
+        "File": "nfz1_paleta.bin"
     }
 }

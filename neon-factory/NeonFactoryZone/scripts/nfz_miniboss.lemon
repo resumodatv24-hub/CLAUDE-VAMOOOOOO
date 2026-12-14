@@ -1,0 +1,439 @@
+/*
+	Neon Factory Zone - mini Boss "Prensa-Mestra" (fim do Ato 1)
+
+	Uma prensa gigante presa num pistão. Ela flutua sobre a esteira da arena,
+	segue o jogador, fica brava (olhos vermelhos) e desce com tudo. Cada batida
+	no chão treme a tela e INVERTE AS ESTEIRAS. Leva 6 acertos.
+	Acerte pulando nela quando estiver no alto, ou rolando quando estiver no chão.
+
+	Partes copiadas do jeito oficial (scripts do S3AIR):
+	  - música do chefe:   objeto 0x085b30 com o ID da música no subtipo
+	                       (bosses/boss_mgz1.lemon)
+	  - acertos:           boss.remaining_hits (u8[A0 + 0x29]) e o piscar depois
+	                       do acerto (fn088a62, enemies/mgz_driller.lemon)
+	  - câmera presa:      move_area.left segue a câmera, move_area.right fixo
+	                       (fn085c7e, bosses/bosses_shared.lemon)
+	  - placa de fim de ato e resultados: igual a SetupAsSignpostSpawner e
+	    fn085bda/fn085c00/fn085c1a (bosses/bosses_shared.lemon), só que no fim,
+	    em vez de ir para o próximo ato da zona original, chama NFZ.fimDoAto()
+
+	A arena é a última tela da fase: termina na parede do fim do mapa
+	(NFZ.largura() - 128). O objeto fica no editor/objetos_nfz1.txt
+	("prensa_mestra X chao"); a posição Y dele é o chão da arena.
+
+	Estados (base_state):
+	   2  esperando o jogador chegar na arena
+	   4  entrando (desce do alto da tela)
+	   6  seguindo o jogador lá em cima
+	   8  alerta (olhos vermelhos, treme)
+	  10  descendo com tudo
+	  12  no chão depois da batida
+	  14  subindo de volta
+	  16  derrotado: explosões
+	  18  caindo para fora da tela
+	  20  esperando para soltar a placa
+	  22  esperando a placa e os resultados
+	  24  esperando o fim dos resultados
+
+	Campos:
+	  u16[A0 + 0x30] = y do chão da arena
+	  u16[A0 + 0x32] = x da câmera presa (esquerda da arena)
+	  s16[A0 + 0x3a] = velocidade de queda (1/256 px)
+	  objA0.state    = contador do piscar depois de um acerto
+*/
+
+
+constant u8 NFZ.PRENSA_ACERTOS = 6
+constant u8 NFZ.PRENSA_COLISAO = 0x35		// collision.flag.DESTRUCTIBLE (0x00) | collision.size.40x32 (0x35)
+constant s16 NFZ.PRENSA_MEIA_ALTURA = 28		// do centro até a base do desenho (96x56)
+constant s16 NFZ.PRENSA_ALTURA_VOO = 0x70		// quanto a base fica acima do chão
+
+
+// Música da Hidden Palace (a que o mod troca pela música da Neon Factory)
+function u8 NFZ.musicaDaFase()
+{
+	return u8[0x005f82 + 0x16 * 2 + 1]
+}
+
+// Direita da arena: a parede do fim do mapa
+function u16 NFZ.fimDaArena()
+{
+	return NFZ.largura() - 128
+}
+
+
+//# address-hook(0x3f80b0) end(0x3f80b0)
+function void NFZ.PrensaMestra.Init()
+{
+	NFZ.iniciarObjeto(48, 0x7f, 0x200, 0)
+	u16[A0 + 0x30] = objA0.position.y.u16
+	objA0.base_state = 2
+	objA0.state = 0
+	boss.remaining_hits = NFZ.PRENSA_ACERTOS
+	objA0.update_address = addressof(NFZ.PrensaMestra.Update)
+	NFZ.PrensaMestra.Update()
+}
+
+
+//# address-hook(0x3f80c0) end(0x3f80c0)
+function void NFZ.PrensaMestra.Update()
+{
+	u8 estado = objA0.base_state
+	if (estado == 2)
+	{
+		NFZ.PrensaMestra.esperar()
+		return
+	}
+
+	// Câmera presa na arena até o fim
+	if (estado <= 20)
+	{
+		move_area.left = min(camera.position.x.u16, u16[A0 + 0x32])
+	}
+
+	if (estado == 4)
+		NFZ.PrensaMestra.entrar()
+	else if (estado == 6)
+		NFZ.PrensaMestra.seguir()
+	else if (estado == 8)
+		NFZ.PrensaMestra.alerta()
+	else if (estado == 10)
+		NFZ.PrensaMestra.descer()
+	else if (estado == 12)
+		NFZ.PrensaMestra.noChao()
+	else if (estado == 14)
+		NFZ.PrensaMestra.subir()
+	else if (estado == 16)
+		NFZ.PrensaMestra.explodir()
+	else if (estado == 18)
+		NFZ.PrensaMestra.cair()
+	else
+	{
+		NFZ.PrensaMestra.fimDoAto()
+		return
+	}
+
+	// (a partir do estado 6: antes disso ela ainda não pode ser atacada)
+	if (estado >= 6 && estado <= 14)
+	{
+		NFZ.PrensaMestra.verificarAcerto()
+		if (objA0.base_state == 16)
+			return
+	}
+
+	// Na lista de colisão (para poder ser atacada) e desenhada.
+	// Não usa DrawOrUnload: a câmera está presa, ela nunca sai da tela.
+	if (objA0.collision_attributes != 0)
+		AddAsDynamicObject()
+	DrawObject()
+}
+
+
+function u16 NFZ.PrensaMestra.yNoAlto()
+{
+	return u16[A0 + 0x30] - NFZ.PRENSA_MEIA_ALTURA - NFZ.PRENSA_ALTURA_VOO
+}
+
+function u16 NFZ.PrensaMestra.yNoChao()
+{
+	return u16[A0 + 0x30] - NFZ.PRENSA_MEIA_ALTURA
+}
+
+
+// Estado 2: começa quando o jogador chega na última tela da fase
+function void NFZ.PrensaMestra.esperar()
+{
+	u16 esquerda = NFZ.fimDaArena() - getScreenWidth()
+	if (u16[0xffffb000 + 0x10] < esquerda + 0x30)
+	{
+		// Ainda não chegou: some se a câmera estiver longe (e volta depois)
+		if (shouldUnloadObjectAtPosition(objA0.position.x.u16))
+			Enemy.UnloadDelayed()
+		return
+	}
+
+	u16[A0 + 0x32] = esquerda
+	move_area.right = esquerda			// a câmera não passa daqui
+	level.boss_encounter = 1
+
+	// Música de mini Boss (mesmo objeto que os chefes oficiais usam)
+	if (allocDynamicObjectStd())
+	{
+		objA1.update_address = 0x085b30
+		objA1.subtype2c = MUSIC_MINIBOSS
+	}
+
+	// Entra pelo alto, no meio da tela
+	objA0.position.x.u16 = esquerda + getScreenWidth() / 2
+	objA0.position.y.u16 = camera.position.y.u16 - 0x40
+	objA0.base_state = 4
+}
+
+
+// Estado 4: desce até a altura de voo; então pode ser atacada
+function void NFZ.PrensaMestra.entrar()
+{
+	objA0.position.y.u16 += 2
+	if (objA0.position.y.u16 >= NFZ.PrensaMestra.yNoAlto())
+	{
+		objA0.position.y.u16 = NFZ.PrensaMestra.yNoAlto()
+		objA0.collision_attributes = NFZ.PRENSA_COLISAO
+		NFZ.PrensaMestra.comecarASeguir()
+	}
+}
+
+
+function void NFZ.PrensaMestra.comecarASeguir()
+{
+	objA0.base_state = 6
+	// Fica menos tempo seguindo quanto menos acertos faltam
+	objA0.countdown_value = 40 + u16(boss.remaining_hits) * 12
+}
+
+
+// Estado 6: anda até ficar em cima do jogador
+function void NFZ.PrensaMestra.seguir()
+{
+	u16 minimo = u16[A0 + 0x32] + 0x40
+	u16 maximo = NFZ.fimDaArena() - 0x40
+	u16 alvo = clamp(u16[0xffffb000 + 0x10], minimo, maximo)
+	s16 dx = alvo - objA0.position.x.u16
+	s16 passo = (boss.remaining_hits <= 2) ? 3 : 2
+	if (dx > passo)
+		objA0.position.x.u16 += passo
+	else if (dx < -passo)
+		objA0.position.x.u16 -= passo
+
+	--objA0.countdown_value
+	if (objA0.countdown_value < 0)
+	{
+		objA0.base_state = 8
+		objA0.countdown_value = 30
+		playSound(SFX_SPINDASH_CHARGE)
+	}
+}
+
+
+// Estado 8: avisa que vai descer (treme no lugar)
+function void NFZ.PrensaMestra.alerta()
+{
+	objA0.position.y.u16 = NFZ.PrensaMestra.yNoAlto() + ((level.framecounter & 2) ? 1 : 0)
+	--objA0.countdown_value
+	if (objA0.countdown_value < 0)
+	{
+		objA0.base_state = 10
+		s16[A0 + 0x3a] = 0x200
+	}
+}
+
+
+// Estado 10: desce acelerando até bater no chão
+function void NFZ.PrensaMestra.descer()
+{
+	s16[A0 + 0x3a] = min(s16[A0 + 0x3a] + 0x60, 0x0c00)
+	u16 y = objA0.position.y.u16 + (s16[A0 + 0x3a] >> 8)
+	if (y >= NFZ.PrensaMestra.yNoChao())
+	{
+		y = NFZ.PrensaMestra.yNoChao()
+		objA0.base_state = 12
+		objA0.countdown_value = 45
+		camera.screenshake.state = 0x14
+		playSound(SFX_COLLAPSE)
+
+		// A batida inverte todas as esteiras
+		nfz.esteira.invertida ^= 1
+	}
+	objA0.position.y.u16 = y
+}
+
+
+// Estado 12: parada no chão (hora de atacar rolando!)
+function void NFZ.PrensaMestra.noChao()
+{
+	--objA0.countdown_value
+	if (objA0.countdown_value < 0)
+		objA0.base_state = 14
+}
+
+
+// Estado 14: volta para a altura de voo
+function void NFZ.PrensaMestra.subir()
+{
+	objA0.position.y.u16 -= 2
+	if (objA0.position.y.u16 <= NFZ.PrensaMestra.yNoAlto())
+	{
+		objA0.position.y.u16 = NFZ.PrensaMestra.yNoAlto()
+		NFZ.PrensaMestra.comecarASeguir()
+	}
+}
+
+
+// Acertos: igual a fn088a62 (enemies/mgz_driller.lemon). Quando um personagem
+// acerta, o jogo zera a colisão, guarda o valor antigo em u8[A0 + 0x25] e
+// diminui boss.remaining_hits (maingame/character/character.lemon).
+function void NFZ.PrensaMestra.verificarAcerto()
+{
+	if (objA0.collision_attributes != 0)
+		return
+
+	if (boss.remaining_hits == 0)
+	{
+		// Derrotada
+		objA0.base_state = 16
+		AddScoreForBossEnemy()			// 1000 pontos
+		objA0.countdown_value = 120
+		camera.screenshake.state = 0
+		objA0.state = 0
+		return
+	}
+
+	if (objA0.state == 0)
+	{
+		objA0.state = 0x20
+		playSound(0x6e)					// som de acerto em chefe
+		objA0.flags2a |= 0x40
+	}
+
+	--objA0.state
+	if (objA0.state == 0)
+	{
+		objA0.flags2a &= ~0x40
+		objA0.collision_attributes = u8[A0 + 0x25]
+	}
+}
+
+
+// Explosão pequena (sem bichinho) em volta do centro
+function void NFZ.PrensaMestra.explosao()
+{
+	if (allocDynamicObjectStd())
+	{
+		objA1.update_address = addressof(SmallExplosion.BaseUpdate)
+		objA1.base_state = 2			// SmallExplosion.Init2: só a explosão, com som
+		objA1.position.x.u16 = objA0.position.x.u16 + (getRandomNumber() & 0x3f) - 0x20
+		objA1.position.y.u16 = objA0.position.y.u16 + (getRandomNumber() & 0x1f) - 0x10
+	}
+}
+
+
+// Estado 16: várias explosões
+function void NFZ.PrensaMestra.explodir()
+{
+	if ((level.framecounter & 7) == 0)
+		NFZ.PrensaMestra.explosao()
+
+	--objA0.countdown_value
+	if (objA0.countdown_value < 0)
+	{
+		objA0.base_state = 18
+		s16[A0 + 0x3a] = 0
+		playSound(0xb4)					// explosão grande
+
+		// Volta a música da fase e o sentido normal das esteiras
+		level.default_music.u8 = NFZ.musicaDaFase()
+		playMusic(NFZ.musicaDaFase())
+		nfz.esteira.invertida = 0
+	}
+}
+
+
+// Estado 18: cai para fora da tela
+function void NFZ.PrensaMestra.cair()
+{
+	s16[A0 + 0x3a] += 0x38
+	objA0.position.y.u16 += (s16[A0 + 0x3a] >> 8)
+	if ((level.framecounter & 15) == 0)
+		NFZ.PrensaMestra.explosao()
+
+	if (objA0.position.y.u16 > camera.position.y.u16 + getScreenHeight() + 0x40)
+	{
+		// Igual a SetupAsSignpostSpawner: espera um pouco e solta a placa
+		objA0.base_state = 20
+		objA0.countdown_value = 119
+		level.wait_for_results = 0xff
+	}
+}
+
+
+// Estados 20, 22 e 24: placa de fim de ato e resultados (bosses_shared.lemon)
+function void NFZ.PrensaMestra.fimDoAto()
+{
+	if (objA0.base_state == 20)
+	{
+		--objA0.countdown_value
+		if (objA0.countdown_value >= 0)
+			return
+
+		objA0.base_state = 22
+		level.boss_encounter = 0
+
+		// A placa nasce na posição deste objeto (só o X importa: ela cai do
+		// alto da tela até o chão)
+		objA0.position.x.u16 = u16[A0 + 0x32] + getScreenWidth() / 2
+		spawnSimpleChildObjects(addressof(SignPost.BaseUpdate), 1)
+		addPatternLoadingCue(0x085bc8)		// arte do poste da placa
+	}
+	else if (objA0.base_state == 22)
+	{
+		if (level.wait_for_results)
+			return
+
+		objA0.base_state = 24
+		stopCharacterWinPose(0xffffb000)
+		stopCharacterWinPose(0xffffb04a)
+	}
+	else
+	{
+		if (!level.results_done)
+			return
+
+		NFZ.fimDoAto()
+		UnloadObject()
+	}
+}
+
+
+// Depois dos resultados de um ato
+function void NFZ.fimDoAto()
+{
+	// PARTE B: o Ato 2 ainda não existe. Se houver um próximo ato, vai para ele;
+	// senão recomeça o último ato do começo. A Parte C troca isto pela
+	// transição completa para o Ato 2.
+	if (NFZ.ato() < NFZ.NUM_ATOS)
+		nfz.ato = NFZ.ato() + 1
+
+	// Mesmo jeito que o jogo passa para a próxima fase (level/level_shared.lemon)
+	level.restart = 1
+	checkpoint.number = 0
+	global.stage_type = 0
+}
+
+
+function void NFZ.PrensaMestra.desenhar(s16 px, s16 py, u16 fila)
+{
+	u8 estado = objA0.base_state
+	if (estado == 2 || estado >= 20)
+		return
+
+	// Pisca (some um quadro sim, outro não) enquanto explode
+	if (estado >= 16 && (level.framecounter & 1))
+		return
+
+	// Pistão: da borda de cima da tela até o topo da prensa
+	if (estado < 16)
+	{
+		s16 y = py - NFZ.PRENSA_MEIA_ALTURA - 16
+		while (y > -16)
+		{
+			Renderer.drawSprite("nfz_prensa_haste", px, y, 0, 0, fila)
+			y -= 16
+		}
+	}
+
+	u8 quadro = 0
+	if (objA0.state != 0 && (objA0.state & 2))
+		quadro = 2						// branca: acabou de levar um acerto
+	else if (estado >= 8 && estado <= 12)
+		quadro = 1						// brava: vai descer / desceu
+	Renderer.drawSprite(stringformat("nfz_prensa_%d", quadro), px, py, 0, 0, fila)
+}

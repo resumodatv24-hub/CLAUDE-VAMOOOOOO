@@ -1,8 +1,9 @@
 /*
 	Neon Factory Zone - tamanho da fase, posição inicial, tela e fundo
 
-	As constantes NFZ.LARGURA, NFZ.ALTURA, NFZ.INICIO_* e as funções
-	NFZ.construirObjetos / NFZ.construirAneis estão em nfz_objetos_gerado.lemon.
+	NFZ.largura(), NFZ.altura(), NFZ.inicioX() etc. e NFZ.construirObjetos() /
+	NFZ.construirAneis() estão em nfz_atos_gerado.lemon: devolvem os valores do
+	ato atual (cada ato tem seu nfz_objetos_atoN.lemon, também gerado).
 */
 
 
@@ -30,9 +31,9 @@ function void Level.SetupLevelSize()
 
 	// Limites da CÂMERA (canto superior esquerdo da tela)
 	u16 minX = 0
-	u16 maxX = NFZ.LARGURA - getScreenWidth()
+	u16 maxX = NFZ.largura() - getScreenWidth()
 	u16 minY = 0
-	u16 maxY = NFZ.ALTURA - getScreenHeight()
+	u16 maxY = NFZ.altura() - getScreenHeight()
 
 	move_area.left = minX
 	move_area.right = maxX
@@ -69,12 +70,12 @@ function void SetupCharacterAtStartPosition()
 		return
 	}
 
-	u16 px = NFZ.INICIO_X
-	u16 py = NFZ.INICIO_Y
+	u16 px = NFZ.inicioX()
+	u16 py = NFZ.inicioY()
 	if (isMainCharacter(CHARACTER_KNUCKLES))
 	{
-		px = NFZ.INICIO_KNUCKLES_X
-		py = NFZ.INICIO_KNUCKLES_Y
+		px = NFZ.inicioKnucklesX()
+		py = NFZ.inicioKnucklesY()
 	}
 	u16[0xffffb000 + 0x10] = px
 	u16[0xffffb000 + 0x14] = py
@@ -104,6 +105,10 @@ function void LevelObjectTableBuilder.buildObjects_HPZ1()
 {
 	if (NFZ.ativa())
 	{
+		// A cada carga da fase (início, morte, starpost): esteiras no sentido normal
+		// e tabela de tipos de objeto com os objetos novos da Neon Factory
+		nfz.esteira.invertida = 0
+		NFZ.prepararTabelaObjetos()
 		NFZ.construirObjetos()
 		return
 	}
@@ -250,7 +255,7 @@ function void NFZ.desenharFundo()
 	// Quanto a câmera está abaixo (+) ou acima (-) da altura do começo da fase.
 	// Com dy = 0, a "linha de chão" de cada camada fica logo atrás do chão da fase
 	// (que aparece em y ~ 118 na tela), para os prédios e a fábrica ficarem visíveis.
-	s16 dy = s16(camera.foreground.y.u16) - NFZ.FUNDO_REF_Y
+	s16 dy = s16(camera.foreground.y.u16) - NFZ.fundoRefY()
 	dy = clamp(dy, -0x300, 0x300)
 
 	// Filas de renderização entre o plano B (0x1000) e o cenário: quanto maior, mais na frente.

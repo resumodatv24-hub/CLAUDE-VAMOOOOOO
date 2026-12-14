@@ -18,12 +18,30 @@ global u8 nfz.ativo
 global u8 nfz.opcao.substituir_hpz
 global u8 nfz.opcao.diagnostico
 
+// Ato atual da Neon Factory (1 ou 2). Use sempre NFZ.ato(), que trata o 0 como 1.
+// A fase continua sendo a 0x1601 para o jogo; quem escolhe os arquivos é esta variável.
+global u8 nfz.ato
+
+// 1 = todas as esteiras andam no sentido contrário ao do editor.
+// O botão e o mini Boss trocam; volta a 0 a cada carga da fase (nfz_tela.lemon).
+global u8 nfz.esteira.invertida
+
 
 // Fase (zona/ato) que a Neon Factory ocupa: Hidden Palace Zone
 constant u16 NFZ.ZONA_ATO = 0x1601
 
 // Nome mostrado no Act Select
 constant string NFZ.NOME = "Neon Factory Zone"
+
+// IDs dos objetos novos na tabela de tipos de objeto (a "tabela 2" do S&K só usa
+// até 0xb8; ver NFZ.prepararTabelaObjetos em nfz_objetos.lemon).
+// Os mesmos nomes aparecem no editor/objetos_nfzN.txt (ferramentas/nfz/objetos.py).
+constant u8 NFZ.OBJ_ESTEIRA       = 0xc0
+constant u8 NFZ.OBJ_BOTAO         = 0xc1
+constant u8 NFZ.OBJ_FAISCA        = 0xc2
+constant u8 NFZ.OBJ_PRENSINHA     = 0xc3
+constant u8 NFZ.OBJ_PAREDE        = 0xc4
+constant u8 NFZ.OBJ_PRENSA_MESTRA = 0xc5
 
 
 //-------------------------------------------------------//
@@ -35,6 +53,11 @@ function bool NFZ.ativa()
 	if (global.zone_act != NFZ.ZONA_ATO)
 		return false
 	return (nfz.ativo != 0 || nfz.opcao.substituir_hpz != 0)
+}
+
+function u8 NFZ.ato()
+{
+	return (nfz.ato == 0) ? 1 : nfz.ato
 }
 
 
@@ -76,6 +99,7 @@ function u16 ActSelect.TranslateZoneAct(u8 zoneNumber, u8 act)
 	if (NFZ.ehZonaDoActSelect(zoneNumber))
 	{
 		nfz.ativo = 1
+		nfz.ato = 1
 		return NFZ.ZONA_ATO
 	}
 	nfz.ativo = 0

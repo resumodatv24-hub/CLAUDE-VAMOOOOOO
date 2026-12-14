@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
-Objetos e anéis: lê editor/objetos_nfz.txt e gera o script
-NeonFactoryZone/scripts/nfz_objetos_gerado.lemon.
+Objetos e anéis: lê editor/objetos_nfzN.txt (um por ato) e gera o script
+NeonFactoryZone/scripts/gerado/nfz_objetos_atoN.lemon.
 
 Os IDs são os da "tabela 2" de objetos do S&K (a que a Hidden Palace usa),
 com os nomes das constantes OBJECTTABLE2_xx dos scripts oficiais
@@ -26,6 +26,14 @@ TIPOS = {
     "mola":     ("OBJECTTABLE2_07", 0x08),
     "espinhos": ("OBJECTTABLE2_08", 0x10),
     "starpost": ("OBJECTTABLE2_34", 0x18),
+    # Objetos novos da Neon Factory (código em NeonFactoryZone/scripts/nfz_obj_*.lemon;
+    # as constantes NFZ.OBJ_* ficam em nfz_estado.lemon)
+    "esteira":       ("NFZ.OBJ_ESTEIRA", 0),         # posição = topo da esteira
+    "botao":         ("NFZ.OBJ_BOTAO", 0x08),        # botão de 32x16
+    "faisca":        ("NFZ.OBJ_FAISCA", 0x10),       # badnik de 32x32
+    "prensinha":     ("NFZ.OBJ_PRENSINHA", 0),       # posição = embaixo do teto
+    "parede":        ("NFZ.OBJ_PAREDE", 0x40),       # parede de 32x128
+    "prensa_mestra": ("NFZ.OBJ_PRENSA_MESTRA", 0),   # posição = chão no meio da arena
 }
 
 # Caixa do desenho de cada tipo (esquerda, cima, direita, baixo) em relação ao
@@ -37,6 +45,12 @@ CAIXAS = {
     "espinhos": (-0x10, -0x10, 0x10, 0x10),
     "starpost": (-0x08, -0x28, 0x08, 0x18),
     "anel":     (-0x08, -0x08, 0x08, 0x08),
+    # objetos novos: caixas iguais às dos PNGs gerados por sprites.py
+    "botao":    (-0x10, -0x08, 0x10, 0x08),
+    "faisca":   (-0x10, -0x10, 0x10, 0x10),
+    "parede":   (-0x10, -0x40, 0x10, 0x40),
+    "prensinha": (-0x10, 0, 0x10, 0x14),
+    "prensa_mestra": (-0x30, -0x60, 0x30, 0),
 }
 
 MONITORES = {
@@ -45,6 +59,7 @@ MONITORES = {
     "invencivel": 0x08,
 }
 
+ESTEIRA_PEDACO = 256        # largura máxima de cada pedaço de esteira
 ALTURA_PERSONAGEM = 0x13    # do centro do Sonic até o pé, em pé
 DESLOC_ANEL = 0x10
 
@@ -89,7 +104,15 @@ class Objetos:
             self.inicio_knuckles = self.inicio
 
     def _y(self, x, txt, desloc):
-        """Y numérico (centro do objeto) ou 'chao' / 'chao@Y' (procura o chão)."""
+        """
+        Y numérico (centro do objeto), 'chao' / 'chao@Y' (procura o chão para
+        baixo) ou 'teto@Y' (procura o teto para cima a partir de Y).
+        """
+        if txt.startswith("teto@"):
+            t = self.ter.teto(x, _numero(txt[5:]))
+            if t is None:
+                raise ErroObjetos("não há teto acima de y=%s na coluna x=%d" % (txt[5:], x))
+            return t + desloc
         if txt.startswith("chao"):
             ref = _numero(txt[5:]) if txt.startswith("chao@") else None
             s = self.ter.superficie(x, ref)
@@ -155,30 +178,79 @@ class Objetos:
             self._starpost += 1
             self.objs.append((x, self._y(x, p[2], TIPOS["starpost"][1]), TIPOS["starpost"][0],
                               self._starpost, 0, "starpost %d" % self._starpost))
+        elif tipo == "esteira":
+            # esteira X Y largura [esquerda]: X = centro, Y = topo do chão.
+            # Empurra para a direita (ou para a esquerda com 'esquerda').
+            # O jogo só desenha objetos com caixa de até 255 px para cada lado e só
+            # carrega objetos perto da câmera; por isso a esteira vira pedaços de
+            # até ESTEIRA_PEDACO px. Subtipo de cada pedaço:
+            #   bits 0-3 = largura / 32, bit 4 = tem ponta esquerda, bit 5 = ponta direita
+            larg = int(p[3], 0)
+            if larg % 32 or not (32 <= larg <= 4096):
+                raise ErroObjetos("largura da esteira deve ser múltiplo de 32, de 32 a 4096")
+            flags = 0x01 if "esquerda" in extra else 0
+            y = self._y(x, p[2], 0)
+            esq = x - larg // 2
+            feito = 0
+            while feito < larg:
+                pedaco = min(ESTEIRA_PEDACO, larg - feito)
+                sub = pedaco // 32
+                if feito == 0:
+                    sub |= 0x10
+                if feito + pedaco == larg:
+                    sub |= 0x20
+                self.objs.append((esq + feito + pedaco // 2, y, TIPOS["esteira"][0], sub, flags,
+                                  "esteira %d px %s" % (pedaco, "esquerda" if flags else "direita")))
+                feito += pedaco
+        elif tipo in ("botao", "parede", "prensa_mestra"):
+            self.objs.append((x, self._y(x, p[2], TIPOS[tipo][1]), TIPOS[tipo][0], 0, 0, tipo))
+        elif tipo == "faisca":
+            alcance = 64
+            for e in extra:
+                if e.startswith("alcance="):
+                    alcance = int(e[8:], 0)
+            self.objs.append((x, self._y(x, p[2], TIPOS["faisca"][1]), TIPOS["faisca"][0],
+                              min(0xff, alcance // 8), 0, "faisca"))
+        elif tipo == "prensinha":
+            # prensinha X teto@Y: presa no teto; desce até 4 px acima do chão.
+            # Subtipo = quanto a cabeça desce, em unidades de 4 px.
+            y = self._y(x, p[2], 0)
+            chao = self.ter.superficie(x, y)
+            if chao is None:
+                raise ErroObjetos("prensinha em x=%d sem chão embaixo" % x)
+            desce = chao - y - 0x14 - 4
+            if desce < 16:
+                raise ErroObjetos("prensinha em x=%d: espaço muito pequeno até o chão" % x)
+            self.objs.append((x, y, TIPOS["prensinha"][0], min(0xff, desce // 4), 0,
+                              "prensinha (desce %d px)" % desce))
         elif tipo == "espinhos":
             self.objs.append((x, self._y(x, p[2], TIPOS["espinhos"][1]), TIPOS["espinhos"][0],
                               0x00, 0, "espinhos"))
         else:
             raise ErroObjetos("tipo de objeto desconhecido: " + tipo)
 
-    def script_lemon(self):
-        """Gera o arquivo .lemon com as listas de objetos e anéis (ordenadas por X)."""
+    def script_lemon(self, ato, arquivo_objetos):
+        """
+        Gera o .lemon de um ato: constantes NFZ.AtoN.* e as listas de objetos e
+        anéis (ordenadas por X). O nfz_atos_gerado.lemon escolhe o ato certo.
+        """
+        P = "NFZ.Ato%d" % ato
         L = []
         L.append("// ARQUIVO GERADO AUTOMATICAMENTE por ferramentas/build.py")
-        L.append("// Não edite aqui: edite editor/objetos_nfz.txt e rode o build de novo.")
+        L.append("// Não edite aqui: edite editor/%s e rode o build de novo." % arquivo_objetos)
         L.append("")
-        L.append("constant u16 NFZ.INICIO_X = 0x%04x" % self.inicio[0])
-        L.append("constant u16 NFZ.INICIO_Y = 0x%04x" % self.inicio[1])
-        L.append("constant u16 NFZ.INICIO_KNUCKLES_X = 0x%04x" % self.inicio_knuckles[0])
-        L.append("constant u16 NFZ.INICIO_KNUCKLES_Y = 0x%04x" % self.inicio_knuckles[1])
-        L.append("constant u16 NFZ.LARGURA = 0x%04x" % self.ter.largura)
-        L.append("constant u16 NFZ.ALTURA = 0x%04x" % self.ter.altura)
-        L.append("// Altura da câmera no começo da fase: o fundo é posicionado em relação a ela")
-        L.append("constant s16 NFZ.FUNDO_REF_Y = 0x%04x" % max(0, self.inicio[1] - 0x60))
+        L.append("constant u16 %s.INICIO_X = 0x%04x" % (P, self.inicio[0]))
+        L.append("constant u16 %s.INICIO_Y = 0x%04x" % (P, self.inicio[1]))
+        L.append("constant u16 %s.INICIO_KNUCKLES_X = 0x%04x" % (P, self.inicio_knuckles[0]))
+        L.append("constant u16 %s.INICIO_KNUCKLES_Y = 0x%04x" % (P, self.inicio_knuckles[1]))
+        L.append("constant u16 %s.LARGURA = 0x%04x" % (P, self.ter.largura))
+        L.append("constant u16 %s.ALTURA = 0x%04x" % (P, self.ter.altura))
+        L.append("// Altura da câmera no começo do ato: o fundo é posicionado em relação a ela")
+        L.append("constant s16 %s.FUNDO_REF_Y = 0x%04x" % (P, max(0, self.inicio[1] - 0x60)))
         L.append("")
         L.append("")
         L.append("// Chamada com A0 apontando para a tabela de objetos (0x810000)")
-        L.append("function void NFZ.construirObjetos()")
+        L.append("function void %s.construirObjetos()" % P)
         L.append("{")
         for (x, y, const, sub, flags, com) in sorted(self.objs, key=lambda o: (o[0], o[1])):
             L.append("\tLevelObjectTableBuilder.addObject(0x%04x, 0x%04x, %s, 0x%02x, %d)\t\t// %s"
@@ -189,7 +261,7 @@ class Objetos:
         L.append("")
         L.append("")
         L.append("// Chamada com A1 apontando para a tabela de anéis (0x814000)")
-        L.append("function void NFZ.construirAneis()")
+        L.append("function void %s.construirAneis()" % P)
         L.append("{")
         L.append("\tLevelRingsTableBuilder.addRing(0x0000, 0x0000)\t\t// entrada inicial obrigatória")
         for (x, y) in sorted(self.aneis):
@@ -199,3 +271,38 @@ class Objetos:
         L.append("}")
         L.append("")
         return "\n".join(L)
+
+
+def script_atos(atos):
+    """
+    nfz_atos_gerado.lemon: funções que devolvem o valor do ato atual (NFZ.ato()).
+    'atos' é a lista de números de ato que existem (ex.: [1, 2]).
+    """
+    L = ["// ARQUIVO GERADO AUTOMATICAMENTE por ferramentas/build.py", "",
+         "// Atos que existem neste build",
+         "constant u8 NFZ.NUM_ATOS = %d" % len(atos), ""]
+    campos = [("u16", "inicioX", "INICIO_X"), ("u16", "inicioY", "INICIO_Y"),
+              ("u16", "inicioKnucklesX", "INICIO_KNUCKLES_X"), ("u16", "inicioKnucklesY", "INICIO_KNUCKLES_Y"),
+              ("u16", "largura", "LARGURA"), ("u16", "altura", "ALTURA"), ("s16", "fundoRefY", "FUNDO_REF_Y")]
+    for tipo, func, const in campos:
+        L.append("function %s NFZ.%s()" % (tipo, func))
+        L.append("{")
+        for a in atos[1:]:
+            L.append("\tif (NFZ.ato() == %d)" % a)
+            L.append("\t\treturn NFZ.Ato%d.%s" % (a, const))
+        L.append("\treturn NFZ.Ato%d.%s" % (atos[0], const))
+        L.append("}")
+        L.append("")
+    for func in ("construirObjetos", "construirAneis"):
+        L.append("function void NFZ.%s()" % func)
+        L.append("{")
+        for a in atos[1:]:
+            L.append("\tif (NFZ.ato() == %d)" % a)
+            L.append("\t{")
+            L.append("\t\tNFZ.Ato%d.%s()" % (a, func))
+            L.append("\t\treturn")
+            L.append("\t}")
+        L.append("\tNFZ.Ato%d.%s()" % (atos[0], func))
+        L.append("}")
+        L.append("")
+    return "\n".join(L)

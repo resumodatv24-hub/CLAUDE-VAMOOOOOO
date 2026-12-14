@@ -19,6 +19,146 @@
         "Rect": "0,0,512,400",
         "Center": "0,0"
     },
+    "nfz_esteira_0": {
+        "File": "nfz_esteira_0.png",
+        "Rect": "0,0,32,16",
+        "Center": "0,0"
+    },
+    "nfz_esteira_ponta_0": {
+        "File": "nfz_esteira_ponta_0.png",
+        "Rect": "0,0,16,16",
+        "Center": "16,0"
+    },
+    "nfz_esteira_1": {
+        "File": "nfz_esteira_1.png",
+        "Rect": "0,0,32,16",
+        "Center": "0,0"
+    },
+    "nfz_esteira_ponta_1": {
+        "File": "nfz_esteira_ponta_1.png",
+        "Rect": "0,0,16,16",
+        "Center": "16,0"
+    },
+    "nfz_esteira_2": {
+        "File": "nfz_esteira_2.png",
+        "Rect": "0,0,32,16",
+        "Center": "0,0"
+    },
+    "nfz_esteira_ponta_2": {
+        "File": "nfz_esteira_ponta_2.png",
+        "Rect": "0,0,16,16",
+        "Center": "16,0"
+    },
+    "nfz_esteira_3": {
+        "File": "nfz_esteira_3.png",
+        "Rect": "0,0,32,16",
+        "Center": "0,0"
+    },
+    "nfz_esteira_ponta_3": {
+        "File": "nfz_esteira_ponta_3.png",
+        "Rect": "0,0,16,16",
+        "Center": "16,0"
+    },
+    "nfz_seta_ciano": {
+        "File": "nfz_seta_ciano.png",
+        "Rect": "0,0,12,8",
+        "Center": "6,4"
+    },
+    "nfz_seta_rosa": {
+        "File": "nfz_seta_rosa.png",
+        "Rect": "0,0,12,8",
+        "Center": "6,4"
+    },
+    "nfz_botao_0": {
+        "File": "nfz_botao_0.png",
+        "Rect": "0,0,32,16",
+        "Center": "16,8"
+    },
+    "nfz_botao_1": {
+        "File": "nfz_botao_1.png",
+        "Rect": "0,0,32,16",
+        "Center": "16,8"
+    },
+    "nfz_faisca_0": {
+        "File": "nfz_faisca_0.png",
+        "Rect": "0,0,32,32",
+        "Center": "16,16"
+    },
+    "nfz_faisca_1": {
+        "File": "nfz_faisca_1.png",
+        "Rect": "0,0,32,32",
+        "Center": "16,16"
+    },
+    "nfz_faisca_2": {
+        "File": "nfz_faisca_2.png",
+        "Rect": "0,0,32,32",
+        "Center": "16,16"
+    },
+    "nfz_faisca_raio_0": {
+        "File": "nfz_faisca_raio_0.png",
+        "Rect": "0,0,48,48",
+        "Center": "24,24"
+    },
+    "nfz_faisca_raio_1": {
+        "File": "nfz_faisca_raio_1.png",
+        "Rect": "0,0,48,48",
+        "Center": "24,24"
+    },
+    "nfz_prensinha_0": {
+        "File": "nfz_prensinha_0.png",
+        "Rect": "0,0,32,20",
+        "Center": "16,10"
+    },
+    "nfz_prensinha_1": {
+        "File": "nfz_prensinha_1.png",
+        "Rect": "0,0,32,20",
+        "Center": "16,10"
+    },
+    "nfz_prensinha_haste": {
+        "File": "nfz_prensinha_haste.png",
+        "Rect": "0,0,8,8",
+        "Center": "4,0"
+    },
+    "nfz_prensinha_base": {
+        "File": "nfz_prensinha_base.png",
+        "Rect": "0,0,24,8",
+        "Center": "12,0"
+    },
+    "nfz_parede": {
+        "File": "nfz_parede.png",
+        "Rect": "0,0,32,128",
+        "Center": "16,64"
+    },
+    "nfz_destroco_0": {
+        "File": "nfz_destroco_0.png",
+        "Rect": "0,0,16,16",
+        "Center": "8,8"
+    },
+    "nfz_destroco_1": {
+        "File": "nfz_destroco_1.png",
+        "Rect": "0,0,16,16",
+        "Center": "8,8"
+    },
+    "nfz_prensa_0": {
+        "File": "nfz_prensa_0.png",
+        "Rect": "0,0,96,56",
+        "Center": "48,28"
+    },
+    "nfz_prensa_1": {
+        "File": "nfz_prensa_1.png",
+        "Rect": "0,0,96,56",
+        "Center": "48,28"
+    },
+    "nfz_prensa_2": {
+        "File": "nfz_prensa_2.png",
+        "Rect": "0,0,96,56",
+        "Center": "48,28"
+    },
+    "nfz_prensa_haste": {
+        "File": "nfz_prensa_haste.png",
+        "Rect": "0,0,24,16",
+        "Center": "12,0"
+    },
     "nfz_preview_a": {
         "File": "nfz_preview_a.bmp"
     },

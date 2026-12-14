@@ -34,6 +34,12 @@ global u32 nfz.diag.colisao
 global u32 nfz.diag.paleta
 
 
+// Chave do arquivo do ato atual em rawdata/nfz.json, ex.: "nfz1_tiles"
+function string NFZ.chave(string nome)
+{
+	return stringformat("nfz%d_%s", NFZ.ato(), nome)
+}
+
 // Carrega um arquivo de rawdata/ (só a versão do mod) no endereço indicado
 function u32 NFZ.carregar(string chave, u32 destino)
 {
@@ -72,7 +78,7 @@ function void fn007812()
 	}
 
 	// Copia os tiles para a memória extra e de lá para o começo da VRAM
-	u32 bytes = NFZ.carregar("nfz_tiles", NFZ.MEM_TILES)
+	u32 bytes = NFZ.carregar(NFZ.chave("tiles"), NFZ.MEM_TILES)
 	nfz.diag.tiles = bytes
 	if (bytes > 0)
 	{
@@ -110,10 +116,10 @@ function void fn01c2b0()
 	}
 
 	zeroMemory(0xffff9000, 0x1800)		// blocos 16x16 (0x300 blocos de 8 bytes)
-	nfz.diag.blocos = NFZ.carregar("nfz_blocos", 0xffff9000)
+	nfz.diag.blocos = NFZ.carregar(NFZ.chave("blocos"), 0xffff9000)
 
 	zeroMemory(0xffff0000, 0x8000)		// chunks 128x128 (256 chunks de 0x80 bytes)
-	nfz.diag.chunks = NFZ.carregar("nfz_chunks", 0xffff0000)
+	nfz.diag.chunks = NFZ.carregar(NFZ.chave("chunks"), 0xffff0000)
 
 	fn01c362()
 
@@ -124,7 +130,7 @@ function void fn01c2b0()
 	Level.loadNonfadingPaletteData(u8[A2+8])
 
 	// Depois troca só as linhas 2 e 3 (cenário) na paleta "sem fade" (0xfffffc80 + 2 * 0x20)
-	nfz.diag.paleta = NFZ.carregar("nfz_paleta", NFZ.MEM_PALETA)
+	nfz.diag.paleta = NFZ.carregar(NFZ.chave("paleta"), NFZ.MEM_PALETA)
 }
 
 
@@ -137,7 +143,7 @@ function void fn01c362()
 	}
 
 	zeroMemory(0xffff8000, 0x1000)
-	nfz.diag.layout = NFZ.carregar("nfz_layout", 0xffff8000)
+	nfz.diag.layout = NFZ.carregar(NFZ.chave("layout"), 0xffff8000)
 }
 
 
@@ -156,7 +162,7 @@ function void fn0076a6()
 	// Tabela no formato "intercalado" do Sonic & Knuckles:
 	// byte par = forma no caminho 1, byte ímpar = forma no caminho 2
 	// (lida em maingame/collision.lemon como u8[base + bloco * 2])
-	nfz.diag.colisao = NFZ.carregar("nfz_colisao", NFZ.MEM_COLISAO)
+	nfz.diag.colisao = NFZ.carregar(NFZ.chave("colisao"), NFZ.MEM_COLISAO)
 	u32[0xfffff7b4] = NFZ.MEM_COLISAO
 	u32[0xfffff7b8] = NFZ.MEM_COLISAO + 1
 	u32[0xfffff796] = u32[0xfffff7b4]

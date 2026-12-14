@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Terreno: transforma o mapa de texto (editor/layout_nfz.txt) em máscaras de
+Terreno: transforma o mapa de texto (editor/layout_nfzN.txt) em máscaras de
 pixels da fase inteira.
 
 Cada caractere do mapa é um pedaço de 128x128 pixels. A fase vira 4 máscaras:
@@ -174,6 +174,15 @@ class Terreno:
             y0 += 1
         idx = np.nonzero(col[y0:])[0]
         return None if len(idx) == 0 else int(y0 + idx[0])
+
+
+    def teto(self, x, y_ref):
+        """Primeira linha de ar logo abaixo do teto, procurando para cima a partir de y_ref."""
+        col = self.p1[:, x] | self.p2[:, x]
+        y = min(self.altura - 1, y_ref)
+        while y >= 0 and not col[y]:
+            y -= 1
+        return None if y < 0 else y + 1
 
 
 def ler_mapa(caminho):

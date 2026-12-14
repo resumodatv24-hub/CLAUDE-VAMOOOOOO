@@ -4,9 +4,9 @@
 		"Name": "Neon Factory Zone",
 		"UniqueID": "neon-factory-zone",
 		"Author": "Neon Factory Zone mod",
-		"Description": "Uma fase nova: fabrica abandonada a noite, com luzes neon. ETAPA 1 (esqueleto de teste). Escolha 'Neon Factory Zone' no Act Select.",
+		"Description": "Uma fase nova: fabrica abandonada a noite, com luzes neon. Parte B: Ato 1 completo com esteiras, badniks e mini Boss. Escolha 'Neon Factory Zone' no Act Select.",
 		"URL": "",
-		"ModVersion": "0.1.0.0",
+		"ModVersion": "0.3.0.0",
 		"GameVersion": "26.03.28.0"
 	},
 	"Settings":

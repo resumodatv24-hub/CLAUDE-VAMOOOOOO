@@ -17,10 +17,16 @@
 	                               paleta e música no lugar dos da Hidden Palace
 	  nfz_tela.lemon            -> tamanho da fase, posição inicial, câmera,
 	                               desenho do cenário e do fundo com parallax
-	  nfz_objetos_gerado.lemon  -> lista de objetos e anéis (GERADO pelo build)
+	  nfz_objetos.lemon         -> objetos novos: esteira, botão, badniks Faísca e
+	                               Prensinha, parede quebrável (e como são desenhados)
+	  nfz_miniboss.lemon        -> mini Boss Prensa-Mestra e fim do ato
+	  gerado/                   -> GERADOS pelo build: listas de objetos e anéis de
+	                               cada ato e os dados de cada ato (nfz_atos_gerado)
 */
 
 include nfz_estado
+include gerado/?
 include nfz_carregamento
 include nfz_tela
-include nfz_objetos_gerado
+include nfz_objetos
+include nfz_miniboss
