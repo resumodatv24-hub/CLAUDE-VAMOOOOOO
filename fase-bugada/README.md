@@ -2,7 +2,8 @@
 
 5 segundos depois que **qualquer fase** começa, ela começa a bugar: a música, a
 tela, as cores e **a própria fase** (blocos, chão, paredes e colisão). Quanto mais
-tempo você fica, pior fica.
+tempo você fica, pior fica. Aos **5 minutos** o jogo "se corrompe por inteiro"
+e mostra uma **tela azul falsa**; apertando **Start**, você volta ao menu.
 
 - Feito para o **Sonic 3 A.I.R. 26.03.28.0 (estável)** ou mais novo, no Android e
   no PC.
@@ -28,7 +29,26 @@ Ficam em **Opções → Mods → Fase Bugada**:
 |---|---|---|
 | Fase Bugada | Desligado / Ligado | Ligado |
 | Começa a bugar depois de | 5 / 10 / 20 / 30 segundos | 5 segundos |
-| Intensidade | Fraca / Média / Forte | Média |
+| Tipo de corrupção | Tudo / Só tela / Só cores / Só gráficos / Só som / Só fase / Tela e som | Tudo |
+| Intensidade | Fraca / Média / Forte / **Caos** | Média |
+| Tela azul aos 5 minutos | Desligada / Ligada | Ligada |
+
+**Tipo de corrupção:**
+
+| Tipo | O que buga |
+|---|---|
+| Tudo | tudo o que está descrito abaixo |
+| Só tela | rasgo das faixas, tremedeira, tremor da câmera e flashes de cor |
+| Só cores | só a paleta (as cores trocam) |
+| Só gráficos | lixo nos tiles e, a partir do estágio 2, o desenho dos blocos errado (sem mudar a colisão) |
+| Só som | música (engasgo, aceleração, abafado) e sons aleatórios |
+| Só fase | blocos, chão, chunks e esferas do Blue Spheres. **Só começa no estágio 2**: no estágio 1 nada aparece |
+| Tela e som | tudo, menos a estrutura da fase (tela, cores, gráficos e som; a colisão fica normal) |
+
+**Caos** é a intensidade nova: o estágio 2 começa 5 s depois do início do bug e o
+estágio 3, 12 s depois. Os efeitos são umas 4 vezes mais fortes e frequentes que
+na Média, e a tremedeira da tela e a troca de chunks inteiros já aparecem no
+estágio 2.
 
 Se você desligar o mod no **menu de pausa**, a fase volta ao normal na hora,
 assim que você sai da pausa.
@@ -47,7 +67,25 @@ tem relógio, então o tempo conta desde o começo.
 | **Estágio 3** (40 s depois) | Tudo fica mais forte e mais frequente, a tela inteira treme e **chunks inteiros** da fase (pedaços de 128x128) viram outros. |
 
 Com a intensidade **fraca**, os estágios 2 e 3 começam 30 s e 70 s depois. Com a
-**forte**, 10 s e 25 s depois.
+**forte**, 10 s e 25 s depois. Com **Caos**, 5 s e 12 s depois.
+
+### Pane total e tela azul (opção "Tela azul aos 5 minutos" ligada)
+
+O tempo é contado **desde o começo da fase** (com o relógio andando, como acima),
+não desde o começo do bug. Ele zera quando você morre e quando o ato termina.
+
+| Tempo na fase | O que acontece |
+|---|---|
+| **4:50** | **Pane total:** todos os tipos de corrupção ligam no máximo, seja qual for a opção "Tipo de corrupção". A tela vai se enchendo de lixo e a música engasga cada vez mais. |
+| **5:00** | O jogo **congela** com um zumbido e o som para. Depois aparece a **tela azul falsa** (com o tema do Sonic, não é a do Windows): ":(", "O SONIC 3 A.I.R. encontrou um problema e precisa ser reiniciado", uma porcentagem subindo, um código de erro com a zona e o ato. |
+| depois de 1 s na tela azul | Aparece **"Aperte START para voltar ao menu"**. Apertando Start, o jogo volta ao **menu principal** (sem salvar nada a mais). |
+
+Também vale no Blue Spheres e nas fases bônus (lá não tem relógio, então o tempo
+conta desde a entrada). Os textos da tela azul ficam **sem acentos**, porque a
+fonte do jogo pode não ter essas letras.
+
+Com a opção **desligada**, não tem pane nem tela azul: a fase fica no estágio 3
+para sempre.
 
 Detalhes do comportamento:
 
@@ -97,6 +135,10 @@ cada arquivo dizem de onde veio cada coisa.
     `Debug.changeChunkAtScreenPosition`);
   - blocos 16x16 em `0xffff9000`;
   - redesenho com `fillPlaneA_Default`, como a Launch Base faz.
+- **Tela azul:** o mod roda um laço próprio de quadros, do mesmo jeito que o menu
+  de pausa (`GamePause`) faz, desenhando com `Renderer.drawRect` e
+  `Renderer.drawText` (fonte `oxyfont_regular`). O Start volta ao menu com
+  `Game.returnToMainMenu()`, como a tela de título faz.
 - **Desfazer:** cada mudança é anotada (endereço e valor antigo) na memória
   compartilhada `0x8c0000`, e a "cura" desfaz de trás para a frente. O lixo de
   tiles é guardado em `0x8d0000` e sempre volta sozinho depois de alguns quadros.
@@ -109,6 +151,7 @@ cada arquivo dizem de onde veio cada coisa.
 | `fb_tela.lemon` | rasgo, tremor, flashes, paleta e lixo de tiles |
 | `fb_som.lemon` | engasgo, aceleração, som abafado e sons aleatórios |
 | `fb_estrutura.lemon` | blocos, chão, chunks e esferas do Blue Spheres |
+| `fb_pane.lemon` | pane total (4:50) e tela azul falsa (5:00) |
 
 Para conferir os scripts fora do jogo, use o verificador do projeto Neon Factory
 (`neon-factory/ferramentas/verificador_lemon/`): o `lemoncheck` com o
@@ -153,6 +196,35 @@ Teste de preferência com **Sonic & Tails**, e depois com **Knuckles**:
 13. [ ] **Sair para o menu** no meio do bug: o menu e a próxima fase ficam normais,
         sem som abafado.
 
+**Novidades da versão 1.1:**
+
+14. [ ] **Ordem das opções:** "Começa a bugar depois de" aparece como
+        5 / 10 / 20 / 30 segundos, nessa ordem.
+15. [ ] **Tipo de corrupção**, um de cada vez (pode ser na Intensidade Forte para
+        ir mais rápido):
+        - Só tela: só rasgo, tremor e flashes, com as cores, o som e a fase normais;
+        - Só cores: só a paleta muda;
+        - Só gráficos: só lixo nos tiles e, depois, blocos com desenho errado, mas
+          o chão continua firme;
+        - Só som: a tela fica normal e só a música e os sons bugam;
+        - Só fase: nada no estágio 1; no estágio 2 os blocos trocam e o chão some;
+        - Tela e som: tudo bugado, menos a colisão (você nunca cai por causa do bug).
+16. [ ] **Caos:** o bug fica pesado já uns 5 s depois de começar e a fase quebra em
+        pedaços grandes logo em seguida. Dá para jogar um pouco, mas é bem difícil.
+17. [ ] **Pane aos 4:50** (relógio da fase em 4:50): tudo liga no máximo, mesmo com
+        "Só som" ou "Só cores".
+18. [ ] **Tela azul aos 5:00:** o jogo congela com zumbido, o som para e aparece a
+        tela azul. Confira se os textos aparecem inteiros (letras minúsculas,
+        parênteses, dois-pontos e a porcentagem).
+19. [ ] **Start na tela azul:** volta ao menu principal. Depois, entre numa fase:
+        ela está normal, com som normal, e o bug recomeça do zero.
+20. [ ] **Morrer aos 4 min** (por exemplo): o tempo zera e a tela azul só vem 5 min
+        depois do novo começo.
+21. [ ] **Tela azul desligada:** passando de 5:00, nada de tela azul; a fase
+        continua no estágio 3.
+22. [ ] **Tela azul no Blue Spheres** (opcional, se tiver paciência de ficar 5 min
+        lá): também aparece e o Start volta ao menu.
+
 **Pontos de risco** (só o teste no jogo confirma):
 
 - zonas com rolagem especial no plano da frente (por exemplo, a parte que gira do
@@ -161,8 +233,13 @@ Teste de preferência com **Sonic & Tails**, e depois com **Knuckles**:
   que abrem, partes que se movem) podem misturar o bug com o efeito delas;
 - o som abafado e a aceleração com a trilha **remasterizada**: lá, "acelerar"
   pula para a versão rápida da música;
-- jogando muito tempo no estágio 3 (mais de uns 10 minutos), o registro enche.
-  Aí a fase para de piorar, mas o bug de tela e som continua.
+- jogando muito tempo no estágio 3 (mais de uns 10 minutos, com a tela azul
+  desligada), o registro enche. Aí a fase para de piorar, mas o bug de tela e som
+  continua;
+- **tela azul:** a fonte pode não ter alguma letra ou símbolo (se faltar, me diga
+  qual); a imagem congelada por trás pode aparecer preta ou piscando em alguns
+  aparelhos; e a volta ao menu acontece "de dentro" de um quadro da fase, então é
+  o ponto que mais precisa de teste.
 
 **Me mande:**
 
@@ -172,8 +249,8 @@ Teste de preferência com **Sonic & Tails**, e depois com **Knuckles**:
   pasta `mods`; no Windows é `%APPDATA%\Sonic3AIR\logfile.txt`). Mande depois de
   fechar o jogo.
 - Se aparecer uma **janela de erro de script**, o texto dela (print ou copiar).
-- Em qual **zona e ato**, com qual **personagem** e com qual **intensidade**
-  aconteceu cada problema.
+- Em qual **zona e ato**, com qual **personagem**, com qual **intensidade** e com
+  qual **tipo de corrupção** aconteceu cada problema.
 
 ---
 
@@ -182,7 +259,7 @@ Teste de preferência com **Sonic & Tails**, e depois com **Knuckles**:
 ```
 fase-bugada/
 ├── FaseBugada/            ← o mod (copiar para a pasta mods/)
-│   ├── mod.json           ← nome, versão e as 3 opções
+│   ├── mod.json           ← nome, versão e as 5 opções
 │   └── scripts/           ← LemonScript (comentado em português)
 ├── FaseBugada.zip         ← o mod compactado
 └── README.md              ← este arquivo

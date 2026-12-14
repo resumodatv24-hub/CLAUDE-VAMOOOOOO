@@ -20,6 +20,9 @@ global u8 fb.som.abafado			// quadros restantes com o som abafado
 
 function void FaseBugada.Som.quadro(u8 modo, u8 estagio, u16 peso)
 {
+	if (!FaseBugada.pode(FB.CAT_SOM))
+		return
+
 	// Engasgo
 	if (fb.som.engasgo == 0 && FaseBugada.chance(3 * peso))
 	{

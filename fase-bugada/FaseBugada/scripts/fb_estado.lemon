@@ -30,7 +30,25 @@
 
 global u8 fb.opcao.ligado			// 1 = ligado
 global u8 fb.opcao.atraso			// segundos até começar (5, 10, 20, 30)
-global u8 fb.opcao.intensidade		// 1 = fraca, 2 = média, 3 = forte
+global u8 fb.opcao.intensidade		// 1 = fraca, 2 = média, 3 = forte, 4 = caos
+global u8 fb.opcao.tipo				// tipo de corrupção (ver FaseBugada.categorias)
+global u8 fb.opcao.tela_azul		// 1 = pane total e tela azul aos 5 minutos
+
+
+//-------------------------------------------------------//
+// Categorias de efeito (para a opção "Tipo de corrupção")//
+//-------------------------------------------------------//
+
+constant u8 FB.CAT_TELA		= 0x01		// rasgo, tremedeira, tremor da câmera, flashes de cor
+constant u8 FB.CAT_CORES	= 0x02		// paleta
+constant u8 FB.CAT_GRAFICOS	= 0x04		// lixo nos tiles (VRAM) e desenho dos blocos
+constant u8 FB.CAT_SOM		= 0x08		// música e sons
+constant u8 FB.CAT_FASE		= 0x10		// blocos, chão, chunks (colisão) e esferas do Blue Spheres
+constant u8 FB.CAT_TUDO		= 0x1f
+
+// Pane total: dos 4:50 aos 5:00 com o relógio da fase andando; depois, tela azul
+constant u16 FB.PANE_INICIO	= 17400		// 4 min 50 s
+constant u16 FB.PANE_FIM	= 18000		// 5 min
 
 
 //-------------------------------------------------------//
@@ -48,6 +66,8 @@ global u16 fb.quadros				// quadros contados com o relógio da fase andando
 global u8  fb.situacao
 global u8  fb.modo					// global.game_mode do quadro anterior (sem o bit 0x80)
 global u8  fb.redesenhar			// 1 = redesenhar a tela no fim do quadro
+global u8  fb.pane					// 1 = pane total (todas as categorias no máximo)
+global u8  fb.pedirTelaAzul			// 1 = mostrar a tela azul no fim deste quadro
 
 
 //-------------------------------------------------------//
@@ -58,6 +78,14 @@ function void RenderSprites()
 {
 	FaseBugada.quadro()
 	base.RenderSprites()
+
+	// A tela azul entra depois de o quadro do jogo estar desenhado, para a
+	// imagem congelada ficar completa (com os sprites)
+	if (fb.pedirTelaAzul)
+	{
+		fb.pedirTelaAzul = 0
+		FaseBugada.Pane.telaAzul()
+	}
 }
 
 
@@ -108,6 +136,7 @@ function void Standalone.onRestartAtCheckpoint()
 	// em initializeMainGame, quando a fase já foi recarregada)
 	FaseBugada.pararEfeitos()
 	fb.situacao = FB.PARADO
+	fb.pane = 0
 }
 
 
@@ -135,6 +164,8 @@ function void FaseBugada.reiniciar()
 	fb.quadros = 0
 	fb.situacao = FB.ESPERANDO
 	fb.redesenhar = 0
+	fb.pane = 0
+	fb.pedirTelaAzul = 0
 }
 
 
@@ -180,6 +211,7 @@ function void FaseBugada.quadro()
 	{
 		FaseBugada.curar(true)
 		fb.situacao = FB.PARADO
+		fb.pane = 0
 	}
 
 	// Relógio: só anda com o tempo da fase andando (não conta o letreiro de
@@ -192,10 +224,12 @@ function void FaseBugada.quadro()
 	FaseBugada.Som.contarTempo()
 	FaseBugada.Tela.contarTempo(modo)
 
+	bool telaAzul = false
 	if (fb.situacao != FB.PARADO)
 	{
 		u16 inicio = u16(fb.opcao.atraso) * 60
-		if (fb.quadros >= inicio)
+		fb.pane = (fb.opcao.tela_azul != 0 && fb.quadros >= FB.PANE_INICIO) ? 1 : 0
+		if (fb.quadros >= inicio || fb.pane)
 		{
 			fb.situacao = FB.BUGANDO
 			u16 segundos = (fb.quadros - inicio) / 60
@@ -203,6 +237,14 @@ function void FaseBugada.quadro()
 
 			// "peso" = quanto bug por quadro: cresce com a intensidade e com o estágio
 			u16 peso = u16(FaseBugada.forca()) * estagio
+			if (fb.pane)
+			{
+				// Pane total: estágio 3 e um peso que só aumenta até a tela azul
+				estagio = 3
+				peso = 16 + (fb.quadros - FB.PANE_INICIO) / 20
+				FaseBugada.Pane.quadro()
+				telaAzul = (fb.quadros >= FB.PANE_FIM)
+			}
 
 			FaseBugada.Tela.quadro(modo, estagio, peso)
 			FaseBugada.Som.quadro(modo, estagio, peso)
@@ -221,12 +263,61 @@ function void FaseBugada.quadro()
 		fb.redesenhar = 0
 		FaseBugada.redesenharTela()
 	}
+
+	if (telaAzul)
+		fb.pedirTelaAzul = 1
 }
 
 
+// Multiplicador dos efeitos: fraca 1, média 2, forte 3, caos 8 (4x a média)
 function u8 FaseBugada.forca()
 {
-	return clamp(fb.opcao.intensidade, 1, 3)
+	if (fb.opcao.intensidade >= 4)
+		return 8
+	if (fb.opcao.intensidade <= 1)
+		return 1
+	return fb.opcao.intensidade
+}
+
+function bool FaseBugada.ehCaos()
+{
+	return (fb.opcao.intensidade >= 4)
+}
+
+// Tremedeira e troca de chunks: estágio 3, ou já no estágio 2 no Caos
+function bool FaseBugada.efeitoPesado(u8 estagio)
+{
+	return (estagio >= 3 || (estagio >= 2 && FaseBugada.ehCaos()))
+}
+
+
+// Categorias ligadas pela opção "Tipo de corrupção" (na pane, todas)
+//  0 = tudo, 1 = só tela, 2 = só cores, 3 = só gráficos, 4 = só som,
+//  5 = só fase, 6 = tela e som (tudo menos a estrutura da fase)
+function u8 FaseBugada.categorias()
+{
+	if (fb.pane)
+		return FB.CAT_TUDO
+
+	u8 tipo = fb.opcao.tipo
+	if (tipo == 1)
+		return FB.CAT_TELA
+	if (tipo == 2)
+		return FB.CAT_CORES
+	if (tipo == 3)
+		return FB.CAT_GRAFICOS
+	if (tipo == 4)
+		return FB.CAT_SOM
+	if (tipo == 5)
+		return FB.CAT_FASE
+	if (tipo == 6)
+		return (FB.CAT_TUDO & ~FB.CAT_FASE)
+	return FB.CAT_TUDO
+}
+
+function bool FaseBugada.pode(u8 categoria)
+{
+	return (FaseBugada.categorias() & categoria) != 0
 }
 
 
@@ -234,19 +325,25 @@ function u8 FaseBugada.forca()
 //  - fraca: estágio 2 aos 30 s, estágio 3 aos 70 s
 //  - média: estágio 2 aos 20 s, estágio 3 aos 40 s
 //  - forte: estágio 2 aos 10 s, estágio 3 aos 25 s
+//  - caos:  estágio 2 aos  5 s, estágio 3 aos 12 s
 function u8 FaseBugada.estagio(u16 segundos)
 {
 	u16 t2 = 20
 	u16 t3 = 40
-	if (FaseBugada.forca() == 1)
+	if (fb.opcao.intensidade <= 1)
 	{
 		t2 = 30
 		t3 = 70
 	}
-	else if (FaseBugada.forca() == 3)
+	else if (fb.opcao.intensidade == 3)
 	{
 		t2 = 10
 		t3 = 25
+	}
+	else if (fb.opcao.intensidade >= 4)
+	{
+		t2 = 5
+		t3 = 12
 	}
 
 	if (segundos >= t3)

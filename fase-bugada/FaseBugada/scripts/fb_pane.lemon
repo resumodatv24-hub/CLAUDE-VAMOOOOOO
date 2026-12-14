@@ -1,0 +1,118 @@
+/*
+	Fase Bugada - pane total e tela azul falsa
+
+	Com a opção "Tela azul aos 5 minutos" ligada:
+	  - 4:50 (relógio da fase andando, contado do começo da fase; zera ao morrer
+	    e ao terminar o ato): PANE TOTAL. Todas as categorias ligadas, qualquer
+	    que seja o "Tipo de corrupção", estágio 3 e um peso que só aumenta. O lixo
+	    na VRAM vai se acumulando a cada quadro.
+	  - 5:00: o jogo "trava" (a imagem congela com um zumbido), aparece uma tela
+	    azul falsa e START volta ao menu principal.
+
+	Como o jogo fica parado: igual ao menu de pausa oficial (GamePause.Menu em
+	maingame/game_pause.lemon), um laço que só chama waitForNextFrame, com a
+	música e os sons pausados (Audio.pauseContext) e desenhando no contexto de
+	desenho 1 (Renderer.setLifetimeContext), que não apaga a imagem do jogo.
+	Volta ao menu: Game.returnToMainMenu() + yieldExecution(), como a tela de
+	título faz (menus/titlescreen_sk.lemon).
+	As fontes do jogo podem não ter acentos: o texto da tela azul vai sem eles.
+*/
+
+constant u32 FB.AZUL				= 0x0a3fa8ff		// cor da tela (RGBA)
+constant u32 FB.BRANCO				= 0xffffffff
+constant string FB.FONTE			= "oxyfont_regular"
+constant u16 FB.FILA_FUNDO			= 0xfff0			// por cima de tudo
+constant u16 FB.FILA_TEXTO			= 0xfff1
+
+
+// Todo quadro da pane, além dos efeitos normais no máximo
+function void FaseBugada.Pane.quadro()
+{
+	// O lixo nos tiles vai se acumulando (é desfeito se o ato terminar antes)
+	FaseBugada.Tela.sujarVRAM(3)
+}
+
+
+function void FaseBugada.Pane.telaAzul()
+{
+	// Termina os efeitos de som e o flash de cor; o lixo nos tiles e o rasgo
+	// ficam na imagem congelada
+	FaseBugada.Som.parar()
+	if (fb.tela.tinta > 0)
+	{
+		fb.tela.tinta = 0
+		FaseBugada.Tela.tintaVoltar()
+	}
+
+	// 1. Travou: a imagem congela com um zumbido
+	Audio.pauseContext(AudioContext.CONTEXT_MUSIC)
+	for (u8 i = 0; i < 50; ++i)
+	{
+		Renderer.resetLifetimeContext(1)
+		Renderer.setLifetimeContext(1)
+		if ((i & 1) == 0)
+			playSound(SFX_CLICK)
+		enableCustomPlaneReset = false		// mantém os planos como estão (igual à pausa)
+		waitForNextFrame()
+	}
+	Audio.pauseContext(AudioContext.CONTEXT_SOUND)
+
+	// 2. Tela azul até apertar START (só aceita depois de 1 segundo)
+	u16 tempo = 0
+	while (true)
+	{
+		Renderer.resetLifetimeContext(1)
+		Renderer.setLifetimeContext(1)
+		FaseBugada.Pane.desenhar(tempo)
+
+		enableCustomPlaneReset = false
+		waitForNextFrame()
+		if (tempo < 0xfff0)
+			++tempo
+
+		if (tempo > 60 && (control.pad1.pressed & CONTROL_START))
+			break
+	}
+
+	// 3. Volta ao menu principal: nada da fase precisa ser desfeito
+	Renderer.resetLifetimeContext(1)
+	Audio.stopContext(AudioContext.CONTEXT_MUSIC)
+	Audio.stopContext(AudioContext.CONTEXT_SOUND)
+	FaseBugada.esquecerTudo()
+	FaseBugada.reiniciar()
+	fb.situacao = FB.PARADO
+
+	Game.returnToMainMenu()
+	yieldExecution()
+}
+
+
+function void FaseBugada.Pane.desenhar(u16 tempo)
+{
+	s32 largura = getScreenWidth()
+	s32 altura = getScreenHeight()
+	Renderer.drawRect(0, 0, largura, altura, FB.AZUL, FB.FILA_FUNDO, false)
+
+	s32 x = 24
+	// ":(" grande feito com o mesmo texto desenhado 3x3 vezes deslocado
+	for (s32 dy = 0; dy < 3; ++dy)
+	{
+		for (s32 dx = 0; dx < 3; ++dx)
+			Renderer.drawText(FB.FONTE, x + dx, 30 + dy, ":(", FB.BRANCO, 4, 0, FB.FILA_TEXTO, false)
+	}
+
+	Renderer.drawText(FB.FONTE, x, 60, "O SONIC 3 A.I.R. encontrou um problema", FB.BRANCO, 4, 0, FB.FILA_TEXTO, false)
+	Renderer.drawText(FB.FONTE, x, 72, "e precisa ser reiniciado.", FB.BRANCO, 4, 0, FB.FILA_TEXTO, false)
+	Renderer.drawText(FB.FONTE, x, 90, "A fase foi corrompida por inteiro.", FB.BRANCO, 4, 0, FB.FILA_TEXTO, false)
+
+	// Porcentagem falsa: chega a 100 em uns 3 segundos
+	u32 porcento = min(u32(tempo) * 100 / 180, 100)
+	Renderer.drawText(FB.FONTE, x, 114, stringformat("%d por cento concluido", porcento), FB.BRANCO, 4, 0, FB.FILA_TEXTO, false)
+
+	Renderer.drawText(FB.FONTE, x, 144, "Codigo de parada: FASE_BUGADA", FB.BRANCO, 4, 0, FB.FILA_TEXTO, false)
+	Renderer.drawText(FB.FONTE, x, 156, stringformat("Local: zona 0x%02x, ato %d", global.zone, global.act.apparent + 1), FB.BRANCO, 4, 0, FB.FILA_TEXTO, false)
+
+	// Pisca
+	if (tempo > 60 && (tempo & 0x20) == 0)
+		Renderer.drawText(FB.FONTE, x, altura - 28, "Aperte START para voltar ao menu", FB.BRANCO, 4, 0, FB.FILA_TEXTO, false)
+}

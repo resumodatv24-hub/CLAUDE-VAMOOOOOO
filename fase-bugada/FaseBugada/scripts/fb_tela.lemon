@@ -20,7 +20,8 @@
 	    0x8d0000). Só a área dos tiles (abaixo de 0xc000), nunca os planos.
 */
 
-constant u32 FB.VRAM_SALVO	= 0x8d0000		// u16 endereço + u16 valor antigo, até 256 words
+constant u32 FB.VRAM_SALVO	= 0x8d0000		// u16 endereço + u16 valor antigo (4 bytes por word)
+constant u16 FB.VRAM_MAX	= 0x3f00		// até 16128 words guardadas (0x8d0000..0x8dfbff)
 
 global u8  fb.tela.tinta			// quadros restantes do flash de cor
 global u8  fb.tela.rasgo			// quadros restantes do rasgo
@@ -37,9 +38,10 @@ global u16 fb.vram.zona			// global.zone_act quando a VRAM foi suja
 function void FaseBugada.Tela.quadro(u8 modo, u8 estagio, u16 peso)
 {
 	bool fase = (modo == FB.MODO_FASE)
+	bool tela = FaseBugada.pode(FB.CAT_TELA)
 
 	// Rasgo
-	if (fase && fb.tela.rasgo == 0 && FaseBugada.chance(6 * peso))
+	if (tela && fase && fb.tela.rasgo == 0 && FaseBugada.chance(6 * peso))
 	{
 		u16 maximo = 32 * u16(estagio)
 		fb.tela.rasgo.linha  = u16(FaseBugada.sorte(getScreenHeight()))
@@ -51,26 +53,26 @@ function void FaseBugada.Tela.quadro(u8 modo, u8 estagio, u16 peso)
 	}
 
 	// Tremedeira
-	if (fase && estagio >= 3 && fb.tela.tremedeira == 0 && FaseBugada.chance(peso))
+	if (tela && fase && FaseBugada.efeitoPesado(estagio) && fb.tela.tremedeira == 0 && FaseBugada.chance(peso))
 	{
 		fb.tela.tremedeira = 4 + u8(FaseBugada.sorte(20))
 	}
 
 	// Tremor da câmera
-	if (fase && camera.screenshake.state == 0 && FaseBugada.chance(peso))
+	if (tela && fase && camera.screenshake.state == 0 && FaseBugada.chance(peso))
 	{
 		camera.screenshake.state = 0x08 + u16(FaseBugada.sorte(0x10))
 	}
 
 	// Flash de cor
-	if (fb.tela.tinta == 0 && FaseBugada.Tela.tintaNormal() && FaseBugada.chance(2 * peso))
+	if (tela && fb.tela.tinta == 0 && FaseBugada.Tela.tintaNormal() && FaseBugada.chance(2 * peso))
 	{
 		FaseBugada.Tela.flash(u8(FaseBugada.sorte(5)))
 		fb.tela.tinta = 2 + u8(FaseBugada.sorte(3 * u32(estagio)))
 	}
 
 	// Cores trocadas na paleta
-	if (FaseBugada.chance(4 * peso))
+	if (FaseBugada.pode(FB.CAT_CORES) && FaseBugada.chance(4 * peso))
 	{
 		u8 quantas = 1 + u8(FaseBugada.sorte(estagio))
 		for (u8 i = 0; i < quantas; ++i)
@@ -81,7 +83,7 @@ function void FaseBugada.Tela.quadro(u8 modo, u8 estagio, u16 peso)
 	}
 
 	// Lixo na VRAM
-	if (fb.vram.qtd == 0 && FaseBugada.chance(3 * peso))
+	if (FaseBugada.pode(FB.CAT_GRAFICOS) && fb.vram.qtd == 0 && FaseBugada.chance(3 * peso))
 	{
 		FaseBugada.Tela.sujarVRAM(estagio)
 	}
@@ -226,7 +228,7 @@ function void FaseBugada.Tela.sujarVRAM(u8 estagio)
 	for (u16 i = 0; i < quantas; ++i)
 	{
 		u16 endereco = base + i * 2
-		if (endereco >= 0xc000)
+		if (endereco >= 0xc000 || fb.vram.qtd >= FB.VRAM_MAX)
 			break
 
 		VDP.setupVRAMRead(endereco)

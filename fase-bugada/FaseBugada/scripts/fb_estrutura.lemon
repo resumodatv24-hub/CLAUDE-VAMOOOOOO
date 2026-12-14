@@ -31,9 +31,12 @@
 
 function void FaseBugada.Estrutura.quadro(u8 modo, u8 estagio, u16 peso)
 {
+	bool fase = FaseBugada.pode(FB.CAT_FASE)
+	bool graficos = FaseBugada.pode(FB.CAT_GRAFICOS)
+
 	if (modo == FB.MODO_ESFERAS)
 	{
-		if (FaseBugada.chance(4 * peso))
+		if (fase && FaseBugada.chance(4 * peso))
 			FaseBugada.Estrutura.trocarEsfera()
 		return
 	}
@@ -42,13 +45,13 @@ function void FaseBugada.Estrutura.quadro(u8 modo, u8 estagio, u16 peso)
 	if (global.zone == 0x15)
 		return
 
-	if (FaseBugada.chance(5 * peso))
+	if (fase && FaseBugada.chance(5 * peso))
 		FaseBugada.Estrutura.trocarBloco()
-	if (FaseBugada.chance(2 * peso))
+	if (fase && FaseBugada.chance(2 * peso))
 		FaseBugada.Estrutura.chaoSome()
-	if (FaseBugada.chance(3 * peso))
+	if (graficos && FaseBugada.chance(3 * peso))
 		FaseBugada.Estrutura.sujarBloco()
-	if (estagio >= 3 && FaseBugada.chance(2 * peso))
+	if (fase && FaseBugada.efeitoPesado(estagio) && FaseBugada.chance(2 * peso))
 		FaseBugada.Estrutura.trocarChunk()
 }
 

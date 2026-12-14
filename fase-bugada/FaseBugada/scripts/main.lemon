@@ -22,6 +22,11 @@
 	  fb_tela.lemon       -> efeitos de tela (rolagem, tremor, tinta, paleta, VRAM)
 	  fb_som.lemon        -> efeitos de som
 	  fb_estrutura.lemon  -> blocos, chunks e colisão; esferas do Blue Spheres
+	  fb_pane.lemon       -> pane total aos 4:50 e a tela azul falsa aos 5:00
+
+	Opções: liga/desliga, atraso, tipo de corrupção (tudo, só tela, só cores,
+	só gráficos, só som, só fase, tela e som), intensidade (fraca, média,
+	forte, caos) e a tela azul aos 5 minutos.
 */
 
 include fb_estado
@@ -29,3 +34,4 @@ include fb_registro
 include fb_tela
 include fb_som
 include fb_estrutura
+include fb_pane

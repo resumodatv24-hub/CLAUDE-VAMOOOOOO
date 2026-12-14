@@ -1,26 +1,22 @@
 {
-	"Metadata":
-	{
+	"Metadata": {
 		"Name": "Fase Bugada",
 		"UniqueID": "fase-bugada",
 		"Author": "Fase Bugada mod",
-		"Description": "5 segundos depois que qualquer fase comeca, tudo comeca a bugar: musica, tela, cores e a propria fase (chao, paredes e colisao). Piora com o tempo. Morreu? Volta ao normal e recomeca.",
+		"Description": "5 segundos depois que qualquer fase comeca, tudo comeca a bugar: musica, tela, cores e a propria fase. Piora com o tempo e, aos 5 minutos, o jogo da pane e mostra uma tela azul falsa (START volta ao menu). Escolha o tipo de corrupcao e a intensidade nas opcoes.",
 		"URL": "",
-		"ModVersion": "1.0.0.0",
+		"ModVersion": "1.1.0.0",
 		"GameVersion": "26.03.28.0"
 	},
-	"Settings":
-	{
-		"List":
-		[
+	"Settings": {
+		"List": [
 			{
 				"InternalName": "FBLigado",
 				"DisplayName": "Fase Bugada",
 				"Category": "Fase Bugada",
 				"Variable": "fb.opcao.ligado",
 				"DefaultValue": "1",
-				"Options":
-				{
+				"Options": {
 					"0": "Desligado",
 					"1": "Ligado"
 				}
@@ -31,12 +27,27 @@
 				"Category": "Fase Bugada",
 				"Variable": "fb.opcao.atraso",
 				"DefaultValue": "5",
-				"Options":
-				{
-					"5": "5 segundos",
+				"Options": {
+					"05": "5 segundos",
 					"10": "10 segundos",
 					"20": "20 segundos",
 					"30": "30 segundos"
+				}
+			},
+			{
+				"InternalName": "FBTipo",
+				"DisplayName": "Tipo de corrupcao",
+				"Category": "Fase Bugada",
+				"Variable": "fb.opcao.tipo",
+				"DefaultValue": "0",
+				"Options": {
+					"0": "Tudo",
+					"1": "So tela",
+					"2": "So cores",
+					"3": "So graficos",
+					"4": "So som",
+					"5": "So fase",
+					"6": "Tela e som"
 				}
 			},
 			{
@@ -45,11 +56,22 @@
 				"Category": "Fase Bugada",
 				"Variable": "fb.opcao.intensidade",
 				"DefaultValue": "2",
-				"Options":
-				{
+				"Options": {
 					"1": "Fraca",
 					"2": "Media",
-					"3": "Forte"
+					"3": "Forte",
+					"4": "Caos"
+				}
+			},
+			{
+				"InternalName": "FBTelaAzul",
+				"DisplayName": "Tela azul aos 5 minutos",
+				"Category": "Fase Bugada",
+				"Variable": "fb.opcao.tela_azul",
+				"DefaultValue": "1",
+				"Options": {
+					"0": "Desligada",
+					"1": "Ligada"
 				}
 			}
 		]
