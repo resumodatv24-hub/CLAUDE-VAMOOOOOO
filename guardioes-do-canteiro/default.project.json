@@ -1,0 +1,17 @@
+{
+  "name": "GuardioesDoCanteiro",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "GameData": { "$path": "src/shared/GameData.luau" }
+    },
+    "ServerScriptService": {
+      "ProgressServer": { "$path": "src/server/ProgressServer.server.luau" }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "GardenClient": { "$path": "src/client/GardenClient.client.luau" }
+      }
+    }
+  }
+}
