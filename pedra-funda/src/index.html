@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rádio Pedra Funda FM 87,9</title>
+<meta name="claude:search" content="Jogo de mistério e terror leve no estilo ARG: o site esquecido de uma rádio comunitária do interior, salvo em 2006, esconde pistas em textos invisíveis, no código-fonte, em fotos antigas e em gravações chiadas. O jogador decifra senhas, binário, texto ao contrário e cifra de César ao longo de cinco capítulos, com diário de pistas e dicas. Visual de site antigo dos anos 2000.">
+<meta name="theme-color" content="#14213d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-view="inicio">
+
+<div id="arq" role="note">
+  <span class="arq-marca">Arquivo da Rede</span>
+  <span>captura de <b id="arq-data">14 ago 2006 · 02:58</b></span>
+  <span id="arq-url">www.radiopedrafunda.com.br/</span>
+</div>
+
+<main id="view" tabindex="-1"></main>
+
+<div id="dock">
+  <button id="b-som" type="button" aria-pressed="true">som: ligado</button>
+  <a id="b-diario" href="#diario">diário <span id="n-pistas">0</span></a>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div id="modal" hidden>
+  <div class="m-caixa" role="dialog" aria-modal="true" aria-labelledby="m-tit">
+    <div class="m-barra"><b id="m-tit"></b><button type="button" id="m-fechar" aria-label="Fechar">×</button></div>
+    <div id="m-corpo"></div>
+  </div>
+</div>
+
+<div id="intro" hidden>
+  <div class="intro-caixa">
+    <p class="intro-marca">Arquivo da Rede</p>
+    <h1>Esta página saiu do ar em 2006.</h1>
+    <p>Você está vendo uma cópia do site de uma rádio do interior, salva por um robô de arquivamento na madrugada de <b>14 de agosto de 2006</b>. Ninguém visita este endereço há muito tempo.</p>
+    <p>Explore o site como se fosse real. <b>Selecione textos</b> (pressione e segure), <b>leia o código-fonte</b> (link no rodapé), abra arquivos, toque em tudo, digite senhas. O que você descobrir fica anotado no <b>diário</b>, no canto da tela. Se travar, o diário tem uma dica por capítulo.</p>
+    <p class="intro-fone">Use fones de ouvido. Seu progresso fica salvo neste navegador.</p>
+    <button type="button" id="intro-ok">Abrir o arquivo</button>
+  </div>
+</div>
+
+<!-- ======================= MOLDES DAS PÁGINAS PÚBLICAS ======================= -->
+
+<template id="t-topo">
+<header class="topo">
+  <a class="logo" href="#inicio">
+    <span class="freq">87,9</span>
+    <span class="nome"><b>Rádio Pedra Funda FM</b><small data-alt="a voz que vem do fundo">A voz do Vale do Ribeirão Escuro</small></span>
+  </a>
+  <div class="letreiro"><div class="rolo">
+    <span data-chmax="2">★ Bem-vindo ao site oficial da Rádio Pedra Funda FM 87,9 ★ Peça sua música pelo telefone (0xx35) 3341-0879 ★ Domingo tem Festa do Padroeiro ao vivo ★ Mande seu recado no Mural ★</span>
+    <span data-ch="3" data-nend>★ Comunicado: a programação da madrugada está suspensa ★ Não sintonize depois das 3 ★ Não sintonize depois das 3 ★</span>
+    <span data-end>★ Em memória de Lúcio Marçal e dos treze de Pedra Funda Velha ★ Agora alguém lembra ★</span>
+  </div></div>
+</header>
+<nav class="menu">
+  <a href="#inicio">Início</a><a href="#mural">Mural de Recados</a><a href="#galeria">Galeria de Fotos</a><a href="#ao-vivo" class="vivo">● Ouça ao Vivo</a><a href="#contato">Contato</a>
+</nav>
+</template>
+
+<template id="t-rodape">
+<footer class="rodape">
+  <p>© 2003–2006 Rádio Pedra Funda FM 87,9 · Rua da Represa, 87 · Centro · Pedra Funda</p>
+  <p>Site feito à mão por Lúcio Marçal · Melhor visualizado em 800×600 com Internet Explorer 6</p>
+  <p><a href="#" class="ver-codigo">[ ver código-fonte ]</a></p>
+  <p class="anel">Anel das Rádios do Vale: <a href="#anel-anterior">« anterior</a> | <a href="#anel-proximo">próximo »</a></p>
+  <p class="contador">Você é o visitante nº <span class="cont">004173</span></p>
+</footer>
+</template>
+
+<template id="t-inicio">
+<!-- =====================================================
+     RADIO PEDRA FUNDA FM 87,9 - site oficial
+     feito a mao no bloco de notas por lucio marcal
+     ultima alteracao: 13/08/2006 02:51
+     ===================================================== -->
+<!-- TODO: trocar a foto da equipe na galeria (alguem riscou) -->
+<div class="colunas">
+<section class="col-a">
+
+  <div class="caixa">
+    <h2>Notícias da Rádio</h2>
+    <ul class="noticias">
+      <li data-end class="memoria"><b>15/08/2006</b> — <a href="#fim">A lista dos catorze</a>. Nós lembramos.</li>
+      <li data-ch="4"><b>14/08/2006</b> — <span class="pisca">Comunicado:</span> o locutor Lúcio Marçal não apareceu para o turno da manhã. O carro dele foi encontrado no mirante da represa, com o rádio ligado. Quem tiver notícias, ligue para a rádio.</li>
+      <li><b>12/08/2006</b> — Festa do Padroeiro: a rádio transmite a procissão ao vivo neste domingo, a partir das 17h.</li>
+      <li><b>05/08/2006</b> — Campanha do Agasalho: deixe sua doação na recepção da rádio, de segunda a sábado.</li>
+      <li><b>28/07/2006</b> — A barragem completa 19 anos. Veja as fotos do mirante na <a href="#galeria">Galeria</a>.</li>
+      <li><b>20/07/2006</b> — Problemas técnicos: ouvintes relatam interferência na madrugada, sempre depois das 3h. O técnico Tião já está verificando o transmissor.</li>
+    </ul>
+  </div>
+
+  <div class="caixa sobre">
+    <h2>Sobre a Rádio</h2>
+    <p>A Rádio Pedra Funda FM nasceu em 1991, quando a cidade nova ainda tinha cheiro de tinta fresca. Desde então levamos música, notícia e companhia para todo o Vale do Ribeirão Escuro, 24 horas por dia.</p>
+    <p class="segredo" data-secret="c1-sobre" data-note="Texto escondido (branco no branco) no quadro “Sobre a Rádio”: “ela ainda fala às 3:17. o lúcio deixou um bilhete no código desta página.”">ela ainda fala às 3:17. o lúcio deixou um bilhete no código desta página.</p>
+    <p>Somos uma rádio comunitária, feita por gente da terra para a gente da terra. <span data-ch="2" class="sutil">Quem chegou primeiro nunca foi embora.</span></p>
+  </div>
+
+  <div class="caixa">
+    <h2>Programação</h2>
+    <table class="grade">
+      <tr><th>Horário</th><th>Programa</th><th>Locutor(a)</th></tr>
+      <tr><td>05h–08h</td><td>Bom Dia, Vale!</td><td>Zé Carlos</td></tr>
+      <tr><td>08h–12h</td><td>Manhã Feliz</td><td>Cida Moura</td></tr>
+      <tr><td>12h–13h</td><td>Jornal do Meio-Dia</td><td>Equipe</td></tr>
+      <tr><td>13h–18h</td><td>Tarde Sertaneja</td><td>Beto Lins</td></tr>
+      <tr><td>18h–19h</td><td>A Voz do Brasil</td><td>—</td></tr>
+      <tr><td>19h–00h</td><td>Noite Romântica</td><td>Sandra Vieira</td></tr>
+      <tr data-nend><td>00h–04h</td><td>Madrugada Funda <small data-ch="3" class="erro">(suspenso)</small></td><td>Lúcio Marçal</td></tr>
+      <tr data-end class="memoria"><td>03h17</td><td>A Lista</td><td>Celeste Arruda</td></tr>
+      <tr><td>04h–05h</td><td>Sinal de teste</td><td>—</td></tr>
+    </table>
+  </div>
+</section>
+
+<aside class="col-b">
+  <div class="caixa no-ar">
+    <h2>No ar agora</h2>
+    <p class="no-ar-prog">—</p>
+    <p><a href="#ao-vivo">Ouça pela internet »</a></p>
+  </div>
+
+  <div class="caixa login">
+    <h2>Área do Locutor</h2>
+    <form id="f-login" autocomplete="off">
+      <label>Usuário <input name="u" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+      <label>Senha <input name="p" type="password" autocapitalize="off"></label>
+      <button type="submit">Entrar</button>
+      <p class="msg" aria-live="polite"></p>
+    </form>
+  </div>
+
+  <div class="caixa enquete">
+    <h2>Enquete</h2>
+    <form id="f-enquete">
+      <p>Qual o seu programa favorito?</p>
+      <label><input type="radio" name="v" value="0"> Bom Dia, Vale!</label>
+      <label><input type="radio" name="v" value="1"> Manhã Feliz</label>
+      <label><input type="radio" name="v" value="2"> Tarde Sertaneja</label>
+      <label><input type="radio" name="v" value="3"> Noite Romântica</label>
+      <label><input type="radio" name="v" value="4"> Madrugada Funda</label>
+      <button type="submit">Votar</button>
+    </form>
+    <div class="enq-res" hidden></div>
+  </div>
+
+  <div class="caixa parceiros">
+    <h2>Parceiros</h2>
+    <p>Padaria Pão do Vale · Auto Elétrica Faísca · Farmácia São Bento · Mercadinho do Tonho</p>
+    <p class="pisca-leve">Anuncie aqui!</p>
+  </div>
+</aside>
+</div>
+<!-- bilhete pra mim mesmo, caso eu esqueca de novo:
+     painel do locutor -> usuario: lucio
+     senha: o nome do meu programa, tudo junto, minusculo, sem acento
+     (o tiao diz que e senha fraca. paciencia.) -->
+<!-- se alguem achar isso: nao sintonize depois das 3. -->
+</template>
+
+<template id="t-mural">
+<!-- mural de recados v2 - modulo do tiao -->
+<div class="pagina">
+  <h1>Mural de Recados</h1>
+  <p>Deixe o seu recado, pedido de música ou alô para a família. Os recados mais bonitos são lidos no ar!</p>
+  <div class="regras">
+    <b>Regras do Mural:</b> sem palavrão, sem propaganda, sem corrente. Recados fora das regras serão apagados pela moderação<a href="#moderacao" class="fantasma" aria-label="ponto">.</a>
+  </div>
+  <span hidden data-clue="c1-mural" data-note="No Mural, ouvintes contam que às 3h17 a música para e entra uma voz de mulher lendo nomes. Uma ouvinte lembra de Pedra Funda Velha, a cidade que ficou debaixo da represa, e do sino que se ouve lá de baixo."></span>
+
+  <form id="f-recado" class="caixa form-recado" autocomplete="off">
+    <h2>Escreva seu recado</h2>
+    <label>Nome <input name="n" maxlength="40" required></label>
+    <label>Recado <textarea name="m" rows="3" maxlength="300" required></textarea></label>
+    <button type="submit">Enviar recado</button>
+  </form>
+
+  <div id="meus-recados"></div>
+
+  <div class="recados">
+    <div class="recado" data-end><div class="rc-cab"><b class="nome-jogador">ouvinte</b> <i>agora · 03:17</i></div><p>ouvi até o fim. escrevi todos os nomes. vou lembrar.</p></div>
+    <div class="recado estranho" data-ch="5" data-nend><div class="rc-cab"><b>&nbsp;</b> <i>14/08/2006 03:17</i></div><p>tem alguém escrevendo agora. eu consigo ouvir a caneta.</p></div>
+    <div class="recado estranho" data-ch="3"><div class="rc-cab"><b>&nbsp;</b> <i>14/08/2006 03:17</i></div><p>estou lendo os nomes. alguém está escrevendo?</p></div>
+    <div class="recado"><div class="rc-cab"><b>Dona Lurdes</b> <span>Bairro Novo</span> <i>13/08/2006 23:40</i></div><p>Mando um abraço pro Lúcio, que faz companhia nas minhas noites de insônia. Toca uma do Roberto pra mim, meu filho!</p></div>
+    <div class="recado"><div class="rc-cab"><b>Marcos_PF</b> <span>Centro</span> <i>13/08/2006 03:22</i></div><p>alguem mais ouviu de novo hoje?? 3h17 em ponto a musica parou e entrou aquela mulher falando nome de gente. minha mae chorou pq disse que um dos nomes era do tio dela, que morava na cidade velha.</p></div>
+    <div class="recado equipe"><div class="rc-cab"><b>Cida Moura</b> <span>equipe da rádio</span> <i>12/08/2006 08:15</i></div><p>Pessoal, a interferência da madrugada é problema técnico do transmissor. Não é assombração, gente! Rsrs. O Tião já está resolvendo.</p></div>
+    <div class="recado"><div class="rc-cab"><b>Rosângela</b> <span>Vila São José</span> <i>10/08/2006 19:02</i></div><p>Meu avô morava em Pedra Funda Velha, a cidade que ficou debaixo da represa em 1987. Ele dizia que em noite calma dá pra ouvir o sino da igreja lá do fundo. Será que é isso que vocês estão ouvindo?</p></div>
+    <div class="recado equipe"><div class="rc-cab"><b>Lúcio Marçal</b> <span>locutor</span> <i>08/08/2006 03:17</i></div><p>Pra quem pergunta: sim, eu também ouço. Estou gravando tudo. Se alguém reconhecer algum dos nomes, me procure na rádio.</p></div>
+    <div class="recado"><div class="rc-cab"><b>Josué</b> <span>Sítio Boa Vista</span> <i>02/08/2006 21:10</i></div><p>Sintonizei no carro lá em cima da barragem e o rádio pulou sozinho pra outra estação. Só chiado e um sino. Arrepiei inteiro.</p></div>
+    <div class="recado"><div class="rc-cab"><b>Kelly e Rafa</b> <span>Colégio Estadual</span> <i>25/07/2006 14:33</i></div><p>Manda um alô pra turma da 8ª B!!! Toca aquele forró que tocou ontem na Tarde Sertaneja, por favor!!!</p></div>
+    <div class="recado"><div class="rc-cab"><b>Seu Dito</b> <span>Bairro Alto</span> <i>19/07/2006 10:12</i></div><p>Parabéns pela cobertura da festa junina. Rádio de primeira.</p></div>
+  </div>
+</div>
+</template>
+
+<template id="t-galeria">
+<!-- galeria - fotos enviadas pela equipe e pelos ouvintes -->
+<div class="pagina">
+  <h1>Galeria de Fotos</h1>
+  <p>Toque numa foto para ampliar.</p>
+
+  <div class="album caixa">
+    <h2>Inauguração do estúdio novo — 2003</h2>
+    <div class="fotos">
+      <figure><button type="button" class="foto" data-img="estudio2003" data-leg="O estúdio novo, com a antena nova lá fora."></button><figcaption>O estúdio novo, com a antena nova lá fora.</figcaption></figure>
+      <figure><button type="button" class="foto" data-img="equipe2003" data-leg="A equipe: Zé Carlos, Cida, Beto, Sandra e Lúcio."></button><figcaption>A equipe: Zé Carlos, Cida, Beto, Sandra e Lúcio. <span data-ch="4" class="erro">Quem riscou o Lúcio?</span></figcaption></figure>
+    </div>
+  </div>
+
+  <div class="album caixa">
+    <h2>Mirante da Represa — 2005</h2>
+    <div class="fotos">
+      <figure><button type="button" class="foto" data-img="represa2005" data-leg="Vista do mirante, no fim da seca. Repare na ponta da torre da igreja velha, que aparece quando a água baixa."></button><figcaption>Vista do mirante, no fim da seca. Repare na ponta da torre da igreja velha, que aparece quando a água baixa.</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="album caixa trancado">
+    <h2>Pedra Funda Velha — 1987 <small>(álbum privado)</small></h2>
+    <p>Este álbum foi trancado pela moderação em 01/08/2006.</p>
+    <form id="f-album" autocomplete="off">
+      <label>Senha do álbum <input name="p" autocapitalize="off" spellcheck="false"></label>
+      <button type="submit">Abrir álbum</button>
+      <p class="msg" aria-live="polite"></p>
+    </form>
+  </div>
+</div>
+</template>
+
+<template id="t-ao-vivo">
+<!-- player de streaming em teste. so funciona as vezes. -->
+<div class="pagina">
+  <h1>Ouça ao Vivo</h1>
+  <div class="player">
+    <div class="pl-topo">RádioNet Player 2.0 <small>beta</small></div>
+    <div class="visor">
+      <div class="pl-linha"><span id="pl-freq">87,9</span><small>MHz</small></div>
+      <div id="pl-status">Parado</div>
+      <div id="pl-barras" aria-hidden="true"></div>
+    </div>
+    <div class="pl-dial">
+      <button type="button" id="pl-menos" aria-label="Diminuir frequência">◀</button>
+      <input type="range" id="pl-dial" min="760" max="1080" step="1" value="879" aria-label="Sintonia">
+      <button type="button" id="pl-mais" aria-label="Aumentar frequência">▶</button>
+    </div>
+    <form id="pl-form" class="pl-form" autocomplete="off">
+      <label>Frequência <input id="pl-num" inputmode="decimal" placeholder="ex.: 87,9"></label>
+      <button type="submit">Sintonizar</button>
+    </form>
+    <div class="pl-botoes">
+      <button type="button" id="pl-play">▶ Tocar</button>
+      <button type="button" id="pl-stop">■ Parar</button>
+    </div>
+    <p id="pl-msg" class="pl-msg" aria-live="polite"></p>
+    <button type="button" id="pl-sinal" class="pl-sinal" hidden>Ouvir o sinal</button>
+  </div>
+  <p class="obs">A transmissão pela internet está em fase de testes. Se não funcionar, sintonize 87,9 no seu rádio! Faixa de 76 a 108 MHz.</p>
+</div>
+</template>
+
+<template id="t-contato">
+<!-- formulario de contato - manda pro email do lucio -->
+<div class="pagina">
+  <h1>Contato</h1>
+  <div class="caixa">
+    <p><b>Rádio Pedra Funda FM 87,9</b><br>Rua da Represa, 87 — Centro — Pedra Funda<br>Telefone do estúdio: (0xx35) 3341-0879<br>E-mail: lucio@radiopedrafunda.com.br</p>
+  </div>
+  <form id="f-contato" class="caixa" autocomplete="off">
+    <h2>Fale com a rádio</h2>
+    <label>Seu nome <input name="n" required maxlength="40"></label>
+    <label>Mensagem <textarea name="m" rows="4" required maxlength="400"></textarea></label>
+    <button type="submit">Enviar</button>
+    <p class="msg" aria-live="polite"></p>
+  </form>
+</div>
+</template>
+
+<template id="t-mod-login">
+<!-- moderacao do mural. so equipe. -->
+<div class="pagina mod-login">
+  <h1>Mural de Recados › Moderação</h1>
+  <div class="caixa">
+    <p>Área restrita da equipe. Usuário: <b>lucio</b></p>
+    <form id="f-mod" autocomplete="off">
+      <label>Senha da moderação <input name="p" type="password" autocapitalize="off"></label>
+      <button type="submit">Entrar</button>
+      <p class="msg" aria-live="polite"></p>
+    </form>
+    <p class="sutil">Senha alterada em 12/08/2006 às 03:31.</p>
+  </div>
+</div>
+</template>
+
+<template id="t-diario">
+<div class="diario" id="diario"></div>
+</template>
+
+<template id="t-404">
+<!-- 404 -->
+<div class="apache">
+  <h1>Not Found</h1>
+  <p>The requested URL <span class="url404">/</span> was not found on this server.</p>
+  <p data-ch="3" class="sussurro">ela também não foi encontrada.</p>
+  <hr>
+  <address>Apache/1.3.33 Server at www.radiopedrafunda.com.br Port 80</address>
+  <p><a href="#inicio">voltar</a></p>
+</div>
+</template>
+
+<script src="game.js"></script>
+</body>
+</html>

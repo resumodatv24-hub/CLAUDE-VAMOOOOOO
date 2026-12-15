@@ -1,0 +1,49 @@
+<!-- 98,7 -->
+<!-- isto nao e uma pagina da radio -->
+<div class="tx">
+  <div class="tx-freq">98,7 <small>MHz</small></div>
+  <div class="tx-status" id="tx-status">sinal fraco · origem desconhecida · 1987?</div>
+  <button type="button" id="tx-ouvir" class="tx-bt">Ouvir</button>
+  <div id="tx-texto" class="tx-texto" aria-live="polite"></div>
+
+  <form id="tx-f1" class="tx-form" hidden autocomplete="off">
+    <label>Quem falta na lista? <input name="r" autocapitalize="off" spellcheck="false"></label>
+    <button type="submit">Dizer o nome</button>
+    <p class="msg" aria-live="polite"></p>
+  </form>
+
+  <form id="tx-f2" class="tx-form" hidden autocomplete="off">
+    <label>E você? Quem está ouvindo agora? <input name="n" maxlength="30"></label>
+    <button type="submit">Dizer meu nome</button>
+  </form>
+
+  <ol hidden id="tx-roteiro">
+    <li>aqui é a rádio da paróquia de pedra funda.</li>
+    <li>a água já passou da escadaria da matriz.</li>
+    <li>a luz acabou. o transmissor ainda funciona na bateria.</li>
+    <li>vou ler os nomes de quem ficou. para que alguém escreva.</li>
+    <li class="n">Francisco Bortolato</li>
+    <li class="n">Ana Bortolato</li>
+    <li class="n">Laurinda Sales</li>
+    <li class="n">Tobias Sales</li>
+    <li class="n">Alzira Menezes</li>
+    <li class="n">Osvaldo Pires</li>
+    <li class="n">Luzia da Conceição</li>
+    <li class="n">Orlando Ribas</li>
+    <li class="n">Celeste Arruda</li>
+    <li class="n">Ubirajara Lemos</li>
+    <li class="n">Teresa Lemos</li>
+    <li class="n">Olímpio Garcia</li>
+    <li class="n">Rosa Garcia</li>
+    <li class="n vazio">________ ________</li>
+    <li>faltou um. sempre falta um.</li>
+    <li>quem é o último que me ouviu?</li>
+  </ol>
+  <ol hidden id="tx-roteiro2">
+    <li>...</li>
+    <li>obrigada. agora são catorze.</li>
+    <li>agora a lista está inteira.</li>
+    <li>e você?</li>
+  </ol>
+  <span hidden id="tx-nota" data-note="A voz das 3h17 leu treze nomes, nesta ordem: Francisco Bortolato, Ana Bortolato, Laurinda Sales, Tobias Sales, Alzira Menezes, Osvaldo Pires, Luzia da Conceição, Orlando Ribas, Celeste Arruda, Ubirajara Lemos, Teresa Lemos, Olímpio Garcia, Rosa Garcia. Depois, um espaço vazio: “faltou um. quem é o último que me ouviu?”"></span>
+</div>
