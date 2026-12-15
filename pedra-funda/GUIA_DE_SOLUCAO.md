@@ -36,3 +36,10 @@ As senhas aceitam maiúsculas, acentos e espaços: “Madrugada Funda”, “CEL
 - O **diário** (botão no canto) tem uma dica por capítulo, que só abre quando o capítulo é alcançado e pede confirmação.
 - O progresso fica salvo no navegador (localStorage). Para recomeçar: diário → **Apagar progresso** (tocar duas vezes).
 - As páginas trancadas ficam **cifradas** dentro do arquivo com a resposta de cada capítulo: ler o código do arquivo não entrega o conteúdo antes da hora. Endereços trancados mostram um “404 Not Found” falso.
+
+## Versão Roblox (`roblox/PedraFunda.rbxlx`)
+Mesmo caminho e mesmas respostas, com estas diferenças:
+- **Cap. 1:** use o **computador** da mesa. A frase invisível aparece ao **tocar e segurar** a linha em branco do “Sobre a Rádio”. O código-fonte abre no rodapé ou no botão `</>`.
+- **Cap. 4:** na foto da igreja, toque em **máx.** no brilho. A frequência 98,7 pode ser sintonizada no computador (Ouça ao Vivo) ou no **rádio receptor** da mesa. O **carro do Lúcio** aparece no mirante e também abre o sintonizador.
+- **Cap. 5:** depois de responder “Lúcio Marçal”, toque em **Dizer meu nome**: o jogo usa o nome de exibição do jogador.
+- **No mundo 3D:** a neblina fecha a cada capítulo, o relógio da parede avança (02:58 → 03:17), a tela do computador passa a mostrar “ela ainda fala”, e no final amanhece e a luz da torre se apaga. O quadro de avisos e o mirante têm falas que mudam com o progresso.
