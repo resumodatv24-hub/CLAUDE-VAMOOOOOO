@@ -25,6 +25,11 @@ Instalado em `.claude/skills/` e `.claude/output-styles/`:
 Pasta `virus-corrompido/`: um vírus que corrompe o jogo aos poucos (objetos saem do lugar, fases e partes do
 castelo mudam, cores, música e textos apodrecem). Instruções em `virus-corrompido/README.md`.
 
+## ANA.ai — mod de história para Super Mario 64 Coop DX
+
+Pasta `ana-ai/`: uma IA "ajudante" que vai se apegando ao jogador, apaga inimigos, refaz as fases e termina num
+questionário com dois finais. Instruções em `ana-ai/README.md`.
+
 ## Desenho animado 2D/3D (davixavier-coder/Animated-23D-Xavier)
 
 Skill em `.claude/skills/desenho-animado/`. Peça: "usa a skill de desenho animado e faz um short de 20 segundos, com
