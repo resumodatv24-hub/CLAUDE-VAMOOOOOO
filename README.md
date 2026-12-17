@@ -20,6 +20,11 @@ Instalado em `.claude/skills/` e `.claude/output-styles/`:
 - **faxina** — "faz uma faxina na minha configuração": revisa skills, instruções, conectores etc.
 - **Estilo Enxuto** — escolha o estilo de resposta "Enxuto" (`/output-style`)
 
+## VIRUS.EXE — mod para Super Mario 64 Coop DX
+
+Pasta `virus-corrompido/`: um vírus que corrompe o jogo aos poucos (objetos saem do lugar, fases e partes do
+castelo mudam, cores, música e textos apodrecem). Instruções em `virus-corrompido/README.md`.
+
 ## Desenho animado 2D/3D (davixavier-coder/Animated-23D-Xavier)
 
 Skill em `.claude/skills/desenho-animado/`. Peça: "usa a skill de desenho animado e faz um short de 20 segundos, com
