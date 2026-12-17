@@ -1,11 +1,12 @@
 # Psych Sim: simulador da Psych Engine
 
 Roda a **Psych Engine 1.0.4 de verdade** (compilada do fork
-`resumodatv24-hub/FNF-PsychEngine-Claue`) sem tela, sem som e sem precisar jogar.
+`resumodatv24-hub/FNF-PsychEngine-Claue`) sem tela, sem caixa de som e sem precisar jogar.
 Ele abre uma música de um mod, joga sozinha em botplay e entrega:
 
 - **screenshots** do jogo nos segundos que você escolher (ou a cada N segundos);
-- um **vídeo** opcional (`preview.mp4`), montado a partir dos screenshots;
+- um **vídeo com som** opcional (`preview.mp4`): todos os frames a 60 fps, com a música,
+  as vozes, a contagem e os sons que os scripts e o stage tocam;
 - um **relatório** (`report.txt`) com todos os erros e avisos dos scripts Lua/HScript:
   qual script, quantas vezes, quando aconteceu e se o jogador veria o erro na tela;
 - um **código de saída** para automação: `0` = tudo certo, `2` = scripts com erro,
@@ -55,7 +56,8 @@ psych-sim/run.sh <pasta do mod> "<Nome da Música>" [opções]
 | `--diff hard` | dificuldade (padrão: a primeira da week) |
 | `--out pasta` | onde salvar (padrão: `./sim-out`) |
 | `--no-botplay` | não liga o botplay (as notas viram miss) |
-| `--video` | gera `preview.mp4` (use com `--every`) |
+| `--video` | grava `preview.mp4` com som, todos os frames a 60 fps |
+| `--video-fps 30` | o mesmo, a 30 fps (arquivo menor; aceita 60, 30, 20 ou 15) |
 | `--strict-case` | não corrige pastas com maiúsculas (simula Linux/Mac de verdade) |
 
 Variáveis: `GAME_DIR` (pasta do executável compilado, padrão
@@ -70,8 +72,8 @@ psych-sim/run.sh "mods/Shiver (NMix)" "Shiver (NMix)"
 # Conferir os créditos logo depois da contagem
 psych-sim/run.sh "mods/Shiver (NMix)" "Shiver (NMix)" --end 7 --every 0.5
 
-# Vídeo do final da música
-psych-sim/run.sh "mods/Shiver (NMix)" "Shiver (NMix)" --start 70 --every 0.1 --video
+# Vídeo com som dos primeiros 10 segundos
+psych-sim/run.sh "mods/Shiver (NMix)" "Shiver (NMix)" --end 10 --video
 ```
 
 ### Exemplo de relatório
@@ -92,7 +94,13 @@ script messages (4 different):
 
 ## Limitações
 
-- Não tem som (o áudio é mudo e só acompanha o relógio).
+- O jogo roda com uma placa de som virtual (OpenAL "wave" jogando em `/dev/null`): os sons
+  tocam de verdade para a engine e os scripts, mas nada sai na hora. O som do vídeo é
+  remontado depois pelo `mkaudio.py`, a partir do `audio-events.txt` que o jogo escreve
+  (cada trecho de música e cada som no frame exato em que começou). Sons com pitch
+  alterado entram no vídeo com o pitch normal.
+- Com `--video` o simulador roda mais devagar (uns 60% do tempo real), mas o vídeo sai
+  na velocidade certa: uma música de 90 s leva uns 2,5 min para gravar.
 - Usa renderização por software: efeitos pesados de shader ficam lentos, mas o
   resultado dos screenshots é o mesmo.
 - O Linux diferencia maiúsculas de minúsculas e a Psych procura os arquivos das músicas

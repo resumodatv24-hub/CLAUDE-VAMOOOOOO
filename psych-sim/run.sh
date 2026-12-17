@@ -13,7 +13,9 @@
 #   --diff hard         difficulty (default: the week's default)
 #   --out DIR           output folder (default: sim-output/<song>)
 #   --no-botplay        do not turn botplay on (the player misses every note)
-#   --video             also make a .mp4 from the --every screenshots (needs ffmpeg)
+#   --video             record a smooth .mp4 with sound: every frame at 60 fps, plus the
+#                       song, countdown and script sounds (needs ffmpeg and python3-numpy)
+#   --video-fps 30      frame rate of --video (60, 30, 20 or 15; lower = smaller file)
 #   --strict-case       folder names must match in lowercase, like on Linux/Mac/Android
 #                       (by default the simulator behaves like Windows and only warns)
 #
@@ -23,10 +25,10 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 GAME_DIR="${GAME_DIR:-/home/user/resumodatv24-hub/fnf-psychengine-claue/export/release/linux/bin}"
 
-if [ $# -lt 2 ]; then sed -n 2,22p "$0"; exit 1; fi
+if [ $# -lt 2 ]; then sed -n 2,25p "$0"; exit 1; fi
 MOD_SRC="$(cd "$1" && pwd)"; SONG="$2"; shift 2
 MOD_NAME="$(basename "$MOD_SRC")"
-SHOTS=""; EVERY=""; START=""; END=""; DIFF=""; OUT=""; BOTPLAY=1; VIDEO=0; STRICT_CASE=0
+SHOTS=""; EVERY=""; START=""; END=""; DIFF=""; OUT=""; BOTPLAY=1; VIDEO=0; VIDEO_FPS=60; STRICT_CASE=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --shots) SHOTS="$2"; shift 2;;
@@ -37,6 +39,7 @@ while [ $# -gt 0 ]; do
     --out) OUT="$2"; shift 2;;
     --no-botplay) BOTPLAY=0; shift;;
     --video) VIDEO=1; shift;;
+    --video-fps) VIDEO=1; VIDEO_FPS="$2"; shift 2;;
     --strict-case) STRICT_CASE=1; shift;;
     *) echo "unknown option $1"; exit 1;;
   esac
@@ -75,15 +78,20 @@ cd "$GAME_DIR"
 set +e
 env PSYCH_SIM_SONG="$SONG" PSYCH_SIM_MOD="$MOD_NAME" PSYCH_SIM_OUT="$OUT" \
     PSYCH_SIM_SHOTS="$SHOTS" PSYCH_SIM_EVERY="$EVERY" PSYCH_SIM_START="$START" PSYCH_SIM_END="$END" \
-    PSYCH_SIM_DIFF="$DIFF" PSYCH_SIM_BOTPLAY="$BOTPLAY" \
-    LIBGL_ALWAYS_SOFTWARE=1 ALSOFT_DRIVERS=null SDL_AUDIODRIVER=dummy \
+    PSYCH_SIM_DIFF="$DIFF" PSYCH_SIM_BOTPLAY="$BOTPLAY" PSYCH_SIM_VIDEO="$([ "$VIDEO" = 1 ] && echo "$VIDEO_FPS")" \
+    LIBGL_ALWAYS_SOFTWARE=1 ALSOFT_DRIVERS=wave XDG_CONFIG_HOME="$HERE/alsoft" SDL_AUDIODRIVER=dummy \
     xvfb-run -a -s "-screen 0 1280x720x24" ./PsychEngine > "$OUT/game.log" 2>&1
 CODE=$?
 set -e
 
-if [ "$VIDEO" = 1 ] && command -v ffmpeg >/dev/null && ls "$OUT"/every_*.png >/dev/null 2>&1; then
-  FPS=$(python3 -c "print(round(1/float('${EVERY:-1}'),3))")
-  ffmpeg -y -loglevel error -framerate "$FPS" -pattern_type glob -i "$OUT/every_*.png" -pix_fmt yuv420p "$OUT/preview.mp4" && echo "video: $OUT/preview.mp4"
+if [ "$VIDEO" = 1 ] && [ -f "$OUT/video-noaudio.mp4" ]; then
+  if [ -f "$OUT/audio-events.txt" ] && python3 "$HERE/mkaudio.py" "$OUT/audio-events.txt" "$OUT/audio.wav"; then
+    ffmpeg -y -loglevel error -i "$OUT/video-noaudio.mp4" -i "$OUT/audio.wav" -c:v copy -c:a aac -b:a 192k \
+      -shortest -movflags +faststart "$OUT/preview.mp4" && rm -f "$OUT/video-noaudio.mp4" "$OUT/audio.wav"
+  else
+    echo "could not build the audio - the video has no sound"; mv "$OUT/video-noaudio.mp4" "$OUT/preview.mp4"
+  fi
+  echo "video: $OUT/preview.mp4"
 fi
 
 if [ -f "$OUT/report.txt" ]; then cat "$OUT/report.txt"; else echo "No report - the game stopped early. Last lines of the log:"; tail -40 "$OUT/game.log"; fi

@@ -26,10 +26,10 @@ index b872ec4..773f8c6 100644
  		#end
 diff --git a/source/debug/PsychSim.hx b/source/debug/PsychSim.hx
 new file mode 100644
-index 0000000..a3d7742
+index 0000000..8cfa10e
 --- /dev/null
 +++ b/source/debug/PsychSim.hx
-@@ -0,0 +1,394 @@
+@@ -0,0 +1,558 @@
 +package debug;
 +
 +#if sys
@@ -63,6 +63,8 @@ index 0000000..a3d7742
 + *   PSYCH_SIM_END       stop at this song time in seconds instead of the song's end
 + *   PSYCH_SIM_BOTPLAY   1 (default) or 0
 + *   PSYCH_SIM_TIMEOUT   real-time safety limit in seconds                  [default: 600]
++ *   PSYCH_SIM_VIDEO     record every frame to video-noaudio.mp4 at this fps (60/30/20/15, needs ffmpeg)
++ *                       and log every sound to audio-events.txt (psych-sim/mkaudio.py builds the audio)
 + */
 +class PsychSim
 +{
@@ -111,6 +113,18 @@ index 0000000..a3d7742
 +	}
 +	static var mod:String;
 +
++	// ---- video: every game frame goes to ffmpeg, plus a log of every sound for the audio track ----
++	static var videoFps:Int = 0;
++	static var videoProc:sys.io.Process = null;
++	static var videoTick:Int = 0; // game updates (1/60 s each) since the first PlayState frame
++	static var videoFramesWritten:Int = 0;
++	static var updatedSinceRender:Bool = false;
++	static var audioLog:Array<String> = [];
++	static var soundState:haxe.ds.ObjectMap<FlxSound, {playing:Bool, time:Float, id:Int}> = new haxe.ds.ObjectMap();
++	static var soundPaths:haxe.ds.ObjectMap<openfl.media.Sound, String> = new haxe.ds.ObjectMap();
++	static var soundEvents:Int = 0;
++	static var trackSegs:Array<{path:String, vol:Float, videoStart:Float, fileStart:Float, lastFile:Float, ticks:Int}> = [null, null, null];
++
 +	public static function init():Bool
 +	{
 +		#if sys
@@ -133,6 +147,8 @@ index 0000000..a3d7742
 +		endTime = Math.isNaN(end) || end < 0 ? -1 : end * 1000;
 +		var to = Std.parseFloat(env('PSYCH_SIM_TIMEOUT', '600'));
 +		if (!Math.isNaN(to)) timeout = to;
++		var vf = Std.parseInt(env('PSYCH_SIM_VIDEO', '0'));
++		if (vf != null && vf > 0) videoFps = vf >= 60 ? 60 : (vf >= 30 ? 30 : (vf >= 20 ? 20 : 15)); // must divide 60
 +
 +		log('[SIM] Psych Engine simulator ON - song "$song"' + (mod != null ? ', mod "$mod"' : ''));
 +		return true;
@@ -152,6 +168,8 @@ index 0000000..a3d7742
 +	{
 +		FlxG.autoPause = false;
 +		FlxG.mouse.visible = false;
++		// the FPS counter would show the simulator's speed, not the game's (the video plays at full speed)
++		if (Main.fpsVar != null) Main.fpsVar.visible = false;
 +		ClientPrefs.data.gameplaySettings.set('botplay', env('PSYCH_SIM_BOTPLAY', '1') != '0');
 +
 +		// The normal path goes through the menus, which leave the menu music playing;
@@ -166,6 +184,7 @@ index 0000000..a3d7742
 +		FlxG.fixedTimestep = true;
 +		@:privateAccess FlxG.game._maxAccumulation = FlxG.game._stepMS;
 +		FlxG.signals.preUpdate.add(syncAudio);
++		FlxG.signals.postUpdate.add(function() updatedSinceRender = true);
 +
 +		Application.current.window.onRender.add(onRender, false, -1000);
 +		FlxG.signals.preStateSwitch.add(onStateSwitch);
@@ -238,6 +257,21 @@ index 0000000..a3d7742
 +	 * its position is moved by hand together with the game clock (1/60 s per update). The engine
 +	 * nudges the song position toward the audio position, so this keeps both exactly in step.
 +	 */
++	// the sounds the song tracks were loaded with; FlxG.sound.play can later reuse an empty
++	// track object (opponentVocals of a song with one Voices file) for another sound
++	static var songSounds:Array<openfl.media.Sound> = null;
++
++	static function songTracks(game:PlayState):Array<FlxSound>
++	{
++		var tracks = [FlxG.sound.music, game.vocals, game.opponentVocals];
++		if (songSounds == null)
++		{
++			if (game.startingSong) return [null, null, null];
++			songSounds = [for (t in tracks) t != null ? @:privateAccess t._sound : null];
++		}
++		return [for (i in 0...3) (tracks[i] != null && songSounds[i] != null && @:privateAccess tracks[i]._sound == songSounds[i]) ? tracks[i] : null];
++	}
++
 +	static function syncAudio()
 +	{
 +		var game = PlayState.instance;
@@ -247,7 +281,7 @@ index 0000000..a3d7742
 +		if (music == null) return;
 +
 +		var target:Float = Conductor.songPosition - Conductor.offset + FlxG.elapsed * 1000;
-+		for (snd in [music, game.vocals, game.opponentVocals])
++		for (snd in songTracks(game))
 +		{
 +			if (snd == null) continue;
 +			if (snd.playing) snd.pause();
@@ -328,6 +362,15 @@ index 0000000..a3d7742
 +		if (game.endingSong) { finish('song-ended'); return; }
 +		var pos:Float = Conductor.songPosition;
 +
++		// one video frame per game update (a render with no update would repeat the last frame)
++		if (videoFps > 0 && updatedSinceRender)
++		{
++			updatedSinceRender = false;
++			trackAudio(game);
++			if (videoTick % Std.int(60 / videoFps) == 0) writeVideoFrame();
++			videoTick++;
++		}
++
 +		while (shotTimes.length > 0 && pos >= shotTimes[0])
 +		{
 +			var t = shotTimes.shift();
@@ -341,6 +384,125 @@ index 0000000..a3d7742
 +
 +		if (endTime >= 0 && pos >= endTime) finish('end-time');
 +		lastSongTime = pos;
++	}
++
++	static function writeVideoFrame()
++	{
++		try
++		{
++			var img = Application.current.window.readPixels();
++			if (img == null) return;
++			if (videoProc == null)
++			{
++				videoProc = new sys.io.Process('ffmpeg', [
++					'-y', '-loglevel', 'error',
++					'-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', '${img.width}x${img.height}', '-r', '$videoFps', '-i', '-',
++					'-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p',
++					'$outDir/video-noaudio.mp4'
++				]);
++				log('[SIM] recording video at ${videoFps} fps (${img.width}x${img.height})');
++			}
++			var bytes = img.data.toBytes();
++			videoProc.stdin.writeFullBytes(bytes, 0, img.width * img.height * 4);
++			videoFramesWritten++;
++		}
++		catch (e:Dynamic)
++		{
++			log('[SIM] video stopped: $e (is ffmpeg installed?)');
++			videoFps = 0;
++		}
++	}
++
++	static function soundPath(snd:FlxSound):String
++	{
++		var s:openfl.media.Sound = @:privateAccess snd._sound;
++		if (s == null) return null;
++		if (soundPaths.exists(s)) return soundPaths.get(s);
++		var found:String = null;
++		for (key => value in Paths.currentTrackedSounds)
++			if (value == s) { found = key; break; }
++		if (found != null && !haxe.io.Path.isAbsolute(found)) found = haxe.io.Path.join([Sys.getCwd(), found]);
++		soundPaths.set(s, found);
++		return found;
++	}
++
++	static function soundVolume(snd:FlxSound):Float
++	{
++		return snd.volume * (snd.group != null ? snd.group.volume : 1);
++	}
++
++	/**
++	 * Writes down what would be heard during this frame, so run.sh can rebuild the audio:
++	 * the song tracks as pieces of their files, and every other sound (countdown, script sounds...)
++	 * at the frame where it started. Times are in video seconds (frame / 60).
++	 */
++	static function trackAudio(game:PlayState)
++	{
++		var t:Float = videoTick / 60;
++		var tracks = songTracks(game);
++		var songOn = !game.startingSong && !game.endingSong && !game.paused;
++		for (i in 0...tracks.length)
++		{
++			var snd = tracks[i];
++			var seg = trackSegs[i];
++			var path = (songOn && snd != null) ? soundPath(snd) : null;
++			var vol = snd != null ? soundVolume(snd) : 0;
++			var continues = seg != null && path == seg.path && Math.abs(vol - seg.vol) < 0.001
++				&& Math.abs(snd.time - (seg.lastFile + 1000 / 60)) < 2;
++			if (seg != null && !continues) { closeSeg(seg); trackSegs[i] = seg = null; }
++			if (path == null || vol <= 0 || snd.time >= snd.length) continue;
++			if (seg == null) trackSegs[i] = seg = {path: path, vol: vol, videoStart: t, fileStart: snd.time, lastFile: snd.time, ticks: 0};
++			seg.lastFile = snd.time;
++			seg.ticks++;
++		}
++
++		for (snd in FlxG.sound.list.members)
++		{
++			if (snd == null || tracks.contains(snd)) continue;
++			var st = soundState.get(snd);
++			if (snd.playing && (st == null || !st.playing || snd.time < st.time - 1))
++			{
++				var path = soundPath(snd);
++				var id = -1;
++				if (path != null)
++				{
++					id = soundEvents++;
++					audioLog.push('snd $id ${fmt(t)} ${fmt(soundVolume(snd))} $path');
++				}
++				soundState.set(snd, {playing: true, time: snd.time, id: id});
++			}
++			else if (st != null && st.playing && !snd.playing)
++			{
++				// stopped by the game before its end (a sound that just finished needs no cut)
++				if (st.id >= 0 && st.time < snd.length - 150) audioLog.push('stop ${st.id} ${fmt(t)}');
++				st.playing = false;
++			}
++			else if (st != null && snd.playing) st.time = snd.time;
++		}
++	}
++
++	static function closeSeg(seg:{path:String, vol:Float, videoStart:Float, fileStart:Float, lastFile:Float, ticks:Int})
++	{
++		audioLog.push('seg ${fmt(seg.videoStart)} ${fmt(seg.fileStart / 1000)} ${fmt(seg.ticks / 60)} ${fmt(seg.vol)} ${seg.path}');
++	}
++
++	static function fmt(v:Float):String return Std.string(Math.round(v * 100000) / 100000);
++
++	static function finishVideo()
++	{
++		if (videoProc == null) return;
++		for (i in 0...trackSegs.length) if (trackSegs[i] != null) { closeSeg(trackSegs[i]); trackSegs[i] = null; }
++		var header = ['fps $videoFps', 'length ${fmt(videoTick / 60)}'];
++		File.saveContent('$outDir/audio-events.txt', header.concat(audioLog).join('\n') + '\n');
++		try
++		{
++			videoProc.stdin.close();
++			videoProc.exitCode(true);
++			videoProc.close();
++		}
++		catch (e:Dynamic) log('[SIM] ffmpeg: $e');
++		log('[SIM] video: $videoFramesWritten frames, ${fmt(videoTick / 60)}s, ${soundEvents} sounds');
++		videoProc = null;
 +	}
 +
 +	static function padTime(ms:Float):String
@@ -400,6 +562,8 @@ index 0000000..a3d7742
 +			report.add('      ${m.count}x, first at ${m.first}' + (m.count > 1 ? ', last at ${m.last}' : '')
 +				+ (m.onScreen ? ', SHOWN ON SCREEN to the player' : ', hidden from the player (luaDebugMode off)') + '\n');
 +		}
++
++		finishVideo();
 +
 +		// wait for the screenshots still being saved
 +		var waitStart = Sys.time();

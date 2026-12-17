@@ -7,7 +7,7 @@ T=/opt/haxetool
 export PATH=$T/haxe:$PATH HAXE_STD_PATH=$T/haxe/std
 
 apt-get install -y -q neko libneko2 xvfb libgl1-mesa-dev libglu1-mesa-dev libgl1-mesa-dri \
-  libasound2-dev libx11-dev libxext-dev libxi-dev libxrandr-dev libxinerama-dev libpulse-dev g++ git curl ffmpeg
+  libasound2-dev libx11-dev libxext-dev libxi-dev libxrandr-dev libxinerama-dev libpulse-dev g++ git curl ffmpeg python3-numpy
 
 mkdir -p $T/lib && cd $T
 if [ ! -x $T/haxe/haxe ]; then
