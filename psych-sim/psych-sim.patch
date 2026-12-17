@@ -1,0 +1,472 @@
+diff --git a/Project.xml b/Project.xml
+index de6b53b..45b332b 100644
+--- a/Project.xml
++++ b/Project.xml
+@@ -24,7 +24,7 @@
+ 	<define name="HSCRIPT_ALLOWED" if="desktop" />
+ 	<define name="LUA_ALLOWED" if="desktop" />
+ 	<define name="ACHIEVEMENTS_ALLOWED" />
+-	<define name="DISCORD_ALLOWED" />
++	<define name="DISCORD_ALLOWED" unless="PSYCH_SIM_BUILD" /> <!-- the simulator build (-D PSYCH_SIM_BUILD) has no Discord -->
+ 	<define name="TRANSLATIONS_ALLOWED" />
+ 	<define name="IRIS_DEBUG"/>
+ 	
+diff --git a/source/Main.hx b/source/Main.hx
+index b872ec4..773f8c6 100644
+--- a/source/Main.hx
++++ b/source/Main.hx
+@@ -251,7 +251,7 @@ class Main extends Sprite
+ 		Sys.println(errMsg);
+ 		Sys.println("Crash dump saved in " + Path.normalize(path));
+ 
+-		Application.current.window.alert(errMsg, "Error!");
++		if(!debug.PsychSim.active) Application.current.window.alert(errMsg, "Error!"); // no pop-up when running headless
+ 		#if DISCORD_ALLOWED
+ 		DiscordClient.shutdown();
+ 		#end
+diff --git a/source/debug/PsychSim.hx b/source/debug/PsychSim.hx
+new file mode 100644
+index 0000000..a3d7742
+--- /dev/null
++++ b/source/debug/PsychSim.hx
+@@ -0,0 +1,394 @@
++package debug;
++
++#if sys
++import sys.FileSystem;
++import sys.io.File;
++#end
++import lime.app.Application;
++import lime.graphics.ImageFileFormat;
++import backend.WeekData;
++import backend.Highscore;
++import backend.Song;
++import states.PlayState;
++import states.LoadingState;
++
++/**
++ * Psych Engine simulator (headless test runner).
++ *
++ * Off unless the PSYCH_SIM_SONG environment variable is set, so the same build
++ * still plays as a normal game. When it is set, the game skips the menus, opens
++ * the song straight away in botplay, saves screenshots at the song times asked
++ * for, writes every Lua/HScript message to a log and quits when the song ends.
++ *
++ * Environment variables:
++ *   PSYCH_SIM_SONG      song name as in the week file ("Shiver (NMix)")   [required]
++ *   PSYCH_SIM_MOD       mod folder inside mods/ ("Shiver (NMix)")          [default: auto]
++ *   PSYCH_SIM_DIFF      difficulty name                                    [default: the week's default]
++ *   PSYCH_SIM_OUT       folder for screenshots and report                  [default: sim-output]
++ *   PSYCH_SIM_SHOTS     song times in seconds, comma separated ("1,5.5,18")
++ *   PSYCH_SIM_EVERY     also take a screenshot every N seconds of song time
++ *   PSYCH_SIM_START     start the song at this time in seconds (skips the countdown)
++ *   PSYCH_SIM_END       stop at this song time in seconds instead of the song's end
++ *   PSYCH_SIM_BOTPLAY   1 (default) or 0
++ *   PSYCH_SIM_TIMEOUT   real-time safety limit in seconds                  [default: 600]
++ */
++class PsychSim
++{
++	public static var active(default, null):Bool = false;
++
++	static var outDir:String = 'sim-output';
++	static var shotTimes:Array<Float> = [];
++	static var every:Float = 0;
++	static var nextEvery:Float = 0;
++	static var endTime:Float = -1;
++	static var timeout:Float = 600;
++	static var startReal:Float = 0;
++	static var frames:Int = 0;
++	static var playFrames:Int = 0;
++	static var playStartReal:Float = -1;
++	static var shotsTaken:Array<String> = [];
++	static var messages:Array<SimMessage> = [];
++	static var messageIndex:Map<String, SimMessage> = new Map();
++	static var errorCount:Int = 0;
++	static var warningCount:Int = 0;
++	static var sawPlayState:Bool = false;
++	static var lastSongTime:Float = -999999;
++	static var finished:Bool = false;
++	static var song:String;
++
++	// screenshots are encoded to PNG on another thread so the game does not stall
++	static var encodeQueue:sys.thread.Deque<{img:lime.graphics.Image, file:String}> = new sys.thread.Deque();
++	static var encodeLock:sys.thread.Mutex = new sys.thread.Mutex();
++	static var encodePending:Int = 0;
++	static var encoder:sys.thread.Thread = null;
++
++	static function startEncoder()
++	{
++		if (encoder != null) return;
++		encoder = sys.thread.Thread.create(function()
++		{
++			while (true)
++			{
++				var job = encodeQueue.pop(true);
++				if (job == null) break;
++				try File.saveBytes(job.file, job.img.encode(ImageFileFormat.PNG))
++				catch (e:Dynamic) Sys.println('[SIM] could not save ${job.file}: $e');
++				encodeLock.acquire(); encodePending--; encodeLock.release();
++			}
++		});
++	}
++	static var mod:String;
++
++	public static function init():Bool
++	{
++		#if sys
++		song = Sys.getEnv('PSYCH_SIM_SONG');
++		if (song == null || song.length == 0) return false;
++		active = true;
++		startReal = Sys.time();
++
++		mod = Sys.getEnv('PSYCH_SIM_MOD');
++		outDir = env('PSYCH_SIM_OUT', 'sim-output');
++		if (!FileSystem.exists(outDir)) FileSystem.createDirectory(outDir);
++
++		var shots = Sys.getEnv('PSYCH_SIM_SHOTS');
++		if (shots != null)
++			for (s in shots.split(',')) { var f = Std.parseFloat(s.trim()); if (!Math.isNaN(f)) shotTimes.push(f * 1000); }
++		shotTimes.sort(function(a, b) return a < b ? -1 : (a > b ? 1 : 0));
++		every = Std.parseFloat(env('PSYCH_SIM_EVERY', '0')) * 1000;
++		if (Math.isNaN(every)) every = 0;
++		var end = Std.parseFloat(env('PSYCH_SIM_END', '-1'));
++		endTime = Math.isNaN(end) || end < 0 ? -1 : end * 1000;
++		var to = Std.parseFloat(env('PSYCH_SIM_TIMEOUT', '600'));
++		if (!Math.isNaN(to)) timeout = to;
++
++		log('[SIM] Psych Engine simulator ON - song "$song"' + (mod != null ? ', mod "$mod"' : ''));
++		return true;
++		#else
++		return false;
++		#end
++	}
++
++	static function env(name:String, def:String):String
++	{
++		var v = Sys.getEnv(name);
++		return (v == null || v.length == 0) ? def : v;
++	}
++
++	/** Called from TitleState instead of the intro. */
++	public static function start()
++	{
++		FlxG.autoPause = false;
++		FlxG.mouse.visible = false;
++		ClientPrefs.data.gameplaySettings.set('botplay', env('PSYCH_SIM_BOTPLAY', '1') != '0');
++
++		// The normal path goes through the menus, which leave the menu music playing;
++		// PlayState and the Lua scripts expect FlxG.sound.music to exist.
++		if (FlxG.sound.music == null) FlxG.sound.playMusic(Paths.music('freakyMenu'), 0);
++
++		// Frame-exact clock: every update moves the game exactly 1/60 s, however slow the machine is,
++		// and the audio is kept on that clock. So Lua timers, tweens and the song time never drift
++		// apart, and the same run always gives the same frames.
++		FlxG.updateFramerate = 60;
++		FlxG.drawFramerate = 60;
++		FlxG.fixedTimestep = true;
++		@:privateAccess FlxG.game._maxAccumulation = FlxG.game._stepMS;
++		FlxG.signals.preUpdate.add(syncAudio);
++
++		Application.current.window.onRender.add(onRender, false, -1000);
++		FlxG.signals.preStateSwitch.add(onStateSwitch);
++
++		try
++		{
++			// find the week that has this song, like Freeplay does
++			WeekData.reloadWeekFiles(false);
++			var weekIndex:Int = -1;
++			var week:WeekData = null;
++			for (i in 0...WeekData.weeksList.length)
++			{
++				var w = WeekData.weeksLoaded.get(WeekData.weeksList[i]);
++				for (s in w.songs)
++				{
++					if (Paths.formatToSongPath(s[0]) == Paths.formatToSongPath(song) && (mod == null || w.folder == mod))
++					{
++						weekIndex = i; week = w; break;
++					}
++				}
++				if (week != null) break;
++			}
++
++			if (week != null)
++			{
++				WeekData.setDirectoryFromWeek(week);
++				PlayState.storyWeek = weekIndex;
++				Difficulty.loadFromWeek(week);
++				log('[SIM] week "${WeekData.weeksList[weekIndex]}" (mod folder "${week.folder}")');
++			}
++			else
++			{
++				if (mod != null) Mods.currentModDirectory = mod;
++				Difficulty.resetList();
++				log('[SIM] WARNING: no week file lists this song, loading the chart directly');
++			}
++
++			var diffName = Sys.getEnv('PSYCH_SIM_DIFF');
++			var diff:Int = Difficulty.list.indexOf(Difficulty.getDefault());
++			if (diffName != null)
++				for (i in 0...Difficulty.list.length)
++					if (Difficulty.list[i].toLowerCase() == diffName.toLowerCase()) diff = i;
++			if (diff < 0) diff = 0;
++
++			var songLower = Paths.formatToSongPath(song);
++			Song.loadFromJson(Highscore.formatSong(songLower, diff), songLower);
++			PlayState.isStoryMode = false;
++			PlayState.storyDifficulty = diff;
++			PlayState.chartingMode = false;
++
++			var st = Std.parseFloat(env('PSYCH_SIM_START', '0'));
++			if (!Math.isNaN(st) && st > 0) PlayState.startOnTime = st * 1000;
++
++			log('[SIM] chart loaded: difficulty "${Difficulty.getString(diff, false)}", stage "${PlayState.SONG.stage}", '
++				+ 'bf "${PlayState.SONG.player1}", dad "${PlayState.SONG.player2}", gf "${PlayState.SONG.gfVersion}"');
++
++			LoadingState.prepareToSong();
++			LoadingState.loadAndSwitchState(new PlayState());
++		}
++		catch (e:haxe.Exception)
++		{
++			log('[SIM] ERROR: could not load the song: ${e.message}');
++			errorCount++;
++			finish('load-error');
++		}
++	}
++
++	/**
++	 * The simulator has no sound card, so nothing is heard anyway: the song audio is paused and
++	 * its position is moved by hand together with the game clock (1/60 s per update). The engine
++	 * nudges the song position toward the audio position, so this keeps both exactly in step.
++	 */
++	static function syncAudio()
++	{
++		var game = PlayState.instance;
++		if (finished || game == null || !Std.isOfType(FlxG.state, PlayState)) return;
++		if (game.startingSong || game.endingSong || game.paused) return;
++		var music = FlxG.sound.music;
++		if (music == null) return;
++
++		var target:Float = Conductor.songPosition - Conductor.offset + FlxG.elapsed * 1000;
++		for (snd in [music, game.vocals, game.opponentVocals])
++		{
++			if (snd == null) continue;
++			if (snd.playing) snd.pause();
++			snd.time = Math.min(target, snd.length);
++		}
++		if (target >= music.length && music.onComplete != null) music.onComplete();
++	}
++
++	static function onStateSwitch()
++	{
++		// PlayState goes back to Freeplay when the song ends
++		if (sawPlayState && !finished && Std.isOfType(FlxG.state, PlayState) && PlayState.instance != null && PlayState.instance.endingSong)
++			finish('song-ended');
++	}
++
++	/** Every message the engine would print on the in-game debug text. */
++	/**
++	 * Every message a script sends to the debug text.
++	 * onScreen = the player sees it too (the script has luaDebugMode on, or it is an HScript/engine message).
++	 */
++	public static function onDebugText(text:String, color:FlxColor, onScreen:Bool)
++	{
++		var t = text.toUpperCase();
++		var kind = 'INFO';
++		if (color == FlxColor.RED || color == 0xFFBB0000 || t.indexOf('ERROR') > -1 || t.indexOf('FATAL') > -1) kind = 'ERROR';
++		else if (color == FlxColor.YELLOW || color == FlxColor.ORANGE || t.indexOf('WARN') > -1 || t.indexOf('DEPRECATED') > -1) kind = 'WARN';
++
++		var script:String = null;
++		#if LUA_ALLOWED
++		if (psychlua.FunkinLua.lastCalledScript != null) script = psychlua.FunkinLua.lastCalledScript.scriptName;
++		#end
++
++		var key = '$kind|$script|$text';
++		var m = messageIndex.get(key);
++		if (m == null)
++		{
++			m = {kind: kind, text: text, script: script, count: 0, first: timeStamp(), last: '', onScreen: onScreen};
++			messageIndex.set(key, m);
++			messages.push(m);
++			if (kind == 'ERROR') errorCount++; else if (kind == 'WARN') warningCount++;
++			if (!onScreen) log('[SIM] (hidden from player) $kind: $text' + (script != null ? '  <- $script' : ''));
++		}
++		m.count++;
++		m.last = timeStamp();
++		if (onScreen) m.onScreen = true;
++	}
++
++	static function timeStamp():String
++	{
++		return Std.isOfType(FlxG.state, PlayState) ? 'song ' + secs(Conductor.songPosition) : 'real ' + secs((Sys.time() - startReal) * 1000);
++	}
++
++	static function secs(ms:Float):String return Std.string(Math.round(ms / 10) / 100) + 's';
++
++	public static function log(text:String)
++	{
++		Sys.println(text);
++	}
++
++	static function onRender(_)
++	{
++		if (finished) return;
++		frames++;
++
++		if (Sys.time() - startReal > timeout)
++		{
++			log('[SIM] timeout after ${timeout}s');
++			finish('timeout');
++			return;
++		}
++
++		var game = PlayState.instance;
++		if (!Std.isOfType(FlxG.state, PlayState) || game == null) return;
++		sawPlayState = true;
++		if (playStartReal < 0) playStartReal = Sys.time();
++		playFrames++;
++
++		if (game.endingSong) { finish('song-ended'); return; }
++		var pos:Float = Conductor.songPosition;
++
++		while (shotTimes.length > 0 && pos >= shotTimes[0])
++		{
++			var t = shotTimes.shift();
++			screenshot('t' + padTime(t));
++		}
++		if (every > 0 && pos >= nextEvery && pos >= 0)
++		{
++			screenshot('every_' + padTime(pos));
++			nextEvery = (Math.floor(pos / every) + 1) * every;
++		}
++
++		if (endTime >= 0 && pos >= endTime) finish('end-time');
++		lastSongTime = pos;
++	}
++
++	static function padTime(ms:Float):String
++	{
++		var s = Std.string(Math.round(ms / 100) / 10);
++		if (s.indexOf('.') < 0) s += '.0';
++		while (s.length < 5) s = '0' + s;
++		return s + 's';
++	}
++
++	static function screenshot(name:String)
++	{
++		try
++		{
++			var img = Application.current.window.readPixels();
++			if (img == null) { log('[SIM] screenshot failed (no pixels)'); return; }
++			var file = '$outDir/$name.png';
++			startEncoder();
++			encodeLock.acquire(); encodePending++; encodeLock.release();
++			encodeQueue.add({img: img, file: file});
++			shotsTaken.push(file);
++			log('[SIM] screenshot ${file} at song ${secs(Conductor.songPosition)}');
++		}
++		catch (e:Dynamic)
++		{
++			log('[SIM] screenshot failed: $e');
++		}
++	}
++
++	public static function finish(reason:String)
++	{
++		if (finished) return;
++		finished = true;
++
++		var game = PlayState.instance;
++		var playTime = playStartReal > 0 ? Sys.time() - playStartReal : 0;
++		var report = new StringBuf();
++		report.add('PSYCH ENGINE SIMULATOR REPORT\n');
++		report.add('song: $song\n');
++		report.add('mod folder: ${Mods.currentModDirectory}\n');
++		report.add('ended because: $reason\n');
++		report.add('last song time: ${secs(lastSongTime)}\n');
++		if (game != null)
++		{
++			report.add('score: ${game.songScore}  misses: ${game.songMisses}  health: ${Math.round(game.health * 50)}%\n');
++		}
++		report.add('average fps while playing: ${playTime > 0 ? Math.round(playFrames / playTime) : 0}'
++			+ ' (the simulation runs at ${playTime > 0 ? Math.round(playFrames / playTime / 60 * 100) : 0}% of real speed; times stay exact)\n');
++		report.add('different errors: $errorCount  different warnings: $warningCount\n');
++		report.add('screenshots (${shotsTaken.length}):\n');
++		for (s in shotsTaken) report.add('  $s\n');
++		report.add('\nscript messages (${messages.length} different):\n');
++		for (m in messages)
++		{
++			report.add('  ${m.kind}: ${m.text}\n');
++			if (m.script != null) report.add('      script: ${m.script}\n');
++			report.add('      ${m.count}x, first at ${m.first}' + (m.count > 1 ? ', last at ${m.last}' : '')
++				+ (m.onScreen ? ', SHOWN ON SCREEN to the player' : ', hidden from the player (luaDebugMode off)') + '\n');
++		}
++
++		// wait for the screenshots still being saved
++		var waitStart = Sys.time();
++		while (Sys.time() - waitStart < 60)
++		{
++			encodeLock.acquire(); var left = encodePending; encodeLock.release();
++			if (left <= 0) break;
++			Sys.sleep(0.05);
++		}
++		File.saveContent('$outDir/report.txt', report.toString());
++		log(report.toString());
++		Sys.exit(errorCount > 0 ? 2 : 0);
++	}
++}
++
++typedef SimMessage = {
++	var kind:String;
++	var text:String;
++	var script:String;
++	var count:Int;
++	var first:String;
++	var last:String;
++	var onScreen:Bool;
++}
+diff --git a/source/psychlua/FunkinLua.hx b/source/psychlua/FunkinLua.hx
+index 287a135..e667261 100644
+--- a/source/psychlua/FunkinLua.hx
++++ b/source/psychlua/FunkinLua.hx
+@@ -1733,6 +1733,8 @@ class FunkinLua {
+ 			}
+ 			PlayState.instance.addTextToDebug(text, color);
+ 		}
++		// the simulator also records the messages a player would not see (luaDebugMode off)
++		else if(debug.PsychSim.active) debug.PsychSim.onDebugText(text, color, false);
+ 	}
+ 
+ 	public static function getBool(variable:String) {
+diff --git a/source/states/PlayState.hx b/source/states/PlayState.hx
+index 1a40c2b..aafd41c 100644
+--- a/source/states/PlayState.hx
++++ b/source/states/PlayState.hx
+@@ -703,6 +703,7 @@ class PlayState extends MusicBeatState
+ 		luaDebugGroup.add(newText);
+ 
+ 		Sys.println(text);
++		if(debug.PsychSim.active) debug.PsychSim.onDebugText(text, color, true);
+ 	}
+ 	#end
+ 
+diff --git a/source/states/TitleState.hx b/source/states/TitleState.hx
+index 25d281e..0a59b6a 100644
+--- a/source/states/TitleState.hx
++++ b/source/states/TitleState.hx
+@@ -76,6 +76,16 @@ class TitleState extends MusicBeatState
+ 			Language.reloadPhrases();
+ 		}
+ 
++		#if sys
++		// Simulator: open the song straight away (see source/debug/PsychSim.hx)
++		if(!initialized && debug.PsychSim.init())
++		{
++			initialized = true;
++			debug.PsychSim.start();
++			return;
++		}
++		#end
++
+ 		curWacky = FlxG.random.getObject(getIntroTextShit());
+ 
+ 		if(!initialized)
