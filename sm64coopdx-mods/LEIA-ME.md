@@ -56,3 +56,7 @@ Versão do mod **AI hunter** do Blocky que funciona sozinho. Fica em `ai-hunter-
 **Diferenças do original:**
 - O original mudava o tipo do chão das pinturas e de rampas. Como agora o caçador está no mesmo jogo que você, isso quebraria as pinturas para você, então essas linhas foram removidas.
 - O caçador só existe no seu jogo: se alguém entrar na partida, essa pessoa não vê ele.
+
+## Every Copy Is Personalized (`PersonalizedCopy/`)
+
+Mod de terror: o castelo vira uma sala com uma porta, a porta leva a uma fase nova parecida com Bob-omb Battlefield, e pegar a única estrela dispara a cena da entidade. Instalação, funcionamento e limites estão em [`PersonalizedCopy/README.md`](PersonalizedCopy/README.md).
