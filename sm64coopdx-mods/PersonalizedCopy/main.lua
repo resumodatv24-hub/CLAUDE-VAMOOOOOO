@@ -425,7 +425,11 @@ end)
 -- any warp into a castle area that no longer exists lands in the room
 hook_event(HOOK_BEFORE_WARP, function(destLevel, destArea, destWarpNode, arg)
     if destLevel == LEVEL_BOB and gNetworkPlayers[0].currLevelNum == LEVEL_CASTLE then
-        return { destLevel = LEVEL_PC_MEADOW, destArea = 1, destWarpNode = 0x0A }
+        -- a level_register() level is only reachable through DynOS (warp_to_level);
+        -- an ordinary warp to its number finds no script and drops to the castle grounds.
+        -- The DynOS warp replaces the pending BOB warp before it runs (dynos_warps.cpp, phase 1).
+        warp_to_level(LEVEL_PC_MEADOW, 1, 0)   -- arrives at warp node 0x0A
+        return
     end
     if destLevel == LEVEL_CASTLE and destArea ~= 1 then
         return { destLevel = LEVEL_CASTLE, destArea = 1, destWarpNode = 0x00 }

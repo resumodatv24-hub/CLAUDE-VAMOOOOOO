@@ -36,7 +36,7 @@ As duas fases estão em `levels/`, como código-fonte C (o formato do Fast64 e d
 - Tem piso xadrez, tapete vermelho, quatro colunas e um pedestal.
 - Acima da porta há um emblema de Bob-omb sobre uma colina, e uma moldura rosa. Ao lado da porta, duas estátuas de Bob-omb.
 - Você chega por um ponto de entrada invisível (`bhvInstantActiveWarp`, nó 0x00), não por uma porta. Por isso a única porta da sala é a da fase.
-- A porta usa o nó 0x0A, que aponta para `LEVEL_BOB`. O `main.lua` desvia esse warp para a fase nova com `HOOK_BEFORE_WARP`.
+- A porta usa o nó 0x0A, que aponta para `LEVEL_BOB`. O `main.lua` intercepta esse warp (`HOOK_BEFORE_WARP`) e leva o Mario para a fase nova com `warp_to_level`. Esse é o único jeito de entrar numa fase registrada por mod: um warp comum para o número dela não acha a fase e joga o Mario no jardim do castelo.
 - Qualquer warp para uma área do castelo que não existe mais (2 ou 3) cai na sala.
 
 **A fase "Bob-omb Meadow"**
