@@ -1,0 +1,508 @@
+------------------------------------------------------------------------
+-- story.lua: the two story cutscenes of this test mod.
+--   1) first start: Mario comes out of the pipe, Lakitu flies down, talks,
+--      then flies behind Mario and becomes the camera.
+--   2) first entry through the castle's front door: Bowser's laugh, Mario
+--      jumps back, Bowser appears, speaks and leaves.
+-- Both are local to the player who triggers them and run once per save slot
+-- (remembered with mod_storage, i.e. on this computer). Nothing here touches
+-- the meadow cinematic in main.lua.
+------------------------------------------------------------------------
+
+local ST = {
+    NONE = 0,
+    -- cutscene 1
+    WAITING_FOR_FIRST_SPAWN = 1, PIPE_EXIT = 2, LAKITU_DESCENDS = 3,
+    LAKITU_DIALOGUE = 4, LAKITU_MOVES_BEHIND_MARIO = 5,
+    -- cutscene 2
+    DOOR_ENTRY = 11, BOWSER_VOICE = 12, MARIO_REACTION = 13, BOWSER_APPEARS = 14,
+    BOWSER_DIALOGUE = 15, BOWSER_EXITS = 16,
+    -- both
+    RESTORE_GAMEPLAY = 20,
+}
+
+-- Bowser animation indices (bowser_seg6_anims_06057690, as used by bowser.inc.c)
+local BOWSER_ANIM_IN_AIR = 9
+local BOWSER_ANIM_ROAR   = 11   -- "spit fire into sky" pose
+local BOWSER_ANIM_IDLE   = 12
+
+ACT_PC_STORY = allocate_mario_action(ACT_GROUP_CUTSCENE | ACT_FLAG_STATIONARY | ACT_FLAG_INTANGIBLE | ACT_FLAG_INVULNERABLE)
+
+local st = { state = ST.NONE, t = 0, sub = 0 }
+local pending = { bowser = false }
+local session = { started = false, lastLevel = nil }
+local cam = nil   -- scripted camera while a scene runs
+
+------------------------------------------------------------------------
+-- One-time flags (per save slot, on this computer)
+------------------------------------------------------------------------
+local function flag_key(name) return name .. "_seen_" .. get_current_save_file_num() end
+local function seen(name) return mod_storage_load_bool(flag_key(name), false) end
+local function mark_seen(name) mod_storage_save_bool(flag_key(name), true) end
+
+------------------------------------------------------------------------
+-- Small helpers
+------------------------------------------------------------------------
+local function lerp(a, b, f) return a + (b - a) * f end
+local function ease(f) f = math.max(0, math.min(1, f)); return f * f * (3 - 2 * f) end
+local function yaw_to(ax, az, bx, bz) return atan2s(bz - az, bx - ax) end
+local function v(x, y, z) return { x = x, y = y, z = z } end
+
+local function sfx_at(bits, o) play_sound(bits, o.header.gfx.cameraToObject) end
+
+local function alive(o) return o ~= nil and o.activeFlags ~= ACTIVE_FLAG_DEACTIVATED end
+
+-- visual-only actor (Lakitu, Bowser): no collision, no interaction, keeps
+-- animating while the automatic dialog stops time
+local id_bhvStoryActor = hook_behavior(nil, OBJ_LIST_DEFAULT, true, function(o)
+    o.oFlags = OBJ_FLAG_UPDATE_GFX_POS_AND_ANGLE
+    o.activeFlags = o.activeFlags | ACTIVE_FLAG_INITIATED_TIME_STOP
+end, nil)
+
+local function place(o, p, yaw)
+    o.oPosX, o.oPosY, o.oPosZ = p.x, p.y, p.z
+    o.oFaceAngleYaw, o.oMoveAngleYaw = yaw, yaw
+end
+
+------------------------------------------------------------------------
+-- Scripted camera: camera_freeze() stops the game camera, we write the
+-- Lakitu state the renderer reads. Moves are eased, never teleported.
+------------------------------------------------------------------------
+local function cam_begin()
+    local l = gLakituState
+    cam = { pos = v(l.pos.x, l.pos.y, l.pos.z), foc = v(l.focus.x, l.focus.y, l.focus.z) }
+    cam.gpos, cam.gfoc, cam.k = v(cam.pos.x, cam.pos.y, cam.pos.z), v(cam.foc.x, cam.foc.y, cam.foc.z), 0.08
+    camera_freeze()
+end
+
+local function cam_goal(p, f, k)
+    if cam == nil then return end
+    cam.gpos, cam.gfoc, cam.k = p, f, k or cam.k
+end
+
+-- a shot from the side of the line a-b, looking at its middle
+local function cam_two_shot(a, b, side, up, k)
+    local mx, my, mz = (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2
+    local dx, dz = b.x - a.x, b.z - a.z
+    local len = math.max(1, math.sqrt(dx * dx + dz * dz))
+    cam_goal(v(mx - dz / len * side, my + up, mz + dx / len * side), v(mx, my + 60, mz), k)
+end
+
+local function cam_update()
+    if cam == nil then return end
+    for _, axis in ipairs({ "x", "y", "z" }) do
+        cam.pos[axis] = lerp(cam.pos[axis], cam.gpos[axis], cam.k)
+        cam.foc[axis] = lerp(cam.foc[axis], cam.gfoc[axis], cam.k)
+    end
+    local l = gLakituState
+    -- cur*/goal* too, so the game camera continues smoothly from here afterwards
+    for _, p in ipairs({ l.pos, l.curPos, l.goalPos }) do p.x, p.y, p.z = cam.pos.x, cam.pos.y, cam.pos.z end
+    for _, f in ipairs({ l.focus, l.curFocus, l.goalFocus }) do f.x, f.y, f.z = cam.foc.x, cam.foc.y, cam.foc.z end
+end
+
+local function cam_end()
+    if cam == nil then return end
+    cam = nil
+    camera_unfreeze()
+end
+
+------------------------------------------------------------------------
+-- Cleanup: safe to call at any time, restores everything a scene changed
+------------------------------------------------------------------------
+local function remove_actors()
+    if alive(st.cloud) then st.cloud.oAction = CLOUD_ACT_UNLOAD end   -- the cloud removes its own parts
+    for _, k in ipairs({ "lakitu", "bowser", "pipe" }) do
+        if alive(st[k]) then obj_mark_for_deletion(st[k]) end
+        st[k] = nil
+    end
+    st.cloud = nil
+end
+
+local function story_abort()
+    if st.state == ST.NONE then return end
+    remove_actors()
+    cam_end()
+    hud_show()
+    local m = gMarioStates[0]
+    m.marioObj.header.gfx.node.flags = m.marioObj.header.gfx.node.flags | GRAPH_RENDER_ACTIVE
+    if m.action == ACT_PC_STORY then set_mario_action(m, ACT_IDLE, 0) end
+    st.state, st.t, st.sub = ST.NONE, 0, 0
+end
+
+------------------------------------------------------------------------
+-- State changes
+------------------------------------------------------------------------
+local function hold_mario(m)
+    if m.action ~= ACT_PC_STORY then set_mario_action(m, ACT_PC_STORY, 0) end
+    m.vel.x, m.vel.y, m.vel.z, m.forwardVel = 0, 0, 0, 0
+end
+
+local function forward(yaw, d) return sins(yaw) * d, coss(yaw) * d end
+
+local function set_state(s)
+    st.state, st.t, st.sub = s, 0, 0
+    local m = gMarioStates[0]
+    local p = m.pos
+
+    if s == ST.PIPE_EXIT then
+        hold_mario(m)
+        hud_hide()
+        if cam == nil then cam_begin() end
+        st.floorY = find_floor_height(p.x, p.y + 100, p.z)
+        st.pipe = spawn_non_sync_object(id_bhvStaticObject, E_MODEL_BITS_WARP_PIPE,
+            p.x, st.floorY - 200, p.z, function(o) o.oFaceAngleYaw = 0x8000 end)
+        m.pos.y = st.floorY
+        m.marioObj.header.gfx.node.flags = m.marioObj.header.gfx.node.flags & ~GRAPH_RENDER_ACTIVE
+        sfx_at(SOUND_MENU_EXIT_PIPE, m.marioObj)
+        local fx, fz = forward(st.startYaw, 1)
+        cam_goal(v(p.x + fx * 650 - fz * 450, st.floorY + 260, p.z + fz * 650 + fx * 450),
+                 v(p.x, st.floorY + 150, p.z), 0.1)
+
+    elseif s == ST.LAKITU_DESCENDS then
+        hold_mario(m)
+        hud_hide()
+        if cam == nil then cam_begin() end
+        local fx, fz = forward(st.startYaw, 1)
+        st.lkFrom  = v(p.x + fx * 1400 - fz * 900, p.y + 1800, p.z + fz * 1400 + fx * 900)
+        st.lkHover = v(p.x + fx * 300, p.y + 170, p.z + fz * 300)
+        st.lakitu = spawn_non_sync_object(id_bhvStoryActor, E_MODEL_LAKITU, st.lkFrom.x, st.lkFrom.y, st.lkFrom.z, function(o)
+            o.oAnimations = gObjectAnimations.lakitu_seg6_anims_060058F8
+            obj_init_animation(o, 0)
+        end)
+        if st.lakitu ~= nil then
+            local lk = st.lakitu
+            st.cloud = spawn_non_sync_object(id_bhvCloud, E_MODEL_MIST, lk.oPosX, lk.oPosY, lk.oPosZ, function(c)
+                c.oBehParams2ndByte = CLOUD_BP_LAKITU_CLOUD
+                c.parentObj = lk
+                obj_scale(c, 2)
+            end)
+        end
+
+    elseif s == ST.LAKITU_DIALOGUE then
+        create_dialog_box(gBehaviorValues.dialogs.LakituIntroDialog)
+
+    elseif s == ST.LAKITU_MOVES_BEHIND_MARIO then
+        local fx, fz = forward(st.startYaw, 1)
+        st.lkFrom = st.lakitu and v(st.lakitu.oPosX, st.lakitu.oPosY, st.lakitu.oPosZ) or v(p.x, p.y + 170, p.z)
+        st.lkTo   = v(p.x - fx * 850, p.y + 330, p.z - fz * 850)
+
+    elseif s == ST.DOOR_ENTRY then
+        hold_mario(m)
+        hud_hide()
+        cam_begin()
+
+    elseif s == ST.BOWSER_VOICE then
+        sfx_at(SOUND_OBJ_BOWSER_INTRO_LAUGH, m.marioObj)
+
+    elseif s == ST.MARIO_REACTION then
+        play_character_sound(m, CHAR_SOUND_WHOA)
+
+    elseif s == ST.BOWSER_APPEARS then
+        local fx, fz = forward(m.faceAngle.y, 650)
+        local bx, bz = p.x + fx, p.z + fz
+        local by = find_floor_height(bx, p.y + 300, bz)
+        if by < -10000 then by = p.y end   -- no floor there: stand at Mario's height
+        st.bowser = spawn_non_sync_object(id_bhvStoryActor, E_MODEL_BOWSER, bx, by, bz, function(o)
+            o.oAnimations = gObjectAnimations.bowser_seg6_anims_06057690
+            o.oOpacity = 0   -- bowser_geo draws with oOpacity: fade in from 0
+            obj_init_animation(o, BOWSER_ANIM_ROAR)
+        end)
+        if st.bowser ~= nil then
+            place(st.bowser, v(bx, by, bz), yaw_to(bx, bz, p.x, p.z))
+            sfx_at(SOUND_OBJ2_BOWSER_ROAR, st.bowser)
+        end
+
+    elseif s == ST.BOWSER_DIALOGUE then
+        -- the game's own "reading an automatic dialog" action shows CastleEnterDialog
+        -- (Bowser's text and voice) and, at its end, unmutes the castle music when
+        -- the save has never entered the castle before
+        set_mario_action(m, ACT_READING_AUTOMATIC_DIALOG, gBehaviorValues.dialogs.CastleEnterDialog)
+        if alive(st.bowser) then obj_init_animation(st.bowser, BOWSER_ANIM_IDLE) end
+
+    elseif s == ST.BOWSER_EXITS then
+        hold_mario(m)
+        if alive(st.bowser) then
+            obj_init_animation(st.bowser, BOWSER_ANIM_IN_AIR)
+            sfx_at(SOUND_OBJ_BOWSER_LAUGH, st.bowser)
+        end
+
+    elseif s == ST.RESTORE_GAMEPLAY then
+        remove_actors()
+        cam_end()
+        hud_show()
+        disable_time_stop()
+        m.marioObj.header.gfx.node.flags = m.marioObj.header.gfx.node.flags | GRAPH_RENDER_ACTIVE
+        set_mario_action(m, ACT_IDLE, 0)
+        st.state = ST.NONE   -- COMPLETE: the flag was saved when the scene started
+    end
+end
+
+------------------------------------------------------------------------
+-- Scene starts (each guarded so two hooks in one frame cannot start twice)
+------------------------------------------------------------------------
+-- Mario is still spawning (game intro, door exit, falling in): don't cut in yet
+local function spawning(m)
+    return (m.action & ACT_GROUP_MASK) == ACT_GROUP_CUTSCENE and m.action ~= ACT_PC_STORY
+        and m.action ~= ACT_READING_AUTOMATIC_DIALOG
+        or (m.action & ACT_FLAG_AIR) ~= 0
+end
+
+local function start_lakitu_scene(m)
+    if st.state ~= ST.NONE or seen("lakitu_intro") then return end
+    mark_seen("lakitu_intro")   -- saved now, so a crash or a warp never replays it
+    st.nativePipe = false
+    st.state, st.t, st.sub = ST.WAITING_FOR_FIRST_SPAWN, 0, 0
+end
+
+local function start_bowser_scene(m)
+    if st.state ~= ST.NONE or seen("bowser_entry") then return end
+    mark_seen("bowser_entry")
+    st.state, st.t, st.sub = ST.DOOR_ENTRY, 0, -1   -- sub -1: the door is still opening/closing
+end
+
+------------------------------------------------------------------------
+-- One frame of the running scene (local player only)
+------------------------------------------------------------------------
+local function tick(m)
+    local s, t = st.state, st.t
+    local p = m.pos
+    local anim = CHAR_ANIM_IDLE_HEAD_CENTER
+    local moveMario = true
+
+    if s == ST.WAITING_FOR_FIRST_SPAWN then
+        -- the vanilla intro (new save, intro not skipped) already does the pipe
+        if m.action == ACT_INTRO_CUTSCENE and m.actionArg >= 4 then st.nativePipe = true end   -- landed outside the pipe
+        if spawning(m) then return end
+        st.startYaw = m.faceAngle.y
+        set_state(st.nativePipe and ST.LAKITU_DESCENDS or ST.PIPE_EXIT)
+        return
+
+    elseif s == ST.PIPE_EXIT then
+        -- same steps and timings as the game's intro: raise, jump out, land, lower
+        local pipe = st.pipe
+        if st.sub == 0 then                                   -- raise the pipe
+            if alive(pipe) then pipe.oPosY = math.min(st.floorY, pipe.oPosY + 10) end
+            moveMario = false
+            if t >= 38 then
+                st.sub = 1
+                m.vel.y = 60
+                m.marioObj.header.gfx.node.flags = m.marioObj.header.gfx.node.flags | GRAPH_RENDER_ACTIVE
+                play_character_sound(m, CHAR_SOUND_YAHOO)
+                sfx_at(SOUND_ACTION_HIT_3, m.marioObj)
+            end
+        elseif st.sub == 1 then                               -- jump out
+            set_character_animation(m, CHAR_ANIM_SINGLE_JUMP)
+            mario_set_forward_vel(m, 10)
+            if perform_air_step(m, 0) == AIR_STEP_LANDED then
+                play_mario_landing_sound(m, SOUND_ACTION_TERRAIN_LANDING)
+                play_character_sound(m, CHAR_SOUND_HAHA)
+                st.sub = 2
+            end
+            anim = nil
+        elseif st.sub == 2 then                               -- land
+            set_character_animation(m, CHAR_ANIM_LAND_FROM_SINGLE_JUMP)
+            m.forwardVel = 0
+            stop_and_set_height_to_floor(m)
+            if is_anim_at_end(m) then
+                st.sub = 3
+                if alive(pipe) then sfx_at(SOUND_MENU_ENTER_PIPE, pipe) end
+            end
+            anim = nil
+        else                                                  -- lower the pipe
+            anim = CHAR_ANIM_FIRST_PERSON
+            if alive(pipe) then
+                pipe.oPosY = pipe.oPosY - 5
+                if pipe.oPosY <= st.floorY - 200 then obj_mark_for_deletion(pipe); st.pipe = nil end
+            else
+                set_state(ST.LAKITU_DESCENDS)
+                return
+            end
+        end
+        if st.sub >= 1 then
+            cam_goal(cam.gpos, v(p.x, p.y + 100, p.z), 0.1)
+        end
+
+    elseif s == ST.LAKITU_DESCENDS then
+        local f = ease(t / 120)
+        local fx, fz = forward(st.startYaw, 1)
+        local arc = math.sin(f * math.pi) * 450   -- curve in from the side
+        local lp = v(lerp(st.lkFrom.x, st.lkHover.x, f) - fz * arc, lerp(st.lkFrom.y, st.lkHover.y, f),
+                     lerp(st.lkFrom.z, st.lkHover.z, f) + fx * arc)
+        if alive(st.lakitu) then
+            place(st.lakitu, lp, yaw_to(lp.x, lp.z, p.x, p.z))
+            sfx_at(SOUND_AIR_LAKITU_FLY, st.lakitu)
+        end
+        m.faceAngle.y = approach_s16_symmetric(m.faceAngle.y, yaw_to(p.x, p.z, lp.x, lp.z), 0x400)
+        anim = (f < 0.6) and CHAR_ANIM_FIRST_PERSON or CHAR_ANIM_IDLE_HEAD_CENTER
+        cam_two_shot(v(p.x, p.y, p.z), lp, 750, 160, 0.06)
+        if t >= 120 then set_state(ST.LAKITU_DIALOGUE) end
+
+    elseif s == ST.LAKITU_DIALOGUE then
+        if alive(st.lakitu) then
+            local lp = v(st.lkHover.x, st.lkHover.y + 15 * math.sin(t * 0.08), st.lkHover.z)
+            place(st.lakitu, lp, yaw_to(lp.x, lp.z, p.x, p.z))
+            sfx_at(SOUND_AIR_LAKITU_FLY, st.lakitu)
+        end
+        m.faceAngle.y = yaw_to(p.x, p.z, st.lkHover.x, st.lkHover.z)
+        cam_two_shot(v(p.x, p.y, p.z), st.lkHover, 650, 120, 0.06)
+        -- the dialog box advances with A/B; when it closes (or was blocked) go on
+        if t > 5 and get_dialog_id() == DIALOG_NONE then set_state(ST.LAKITU_MOVES_BEHIND_MARIO) end
+
+    elseif s == ST.LAKITU_MOVES_BEHIND_MARIO then
+        local f = ease(t / 90)
+        local lp = v(lerp(st.lkFrom.x, st.lkTo.x, f), lerp(st.lkFrom.y, st.lkTo.y, f) + math.sin(f * math.pi) * 250,
+                     lerp(st.lkFrom.z, st.lkTo.z, f))
+        if alive(st.lakitu) then
+            place(st.lakitu, lp, yaw_to(lp.x, lp.z, p.x, p.z))
+            sfx_at(SOUND_AIR_LAKITU_FLY, st.lakitu)
+        end
+        m.faceAngle.y = approach_s16_symmetric(m.faceAngle.y, st.startYaw, 0x300)
+        -- the camera slides into Lakitu's place: he is the cameraman now
+        local dx, dz = p.x - lp.x, p.z - lp.z
+        local len = math.max(1, math.sqrt(dx * dx + dz * dz))
+        cam_goal(v(lp.x + dx / len * 60, lp.y, lp.z + dz / len * 60), v(p.x, p.y + 120, p.z), lerp(0.05, 0.25, f))
+        if t >= 80 and alive(st.lakitu) then   -- the camera is on him: stop drawing him
+            st.lakitu.header.gfx.node.flags = st.lakitu.header.gfx.node.flags | GRAPH_RENDER_INVISIBLE
+        end
+        if t >= 95 then set_state(ST.RESTORE_GAMEPLAY) return end
+
+    elseif s == ST.DOOR_ENTRY and st.sub == -1 then
+        -- let the door finish (a new save then starts the game's own Bowser text: we take over before it shows)
+        if spawning(m) then return end
+        st.startYaw = m.faceAngle.y
+        set_state(ST.DOOR_ENTRY)
+        hold_mario(m)
+        return
+
+    elseif s == ST.DOOR_ENTRY then
+        -- a few steps into the room, then stop
+        local fx, fz = forward(m.faceAngle.y, 1)
+        if t < 30 then
+            local nx, nz = p.x + fx * 4, p.z + fz * 4
+            local ny = find_floor_height(nx, p.y + 100, nz)
+            if ny > -10000 and math.abs(ny - p.y) < 50 then p.x, p.y, p.z = nx, ny, nz end
+            anim = CHAR_ANIM_WALKING
+        end
+        cam_goal(v(p.x - fx * 500 + fz * 250, p.y + 220, p.z - fz * 500 - fx * 250),
+                 v(p.x + fx * 400, p.y + 150, p.z + fz * 400), 0.08)
+        if t >= 40 then set_state(ST.BOWSER_VOICE) end
+
+    elseif s == ST.BOWSER_VOICE then
+        anim = (t % 30 < 15) and CHAR_ANIM_IDLE_HEAD_LEFT or CHAR_ANIM_IDLE_HEAD_RIGHT
+        if t >= 45 then set_state(ST.MARIO_REACTION) end
+
+    elseif s == ST.MARIO_REACTION then
+        local fx, fz = forward(m.faceAngle.y, 1)
+        if t < 15 then   -- short recoil
+            local d = 8 * (1 - t / 15)
+            local nx, nz = p.x - fx * d, p.z - fz * d
+            local ny = find_floor_height(nx, p.y + 100, nz)
+            if ny > -10000 and math.abs(ny - p.y) < 50 then p.x, p.y, p.z = nx, ny, nz end
+        end
+        anim = CHAR_ANIM_SOFT_BACK_KB
+        cam_goal(v(p.x + fx * 380, p.y + 160, p.z + fz * 380), v(p.x, p.y + 110, p.z), 0.12)
+        if t >= 30 then set_state(ST.BOWSER_APPEARS) end
+
+    elseif s == ST.BOWSER_APPEARS then
+        local b = st.bowser
+        if alive(b) then
+            b.oOpacity = math.min(255, t * 7)
+            cam_two_shot(v(p.x, p.y, p.z), v(b.oPosX, b.oPosY + 150, b.oPosZ), 850, 220, 0.06)
+        end
+        anim = CHAR_ANIM_SHIVERING
+        if t >= 60 then set_state(ST.BOWSER_DIALOGUE) end
+
+    elseif s == ST.BOWSER_DIALOGUE then
+        moveMario = false   -- the game's dialog action is in control of Mario
+        anim = nil
+        if t > 1 and m.action ~= ACT_READING_AUTOMATIC_DIALOG then set_state(ST.BOWSER_EXITS) return end
+
+    elseif s == ST.BOWSER_EXITS then
+        local b = st.bowser
+        if alive(b) then
+            b.oPosY = b.oPosY + math.min(30, t * 2)
+            b.oOpacity = math.max(0, 255 - t * 9)
+        end
+        anim = CHAR_ANIM_IDLE_HEAD_CENTER
+        if t >= 40 then set_state(ST.RESTORE_GAMEPLAY) return end
+    end
+
+    st.t = st.t + 1
+    cam_update()
+    if moveMario then
+        if st.state ~= ST.PIPE_EXIT or st.sub ~= 1 then m.vel.x, m.vel.z = 0, 0 end
+        vec3f_copy(m.marioObj.header.gfx.pos, m.pos)
+        vec3s_set(m.marioObj.header.gfx.angle, 0, m.faceAngle.y, 0)
+        if anim ~= nil then set_character_animation(m, anim) end
+    end
+end
+
+-- Mario's action while a scene holds him: he does nothing on his own
+local function act_pc_story(m)
+    if m.playerIndex == 0 and st.state == ST.NONE then
+        return set_mario_action(m, ACT_IDLE, 0)   -- never stuck in it
+    end
+    return false
+end
+hook_mario_action(ACT_PC_STORY, { every_frame = act_pc_story })
+
+------------------------------------------------------------------------
+-- Hooks
+------------------------------------------------------------------------
+
+-- the game's own Lakitu (who would wait on the bridge to give the same talk)
+-- is replaced by cutscene 1
+hook_behavior(id_bhvCameraLakitu, OBJ_LIST_DEFAULT, false, function(o)
+    if o.oBehParams2ndByte == CAMERA_LAKITU_BP_INTRO then obj_mark_for_deletion(o) end
+end, nil)
+
+-- remember where we came from: cutscene 2 needs "castle grounds -> castle"
+hook_event(HOOK_ON_LEVEL_INIT, function()
+    local cur = gNetworkPlayers[0].currLevelNum
+    local prev = session.lastLevel
+    session.lastLevel = cur
+    -- a warp or reload interrupts a running scene (the native intro wait survives
+    -- a reload of the castle grounds, e.g. an intro skip)
+    if st.state ~= ST.NONE and not (st.state == ST.WAITING_FOR_FIRST_SPAWN and cur == LEVEL_CASTLE_GROUNDS) then
+        story_abort()
+    end
+    pending.bowser = (cur == LEVEL_CASTLE and prev == LEVEL_CASTLE_GROUNDS and not seen("bowser_entry"))
+end)
+
+-- objects are only spawned once the area is in sync
+hook_event(HOOK_ON_SYNC_VALID, function()
+    local m = gMarioStates[0]
+    local cur = gNetworkPlayers[0].currLevelNum
+    if not session.started then
+        session.started = true
+        session.lastLevel = session.lastLevel or cur
+        if cur == LEVEL_CASTLE_GROUNDS then start_lakitu_scene(m) end   -- first start of the game/mod
+    end
+    if pending.bowser and cur == LEVEL_CASTLE then
+        pending.bowser = false
+        start_bowser_scene(m)
+    end
+end)
+
+-- the game shows Bowser's castle text by itself on a new save; while the scene is
+-- pending or running, only the scene's own copy of it may open
+hook_event(HOOK_ON_DIALOG, function(dialogId)
+    if dialogId == gBehaviorValues.dialogs.CastleEnterDialog and (pending.bowser or st.state >= ST.DOOR_ENTRY)
+        and st.state ~= ST.BOWSER_DIALOGUE then
+        return false
+    end
+end)
+
+hook_event(HOOK_MARIO_UPDATE, function(m)
+    if m.playerIndex ~= 0 or st.state == ST.NONE then return end
+    tick(m)
+end)
+
+-- nothing may take the player out of a scene, except the dialog the scene itself uses
+hook_event(HOOK_UPDATE, function()
+    local s = st.state
+    if s == ST.NONE or s == ST.WAITING_FOR_FIRST_SPAWN or s == ST.BOWSER_DIALOGUE
+        or (s == ST.DOOR_ENTRY and st.sub == -1) then return end
+    local m = gMarioStates[0]
+    if m.action ~= ACT_PC_STORY then set_mario_action(m, ACT_PC_STORY, 0) end
+end)
