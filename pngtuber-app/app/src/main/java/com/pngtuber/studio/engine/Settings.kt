@@ -1,6 +1,7 @@
 package com.pngtuber.studio.engine
 
 import android.content.SharedPreferences
+import android.os.Build
 
 /** Chaves das preferências (as mesmas usadas em res/xml/preferences.xml). */
 object Keys {
@@ -19,7 +20,10 @@ object Keys {
     const val VIDEO_QUALITY = "video_quality"
     const val VIDEO_FPS = "video_fps"
     const val INTERNAL_AUDIO = "internal_audio"
+    /** Antiga chave (liga/desliga): só lida para migrar para [VIDEO_MODE]. */
     const val HIDE_CONTROLS = "hide_controls_in_video"
+    /** Como os botões saem do vídeo: "app", "crop" ou "full" (veja [Settings.videoMode]). */
+    const val VIDEO_MODE = "video_mode"
     const val STRIP_SIDE = "strip_side"
     const val VOLUME_KEYS = "volume_keys"
     const val OVERLAY_SIZE = "overlay_size"
@@ -48,7 +52,12 @@ data class Settings(
     val videoQuality: String,
     val videoFps: Int,
     val internalAudio: Boolean,
-    val hideControlsInVideo: Boolean,
+    /**
+     * "app": tela inteira sem os botões (Android 14+: grava só o jogo e o app desenha o avatar no vídeo);
+     * "crop": corta a borda dos botões (vídeo 16:9);
+     * "full": tela inteira, com os botões.
+     */
+    val videoMode: String,
     val stripOnRight: Boolean,
     val volumeKeys: Boolean,
     val overlaySizeDp: Int,
@@ -60,8 +69,29 @@ data class Settings(
     /** Volume (0..1) a partir do qual o avatar abre a boca. */
     val threshold: Float get() = (100 - sensitivity) / 100f
 
+    /** O vídeo é cortado para deixar a faixa de botões de fora. */
+    val cropVideo: Boolean get() = videoMode == "crop"
+
+    /** Os botões não aparecem no vídeo (qualquer modo menos "full"). */
+    val controlsHiddenInVideo: Boolean get() = videoMode != "full"
+
     companion object {
         const val DEFAULT_SENSITIVITY = 70
+
+        /** Gravar só um app (e assim deixar os botões de fora da tela inteira) existe a partir do Android 14. */
+        val canRecordSingleApp: Boolean get() = Build.VERSION.SDK_INT >= 34
+
+        fun defaultVideoMode() = if (canRecordSingleApp) "app" else "crop"
+
+        private fun videoMode(p: SharedPreferences): String {
+            val saved = p.getString(Keys.VIDEO_MODE, null)
+                ?: if (!p.getBoolean(Keys.HIDE_CONTROLS, true)) "full" else defaultVideoMode()
+            return when {
+                saved == "app" && !canRecordSingleApp -> "crop"
+                saved in setOf("app", "crop", "full") -> saved
+                else -> defaultVideoMode()
+            }
+        }
 
         fun load(p: SharedPreferences) = Settings(
             sensitivity = p.getInt(Keys.MIC_SENSITIVITY, DEFAULT_SENSITIVITY).coerceIn(0, 100),
@@ -79,7 +109,7 @@ data class Settings(
             videoQuality = p.getString(Keys.VIDEO_QUALITY, "720") ?: "720",
             videoFps = (p.getString(Keys.VIDEO_FPS, "30") ?: "30").toIntOrNull() ?: 30,
             internalAudio = p.getBoolean(Keys.INTERNAL_AUDIO, true),
-            hideControlsInVideo = p.getBoolean(Keys.HIDE_CONTROLS, true),
+            videoMode = videoMode(p),
             stripOnRight = (p.getString(Keys.STRIP_SIDE, "right") ?: "right") == "right",
             volumeKeys = p.getBoolean(Keys.VOLUME_KEYS, true),
             overlaySizeDp = p.getInt(Keys.OVERLAY_SIZE, 160),

@@ -94,6 +94,32 @@ class ScreenshotTest {
     }
 
     @Test
+    fun videoModeDefaultsAndMigration() {
+        val p = Engine.prefs
+        val S = com.pngtuber.studio.engine.Settings
+        // Android 14 (sdk 34 no teste): padrão = tela inteira com botões invisíveis.
+        p.edit().remove("video_mode").remove("hide_controls_in_video").commit()
+        assertEquals("app", S.load(p).videoMode)
+        assertTrue(S.load(p).controlsHiddenInVideo)
+        // Quem tinha desligado "esconder botões" continua com a tela inteira com botões.
+        p.edit().putBoolean("hide_controls_in_video", false).commit()
+        assertEquals("full", S.load(p).videoMode)
+        p.edit().putString("video_mode", "crop").commit()
+        assertTrue(S.load(p).cropVideo)
+        p.edit().remove("video_mode").remove("hide_controls_in_video").commit()
+    }
+
+    @Test
+    @Config(sdk = [33])
+    fun oldAndroidFallsBackToCrop() {
+        val p = Engine.prefs
+        p.edit().putString("video_mode", "app").commit()
+        assertEquals("crop", com.pngtuber.studio.engine.Settings.load(p).videoMode)
+        p.edit().remove("video_mode").commit()
+        assertEquals("crop", com.pngtuber.studio.engine.Settings.load(p).videoMode)
+    }
+
+    @Test
     fun cropExcludesStrip() {
         // Celular 20:9 deitado (2400x1080), faixa de 176 px: o recorte é 16:9 (1920) e cabe ao lado da faixa.
         val p = ScreenRecorder.plan(1080, 2400, 176, hideStrip = true, quality = "720")

@@ -8,14 +8,19 @@ Android 8 ou mais novo.
 ## Como funciona
 1. Em **Avatar e expressões**, adicione suas imagens (parado e falando; piscando é opcional).
 2. Em **Testar avatar e microfone**, ajuste a **sensibilidade do microfone** vendo a barrinha.
-3. Toque em **Gravar a tela com o avatar** e aceite a captura (tela inteira). O app sai da frente.
+3. Toque em **Gravar a tela com o avatar** e aceite a captura (no Android 14+, escolha "Um app" e o jogo). O app sai da frente.
 4. Abra o jogo com o celular **na horizontal**. O avatar flutua por cima e abre a boca/dá um pulinho quando você fala.
 5. Troque a expressão pela **faixa de botões** na borda da tela ou tocando no avatar. Toque em **Parar** na faixa.
    O vídeo vai para *Filmes/PNGTuber*.
 
 ## Detalhes
-- **Botões fora do vídeo (liga/desliga):** o vídeo sai em 16:9 e a faixa de botões fica fora do recorte.
-  Desligado, o vídeo pega a tela inteira, com a faixa.
+- **Botões no vídeo** (Configurações):
+  - **Tela inteira, botões invisíveis** (padrão no Android 14+): na hora de gravar, escolha **"Um app"** e o jogo.
+    O Android grava só o jogo, sem as janelas flutuantes, e o app desenha o avatar no vídeo, no mesmo lugar e com
+    a mesma animação. Se você escolher "Tela inteira" nessa hora, o app percebe (um pontinho pisca por ~1 s na
+    faixa no começo) e corta a borda dos botões.
+  - **Cortar a borda dos botões:** vídeo 16:9 sem a faixa (padrão no Android 8–13).
+  - **Tela inteira, com os botões aparecendo.**
 - **Esconder o menu:** a seta no topo da faixa recolhe os botões numa lingueta pequena na borda.
   Toque na lingueta para eles voltarem. A gravação continua normalmente.
 - **Avatar em lugar fixo:** em Configurações → *Posição do avatar*: livre (arrastar), fixo onde você deixou,

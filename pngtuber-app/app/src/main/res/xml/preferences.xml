@@ -34,12 +34,17 @@
     </PreferenceCategory>
 
     <PreferenceCategory app:title="Gravação da tela" app:iconSpaceReserved="false">
-        <SwitchPreferenceCompat
-            app:key="hide_controls_in_video"
-            app:title="Esconder botões no vídeo final"
-            app:summaryOn="O vídeo sai em 16:9 e a faixa de botões fica de fora"
-            app:summaryOff="O vídeo pega a tela inteira, com a faixa de botões"
-            app:defaultValue="true"
+        <ListPreference
+            app:key="video_mode"
+            app:title="Botões no vídeo"
+            app:entries="@array/video_mode_names"
+            app:entryValues="@array/video_mode_values"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false" />
+        <Preference
+            app:key="video_mode_help"
+            app:selectable="false"
+            app:summary="Tela inteira sem os botões: na hora de gravar, escolha gravar &quot;Um app&quot; e toque no jogo. O app desenha o avatar no vídeo e os botões ficam invisíveis. Se escolher &quot;Tela inteira&quot;, ele corta a borda dos botões."
             app:iconSpaceReserved="false" />
         <ListPreference
             app:key="strip_side"

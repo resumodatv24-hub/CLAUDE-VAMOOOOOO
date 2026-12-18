@@ -2,6 +2,8 @@ package com.pngtuber.studio.record
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.SurfaceTexture
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
@@ -24,13 +26,16 @@ import android.opengl.EGLExt
 import android.opengl.EGLSurface
 import android.opengl.GLES11Ext
 import android.opengl.GLES20
+import android.opengl.GLUtils
 import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import android.view.Surface
 import com.pngtuber.studio.engine.AudioMonitor
+import com.pngtuber.studio.render.AvatarRenderer
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -52,6 +57,12 @@ import kotlin.math.roundToInt
  * expressão: você vê os botões, o vídeo não. O avatar flutuante entra no vídeo
  * porque está na tela.
  *
+ * Modo "um app" ([composite] = true, Android 14+): o Android grava só o jogo, sem as janelas
+ * flutuantes por cima. Aí o vídeo pega a tela inteira, os botões não aparecem, e o avatar é
+ * desenhado aqui, no mesmo lugar e com a mesma animação da tela. No começo o gravador confere
+ * se o usuário escolheu mesmo "Um app": um pontinho que pisca em vermelho/azul aparece na
+ * captura? Então é a tela inteira, e o vídeo corta a borda dos botões em vez disso.
+ *
  * Áudio: voz do microfone (entregue pelo Engine via [onAudio]) misturada com o som
  * interno do celular (jogos, vídeos), quando o Android permite.
  */
@@ -63,6 +74,10 @@ class ScreenRecorder(
     fps: Int,
     private val withMic: Boolean,
     internalAudio: Boolean,
+    /** Modo "um app": desenha o avatar no vídeo (veja acima). */
+    private val composite: Boolean = false,
+    /** Mostra (cor) ou tira (null) o pontinho de teste na tela. Chamado na thread principal. */
+    private val onMarker: (Int?) -> Unit = {},
     private val onFinished: (uri: Uri?, error: String?) -> Unit,
 ) : AudioSink {
 
@@ -117,6 +132,25 @@ class ScreenRecorder(
                 vTex = (uTexM * aTex).xy;
             }
         """
+        private const val VS2 = """
+            attribute vec4 aPos;
+            attribute vec2 aTex;
+            varying vec2 vTex;
+            void main() {
+                gl_Position = aPos;
+                vTex = aTex;
+            }
+        """
+        private const val FS2 = """
+            precision mediump float;
+            varying vec2 vTex;
+            uniform sampler2D sTex;
+            void main() {
+                gl_FragColor = texture2D(sTex, vTex);
+            }
+        """
+        private val PROBE_COLORS = intArrayOf(0xFFFF0000.toInt(), 0xFF0000FF.toInt(), 0xFFFF0000.toInt())
+
         private const val FS = """
             #extension GL_OES_EGL_image_external : require
             precision mediump float;
@@ -170,11 +204,40 @@ class ScreenRecorder(
     private var surfaceTexture: SurfaceTexture? = null
     private var vdSurface: Surface? = null
     private var virtualDisplay: VirtualDisplay? = null
-    private val texMatrix = FloatArray(16)
+    private val texMatrix = FloatArray(16).also { android.opengl.Matrix.setIdentityM(it, 0) }
     private val posBuf = floatBuffer(floatArrayOf(-1f, -1f, 1f, -1f, -1f, 1f, 1f, 1f))
     private val texBuf = floatBuffer(FloatArray(8))
     private var lastDrawNs = 0L
     private var glReleased = false
+    private val main = Handler(Looper.getMainLooper())
+
+    // modo "um app": avatar desenhado no vídeo + teste do pontinho
+    private var program2 = 0
+    private var a2Pos = 0
+    private var a2Tex = 0
+    private var avatarTex = 0
+    private var avatarTexSize = 0
+    private var avatarBmp: Bitmap? = null
+    private var avatarCanvas: Canvas? = null
+    private val avatarRenderer by lazy { AvatarRenderer(true) }
+    private val avPos = floatBuffer(FloatArray(8))
+    private val avTex = floatBuffer(floatArrayOf(0f, 1f, 1f, 1f, 0f, 0f, 1f, 0f))
+    @Volatile private var avatarRect: FloatArray? = null
+    private var probeFbo = 0
+    private var probeTex = 0
+    private val probeTexBuf = floatBuffer(FloatArray(8))
+    private val probePixel = ByteBuffer.allocateDirect(4).order(ByteOrder.nativeOrder())
+    @Volatile private var markerU = -1f
+    @Volatile private var markerV = -1f
+    private var gotFrame = false
+    private var probeStep = -1
+    private var probeHits = 0
+    private var probeDeadlineNs = 0L
+    private var nextRenderNs = 0L
+
+    /** No modo "um app": o usuário escolheu gravar a tela inteira, então o vídeo cortou a borda dos botões. */
+    @Volatile var fullDisplayDetected = false
+        private set
 
     // faixa de botões a evitar, em pixels da captura
     @Volatile private var hasAvoid = false
@@ -183,6 +246,9 @@ class ScreenRecorder(
 
     // tempo / estado
     private var startNs = 0L
+    /** Tempo zero do vídeo e do áudio. No modo "um app" começa depois do teste do pontinho. */
+    @Volatile private var ptsBaseNs = 0L
+    @Volatile private var mediaReady = true
     private var lastVideoPts = -1L
     private var lastAudioPts = -1L
     private val vInfo = MediaCodec.BufferInfo()
@@ -241,6 +307,8 @@ class ScreenRecorder(
             }
 
             startNs = System.nanoTime()
+            ptsBaseNs = startNs
+            mediaReady = !composite
             isRecording = true
 
             glThread.start()
@@ -255,6 +323,7 @@ class ScreenRecorder(
                         DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
                         vdSurface, null, null
                     )
+                    if (composite) gl.postDelayed(probeTick, 300)
                 } catch (t: Throwable) {
                     glError = t
                 }
@@ -344,6 +413,8 @@ class ScreenRecorder(
         GLES20.glTexParameteri(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE)
         GLES20.glTexParameteri(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE)
 
+        if (composite) setupComposite()
+
         val st = SurfaceTexture(texId)
         st.setDefaultBufferSize(plan.vw, plan.vh)
         st.setOnFrameAvailableListener({ onFrame() }, gl)
@@ -351,7 +422,34 @@ class ScreenRecorder(
         vdSurface = Surface(st)
     }
 
-    private fun buildProgram(): Int {
+    private fun setupComposite() {
+        program2 = buildProgram(VS2, FS2)
+        a2Pos = GLES20.glGetAttribLocation(program2, "aPos")
+        a2Tex = GLES20.glGetAttribLocation(program2, "aTex")
+
+        val t = IntArray(2)
+        GLES20.glGenTextures(2, t, 0)
+        avatarTex = t[0]
+        probeTex = t[1]
+        for (id in t) {
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, id)
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR)
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR)
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE)
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE)
+        }
+        // 1x1 pixel onde o teste lê a cor do pontinho na captura
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, probeTex)
+        GLES20.glTexImage2D(GLES20.GL_TEXTURE_2D, 0, GLES20.GL_RGBA, 1, 1, 0, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, null)
+        val f = IntArray(1)
+        GLES20.glGenFramebuffers(1, f, 0)
+        probeFbo = f[0]
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, probeFbo)
+        GLES20.glFramebufferTexture2D(GLES20.GL_FRAMEBUFFER, GLES20.GL_COLOR_ATTACHMENT0, GLES20.GL_TEXTURE_2D, probeTex, 0)
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0)
+    }
+
+    private fun buildProgram(vs: String = VS, fs: String = FS): Int {
         fun shader(type: Int, src: String): Int {
             val s = GLES20.glCreateShader(type)
             GLES20.glShaderSource(s, src)
@@ -362,8 +460,8 @@ class ScreenRecorder(
             return s
         }
         val p = GLES20.glCreateProgram()
-        GLES20.glAttachShader(p, shader(GLES20.GL_VERTEX_SHADER, VS))
-        GLES20.glAttachShader(p, shader(GLES20.GL_FRAGMENT_SHADER, FS))
+        GLES20.glAttachShader(p, shader(GLES20.GL_VERTEX_SHADER, vs))
+        GLES20.glAttachShader(p, shader(GLES20.GL_FRAGMENT_SHADER, fs))
         GLES20.glLinkProgram(p)
         val ok = IntArray(1)
         GLES20.glGetProgramiv(p, GLES20.GL_LINK_STATUS, ok, 0)
@@ -377,12 +475,18 @@ class ScreenRecorder(
         try {
             val st = surfaceTexture ?: return
             st.updateTexImage()
+            if (composite) {
+                // Neste modo quem desenha é o relógio (renderTick), para o avatar animar mesmo com o jogo parado.
+                st.getTransformMatrix(texMatrix)
+                gotFrame = true
+                return
+            }
             val now = System.nanoTime()
             if (lastDrawNs != 0L && now - lastDrawNs < frameIntervalNs * 85 / 100) return
             lastDrawNs = now
             st.getTransformMatrix(texMatrix)
             drawFrame()
-            EGLExt.eglPresentationTimeANDROID(eglDisplay, eglSurface, now - startNs)
+            EGLExt.eglPresentationTimeANDROID(eglDisplay, eglSurface, now - ptsBaseNs)
             EGL14.eglSwapBuffers(eglDisplay, eglSurface)
             drainVideo(false)
         } catch (e: Exception) {
@@ -392,18 +496,130 @@ class ScreenRecorder(
         }
     }
 
+    // ------------------------------------------------------------ modo "um app"
+
+    private val probeTick = Runnable { probe() }
+    private val renderTick = object : Runnable {
+        override fun run() = renderLoop()
+    }
+
+    /** Teste do pontinho: ele aparece na captura? (Se aparece, a captura é da tela inteira.) */
+    private fun probe() {
+        if (glReleased || stopRequested) return
+        val now = System.nanoTime()
+        if (probeStep < 0) {
+            probeStep = 0
+            probeDeadlineNs = now + 3_000_000_000L
+            val c = PROBE_COLORS[0]
+            main.post { onMarker(c) }
+            gl.postDelayed(probeTick, 350)
+            return
+        }
+        val px = readProbe()
+        if (px == null && now < probeDeadlineNs) {
+            gl.postDelayed(probeTick, 100)
+            return
+        }
+        if (px != null && sameColor(px, PROBE_COLORS[probeStep])) probeHits++
+        probeStep++
+        if (probeStep < PROBE_COLORS.size && now < probeDeadlineNs) {
+            val c = PROBE_COLORS[probeStep]
+            main.post { onMarker(c) }
+            gl.postDelayed(probeTick, 350)
+            return
+        }
+        fullDisplayDetected = probeHits >= 2
+        Log.i(TAG, "teste do pontinho: $probeHits acertos, tela inteira = $fullDisplayDetected")
+        main.post { onMarker(null) }
+        // O vídeo e o áudio começam agora.
+        ptsBaseNs = System.nanoTime()
+        nextRenderNs = ptsBaseNs
+        mediaReady = true
+        gl.post(renderTick)
+    }
+
+    private fun sameColor(px: IntArray, c: Int): Boolean {
+        val r = (c shr 16) and 0xFF
+        val b = c and 0xFF
+        fun near(v: Int, want: Int) = if (want > 128) v > 170 else v < 100
+        return near(px[0], r) && near(px[1], 0) && near(px[2], b)
+    }
+
+    /** Cor (r, g, b) da captura no lugar do pontinho, ou null se ainda não dá para ler. */
+    private fun readProbe(): IntArray? {
+        if (!gotFrame || markerU < 0f) return null
+        val u = markerU
+        val v = markerV
+        probeTexBuf.position(0)
+        probeTexBuf.put(floatArrayOf(u, v, u, v, u, v, u, v)).position(0)
+        posBuf.position(0)
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, probeFbo)
+        GLES20.glViewport(0, 0, 1, 1)
+        drawCapture(probeTexBuf)
+        probePixel.clear()
+        GLES20.glReadPixels(0, 0, 1, 1, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, probePixel)
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0)
+        return intArrayOf(
+            probePixel.get(0).toInt() and 0xFF,
+            probePixel.get(1).toInt() and 0xFF,
+            probePixel.get(2).toInt() and 0xFF,
+        )
+    }
+
+    /** Desenha um quadro no ritmo do fps escolhido (modo "um app"). */
+    private fun renderLoop() {
+        if (glReleased || stopRequested) return
+        try {
+            val now = System.nanoTime()
+            drawFrame()
+            EGLExt.eglPresentationTimeANDROID(eglDisplay, eglSurface, now - ptsBaseNs)
+            EGL14.eglSwapBuffers(eglDisplay, eglSurface)
+            drainVideo(false)
+        } catch (e: Exception) {
+            Log.e(TAG, "frame", e)
+            errorMsg = "Erro ao gravar: ${e.message}"
+            main.post { stop() }
+            return
+        }
+        nextRenderNs += frameIntervalNs
+        val after = System.nanoTime()
+        if (nextRenderNs < after) nextRenderNs = after
+        gl.postDelayed(renderTick, (nextRenderNs - after) / 1_000_000L)
+    }
+
+    // ------------------------------------------------------------ posições vindas da tela
+
+    /** Converte pixels da tela atual em pixels da captura (a tela é encaixada mantendo a proporção). */
+    private fun toCapture(dispW: Int, dispH: Int): FloatArray {
+        val s = min(plan.vw.toFloat() / dispW, plan.vh.toFloat() / dispH)
+        return floatArrayOf(s, (plan.vw - dispW * s) / 2f, (plan.vh - dispH * s) / 2f)
+    }
+
     /** Diz onde está a faixa de botões (em pixels da tela atual) para o recorte evitá-la. */
     fun setStrip(left: Int, right: Int, dispW: Int, dispH: Int) {
         if (right <= left || dispW <= 0 || dispH <= 0) {
             hasAvoid = false
             return
         }
-        // A tela é encaixada na captura mantendo a proporção.
-        val s = min(plan.vw.toFloat() / dispW, plan.vh.toFloat() / dispH)
-        val ox = (plan.vw - dispW * s) / 2f
+        val (s, ox) = toCapture(dispW, dispH)
         avoidA = ox + left * s
         avoidB = ox + right * s
         hasAvoid = true
+    }
+
+    /** Onde está o avatar flutuante na tela (canto de cima à esquerda e tamanho), para desenhá-lo no vídeo. */
+    fun setAvatar(x: Int, y: Int, size: Int, dispW: Int, dispH: Int) {
+        if (size <= 0 || dispW <= 0 || dispH <= 0) return
+        val (s, ox, oy) = toCapture(dispW, dispH)
+        avatarRect = floatArrayOf(ox + x * s, oy + y * s, size * s)
+    }
+
+    /** Onde está o centro do pontinho de teste na tela. */
+    fun setMarker(x: Float, y: Float, dispW: Int, dispH: Int) {
+        if (dispW <= 0 || dispH <= 0) return
+        val (s, ox, oy) = toCapture(dispW, dispH)
+        markerV = 1f - (oy + y * s) / plan.vh
+        markerU = (ox + x * s) / plan.vw
     }
 
     private fun cropLeft(): Float {
@@ -424,16 +640,47 @@ class ScreenRecorder(
         }
     }
 
+    /**
+     * Pedaço da captura que vai para o vídeo: (x, y, largura, altura) em pixels da captura.
+     * - Recorte 16:9: ao lado da faixa de botões.
+     * - Tela inteira (com botões, ou modo "um app"): tudo.
+     * - Modo "um app", mas o usuário escolheu a tela inteira: tira a faixa e corta um pouco
+     *   em cima e embaixo, para manter o formato do vídeo.
+     */
+    private fun sourceRect(): FloatArray {
+        val vw = plan.vw.toFloat()
+        val vh = plan.vh.toFloat()
+        if (!composite) return floatArrayOf(cropLeft(), 0f, plan.cropW.toFloat(), vh)
+        if (!fullDisplayDetected || !hasAvoid) return floatArrayOf(0f, 0f, vw, vh)
+        val a = avoidA
+        val b = avoidB
+        val right = (a + b) / 2f > vw / 2f
+        val x = if (right) 0f else b.coerceIn(0f, vw - 1f)
+        val w = if (right) a.coerceIn(1f, vw) else vw - x
+        val h = (w * plan.outH / plan.outW).coerceAtMost(vh)
+        return floatArrayOf(x, (vh - h) / 2f, w, h)
+    }
+
     private fun drawFrame() {
-        val l = cropLeft() / plan.vw
-        val r = l + plan.cropW.toFloat() / plan.vw
+        val (sx, sy, sw, sh) = sourceRect()
+        val l = sx / plan.vw
+        val r = (sx + sw) / plan.vw
+        val bottom = 1f - (sy + sh) / plan.vh
+        val top = 1f - sy / plan.vh
         texBuf.position(0)
-        texBuf.put(floatArrayOf(l, 0f, r, 0f, l, 1f, r, 1f)).position(0)
-        posBuf.position(0)
+        texBuf.put(floatArrayOf(l, bottom, r, bottom, l, top, r, top)).position(0)
 
         GLES20.glViewport(0, 0, plan.outW, plan.outH)
         GLES20.glClearColor(0f, 0f, 0f, 1f)
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
+        drawCapture(texBuf)
+        if (composite && !fullDisplayDetected) drawAvatar(sx, sy, sw, sh)
+    }
+
+    /** Desenha a textura da captura no destino atual, com as coordenadas de textura dadas. */
+    private fun drawCapture(tex: FloatBuffer) {
+        posBuf.position(0)
+        tex.position(0)
         GLES20.glUseProgram(program)
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
         GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, texId)
@@ -441,10 +688,62 @@ class ScreenRecorder(
         GLES20.glEnableVertexAttribArray(aPos)
         GLES20.glVertexAttribPointer(aPos, 2, GLES20.GL_FLOAT, false, 8, posBuf)
         GLES20.glEnableVertexAttribArray(aTex)
-        GLES20.glVertexAttribPointer(aTex, 2, GLES20.GL_FLOAT, false, 8, texBuf)
+        GLES20.glVertexAttribPointer(aTex, 2, GLES20.GL_FLOAT, false, 8, tex)
         GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
         GLES20.glDisableVertexAttribArray(aPos)
         GLES20.glDisableVertexAttribArray(aTex)
+    }
+
+    /** Desenha o avatar animado por cima do jogo, no mesmo lugar onde ele está na tela. */
+    private fun drawAvatar(sx: Float, sy: Float, sw: Float, sh: Float) {
+        val rect = avatarRect ?: return
+        val kx = plan.outW / sw
+        val ky = plan.outH / sh
+        val aw = rect[2] * kx
+        val ah = rect[2] * ky
+        val size = aw.roundToInt().coerceIn(16, 1024)
+        val ox = (rect[0] - sx) * kx
+        val oy = (rect[1] - sy) * ky
+
+        var bmp = avatarBmp
+        if (bmp == null || bmp.width != size) {
+            bmp?.recycle()
+            bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+            avatarBmp = bmp
+            avatarCanvas = Canvas(bmp)
+        }
+        bmp.eraseColor(0)
+        avatarRenderer.draw(avatarCanvas!!, size, size, SystemClock.uptimeMillis())
+
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, avatarTex)
+        if (avatarTexSize != size) {
+            GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bmp, 0)
+            avatarTexSize = size
+        } else {
+            GLUtils.texSubImage2D(GLES20.GL_TEXTURE_2D, 0, 0, 0, bmp)
+        }
+
+        val x0 = ox / plan.outW * 2f - 1f
+        val x1 = (ox + aw) / plan.outW * 2f - 1f
+        val yTop = 1f - oy / plan.outH * 2f
+        val yBot = 1f - (oy + ah) / plan.outH * 2f
+        avPos.position(0)
+        avPos.put(floatArrayOf(x0, yBot, x1, yBot, x0, yTop, x1, yTop)).position(0)
+        avTex.position(0)
+
+        GLES20.glEnable(GLES20.GL_BLEND)
+        // O Bitmap do Android já vem com o alfa pré-multiplicado.
+        GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA)
+        GLES20.glUseProgram(program2)
+        GLES20.glEnableVertexAttribArray(a2Pos)
+        GLES20.glVertexAttribPointer(a2Pos, 2, GLES20.GL_FLOAT, false, 8, avPos)
+        GLES20.glEnableVertexAttribArray(a2Tex)
+        GLES20.glVertexAttribPointer(a2Tex, 2, GLES20.GL_FLOAT, false, 8, avTex)
+        GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
+        GLES20.glDisableVertexAttribArray(a2Pos)
+        GLES20.glDisableVertexAttribArray(a2Tex)
+        GLES20.glDisable(GLES20.GL_BLEND)
     }
 
     private fun finishVideoOnGl() {
@@ -464,6 +763,11 @@ class ScreenRecorder(
     private fun releaseGl() {
         if (glReleased) return
         glReleased = true
+        gl.removeCallbacks(probeTick)
+        gl.removeCallbacks(renderTick)
+        if (composite) main.post { onMarker(null) }
+        avatarBmp?.recycle()
+        avatarBmp = null
         try { surfaceTexture?.setOnFrameAvailableListener(null) } catch (_: Exception) {}
         try { virtualDisplay?.release() } catch (_: Exception) {}
         virtualDisplay = null
@@ -521,6 +825,11 @@ class ScreenRecorder(
         synchronized(audioLock) {
             if (audioFinished || !isRecording) return
             if (mixBuf.size < n) { mixBuf = ShortArray(n); intBuf = ShortArray(n) }
+            if (!mediaReady) {
+                // Ainda no teste do pontinho: descarta o som para não acumular atraso.
+                internalRecord?.read(intBuf, 0, n, AudioRecord.READ_NON_BLOCKING)
+                return
+            }
             var got = 0
             internalRecord?.let {
                 got = it.read(intBuf, 0, n, AudioRecord.READ_NON_BLOCKING).coerceAtLeast(0)
@@ -542,7 +851,7 @@ class ScreenRecorder(
             while (isRecording && !audioFinished) {
                 val n = rec.read(b, 0, b.size)
                 if (n > 0) synchronized(audioLock) {
-                    if (!audioFinished) encodePcmLocked(b, n)
+                    if (!audioFinished && mediaReady) encodePcmLocked(b, n)
                 } else Thread.sleep(5)
             }
         }, "pngtuber-internal-audio").apply { start() }
@@ -553,7 +862,7 @@ class ScreenRecorder(
         try {
             if (audioStartUs < 0) {
                 val chunkUs = n * 1_000_000L / SR
-                audioStartUs = ((System.nanoTime() - startNs) / 1000 - chunkUs).coerceAtLeast(0)
+                audioStartUs = ((System.nanoTime() - ptsBaseNs) / 1000 - chunkUs).coerceAtLeast(0)
             }
             var off = 0
             var guard = 0

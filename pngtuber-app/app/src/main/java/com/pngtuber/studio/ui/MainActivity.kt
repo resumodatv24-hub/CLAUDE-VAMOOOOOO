@@ -48,7 +48,9 @@ class MainActivity : AppCompatActivity() {
             .putExtra(OverlayService.EXTRA_CODE, res.resultCode)
             .putExtra(OverlayService.EXTRA_DATA, data)
         ContextCompat.startForegroundService(this, i)
-        Toast.makeText(this, "Gravando! Abra o jogo e deixe o celular na horizontal.", Toast.LENGTH_LONG).show()
+        val msg = if (Engine.settings.videoMode == "app") "Gravando! Deixe o celular na horizontal."
+        else "Gravando! Abra o jogo e deixe o celular na horizontal."
+        Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
         moveTaskToBack(true)
     }
 
@@ -162,11 +164,18 @@ class MainActivity : AppCompatActivity() {
             }
             Goal.RECORD -> {
                 val mpm = getSystemService(MediaProjectionManager::class.java)
-                val intent = if (Build.VERSION.SDK_INT >= 34) {
-                    // Tela inteira: o avatar flutuante precisa aparecer no vídeo.
-                    mpm.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
-                } else {
-                    mpm.createScreenCaptureIntent()
+                val oneApp = Engine.settings.videoMode == "app"
+                val intent = when {
+                    // Botões invisíveis: o Android deixa escolher "Um app" (o jogo); o avatar é desenhado no vídeo.
+                    Build.VERSION.SDK_INT >= 34 && oneApp ->
+                        mpm.createScreenCaptureIntent(MediaProjectionConfig.createConfigForUserChoice())
+                    // Tela inteira: o avatar flutuante aparece no vídeo porque está na tela.
+                    Build.VERSION.SDK_INT >= 34 ->
+                        mpm.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
+                    else -> mpm.createScreenCaptureIntent()
+                }
+                if (oneApp) {
+                    Toast.makeText(this, "Escolha gravar \"Um app\" e toque no jogo: assim os botões ficam invisíveis no vídeo.", Toast.LENGTH_LONG).show()
                 }
                 screenCapture.launch(intent)
             }
