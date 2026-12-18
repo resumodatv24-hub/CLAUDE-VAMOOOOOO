@@ -24,3 +24,8 @@ Instalado em `.claude/skills/` e `.claude/output-styles/`:
 
 Skill em `.claude/skills/desenho-animado/`. Peça: "usa a skill de desenho animado e faz um short de 20 segundos, com
 bonecos em 3D, contando essa história: …". Na primeira vez, o Claude monta o projeto Remotion (precisa de Node e ffmpeg).
+
+## PNG Tuber Studio (app Android)
+
+Na pasta `pngtuber-app/`: app de PNGTuber para Android. O APK pronto fica em `pngtuber-app/apk/PNGTuberStudio.apk`.
+Veja `pngtuber-app/README.md`.

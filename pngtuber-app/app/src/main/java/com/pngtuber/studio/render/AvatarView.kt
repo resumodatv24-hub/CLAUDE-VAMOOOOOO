@@ -26,6 +26,17 @@ class AvatarView @JvmOverloads constructor(
 
     private val renderer by lazy { AvatarRenderer(transparentBg) }
 
+    /** Arredonda os cantos da prévia. */
+    fun roundCorners(radiusDp: Float) {
+        val r = radiusDp * resources.displayMetrics.density
+        outlineProvider = object : android.view.ViewOutlineProvider() {
+            override fun getOutline(view: View, outline: android.graphics.Outline) {
+                outline.setRoundRect(0, 0, view.width, view.height, r)
+            }
+        }
+        clipToOutline = true
+    }
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val vw = width

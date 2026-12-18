@@ -45,7 +45,7 @@ class AudioMonitor(private val sink: (ShortArray, Int) -> Unit) {
             val buf = ShortArray(1024)
             while (running) {
                 val n = r.read(buf, 0, buf.size)
-                if (n > 0) sink(buf, n) else if (n < 0) Thread.sleep(10)
+                if (n > 0) sink(buf, n) else Thread.sleep(10)
             }
         }, "pngtuber-mic").apply {
             priority = Thread.MAX_PRIORITY

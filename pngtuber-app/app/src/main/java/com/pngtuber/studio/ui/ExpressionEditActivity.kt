@@ -48,6 +48,7 @@ class ExpressionEditActivity : AppCompatActivity() {
             true
         }
 
+        b.preview.roundCorners(24f)
         b.name.setText(e.name)
         b.emoji.setText(e.emoji)
 

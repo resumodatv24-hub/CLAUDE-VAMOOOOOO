@@ -36,6 +36,7 @@ class MainActivity : AppCompatActivity() {
         b = ActivityMainBinding.inflate(layoutInflater)
         setContentView(b.root)
 
+        b.preview.roundCorners(24f)
         b.preview.setOnClickListener {
             Engine.state.demoTalk = !Engine.state.demoTalk
             b.previewHint.text = if (Engine.state.demoTalk) "Toque para parar o teste" else "Toque para testar a fala"

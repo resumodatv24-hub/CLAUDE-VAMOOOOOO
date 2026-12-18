@@ -162,30 +162,42 @@ class AvatarRenderer(private val transparent: Boolean) {
 
     /** Desenha os botões de expressão dentro do vídeo (quando a opção de ocultar está desligada). */
     private fun drawBar(c: Canvas, w: Int, h: Int, list: List<Expression>, active: Int) {
-        val unit = min(w, h) / 20f
+        val unit = min(w, h) / 18f
         chipText.textSize = unit * 0.9f
         val padX = unit * 0.8f
         val chipH = unit * 2f
         val gap = unit * 0.5f
-        val widths = list.map { chipText.measureText(it.label()) + padX * 2 }
-        val total = widths.sum() + gap * (list.size - 1)
         val maxW = w - unit * 2
-        val k = if (total > maxW) maxW / total else 1f
+        val widths = list.map { (chipText.measureText(it.label()) + padX * 2).coerceAtMost(maxW) }
 
-        c.save()
-        val y = h - chipH * 1.8f
-        c.translate(w / 2f, y)
-        c.scale(k, k)
-        var x = -total / 2f
-        list.forEachIndexed { i, e ->
-            val cw = widths[i]
-            dst.set(x, 0f, x + cw, chipH)
-            c.drawRoundRect(dst, chipH / 2, chipH / 2, if (i == active) chipActive else chipBg)
-            val ty = chipH / 2 - (chipText.descent() + chipText.ascent()) / 2
-            c.drawText(e.label(), x + cw / 2, ty, chipText)
-            x += cw + gap
+        // Quebra os botões em linhas, como na tela
+        val rows = mutableListOf<MutableList<Int>>(mutableListOf())
+        var rowW = 0f
+        widths.forEachIndexed { i, cw ->
+            val need = if (rows.last().isEmpty()) cw else rowW + gap + cw
+            if (need > maxW && rows.last().isNotEmpty()) {
+                rows += mutableListOf(i)
+                rowW = cw
+            } else {
+                rows.last() += i
+                rowW = need
+            }
         }
-        c.restore()
+
+        val ty = chipH / 2 - (chipText.descent() + chipText.ascent()) / 2
+        var y = h - unit * 1.5f - rows.size * chipH - (rows.size - 1) * gap
+        for (row in rows) {
+            val total = row.sumOf { widths[it].toDouble() }.toFloat() + gap * (row.size - 1)
+            var x = (w - total) / 2f
+            for (i in row) {
+                val cw = widths[i]
+                dst.set(x, y, x + cw, y + chipH)
+                c.drawRoundRect(dst, chipH / 2, chipH / 2, if (i == active) chipActive else chipBg)
+                c.drawText(list[i].label(), x + cw / 2, y + ty, chipText)
+                x += cw + gap
+            }
+            y += chipH + gap
+        }
     }
 
     companion object {
