@@ -74,12 +74,28 @@
         <SeekBarPreference
             app:key="overlay_size"
             app:title="Tamanho do avatar flutuante (dp)"
-            app:summary="Vale na próxima vez que o avatar aparecer"
+            app:summary="Muda na hora, mesmo com o avatar aberto"
             app:defaultValue="160"
             app:min="80"
             android:max="400"
             app:seekBarIncrement="10"
             app:showSeekBarValue="true"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Lugar do avatar na tela" app:iconSpaceReserved="false">
+        <ListPreference
+            app:key="avatar_position"
+            app:title="Posição do avatar"
+            app:defaultValue="free"
+            app:entries="@array/avatar_position_names"
+            app:entryValues="@array/avatar_position_values"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false" />
+        <Preference
+            app:key="avatar_position_help"
+            app:selectable="false"
+            app:summary="Fixo = o avatar não sai do lugar se você encostar nele sem querer (tocar ainda troca a expressão). Os cantos ficam dentro da área que vai para o vídeo. Também dá para travar e destravar na hora pelo cadeado da faixa de botões."
             app:iconSpaceReserved="false" />
     </PreferenceCategory>
 

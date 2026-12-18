@@ -7,9 +7,12 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
+import android.content.SharedPreferences
 import android.content.pm.ServiceInfo
 import android.content.res.Configuration
 import android.graphics.PixelFormat
+import android.graphics.Rect
+import android.graphics.drawable.GradientDrawable
 import android.hardware.display.DisplayManager
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
@@ -26,11 +29,13 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowManager
+import android.widget.ImageView
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.content.IntentCompat
 import com.pngtuber.studio.R
 import com.pngtuber.studio.engine.Engine
+import com.pngtuber.studio.engine.Keys
 import com.pngtuber.studio.record.GallerySaver
 import com.pngtuber.studio.record.ScreenRecorder
 import com.pngtuber.studio.render.AvatarView
@@ -39,7 +44,7 @@ import kotlin.math.abs
 
 /**
  * Avatar flutuante por cima de qualquer app + faixa de botões de expressão
- * + gravação da tela (quando pedida).
+ * (que pode ser escondida numa lingueta) + gravação da tela (quando pedida).
  */
 class OverlayService : Service() {
 
@@ -54,6 +59,7 @@ class OverlayService : Service() {
         private const val CHANNEL_DONE = "saved"
         private const val NOTIF_ID = 42
         private const val NOTIF_SAVED_ID = 43
+        private val CORNERS = setOf("bl", "br", "tl", "tr")
 
         @Volatile
         var running = false
@@ -70,6 +76,9 @@ class OverlayService : Service() {
     private lateinit var avatarParams: WindowManager.LayoutParams
     private var strip: ControlStrip? = null
     private lateinit var stripParams: WindowManager.LayoutParams
+    private var stripOnRight = true
+    private var stripHidden = false
+    private var handle: ImageView? = null
     private var holdingMic = false
     private var projection: MediaProjection? = null
     private var recorder: ScreenRecorder? = null
@@ -77,6 +86,14 @@ class OverlayService : Service() {
 
     private val exprListener: () -> Unit = { strip?.refresh() }
     private val repoListener: () -> Unit = { strip?.rebuild() }
+
+    /** Posição/tamanho do avatar mudou nas configurações (ou pelo cadeado): aplica na hora. */
+    private val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == null || key == Keys.AVATAR_POSITION || key == Keys.OVERLAY_SIZE) {
+            // Depois do Engine recarregar as configurações.
+            ui.post { onAvatarPrefsChanged(key) }
+        }
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -97,6 +114,7 @@ class OverlayService : Service() {
         if (!holdingMic) Toast.makeText(this, "Microfone indisponível: o avatar não vai abrir a boca.", Toast.LENGTH_LONG).show()
         Engine.addExpressionListener(exprListener)
         Engine.repo.addListener(repoListener)
+        Engine.prefs.registerOnSharedPreferenceChangeListener(prefListener)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -118,13 +136,16 @@ class OverlayService : Service() {
         recording = false
         Engine.removeExpressionListener(exprListener)
         Engine.repo.removeListener(repoListener)
+        Engine.prefs.unregisterOnSharedPreferenceChangeListener(prefListener)
         recorder?.stop()
         if (Engine.recorder === recorder) Engine.recorder = null
         try { projection?.stop() } catch (_: Exception) {}
         avatar?.let { runCatching { wm.removeView(it) } }
         strip?.let { runCatching { wm.removeView(it) } }
+        handle?.let { runCatching { wm.removeView(it) } }
         avatar = null
         strip = null
+        handle = null
         if (holdingMic) Engine.releaseMic()
         holdingMic = false
         super.onDestroy()
@@ -132,8 +153,8 @@ class OverlayService : Service() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        // Girou a tela: mantém o avatar dentro da tela.
-        ui.postDelayed({ clampAvatar(); updateStripBounds() }, 300)
+        // Girou a tela: recoloca o avatar (canto fixo ou o lugar salvo) e atualiza o recorte.
+        ui.postDelayed({ placeAvatar(); updateStripBounds() }, 300)
     }
 
     private fun close() {
@@ -171,13 +192,21 @@ class OverlayService : Service() {
 
     private fun overlayType() = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
 
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+
+    private fun stripPx() = dp(ControlStrip.WIDTH_DP)
+
     private fun addStrip() {
         val right = Engine.settings.stripOnRight
-        val s = ControlStrip(this) {
-            if (recorder != null) stopRecording() else close()
-        }
+        stripOnRight = right
+        val s = ControlStrip(
+            this, right,
+            onStopOrClose = { if (recorder != null) stopRecording() else close() },
+            onHide = { hideStrip() },
+            onToggleLock = { toggleLock() },
+        )
         stripParams = WindowManager.LayoutParams(
-            (ControlStrip.WIDTH_DP * resources.displayMetrics.density).toInt(),
+            stripPx(),
             WindowManager.LayoutParams.MATCH_PARENT,
             overlayType(),
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
@@ -190,23 +219,103 @@ class OverlayService : Service() {
         strip = s
     }
 
-    /** Informa ao gravador onde está a faixa, para o recorte do vídeo evitá-la. */
-    private fun updateStripBounds() {
+    /** Recolhe a faixa numa lingueta pequena na borda. Tocar na lingueta traz a faixa de volta. */
+    private fun hideStrip() {
         val s = strip ?: return
-        val rec = recorder ?: return
-        if (!Engine.settings.hideControlsInVideo || !s.isAttachedToWindow) return
+        if (stripHidden) return
+        stripHidden = true
+        runCatching { wm.removeView(s) }
+        val right = stripOnRight
+        val r = dp(14).toFloat()
+        val h = ImageView(this).apply {
+            setImageResource(if (right) R.drawable.ic_chevron_left else R.drawable.ic_chevron_right)
+            setPadding(dp(2), 0, dp(2), 0)
+            background = GradientDrawable().apply {
+                setColor(0xCC120D1F.toInt())
+                // Arredonda só o lado de dentro da tela.
+                cornerRadii = if (right) floatArrayOf(r, r, 0f, 0f, 0f, 0f, r, r)
+                else floatArrayOf(0f, 0f, r, r, r, r, 0f, 0f)
+            }
+            contentDescription = "Mostrar os botões"
+            setOnClickListener { showStrip() }
+        }
+        val hp = WindowManager.LayoutParams(
+            dp(26), dp(76),
+            overlayType(),
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = (if (right) Gravity.RIGHT else Gravity.LEFT) or Gravity.CENTER_VERTICAL
+        }
+        h.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updateStripBounds() }
+        try {
+            wm.addView(h, hp)
+            handle = h
+        } catch (e: Exception) {
+            // Sem lingueta não teria como voltar: mantém a faixa.
+            stripHidden = false
+            runCatching { wm.addView(s, stripParams) }
+        }
+    }
+
+    private fun showStrip() {
+        if (!stripHidden) return
+        stripHidden = false
+        handle?.let { runCatching { wm.removeView(it) } }
+        handle = null
+        strip?.let { runCatching { wm.addView(it, stripParams) } }
+    }
+
+    /**
+     * Onde a faixa está (ou estaria, se está escondida), da esquerda à direita, em pixels da tela.
+     * Com a faixa escondida, usa a lingueta, que fica colada na mesma borda.
+     */
+    private fun stripRange(): Pair<Int, Int> {
+        val w = stripPx()
         val loc = IntArray(2)
-        s.getLocationOnScreen(loc)
+        val s = strip
+        val h = handle
+        if (!stripHidden && s != null && s.isAttachedToWindow && s.width > 0) {
+            s.getLocationOnScreen(loc)
+            return loc[0] to loc[0] + s.width
+        }
+        if (stripHidden && h != null && h.isAttachedToWindow && h.width > 0) {
+            h.getLocationOnScreen(loc)
+            return if (stripOnRight) (loc[0] + h.width - w) to (loc[0] + h.width) else loc[0] to (loc[0] + w)
+        }
+        val dw = displaySize().widthPixels
+        return if (stripOnRight) (dw - w) to dw else 0 to w
+    }
+
+    /** Informa ao gravador onde está a faixa, para o recorte do vídeo evitá-la (o recorte não muda ao esconder a faixa). */
+    private fun updateStripBounds() {
+        val rec = recorder ?: return
+        if (!Engine.settings.hideControlsInVideo) return
+        val (l, r) = stripRange()
         val m = displaySize()
-        rec.setStrip(loc[0], loc[0] + s.width, m.widthPixels, m.heightPixels)
+        rec.setStrip(l, r, m.widthPixels, m.heightPixels)
+    }
+
+    /**
+     * Área onde o avatar deve ficar: ao lado da faixa e, com o celular deitado e os botões
+     * escondidos do vídeo, dentro do recorte 16:9 que vai para o vídeo.
+     */
+    private fun avatarArea(): Rect {
+        val m = displaySize()
+        val (sl, sr) = stripRange()
+        var l = if (stripOnRight) 0 else sr
+        var r = if (stripOnRight) sl else m.widthPixels
+        if (m.widthPixels > m.heightPixels && Engine.settings.hideControlsInVideo) {
+            val cropW = minOf(r - l, m.heightPixels * 16 / 9)
+            l += ((r - l) - cropW) / 2
+            r = l + cropW
+        }
+        return Rect(l, 0, r, m.heightPixels)
     }
 
     @SuppressLint("ClickableViewAccessibility")
     private fun addAvatar() {
-        val size = (Engine.settings.overlaySizeDp * resources.displayMetrics.density).toInt()
-        val m = displaySize()
-        val margin = (24 * resources.displayMetrics.density).toInt()
-        val stripW = (ControlStrip.WIDTH_DP * resources.displayMetrics.density).toInt()
+        val size = dp(Engine.settings.overlaySizeDp)
         avatarParams = WindowManager.LayoutParams(
             size, size,
             overlayType(),
@@ -214,13 +323,6 @@ class OverlayService : Service() {
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.LEFT
-            // Posição inicial pensada para o celular deitado: canto de baixo, dentro da área que vai para o vídeo.
-            val lw = maxOf(m.widthPixels, m.heightPixels)
-            val lh = minOf(m.widthPixels, m.heightPixels)
-            val cropW = minOf(lw - stripW, lh * 16 / 9)
-            val cropLeft = if (Engine.settings.hideControlsInVideo) ((lw - stripW) - cropW) / 2 else 0
-            x = (if (Engine.settings.stripOnRight) 0 else stripW) + cropLeft + margin
-            y = lh - size - margin
         }
         val v = AvatarView(this).apply { transparentBg = true }
         val slop = ViewConfiguration.get(this).scaledTouchSlop
@@ -240,18 +342,95 @@ class OverlayService : Service() {
                     val dx = ev.rawX - downX
                     val dy = ev.rawY - downY
                     if (abs(dx) > slop || abs(dy) > slop) moved = true
-                    if (moved) {
+                    // Avatar fixo: não sai do lugar (mas o toque ainda troca a expressão).
+                    if (moved && !Engine.settings.avatarLocked) {
                         avatarParams.x = startX + dx.toInt()
                         avatarParams.y = startY + dy.toInt()
                         clampAvatar()
                     }
                 }
-                MotionEvent.ACTION_UP -> if (!moved) Engine.nextExpression()
+                MotionEvent.ACTION_UP -> when {
+                    !moved -> Engine.nextExpression()
+                    !Engine.settings.avatarLocked -> saveAvatarPos()
+                }
             }
             true
         }
         wm.addView(v, avatarParams)
         avatar = v
+        placeAvatar()
+    }
+
+    /** Coloca o avatar no canto escolhido ou no último lugar onde ele foi deixado. */
+    private fun placeAvatar() {
+        if (avatar == null) return
+        val a = avatarArea()
+        val size = avatarParams.width
+        val margin = dp(16)
+        val left = a.left + margin
+        val right = a.right - size - margin
+        val top = a.top + margin
+        val bottom = a.bottom - size - margin
+        when (Engine.settings.avatarPosition) {
+            "bl" -> { avatarParams.x = left; avatarParams.y = bottom }
+            "br" -> { avatarParams.x = right; avatarParams.y = bottom }
+            "tl" -> { avatarParams.x = left; avatarParams.y = top }
+            "tr" -> { avatarParams.x = right; avatarParams.y = top }
+            else -> {
+                val fx = Engine.prefs.getFloat(Keys.AVATAR_FX, -1f)
+                val fy = Engine.prefs.getFloat(Keys.AVATAR_FY, -1f)
+                if (fx < 0f || fy < 0f) {
+                    // Primeira vez: canto de baixo, à esquerda, dentro da área do vídeo.
+                    avatarParams.x = left
+                    avatarParams.y = bottom
+                } else {
+                    avatarParams.x = a.left + (fx * (a.width() - size)).toInt()
+                    avatarParams.y = a.top + (fy * (a.height() - size)).toInt()
+                }
+            }
+        }
+        clampAvatar()
+    }
+
+    /** Guarda onde o avatar está (em fração da área), para voltar ao mesmo lugar depois. */
+    private fun saveAvatarPos() {
+        if (avatar == null) return
+        val a = avatarArea()
+        val size = avatarParams.width
+        val fx = ((avatarParams.x - a.left).toFloat() / (a.width() - size).coerceAtLeast(1)).coerceIn(0f, 1f)
+        val fy = ((avatarParams.y - a.top).toFloat() / (a.height() - size).coerceAtLeast(1)).coerceIn(0f, 1f)
+        Engine.prefs.edit().putFloat(Keys.AVATAR_FX, fx).putFloat(Keys.AVATAR_FY, fy).apply()
+    }
+
+    /** Cadeado da faixa: solto → fixo onde está; fixo (em qualquer lugar) → solto, sem sair do lugar. */
+    private fun toggleLock() {
+        saveAvatarPos()
+        val next = if (Engine.settings.avatarLocked) "free" else "here"
+        Engine.prefs.edit().putString(Keys.AVATAR_POSITION, next).apply()
+    }
+
+    private fun onAvatarPrefsChanged(key: String?) {
+        val v = avatar ?: return
+        val s = Engine.settings
+        strip?.setLocked(s.avatarLocked)
+        val size = dp(s.overlaySizeDp)
+        val resized = size != avatarParams.width
+        if (resized) {
+            // Cresce/encolhe mantendo o centro no mesmo lugar.
+            avatarParams.x -= (size - avatarParams.width) / 2
+            avatarParams.y -= (size - avatarParams.height) / 2
+            avatarParams.width = size
+            avatarParams.height = size
+            runCatching { wm.updateViewLayout(v, avatarParams) }
+        }
+        when {
+            // Configurações restauradas: volta ao lugar padrão.
+            key == null -> placeAvatar()
+            // Canto: vai para lá.
+            s.avatarPosition in CORNERS -> placeAvatar()
+            // Livre ou "fixo onde eu deixei": fica onde está.
+            else -> { clampAvatar(); saveAvatarPos() }
+        }
     }
 
     private fun clampAvatar() {
@@ -286,7 +465,7 @@ class OverlayService : Service() {
 
         val s = Engine.settings
         val m = displaySize()
-        val stripPx = (ControlStrip.WIDTH_DP * resources.displayMetrics.density).toInt()
+        val stripPx = stripPx()
         val plan = ScreenRecorder.plan(m.widthPixels, m.heightPixels, stripPx, s.hideControlsInVideo, s.videoQuality)
         val rec = ScreenRecorder(
             applicationContext, mp, plan, m.densityDpi, s.videoFps,

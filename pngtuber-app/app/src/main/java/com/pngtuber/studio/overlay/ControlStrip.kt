@@ -16,10 +16,17 @@ import com.pngtuber.studio.R
 import com.pngtuber.studio.engine.Engine
 
 /**
- * Faixa vertical na borda da tela com os botões de expressão e o botão de parar.
+ * Faixa vertical na borda da tela com os botões de expressão, o cadeado do avatar,
+ * o botão de esconder a faixa e o botão de parar.
  * Na gravação, essa faixa fica fora do recorte do vídeo.
  */
-class ControlStrip(ctx: Context, private val onStopOrClose: () -> Unit) : LinearLayout(ctx) {
+class ControlStrip(
+    ctx: Context,
+    onRight: Boolean,
+    private val onStopOrClose: () -> Unit,
+    private val onHide: () -> Unit,
+    private val onToggleLock: () -> Unit,
+) : LinearLayout(ctx) {
 
     companion object {
         const val WIDTH_DP = 64
@@ -33,6 +40,8 @@ class ControlStrip(ctx: Context, private val onStopOrClose: () -> Unit) : Linear
     private val column = LinearLayout(ctx)
     private val action = ImageView(ctx)
     private val actionLabel = TextView(ctx)
+    private val lock = ImageView(ctx)
+    private val lockLabel = TextView(ctx)
     private var mode = Mode.LIVE
     private var startNs = 0L
 
@@ -49,7 +58,17 @@ class ControlStrip(ctx: Context, private val onStopOrClose: () -> Unit) : Linear
         orientation = VERTICAL
         gravity = Gravity.CENTER_HORIZONTAL
         setBackgroundColor(0xE6120D1F.toInt())
-        setPadding(0, px(10), 0, px(10))
+        setPadding(0, px(4), 0, px(8))
+
+        // Esconder a faixa: a seta aponta para a borda, para onde a faixa vai.
+        val hide = ImageView(ctx).apply {
+            setImageResource(if (onRight) R.drawable.ic_chevron_right else R.drawable.ic_chevron_left)
+            setPadding(px(6), px(6), px(6), px(6))
+            background = circle(0x22FFFFFF)
+            contentDescription = "Esconder os botões"
+            setOnClickListener { onHide() }
+        }
+        addView(hide, LayoutParams(px(34), px(34)).apply { bottomMargin = px(4) })
 
         timer.apply {
             setTextColor(0xFFFF4D6D.toInt())
@@ -68,12 +87,24 @@ class ControlStrip(ctx: Context, private val onStopOrClose: () -> Unit) : Linear
         scroll.addView(column, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT))
         addView(scroll, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
 
+        lock.apply {
+            setPadding(px(8), px(8), px(8), px(8))
+            setOnClickListener { onToggleLock() }
+        }
+        addView(lock, LayoutParams(px(36), px(36)).apply { topMargin = px(6) })
+        lockLabel.apply {
+            setTextColor(0xCCFFFFFF.toInt())
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 9f)
+            gravity = Gravity.CENTER
+        }
+        addView(lockLabel, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+
         action.apply {
             setPadding(px(11), px(11), px(11), px(11))
             setColorFilter(Color.WHITE)
             setOnClickListener { if (mode != Mode.SAVING) onStopOrClose() }
         }
-        addView(action, LayoutParams(px(44), px(44)).apply { topMargin = px(6) })
+        addView(action, LayoutParams(px(44), px(44)).apply { topMargin = px(4) })
         actionLabel.apply {
             setTextColor(0xCCFFFFFF.toInt())
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 9f)
@@ -83,6 +114,15 @@ class ControlStrip(ctx: Context, private val onStopOrClose: () -> Unit) : Linear
 
         rebuild()
         setMode(Mode.LIVE)
+        setLocked(Engine.settings.avatarLocked)
+    }
+
+    /** Mostra se o avatar está preso no lugar. */
+    fun setLocked(locked: Boolean) {
+        lock.setImageResource(if (locked) R.drawable.ic_lock else R.drawable.ic_lock_open)
+        lock.background = if (locked) circle(0xFF8B5CF6.toInt()) else circle(0x33FFFFFF)
+        lock.contentDescription = if (locked) "Avatar fixo. Toque para soltar" else "Avatar solto. Toque para fixar"
+        lockLabel.text = if (locked) "Fixo" else "Solto"
     }
 
     private fun px(v: Int) = (v * dp).toInt()
@@ -159,6 +199,15 @@ class ControlStrip(ctx: Context, private val onStopOrClose: () -> Unit) : Linear
                 action.background = circle(0x33FFFFFF)
                 actionLabel.text = "…"
             }
+        }
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        // A faixa sai e volta da tela quando é escondida: o cronômetro volta a contar.
+        if (mode == Mode.RECORDING) {
+            ui.removeCallbacks(tick)
+            ui.post(tick)
         }
     }
 

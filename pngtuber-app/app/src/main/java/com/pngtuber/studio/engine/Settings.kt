@@ -23,6 +23,11 @@ object Keys {
     const val STRIP_SIDE = "strip_side"
     const val VOLUME_KEYS = "volume_keys"
     const val OVERLAY_SIZE = "overlay_size"
+    /** "free" (arrasta com o dedo), "here" (fixo onde foi deixado) ou um canto: "bl", "br", "tl", "tr". */
+    const val AVATAR_POSITION = "avatar_position"
+    /** Último lugar do avatar, em fração (0..1) da área livre, para lembrar entre uma gravação e outra. */
+    const val AVATAR_FX = "avatar_fx"
+    const val AVATAR_FY = "avatar_fy"
 }
 
 /** Foto (imutável) das configurações. Recarregada sempre que algo muda. */
@@ -47,7 +52,11 @@ data class Settings(
     val stripOnRight: Boolean,
     val volumeKeys: Boolean,
     val overlaySizeDp: Int,
+    val avatarPosition: String,
 ) {
+    /** O avatar está preso no lugar (não dá para arrastar). */
+    val avatarLocked: Boolean get() = avatarPosition != "free"
+
     /** Volume (0..1) a partir do qual o avatar abre a boca. */
     val threshold: Float get() = (100 - sensitivity) / 100f
 
@@ -74,6 +83,7 @@ data class Settings(
             stripOnRight = (p.getString(Keys.STRIP_SIDE, "right") ?: "right") == "right",
             volumeKeys = p.getBoolean(Keys.VOLUME_KEYS, true),
             overlaySizeDp = p.getInt(Keys.OVERLAY_SIZE, 160),
+            avatarPosition = p.getString(Keys.AVATAR_POSITION, "free") ?: "free",
         )
     }
 }

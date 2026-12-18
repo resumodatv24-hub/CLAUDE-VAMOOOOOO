@@ -16,6 +16,11 @@ Android 8 ou mais novo.
 ## Detalhes
 - **Botões fora do vídeo (liga/desliga):** o vídeo sai em 16:9 e a faixa de botões fica fora do recorte.
   Desligado, o vídeo pega a tela inteira, com a faixa.
+- **Esconder o menu:** a seta no topo da faixa recolhe os botões numa lingueta pequena na borda.
+  Toque na lingueta para eles voltarem. A gravação continua normalmente.
+- **Avatar em lugar fixo:** em Configurações → *Posição do avatar*: livre (arrastar), fixo onde você deixou,
+  ou fixo num dos 4 cantos da área do vídeo. O cadeado da faixa trava e destrava na hora.
+  Fixo, tocar no avatar ainda troca a expressão, mas ele não sai do lugar.
 - **Som:** sua voz + o som do jogo (Android 10+; alguns jogos bloqueiam a captura).
 - 720p/1080p, 30/60 fps, lado da faixa (direita/esquerda), tamanho do avatar flutuante.
 - Animação: pulinho (altura/duração, ou pulando enquanto fala), piscar, respirar, efeito ao trocar de expressão,

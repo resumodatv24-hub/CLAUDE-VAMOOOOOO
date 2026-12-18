@@ -37,4 +37,21 @@
         <item>right</item>
         <item>left</item>
     </string-array>
+
+    <string-array name="avatar_position_names">
+        <item>Livre (arraste com o dedo)</item>
+        <item>Fixo onde eu deixei</item>
+        <item>Fixo no canto de baixo, à esquerda</item>
+        <item>Fixo no canto de baixo, à direita</item>
+        <item>Fixo no canto de cima, à esquerda</item>
+        <item>Fixo no canto de cima, à direita</item>
+    </string-array>
+    <string-array name="avatar_position_values">
+        <item>free</item>
+        <item>here</item>
+        <item>bl</item>
+        <item>br</item>
+        <item>tl</item>
+        <item>tr</item>
+    </string-array>
 </resources>

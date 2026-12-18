@@ -124,9 +124,27 @@ class ScreenshotTest {
         shot(Robolectric.buildActivity(SettingsActivity::class.java).setup().get(), "5_settings")
     }
 
-    /** Simula a tela do jogo deitada com o avatar flutuante e a faixa de botões. */
+    /** Simula a tela do jogo deitada com o avatar flutuante e a faixa de botões (aberta ou escondida). */
     @Test
     fun overlayMockup() {
+        mockup(hidden = false, locked = true, name = "6_overlay_mockup")
+        mockup(hidden = true, locked = false, name = "7_overlay_menu_escondido")
+    }
+
+    @Test
+    fun avatarPositionSetting() {
+        val p = Engine.prefs
+        p.edit().putString(com.pngtuber.studio.engine.Keys.AVATAR_POSITION, "free").commit()
+        assertEquals(false, com.pngtuber.studio.engine.Settings.load(p).avatarLocked)
+        for (v in listOf("here", "bl", "br", "tl", "tr")) {
+            p.edit().putString(com.pngtuber.studio.engine.Keys.AVATAR_POSITION, v).commit()
+            assertEquals(true, com.pngtuber.studio.engine.Settings.load(p).avatarLocked)
+        }
+        p.edit().remove(com.pngtuber.studio.engine.Keys.AVATAR_POSITION).commit()
+        assertEquals(false, com.pngtuber.studio.engine.Settings.load(p).avatarLocked)
+    }
+
+    private fun mockup(hidden: Boolean, locked: Boolean, name: String) {
         withFakeAvatar()
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         val density = ctx.resources.displayMetrics.density
@@ -138,29 +156,51 @@ class ScreenshotTest {
         val p = Paint().apply { color = 0xFF2E5E8C.toInt() }
         c.drawRect(0f, h * 0.6f, w.toFloat(), h.toFloat(), p)
 
-        // avatar flutuante (fundo transparente)
+        val sw = (ControlStrip.WIDTH_DP * density).toInt()
+        val cropW = minOf(w - sw, h * 16 / 9)
+        val left = ((w - sw) - cropW) / 2f
+
+        // avatar flutuante (fundo transparente), no canto de baixo dentro do recorte
         val size = (160 * density).toInt()
         val av = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         Engine.state.talking = true
         AvatarRenderer(true).draw(Canvas(av), size, size, 5000)
-        c.drawBitmap(av, 40f, (h - size - 20).toFloat(), null)
+        c.drawBitmap(av, left + 16 * density, (h - size - 16 * density), null)
 
-        // faixa de botões
-        val strip = ControlStrip(ctx) {}
-        strip.setMode(ControlStrip.Mode.RECORDING, System.nanoTime())
-        val sw = (ControlStrip.WIDTH_DP * density).toInt()
-        strip.measure(View.MeasureSpec.makeMeasureSpec(sw, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
-        strip.layout(0, 0, sw, h)
-        c.save()
-        c.translate((w - sw).toFloat(), 0f)
-        strip.draw(c)
-        c.restore()
+        if (!hidden) {
+            val strip = ControlStrip(ctx, true, {}, {}, {})
+            strip.setMode(ControlStrip.Mode.RECORDING, System.nanoTime())
+            strip.setLocked(locked)
+            strip.measure(View.MeasureSpec.makeMeasureSpec(sw, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
+            strip.layout(0, 0, sw, h)
+            c.save()
+            c.translate((w - sw).toFloat(), 0f)
+            strip.draw(c)
+            c.restore()
+        } else {
+            // lingueta igual à do OverlayService
+            val hw = (26 * density).toInt()
+            val hh = (76 * density).toInt()
+            val r = 14 * density
+            val handle = android.widget.ImageView(ctx).apply {
+                setImageResource(R.drawable.ic_chevron_left)
+                setPadding((2 * density).toInt(), 0, (2 * density).toInt(), 0)
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(0xCC120D1F.toInt())
+                    cornerRadii = floatArrayOf(r, r, 0f, 0f, 0f, 0f, r, r)
+                }
+            }
+            handle.measure(View.MeasureSpec.makeMeasureSpec(hw, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(hh, View.MeasureSpec.EXACTLY))
+            handle.layout(0, 0, hw, hh)
+            c.save()
+            c.translate((w - hw).toFloat(), ((h - hh) / 2).toFloat())
+            handle.draw(c)
+            c.restore()
+        }
 
         // contorno do que entra no vídeo (16:9 sem a faixa)
-        val cropW = minOf(w - sw, h * 16 / 9)
-        val left = ((w - sw) - cropW) / 2f
         val line = Paint().apply { style = Paint.Style.STROKE; strokeWidth = 4f; color = Color.YELLOW }
         c.drawRect(left, 2f, left + cropW, h - 2f, line)
-        save(screen, "6_overlay_mockup")
+        save(screen, name)
     }
 }
