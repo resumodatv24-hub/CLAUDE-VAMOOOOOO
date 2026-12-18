@@ -12,6 +12,9 @@
 #   --end 30            stop at 30 s instead of the end of the song
 #   --diff hard         difficulty (default: the week's default)
 #   --out DIR           output folder (default: sim-output/<song>)
+#   --player [MS]       play like a person instead of botplay: press the real note keys at each
+#                       note's time + MS (default 0 = perfect; 60 = 60 ms late, -40 = early)
+#                       and list the ratings (Sick/Good/Bad/Shit) in the report
 #   --no-botplay        do not turn botplay on (the player misses every note)
 #   --video             record a smooth .mp4 with sound: every frame at 60 fps, plus the
 #                       song, countdown and script sounds (needs ffmpeg and python3-numpy)
@@ -25,10 +28,10 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 GAME_DIR="${GAME_DIR:-/home/user/resumodatv24-hub/fnf-psychengine-claue/export/release/linux/bin}"
 
-if [ $# -lt 2 ]; then sed -n 2,25p "$0"; exit 1; fi
+if [ $# -lt 2 ]; then sed -n 2,28p "$0"; exit 1; fi
 MOD_SRC="$(cd "$1" && pwd)"; SONG="$2"; shift 2
 MOD_NAME="$(basename "$MOD_SRC")"
-SHOTS=""; EVERY=""; START=""; END=""; DIFF=""; OUT=""; BOTPLAY=1; VIDEO=0; VIDEO_FPS=60; STRICT_CASE=0
+SHOTS=""; EVERY=""; START=""; END=""; DIFF=""; OUT=""; BOTPLAY=1; PLAYER=""; VIDEO=0; VIDEO_FPS=60; STRICT_CASE=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --shots) SHOTS="$2"; shift 2;;
@@ -38,6 +41,7 @@ while [ $# -gt 0 ]; do
     --diff) DIFF="$2"; shift 2;;
     --out) OUT="$2"; shift 2;;
     --no-botplay) BOTPLAY=0; shift;;
+    --player) if [[ "${2:-}" =~ ^-?[0-9.]+$ ]]; then PLAYER="$2"; shift 2; else PLAYER=0; shift; fi;;
     --video) VIDEO=1; shift;;
     --video-fps) VIDEO=1; VIDEO_FPS="$2"; shift 2;;
     --strict-case) STRICT_CASE=1; shift;;
@@ -78,7 +82,7 @@ cd "$GAME_DIR"
 set +e
 env PSYCH_SIM_SONG="$SONG" PSYCH_SIM_MOD="$MOD_NAME" PSYCH_SIM_OUT="$OUT" \
     PSYCH_SIM_SHOTS="$SHOTS" PSYCH_SIM_EVERY="$EVERY" PSYCH_SIM_START="$START" PSYCH_SIM_END="$END" \
-    PSYCH_SIM_DIFF="$DIFF" PSYCH_SIM_BOTPLAY="$BOTPLAY" PSYCH_SIM_VIDEO="$([ "$VIDEO" = 1 ] && echo "$VIDEO_FPS")" \
+    PSYCH_SIM_DIFF="$DIFF" PSYCH_SIM_BOTPLAY="$BOTPLAY" PSYCH_SIM_PLAYER="$PLAYER" PSYCH_SIM_VIDEO="$([ "$VIDEO" = 1 ] && echo "$VIDEO_FPS")" \
     LIBGL_ALWAYS_SOFTWARE=1 ALSOFT_DRIVERS=wave XDG_CONFIG_HOME="$HERE/alsoft" SDL_AUDIODRIVER=dummy \
     xvfb-run -a -s "-screen 0 1280x720x24" ./PsychEngine > "$OUT/game.log" 2>&1
 CODE=$?

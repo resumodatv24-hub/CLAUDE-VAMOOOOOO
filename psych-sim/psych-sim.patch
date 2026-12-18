@@ -26,10 +26,10 @@ index b872ec4..773f8c6 100644
  		#end
 diff --git a/source/debug/PsychSim.hx b/source/debug/PsychSim.hx
 new file mode 100644
-index 0000000..8cfa10e
+index 0000000..427593e
 --- /dev/null
 +++ b/source/debug/PsychSim.hx
-@@ -0,0 +1,558 @@
+@@ -0,0 +1,620 @@
 +package debug;
 +
 +#if sys
@@ -63,6 +63,8 @@ index 0000000..8cfa10e
 + *   PSYCH_SIM_END       stop at this song time in seconds instead of the song's end
 + *   PSYCH_SIM_BOTPLAY   1 (default) or 0
 + *   PSYCH_SIM_TIMEOUT   real-time safety limit in seconds                  [default: 600]
++ *   PSYCH_SIM_PLAYER    play like a person instead of botplay: presses the real keyboard keys at each
++ *                       note's time plus this many ms (0 = perfect, 50 = 50 ms late, -30 = early)
 + *   PSYCH_SIM_VIDEO     record every frame to video-noaudio.mp4 at this fps (60/30/20/15, needs ffmpeg)
 + *                       and log every sound to audio-events.txt (psych-sim/mkaudio.py builds the audio)
 + */
@@ -125,6 +127,13 @@ index 0000000..8cfa10e
 +	static var soundEvents:Int = 0;
 +	static var trackSegs:Array<{path:String, vol:Float, videoStart:Float, fileStart:Float, lastFile:Float, ticks:Int}> = [null, null, null];
 +
++	// ---- "real player": presses the note keys like a person instead of botplay ----
++	static var playerMode:Bool = false;
++	static var hitOffset:Float = 0;
++	static var pressedNotes:haxe.ds.ObjectMap<objects.Note, Bool> = new haxe.ds.ObjectMap();
++	static var heldUntil:Array<Float> = [-1, -1, -1, -1];
++	static var playerPresses:Int = 0;
++
 +	public static function init():Bool
 +	{
 +		#if sys
@@ -147,6 +156,13 @@ index 0000000..8cfa10e
 +		endTime = Math.isNaN(end) || end < 0 ? -1 : end * 1000;
 +		var to = Std.parseFloat(env('PSYCH_SIM_TIMEOUT', '600'));
 +		if (!Math.isNaN(to)) timeout = to;
++		var pl = Sys.getEnv('PSYCH_SIM_PLAYER');
++		if (pl != null && pl.length > 0)
++		{
++			playerMode = true;
++			hitOffset = Std.parseFloat(pl);
++			if (Math.isNaN(hitOffset)) hitOffset = 0;
++		}
 +		var vf = Std.parseInt(env('PSYCH_SIM_VIDEO', '0'));
 +		if (vf != null && vf > 0) videoFps = vf >= 60 ? 60 : (vf >= 30 ? 30 : (vf >= 20 ? 20 : 15)); // must divide 60
 +
@@ -170,7 +186,8 @@ index 0000000..8cfa10e
 +		FlxG.mouse.visible = false;
 +		// the FPS counter would show the simulator's speed, not the game's (the video plays at full speed)
 +		if (Main.fpsVar != null) Main.fpsVar.visible = false;
-+		ClientPrefs.data.gameplaySettings.set('botplay', env('PSYCH_SIM_BOTPLAY', '1') != '0');
++		ClientPrefs.data.gameplaySettings.set('botplay', !playerMode && env('PSYCH_SIM_BOTPLAY', '1') != '0');
++		if (playerMode) log('[SIM] player mode: pressing the note keys ${hitOffset == 0 ? "exactly on time" : '${hitOffset} ms ' + (hitOffset > 0 ? "late" : "early")}');
 +
 +		// The normal path goes through the menus, which leave the menu music playing;
 +		// PlayState and the Lua scripts expect FlxG.sound.music to exist.
@@ -184,6 +201,7 @@ index 0000000..8cfa10e
 +		FlxG.fixedTimestep = true;
 +		@:privateAccess FlxG.game._maxAccumulation = FlxG.game._stepMS;
 +		FlxG.signals.preUpdate.add(syncAudio);
++		FlxG.signals.preUpdate.add(simulatePlayer);
 +		FlxG.signals.postUpdate.add(function() updatedSinceRender = true);
 +
 +		Application.current.window.onRender.add(onRender, false, -1000);
@@ -288,6 +306,48 @@ index 0000000..8cfa10e
 +			snd.time = Math.min(target, snd.length);
 +		}
 +		if (target >= music.length && music.onComplete != null) music.onComplete();
++	}
++
++	/**
++	 * Plays like a person: sends the same keyboard events a real key press would (so the engine's
++	 * input, sustains, ghost tapping and scripts all run as normal) at each note's time + hitOffset.
++	 * The key goes down during the update in which that time is reached, so a perfect run is judged
++	 * at most one frame (16.7 ms) late, which is always inside the Sick window.
++	 */
++	static function simulatePlayer()
++	{
++		if (!playerMode || finished) return;
++		var game = PlayState.instance;
++		if (game == null || !Std.isOfType(FlxG.state, PlayState) || game.paused || !@:privateAccess game.startedCountdown || game.endingSong) return;
++
++		var target:Float = Conductor.songPosition + FlxG.elapsed * 1000; // the song time this update is judged at
++		for (k in 0...heldUntil.length)
++			if (heldUntil[k] >= 0 && target >= heldUntil[k]) { simKey(k, false); heldUntil[k] = -1; }
++
++		for (n in game.notes.members)
++		{
++			if (n == null || !n.mustPress || n.isSustainNote || n.ignoreNote || n.hitCausesMiss || n.wasGoodHit || pressedNotes.exists(n)) continue;
++			if (n.noteData < 0 || n.noteData >= heldUntil.length || n.strumTime + hitOffset > target) continue;
++			pressedNotes.set(n, true);
++			if (heldUntil[n.noteData] >= 0) simKey(n.noteData, false);
++			simKey(n.noteData, true);
++			playerPresses++;
++			// taps are let go on the next update, holds at the end of the sustain
++			heldUntil[n.noteData] = Math.max(target + 1, n.strumTime + n.sustainLength + hitOffset);
++		}
++	}
++
++	static final noteKeys = ['note_left', 'note_down', 'note_up', 'note_right'];
++
++	static function simKey(k:Int, down:Bool)
++	{
++		var binds = ClientPrefs.keyBinds.get(noteKeys[k]);
++		if (binds == null || binds.length == 0) return;
++		var code:Int = binds[0];
++		// a real letter key also carries its character (flixel reads "char 0 + key 65" as End, not A)
++		var char:Int = (code >= 65 && code <= 90) ? code + 32 : ((code >= 48 && code <= 57) ? code : 0);
++		FlxG.stage.dispatchEvent(new openfl.events.KeyboardEvent(down ? openfl.events.KeyboardEvent.KEY_DOWN : openfl.events.KeyboardEvent.KEY_UP,
++			true, false, char, code));
 +	}
 +
 +	static function onStateSwitch()
@@ -548,6 +608,8 @@ index 0000000..8cfa10e
 +		if (game != null)
 +		{
 +			report.add('score: ${game.songScore}  misses: ${game.songMisses}  health: ${Math.round(game.health * 50)}%\n');
++			report.add('ratings: ' + [for (r in game.ratingsData) '${r.name} ${r.hits}'].join('  ')
++				+ (playerMode ? '  (player mode, keys pressed ${hitOffset} ms from the note time, ${playerPresses} presses)' : '  (botplay does not rate notes)') + '\n');
 +		}
 +		report.add('average fps while playing: ${playTime > 0 ? Math.round(playFrames / playTime) : 0}'
 +			+ ' (the simulation runs at ${playTime > 0 ? Math.round(playFrames / playTime / 60 * 100) : 0}% of real speed; times stay exact)\n');

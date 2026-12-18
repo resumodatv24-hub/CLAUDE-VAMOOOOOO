@@ -56,6 +56,7 @@ psych-sim/run.sh <pasta do mod> "<Nome da Música>" [opções]
 | `--diff hard` | dificuldade (padrão: a primeira da week) |
 | `--out pasta` | onde salvar (padrão: `./sim-out`) |
 | `--no-botplay` | não liga o botplay (as notas viram miss) |
+| `--player [ms]` | joga como uma pessoa: aperta as teclas de verdade no tempo de cada nota + `ms` (0 = perfeito, `100` = 100 ms atrasado, `-100` = adiantado) e mostra Sick/Good/Bad/Shit no relatório |
 | `--video` | grava `preview.mp4` com som, todos os frames a 60 fps |
 | `--video-fps 30` | o mesmo, a 30 fps (arquivo menor; aceita 60, 30, 20 ou 15) |
 | `--strict-case` | não corrige pastas com maiúsculas (simula Linux/Mac de verdade) |
@@ -74,7 +75,20 @@ psych-sim/run.sh "mods/Shiver (NMix)" "Shiver (NMix)" --end 7 --every 0.5
 
 # Vídeo com som dos primeiros 10 segundos
 psych-sim/run.sh "mods/Shiver (NMix)" "Shiver (NMix)" --end 10 --video
+
+# Ver que nota o jogo dá para quem aperta 100 ms atrasado
+psych-sim/run.sh "mods/Shiver (NMix)" "Shiver (NMix)" --player 100
 ```
+
+Janelas de acerto da Psych 1.0.4: Sick até 45 ms, Good até 90 ms, Bad até 135 ms,
+Shit acima disso (até ~166 ms; depois vira miss). No Shiver (NMix):
+
+| `--player` | Resultado |
+|---|---|
+| `0` | 172 Sick, 0 miss |
+| `60` | só Good |
+| `100` | só Bad |
+| `130` | Bad e Shit |
 
 ### Exemplo de relatório
 
