@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory app:title="Microfone" app:iconSpaceReserved="false">
+        <SeekBarPreference
+            app:key="threshold"
+            app:title="Volume mínimo para falar"
+            app:summary="Mais alto = precisa falar mais forte para abrir a boca"
+            app:defaultValue="30"
+            app:min="0"
+            android:max="100"
+            app:showSeekBarValue="true"
+            app:iconSpaceReserved="false" />
+        <SeekBarPreference
+            app:key="hold_ms"
+            app:title="Tempo de boca aberta (ms)"
+            app:summary="Quanto tempo a boca fica aberta depois que você para de falar"
+            app:defaultValue="250"
+            app:min="50"
+            android:max="1000"
+            app:seekBarIncrement="10"
+            app:showSeekBarValue="true"
+            app:iconSpaceReserved="false" />
+        <SeekBarPreference
+            app:key="shout_level"
+            app:title="Volume de grito"
+            app:summary="Acima disso o avatar treme (se a tremidinha estiver ligada)"
+            app:defaultValue="85"
+            app:min="40"
+            android:max="100"
+            app:showSeekBarValue="true"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Animação" app:iconSpaceReserved="false">
+        <ListPreference
+            app:key="bounce_mode"
+            app:title="Pulinho"
+            app:defaultValue="start"
+            app:entries="@array/bounce_mode_names"
+            app:entryValues="@array/bounce_mode_values"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false" />
+        <SeekBarPreference
+            app:key="bounce_height"
+            app:title="Altura do pulinho (%)"
+            app:defaultValue="8"
+            app:min="0"
+            android:max="30"
+            app:showSeekBarValue="true"
+            app:iconSpaceReserved="false" />
+        <SeekBarPreference
+            app:key="bounce_duration"
+            app:title="Duração do pulinho (ms)"
+            app:summary="Menor = pulinho mais rápido"
+            app:defaultValue="220"
+            app:min="80"
+            android:max="600"
+            app:seekBarIncrement="10"
+            app:showSeekBarValue="true"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="blink"
+            app:title="Piscar os olhos"
+            app:summary="Usa as imagens de piscar, se a expressão tiver"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="breathing"
+            app:title="Respirar quando está calado"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="expr_pop"
+            app:title="Efeito ao trocar de expressão"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="shake"
+            app:title="Tremer quando gritar"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="dim_idle"
+            app:title="Escurecer quando está calado"
+            app:defaultValue="false"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Posição do avatar" app:iconSpaceReserved="false">
+        <SeekBarPreference
+            app:key="avatar_scale"
+            app:title="Tamanho (%)"
+            app:defaultValue="80"
+            app:min="30"
+            android:max="150"
+            app:showSeekBarValue="true"
+            app:iconSpaceReserved="false" />
+        <SeekBarPreference
+            app:key="avatar_offset_x"
+            app:title="Posição horizontal"
+            app:defaultValue="0"
+            app:min="-50"
+            android:max="50"
+            app:showSeekBarValue="true"
+            app:iconSpaceReserved="false" />
+        <SeekBarPreference
+            app:key="avatar_offset_y"
+            app:title="Posição vertical"
+            app:defaultValue="5"
+            app:min="-50"
+            android:max="50"
+            app:showSeekBarValue="true"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="mirror"
+            app:title="Espelhar avatar"
+            app:defaultValue="false"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Fundo" app:iconSpaceReserved="false">
+        <ListPreference
+            app:key="bg_type"
+            app:title="Fundo"
+            app:defaultValue="green"
+            app:entries="@array/bg_names"
+            app:entryValues="@array/bg_values"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false" />
+        <Preference
+            app:key="bg_image_pick"
+            app:title="Escolher imagem de fundo"
+            app:summary="Toque para escolher na galeria"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Gravação" app:iconSpaceReserved="false">
+        <SwitchPreferenceCompat
+            app:key="hide_controls_in_video"
+            app:title="Esconder botões no vídeo final"
+            app:summaryOn="Os botões de expressão aparecem só na tela, não no vídeo"
+            app:summaryOff="Os botões de expressão também aparecem no vídeo"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false" />
+        <ListPreference
+            app:key="video_aspect"
+            app:title="Formato do vídeo"
+            app:defaultValue="9:16"
+            app:entries="@array/aspect_names"
+            app:entryValues="@array/aspect_values"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false" />
+        <ListPreference
+            app:key="video_quality"
+            app:title="Qualidade"
+            app:defaultValue="720"
+            app:entries="@array/quality_names"
+            app:entryValues="@array/quality_values"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="volume_keys"
+            app:title="Trocar expressão com os botões de volume"
+            app:summary="Volume + = próxima, Volume − = anterior (no palco)"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Avatar flutuante" app:iconSpaceReserved="false">
+        <SeekBarPreference
+            app:key="overlay_size"
+            app:title="Tamanho do avatar flutuante (dp)"
+            app:summary="Vale na próxima vez que abrir o avatar flutuante"
+            app:defaultValue="160"
+            app:min="80"
+            android:max="400"
+            app:seekBarIncrement="10"
+            app:showSeekBarValue="true"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Outros" app:iconSpaceReserved="false">
+        <Preference
+            app:key="reset_settings"
+            app:title="Restaurar configurações padrão"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+</PreferenceScreen>

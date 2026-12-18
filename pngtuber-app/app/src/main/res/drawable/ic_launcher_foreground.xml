@@ -1,0 +1,25 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- orelhas -->
+    <path android:fillColor="#B9A3FF" android:strokeColor="#2B1E4A" android:strokeWidth="2.4"
+        android:strokeLineJoin="round" android:pathData="M35,45 L32,27 L47,38z" />
+    <path android:fillColor="#B9A3FF" android:strokeColor="#2B1E4A" android:strokeWidth="2.4"
+        android:strokeLineJoin="round" android:pathData="M73,45 L76,27 L61,38z" />
+    <!-- corpo -->
+    <path android:fillColor="#B9A3FF" android:strokeColor="#2B1E4A" android:strokeWidth="2.4"
+        android:pathData="M29,59 a25,24 0 1,0 50,0 a25,24 0 1,0 -50,0z" />
+    <!-- bochechas -->
+    <path android:fillColor="#99FF7FAA" android:pathData="M35,65 a4.5,2.6 0 1,0 9,0 a4.5,2.6 0 1,0 -9,0z" />
+    <path android:fillColor="#99FF7FAA" android:pathData="M64,65 a4.5,2.6 0 1,0 9,0 a4.5,2.6 0 1,0 -9,0z" />
+    <!-- olhos -->
+    <path android:fillColor="#FFFFFF" android:strokeColor="#2B1E4A" android:strokeWidth="1.6"
+        android:pathData="M41.5,57 a4.5,5.5 0 1,0 9,0 a4.5,5.5 0 1,0 -9,0z" />
+    <path android:fillColor="#FFFFFF" android:strokeColor="#2B1E4A" android:strokeWidth="1.6"
+        android:pathData="M57.5,57 a4.5,5.5 0 1,0 9,0 a4.5,5.5 0 1,0 -9,0z" />
+    <path android:fillColor="#2B1E4A" android:pathData="M43.5,58 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0z" />
+    <path android:fillColor="#2B1E4A" android:pathData="M59.5,58 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0z" />
+    <!-- boca aberta -->
+    <path android:fillColor="#3A1630" android:strokeColor="#2B1E4A" android:strokeWidth="1.4"
+        android:pathData="M49,65 L59,65 Q58.5,73 54,73 Q49.5,73 49,65z" />
+</vector>
