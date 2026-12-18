@@ -6,13 +6,14 @@ Mod de qualidade de vida para o **sm64coopdx**. Tudo fica em `better-life/main.l
 
 | # | Melhoria | Como funciona |
 |---|----------|---------------|
-| 1 | Sem a introdução da Peach | Liga a opção `skipIntro` do coop e, por garantia, troca a cena de abertura por "parado". |
-| 2 | Sem o Lakitu na porta do castelo | Esse Lakitu só aparece quando a intro roda; com a intro pulada ele nem nasce (e se nascer, é apagado). |
+| 1 | Introdução da Peach com botão para pular | A intro toca como no original (só num save novo), com a carta da Peach. Durante ela aparece "Z: pular introdução"; apertando **Z** o jardim do castelo é recarregado já com você parado na frente do cano. |
+| 2 | Sem o Lakitu na porta do castelo | O Lakitu que espera na ponte do castelo depois da intro é apagado assim que nasce. |
 | 3 | Nenhuma caixa de texto, menos as com opções | Bloqueia todos os diálogos, menos: corrida do Koopa the Quick, corrida do pinguim, interruptores de boné, macaco da gaiola e o "salvar?" da estrela de 100 moedas. As placas deixam de ser lidas e as pausas que só existiam para mostrar texto (ex.: depois de abrir uma porta de estrela) são puladas. |
 | 4 | Animação do canhão mais rápida | O canhão sobe, gira e inclina **3x** mais rápido, e a câmera que gira em volta dele também. |
 | 5 | Voo do canhão mais rápido, mesmo destino | O personagem roda **2** passos da física original por quadro, então a trajetória é idêntica, só que mais rápida. Perto de parede, chão ou objetos o voo volta à velocidade normal por um instante, para moedas, paredes quebráveis etc. funcionarem como no jogo original. |
 | 6 | Continua na fase depois de pegar a estrela | Usa a opção "ficar na fase" do coop. Se o host já escolheu "Non-Stop", isso é respeitado. Nas fases do Bowser a chave continua levando de volta ao castelo. |
 | 7 | Estrela da porta de estrela mais rápida | A estrela que sobe, gira e entra na porta anda **2x** mais rápido, e o personagem invoca/devolve a estrela 2x mais rápido. |
+| 8 | A fase muda depois da estrela da missão | No original, pegar a estrela da missão te tira da fase e a missão seguinte muda a fase (a torre do Whomp aparece, o King Bob-omb some, o navio de Jolly Roger sobe...). Aqui, depois da dança da estrela, a fase é recarregada na missão seguinte e você volta para o mesmo lugar. Só a estrela da missão em que você está faz isso. Se você estiver numa área sem entrada própria (ex.: dentro do navio), a troca acontece quando você voltar para a área principal. As moedas e moedas vermelhas recomeçam do zero, como quando se sai da fase no original. |
 
 As velocidades podem ser mudadas no começo do `main.lua`:
 

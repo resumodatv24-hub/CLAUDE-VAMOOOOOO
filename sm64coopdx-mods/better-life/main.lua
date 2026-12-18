@@ -1,5 +1,5 @@
 -- name: Better Life
--- description: Melhorias de qualidade de vida:\n\n- Sem a introducao da Peach\n- Sem o Lakitu na porta do castelo\n- Sem caixas de texto (menos as que tem opcoes)\n- Canhao mais rapido (entrar e voar)\n- Continua na fase depois de pegar uma estrela\n- Estrela das portas de estrela mais rapida
+-- description: Melhorias de qualidade de vida:\n\n- Introducao da Peach com botao para pular (Z)\n- Sem o Lakitu na porta do castelo\n- Sem caixas de texto (menos as que tem opcoes)\n- Canhao mais rapido (entrar e voar)\n- Continua na fase depois de pegar uma estrela\n- A fase muda para a proxima missao depois da estrela da missao\n- Estrela das portas de estrela mais rapida
 
 ------------------------------------------------------------------------
 -- Configuracao
@@ -31,22 +31,45 @@ local function trunc(x)
 end
 
 ------------------------------------------------------------------------
--- 1 e 2) Sem introducao da Peach e sem o Lakitu na porta do castelo
+-- 1) Introducao da Peach, com um botao para pular
+-- 2) Sem o Lakitu na porta do castelo
 ------------------------------------------------------------------------
 
--- "skipIntro" faz o jogo comecar direto no jardim do castelo e tambem
--- desliga o Lakitu da porta (ele so aparece quando a intro nao foi pulada).
-gServerSettings.skipIntro = 1
+-- A intro toca como no jogo original: so num arquivo de save novo.
+gServerSettings.skipIntro = 0
 
--- Garantia extra: se a intro tentar comecar mesmo assim, troca por "parado".
--- (actionArg 0 = intro do jogo; o menu principal usa outro valor e fica intacto)
-local function before_set_mario_action(m, incomingAction, actionArg)
-    if incomingAction == ACT_INTRO_CUTSCENE and actionArg == 0 then
-        return ACT_IDLE
+local SKIP_INTRO_BUTTON = Z_TRIG
+
+-- Pular = recarregar o jardim do castelo sem a intro (o mesmo caminho do jogo
+-- quando a intro ja foi vista), depois de desfazer o que a intro deixou ligado.
+local function skip_intro(m)
+    if m.playerIndex ~= 0 or m.action ~= ACT_INTRO_CUTSCENE then return end
+    if (m.controller.buttonPressed & SKIP_INTRO_BUTTON) == 0 then return end
+    reset_dialog_render_state()           -- fecha a carta da Peach
+    sound_banks_enable(SEQ_PLAYER_SFX, SOUND_BANKS_DISABLED_DURING_INTRO_CUTSCENE)
+    if m.area ~= nil and m.area.camera ~= nil then
+        reset_camera(m.area.camera)       -- encerra a cena da camera (e o evento da intro)
     end
+    gServerSettings.skipIntro = 1         -- ao recarregar, o personagem ja comeca parado
+    warp_to_start_level()
 end
 
--- Garantia extra: apaga o Lakitu da intro (o da porta do castelo) se ele nascer.
+local function render_skip_intro_hint()
+    local m = gMarioStates[0]
+    if m == nil or m.action ~= ACT_INTRO_CUTSCENE then return end
+    djui_hud_set_resolution(RESOLUTION_DJUI)
+    djui_hud_set_font(FONT_NORMAL)
+    local text = "Z: pular introdução"
+    local scale = 1
+    local x = djui_hud_get_screen_width() - djui_hud_measure_text(text) * scale - 24
+    local y = djui_hud_get_screen_height() - 32 * scale - 24
+    djui_hud_set_color(0, 0, 0, 160)
+    djui_hud_print_text(text, x + 2, y + 2, scale)
+    djui_hud_set_color(255, 255, 255, 230)
+    djui_hud_print_text(text, x, y, scale)
+end
+
+-- Apaga o Lakitu da intro (o da porta do castelo) se ele nascer.
 hook_behavior(id_bhvCameraLakitu, OBJ_LIST_DEFAULT, false, function(o)
     if o.oBehParams2ndByte == CAMERA_LAKITU_BP_INTRO then
         obj_mark_for_deletion(o)
@@ -75,7 +98,8 @@ local function dialog_has_choices(dialogId)
 end
 
 local function on_dialog(dialogId)
-    return dialog_has_choices(dialogId)
+    -- a carta da Peach faz parte da intro (que tem o botao de pular)
+    return dialogId == gBehaviorValues.dialogs.PeachLetterDialog or dialog_has_choices(dialogId)
 end
 
 -- Placas: sem texto nao ha o que ler, entao o personagem nem para na frente delas.
@@ -103,6 +127,9 @@ local function skip_automatic_dialog(m)
     local dialogId = (arg >> 16) & 0xFFFF
     if dialogId == 0 then dialogId = arg & 0xFFFF end
     if dialog_has_choices(dialogId) then return end
+    -- a primeira entrada no castelo tem que terminar sozinha (sem texto, a caixa
+    -- ja e bloqueada): e no fim dela que o jogo libera a musica de dentro do castelo
+    if dialogId == gBehaviorValues.dialogs.CastleEnterDialog then return end
 
     disable_time_stop()
     if m.prevAction == ACT_STAR_DANCE_WATER then
@@ -375,17 +402,90 @@ local function speed_up_star_door(m)
 end
 
 ------------------------------------------------------------------------
+-- 8) A fase muda depois da estrela da missao (ex.: a torre do Whomp)
+------------------------------------------------------------------------
+
+-- No jogo original, pegar a estrela da missao te tira da fase e no menu voce
+-- escolhe a proxima missao, que muda a fase (a torre do Whomp aparece, o
+-- King Bob-omb some, o navio de Jolly Roger sobe...). Aqui a fase e recarregada
+-- na missao seguinte e o personagem volta para onde estava.
+local actChange = nil   -- { level, act }: esperando o fim da danca da estrela
+local actRestore = nil  -- posicao para devolver depois de recarregar
+
+local function on_interact(m, o, interactType, interactValue)
+    if m.playerIndex ~= 0 or interactType ~= INTERACT_STAR_OR_KEY or not interactValue then return end
+    if gServerSettings.stayInLevelAfterStar == STAR_LEAVE_LEVEL then return end
+    local np = gNetworkPlayers[0]
+    if np.currCourseNum < COURSE_MIN or np.currCourseNum > COURSE_RR then return end
+    local act = np.currActNum
+    if act < 1 or act >= 6 then return end
+    -- so a estrela da missao atual leva a proxima missao
+    if ((o.oBehParams >> 24) & 0x1F) ~= act - 1 then return end
+    actChange = { level = np.currLevelNum, act = act + 1 }
+end
+
+local function update_act_change(m)
+    if m.playerIndex ~= 0 then return end
+
+    -- depois de recarregar: 1o quadro devolve a posicao, 2o reposiciona a camera
+    if actRestore ~= nil and actRestore.arrived then
+        if not actRestore.moved then
+            m.pos.x, m.pos.y, m.pos.z = actRestore.x, actRestore.y, actRestore.z
+            m.vel.x, m.vel.y, m.vel.z = 0, 0, 0
+            m.forwardVel = 0
+            m.faceAngle.y = actRestore.yaw
+            set_mario_action(m, ACT_FREEFALL, 0)   -- cai no chao ou entra na agua sozinho
+            actRestore.moved = true
+        else
+            if m.area ~= nil and m.area.camera ~= nil then reset_camera(m.area.camera) end
+            actRestore = nil
+        end
+        return
+    end
+
+    if actChange == nil then return end
+    local np = gNetworkPlayers[0]
+    if np.currLevelNum ~= actChange.level then actChange = nil return end  -- saiu da fase
+    if is_game_paused() then return end
+    if (m.action & ACT_GROUP_MASK) == ACT_GROUP_CUTSCENE or m.action == ACT_FALL_AFTER_STAR_GRAB then return end
+
+    -- so recarrega numa area com entrada propria (ex.: dentro do navio nao tem);
+    -- senao espera o jogador voltar para a area principal
+    actRestore = { level = np.currLevelNum, area = np.currAreaIndex,
+                   x = m.pos.x, y = m.pos.y, z = m.pos.z, yaw = m.faceAngle.y }
+    if warp_to_level(actChange.level, np.currAreaIndex, actChange.act) then
+        actChange = nil
+    else
+        actRestore = nil
+    end
+end
+
+local function on_warp()
+    if actRestore == nil then return end
+    local np = gNetworkPlayers[0]
+    if np.currLevelNum == actRestore.level and np.currAreaIndex == actRestore.area then
+        actRestore.arrived = true
+    else
+        actRestore = nil
+    end
+end
+
+------------------------------------------------------------------------
 -- Hooks
 ------------------------------------------------------------------------
 
 local function mario_update(m)
+    skip_intro(m)
     skip_automatic_dialog(m)
     speed_up_cannon_flight(m)
     speed_up_star_door(m)
+    update_act_change(m)
 end
 
 hook_event(HOOK_ON_DIALOG, on_dialog)
 hook_event(HOOK_ALLOW_INTERACT, allow_interact)
-hook_event(HOOK_BEFORE_SET_MARIO_ACTION, before_set_mario_action)
+hook_event(HOOK_ON_INTERACT, on_interact)
+hook_event(HOOK_ON_WARP, on_warp)
 hook_event(HOOK_MARIO_UPDATE, mario_update)
 hook_event(HOOK_UPDATE, speed_up_camera_cutscenes)
+hook_event(HOOK_ON_HUD_RENDER, render_skip_intro_hint)
