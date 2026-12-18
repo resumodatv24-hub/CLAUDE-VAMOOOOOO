@@ -36,3 +36,23 @@ local DIALOG_CAMERA_SPEED = 3
 
 - Quando um NPC "fala", a câmera ainda dá uma virada rápida (3x mais rápida que o normal), porque é ela que avisa o jogo que a conversa acabou. Sem isso, estrelas dos Toads, canhões do Bob-omb amigo etc. não funcionariam.
 - Ao pegar uma estrela que antes tirava você da fase, o jogo salva sozinho (o coop já fazia isso). A pergunta "salvar?" só aparece onde o jogo original perguntava, como na estrela de 100 moedas.
+
+---
+
+# AI Hunter (Solo) — sem precisar de outra pessoa
+
+Versão do mod **AI hunter** do Blocky que funciona sozinho. Fica em `ai-hunter-solo/main.lua` (ou `ai-hunter-solo.zip`).
+
+**Como funciona:** no original, a "IA" controlava o personagem de um segundo jogador conectado. Aqui o caçador usa um slot de jogador **vazio** (o último dos 16), com a mesma física do personagem e a mesma lógica de perseguição do original (pulos longos, mergulhos, chutes, "ground pound" quando chega perto).
+
+- O caçador é preto e vermelho, para você reconhecer.
+- Quando você entra numa fase ou área, ele chega uns 3 segundos depois, no mesmo ponto em que você entrou, e fica 2 segundos sem atacar.
+- Se ficar a mais de 3000 unidades de distância, ou cair do mapa, ele reaparece em cima de você (como no original).
+- Os golpes dele tiram vida como no PvP clássico do coop: "ground pound" 3, chute 2, mergulho 1. Seus socos, chutes, mergulhos e "ground pounds" empurram ele para longe.
+- Comandos no chat: `/hunter off` desliga e `/hunter on` liga de novo.
+
+**Como usar:** instale igual ao Better Life, crie a partida em **Host** e ative **AI Hunter (Solo)**. Não precisa de ninguém conectado. Não ative o mod original junto.
+
+**Diferenças do original:**
+- O original mudava o tipo do chão das pinturas e de rampas. Como agora o caçador está no mesmo jogo que você, isso quebraria as pinturas para você, então essas linhas foram removidas.
+- O caçador só existe no seu jogo: se alguém entrar na partida, essa pessoa não vê ele.
