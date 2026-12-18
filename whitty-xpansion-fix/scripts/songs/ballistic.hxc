@@ -97,7 +97,7 @@ class BallisticSong extends Song
 
     var bf:BaseCharacter = currentStage.getBoyfriend();
 
-    bfBlownUp = FunkinSprite.createTextureAtlas(0, 0, 'characters/bfBallisticSmoke', 'shared');
+    bfBlownUp = FunkinSprite.createTextureAtlas(0, 0, 'characters/bfBallisticSmoke');
     bfBlownUp.setPosition(bf.x + 22, bf.y - 463);
     bfBlownUp.anim.addBySymbol('wholeTimeline', bfBlownUp.getDefaultSymbol(), bfBlownUp.library.frameRate);
     bfBlownUp.animation.play('wholeTimeline');
@@ -107,7 +107,7 @@ class BallisticSong extends Song
 
     var gf:BaseCharacter = currentStage.getGirlfriend();
 
-    gfBlownUp = FunkinSprite.createTextureAtlas(0, 0, 'characters/gfBallisticSmoke', 'shared');
+    gfBlownUp = FunkinSprite.createTextureAtlas(0, 0, 'characters/gfBallisticSmoke');
     gfBlownUp.setPosition(gf.x + 95, gf.y - 456);
     gfBlownUp.anim.addBySymbol('wholeTimeline', gfBlownUp.getDefaultSymbol(), gfBlownUp.library.frameRate);
     gfBlownUp.animation.play('wholeTimeline');
@@ -288,7 +288,7 @@ class BallisticSong extends Song
     bombExploded = false;
     bombTickSound = FunkinSound.load(Paths.sound('whitty/bombTicks'), 1.0, false, false, false);
 
-    bombGraphic = FunkinSprite.createTextureAtlas(0, 0, 'whitty/xplodeTimer/bombGraphic', 'shared');
+    bombGraphic = FunkinSprite.createTextureAtlas(0, 0, 'whitty/xplodeTimer/bombGraphic');
     bombGraphic.anim.addByFrameLabel('bombIdle', 'bombIdle', 24, false);
     bombGraphic.anim.addByFrameLabel('bombIntro', 'bombIntro', 24, false);
     bombGraphic.anim.addByFrameLabel('bombPanic1', 'bombPanic1', 24, false);

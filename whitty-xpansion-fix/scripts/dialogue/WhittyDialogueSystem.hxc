@@ -507,7 +507,7 @@ class WhittyConvoSystem extends FlxTypedSpriteGroup
     if (fadeLength == 0) music.volume = volume;
     else music.fadeIn(fadeLength, 0, volume);
 
-    var songMusicData:Null<SongMusicData> = SongRegistry.instance.parseMusicData(path, library, 1, true);
+    var songMusicData:Null<SongMusicData> = SongRegistry.instance.parseMusicData(path);
     if (songMusicData != null) conductor.mapTimeChanges(songMusicData.timeChanges);
     conductor.onBeatHit.add(onCutsceneBeatHit);
   }
@@ -570,7 +570,7 @@ class WhittyConvoSystem extends FlxTypedSpriteGroup
 
     if (dialogueAvailable)
     {
-      if (PlayState.instance.controls.CUTSCENE_ADVANCE #if FEATURE_TOUCH_CONTROLS || (TouchUtil.justPressed && !isMobilePauseButtonPressed) #end)
+      if (PlayState.instance.controls.CUTSCENE_NEXT #if FEATURE_TOUCH_CONTROLS || (TouchUtil.justPressed && !isMobilePauseButtonPressed) #end)
       {
         if (canContinue)
         {

@@ -1,5 +1,6 @@
 package whitty.options;
 
+import funkin.save.Save;
 import funkin.PlayerSettings;
 import funkin.modding.module.Module;
 import funkin.util.ReflectUtil;
@@ -12,9 +13,7 @@ import funkin.ui.freeplay.FreeplayState;
 import funkin.ui.story.StoryMenuState;
 import funkin.ui.mainmenu.MainMenuState;
 import funkin.ui.title.TitleState;
-import funkin.ui.charSelect.CharSelectSubState;
-import flixel.util.FlxSave;
-import funkin.ui.title.TitleState;
+import funkin.assets.Paths as NewPaths;
 import funkin.ui.title.AttractState;
 import funkin.modding.ModStore;
 #if FEATURE_DEBUG_MENU import funkin.ui.debug.DebugMenuSubState; #end
@@ -25,7 +24,6 @@ class WhittyMenuOption extends Module
   var addedTitle:Bool = false;
   var addedVideo(get, set);
   var shouldSetMenu(get, never);
-  var save:FlxSave;
 
   function get_addedVideo()
   {
@@ -40,24 +38,35 @@ class WhittyMenuOption extends Module
 
   function get_shouldSetMenu()
   {
-    return (save.data.WhittyMenu == 'Always On'
-      || (save.data.WhittyMenu == 'Whitty Selected' && save.data.rememberedStartupCharacter == "whitty"));
+    return (Save.instance.getModOptions('whittyxpansion').WhittyMenu == 'Always On'
+      || (Save.instance.getModOptions('whittyxpansion').WhittyMenu == 'Whitty Selected' && Save.instance.getModOptions('whittyxpansion').rememberedStartupCharacter == "whitty"));
   }
 
   public function new()
   {
     super('WhittyMenuOption');
-    save = new FlxSave();
-    save.bind("WhittyOptions", "FunkinCrew");
     if (!addedVideo)
     {
       addedVideo = true;
-      AttractState.VIDEO_PATHS.insert(0, {path: Paths.videos('bonusWeekendTrailer')});
-      AttractState.VIDEO_PATHS.insert(0, {path: Paths.videos('xpansionTrailer')});
+      // The attract screen now stores a list of `AssetPath`s instead of `{path: String}` objects.
+      AttractState.VIDEO_PATHS.insert(0, NewPaths.video('videos/bonusWeekendTrailer'));
+      AttractState.VIDEO_PATHS.insert(0, NewPaths.video('videos/xpansionTrailer'));
     }
   }
 
   var changedIntroText:Bool = false;
+
+  // The base game menu backgrounds were moved in the newer versions of the game.
+  // Keep the old paths too, so it still works on older versions.
+  static final MENU_BG_KEYS:Array<String> = ['assets/images/menuBG.png', 'assets/ui/main-menu/menu-bg.png'];
+  static final MENU_BG_MAGENTA_KEYS:Array<String> = ['assets/images/menuBGMagenta.png', 'assets/ui/main-menu/menu-bg-magenta.png'];
+  static final MENU_DESAT_KEYS:Array<String> = ['assets/images/menuDesat.png', 'assets/ui/main-menu/menu-desat.png'];
+
+  function graphicKeyIs(sprite:FlxSprite, keys:Array<String>):Bool
+  {
+    if (sprite == null || sprite.graphic == null || sprite.graphic.key == null) return false;
+    return keys.contains(sprite.graphic.key);
+  }
 
   override function onUpdate(event:UpdateScriptEvent)
   {
@@ -99,10 +108,10 @@ class WhittyMenuOption extends Module
       {
         if (shouldSetMenu)
         {
-          if (FlxG.state.magenta.graphic.key == 'assets/images/menuBGMagenta.png')
+          if (graphicKeyIs(FlxG.state.magenta, MENU_BG_MAGENTA_KEYS))
           {
             FlxG.state.magenta.loadGraphic(Paths.image('menuBGMagentaWhitty'));
-            FlxG.state.members[0].loadGraphic(Paths.image('menuBGWhitty'));
+            FlxG.state.bg?.loadGraphic(Paths.image('menuBGWhitty'));
           }
         }
         else
@@ -110,7 +119,7 @@ class WhittyMenuOption extends Module
           if (FlxG.state.magenta.graphic.key == 'assets/images/menuBGMagentaWhitty.png')
           {
             FlxG.state.magenta.loadGraphic(Paths.image('menuBGMagenta'));
-            FlxG.state.members[0].loadGraphic(Paths.image('menuBG'));
+            FlxG.state.bg?.loadGraphic(Paths.image('menuBG'));
           }
         }
       }
@@ -122,11 +131,11 @@ class WhittyMenuOption extends Module
       {
         if (shouldSetMenu)
         {
-          if (FlxG.state?.members[0]?.graphic.key == 'assets/images/menuBG.png') FlxG.state.members[0].loadGraphic(Paths.image('menuBGWhitty'));
+          if (graphicKeyIs(FlxG.state.members[0], MENU_BG_KEYS)) FlxG.state.members[0].loadGraphic(Paths.image('menuBGWhitty'));
         }
         else
         {
-          if (FlxG.state?.members[0]?.graphic.key == 'assets/images/menuBGWhitty.png') FlxG.state.members[0].loadGraphic(Paths.image('menuBG'));
+          if (FlxG.state.members[0]?.graphic?.key == 'assets/images/menuBGWhitty.png') FlxG.state.members[0].loadGraphic(Paths.image('menuBG'));
         }
       }
     }
@@ -139,14 +148,14 @@ class WhittyMenuOption extends Module
         {
           if (shouldSetMenu)
           {
-            if (FlxG.state.subState.members[3].graphic.assetPath == 'assets/images/menuDesat.png')
+            if (graphicKeyIs(FlxG.state.subState.members[3], MENU_DESAT_KEYS))
             {
               FlxG.state.subState.members[3].loadGraphic(Paths.image('menuDesatWhitty'));
             }
           }
           else
           {
-            if (FlxG.state.subState.members[3].graphic.assetPath == 'assets/images/menuDesatWhitty.png')
+            if (FlxG.state.subState.members[3].graphic?.key == 'assets/images/menuDesatWhitty.png')
             {
               FlxG.state.subState.members[3].loadGraphic(Paths.image('menuDesat'));
             }
@@ -158,14 +167,14 @@ class WhittyMenuOption extends Module
       {
         if (FlxG.state.menuBG != null)
         {
-          if (FlxG.state.selectedVariation == 'whitty') if (FlxG.state.menuBG.graphic.assetPath == 'assets/images/menuDesat.png')
+          if (FlxG.state.selectedVariation == 'whitty') if (graphicKeyIs(FlxG.state.menuBG, MENU_DESAT_KEYS))
           {
             FlxG.state.menuBG.loadGraphic(Paths.image('menuDesatWhitty'));
           }
         }
         else
         {
-          if (FlxG.state.menuBG.graphic.assetPath == 'assets/images/menuDesatWhitty.png')
+          if (FlxG.state.menuBG?.graphic?.key == 'assets/images/menuDesatWhitty.png')
           {
             FlxG.state.menuBG.loadGraphic(Paths.image('menuDesat'));
           }

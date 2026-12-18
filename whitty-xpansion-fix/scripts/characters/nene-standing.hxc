@@ -10,6 +10,7 @@ import animate.internal.RenderTexture;
 import animate.internal.Timeline;
 import animate.internal.Layer;
 import animate.internal.Frame;
+import animate.internal.AnimateDrawCommand;
 import flixel.math.FlxMatrix;
 import flixel.math.FlxMath;
 
@@ -116,9 +117,13 @@ class NeneStandingCharacter extends MultiAnimateAtlasCharacter
 
   override public function onSongStart(event:ScriptEvent):Void
   {
-    super.onSongStart();
+    super.onSongStart(event);
 
-    analyzer = new SpectralAnalyzer(FlxG.sound.music._channel.__audioSource, wavelengths.length, 0.1, 40);
+    if (FlxG.sound.music == null) return;
+    if (analyzer != null) analyzer.dispose();
+
+    // The newer flixel versions removed `FlxSound._channel`, the audio source is now stored in `FlxSound._source`.
+    analyzer = new SpectralAnalyzer(FlxG.sound.music._source, wavelengths.length, 0.1, 40);
     // A-Bot tuning...
     analyzer.minDb = -65;
     analyzer.maxDb = -25;
@@ -135,13 +140,13 @@ class NeneStandingCharacter extends MultiAnimateAtlasCharacter
 
   override public function onSongRetry(event:SongRetryEvent):Void
   {
-    super.onSongRetry();
+    super.onSongRetry(event);
     dumpSound();
   }
 
   override public function onSongEnd(event:ScriptEvent):Void
   {
-    super.onSongEnd();
+    super.onSongEnd(event);
     dumpSound();
   }
 
@@ -196,6 +201,8 @@ class NeneStandingCharacter extends MultiAnimateAtlasCharacter
 
   public function dumpSound():Void
   {
+    // The analyzer must be disposed now, or it keeps listening to the audio.
+    if (analyzer != null) analyzer.dispose();
     analyzer = null;
   }
 
@@ -279,7 +286,7 @@ class WavelengthHandler
   public static function create(symbol:SymbolItem):WavelengthHandler
   {
     var timeline:Timeline = new Timeline(null, symbol.timeline.parent, symbol.timeline.name);
-    timeline.frameCount = symbol.timeline.frameCount;
+    // `Timeline.frameCount` is read-only in the newer flixel-animate, it is calculated from the layers instead.
 
     var layer:Layer = new Layer(timeline);
     timeline.layers.push(layer);
@@ -294,6 +301,9 @@ class WavelengthHandler
 
     for (_ in 0...frame.duration)
       layer.frameIndices.push(0);
+
+    // Recalculate the frame count with the new layer.
+    timeline._dirtyFrameCount = true;
 
     // This seems to NOR sometimes???
     timeline._bounds = symbol.timeline.getWholeBounds(false, timeline._bounds);
@@ -328,6 +338,10 @@ class WavelengthHandler
     var renderTexture:RenderTexture = new RenderTexture(Math.ceil(timeline._bounds.width), Math.ceil(timeline._bounds.height));
     var oldFrame:Int = timeline.currentFrame;
 
+    // `Timeline.draw()` now takes a draw command instead of separate transform/blend/antialiasing/shader arguments.
+    var drawCommand:AnimateDrawCommand = new AnimateDrawCommand();
+    drawCommand.antialiasing = true;
+
     for (frame in 0...timeline.frameCount)
     {
       renderTexture.init(Math.ceil(timeline._bounds.width), Math.ceil(timeline._bounds.height));
@@ -336,7 +350,7 @@ class WavelengthHandler
       renderTexture.drawToCamera((camera, matrix) ->
       {
         matrix.translate(-timeline._bounds.x, -timeline._bounds.y);
-        timeline.draw(camera, matrix, null, null, true, null);
+        timeline.draw(camera, matrix, drawCommand);
       });
       renderTexture.render();
 
@@ -348,6 +362,7 @@ class WavelengthHandler
     }
 
     timeline.currentFrame = oldFrame;
+    drawCommand.destroy();
   }
 
   function set_visible(value:Bool):Bool

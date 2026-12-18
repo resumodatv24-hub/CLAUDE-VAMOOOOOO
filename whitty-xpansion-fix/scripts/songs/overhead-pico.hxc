@@ -2,7 +2,6 @@ package whitty.songs;
 
 import funkin.play.song.Song;
 import funkin.save.Save;
-import flixel.util.FlxSave;
 import funkin.play.PlayState;
 import funkin.graphics.FunkinSprite;
 import flixel.tweens.FlxEase;
@@ -22,7 +21,7 @@ import funkin.FunkinMemory;
 import funkin.graphics.shaders.AdjustColorShader;
 import flixel.FlxSprite;
 import flixel.math.FlxPoint;
-import funkin.mobile.input.ControlsHandler;
+import funkin.touch.input.ControlsHandler;
 import flixel.math.FlxCallbackPoint;
 import funkin.play.notes.Strumline;
 import funkin.ui.FullScreenScaleMode;
@@ -48,8 +47,6 @@ class OverheadPicoMixSong extends Song
     super('overhead', {
       variation: 'pico'
     });
-    save = new FlxSave();
-    save.bind("WhittyOptions", "FunkinCrew");
 
     trace('please hundrec i need this my pr kinda mergeless');
   }
@@ -486,7 +483,7 @@ class OverheadPicoMixSong extends Song
     cameraDarken.cameras = [PlayState.instance.camCutscene];
     cameraDarken.alpha = 0;
 
-    fourthWall = FunkinSprite.createTextureAtlas(0, 0, 'characters/pico-whitty/PicoFourthWall', 'shared');
+    fourthWall = FunkinSprite.createTextureAtlas(0, 0, 'characters/pico-whitty/PicoFourthWall');
     fourthWall.anim.addByFrameLabel('nahMyTurn', 'nahMyTurn', 24, false);
     PlayState.instance.add(fourthWall);
     fourthWall.screenCenter();
@@ -526,7 +523,7 @@ class OverheadPicoMixSong extends Song
     trace('[WHITTY XP] created overhead pico');
     PlayState.instance.currentStage.add(picoGunfight);
 
-    if (save.data.whittyShaders)
+    if (Save.instance.getModOptions('whittyxpansion').whittyShaders)
     {
       picoShader = new AdjustColorShader();
       picoShader.brightness = -12;
@@ -646,7 +643,7 @@ class OverheadPicoMixSong extends Song
     rageMeterGroup.cameras = [PlayState.instance.camCutscene];
     PlayState.instance.add(rageMeterGroup);
 
-    rageMeterHearts = FunkinSprite.createTextureAtlas(0, 0, 'whitty/erect/rageMeter/rageHearts', 'shared');
+    rageMeterHearts = FunkinSprite.createTextureAtlas(0, 0, 'whitty/erect/rageMeter/rageHearts');
     rageMeterHearts.anim.addByFrameLabel('normalBeat', 'normalBeat', 24, true);
     rageMeterHearts.anim.addByFrameLabel('angryBeat', 'angryBeat', 24, true);
     rageMeterHearts.anim.addByFrameLabel('ooooImEVILandKeepingTheBarInThisOne', 'ooooImEVILandKeepingTheBarInThisOne', 24, false);
@@ -667,7 +664,7 @@ class OverheadPicoMixSong extends Song
       }
     });
 
-    rageMeter = new FunkinSprite(0, 0).loadTexture('whitty/erect/rageMeter/rageMeter', 'shared');
+    rageMeter = new FunkinSprite(0, 0).loadTexture('whitty/erect/rageMeter/rageMeter');
     rageMeter.scale.set(0.85, 0.85);
     rageMeter.updateHitbox();
     rageMeter.screenCenter(0x10);
@@ -675,7 +672,7 @@ class OverheadPicoMixSong extends Song
     rageMeter.zIndex = 1;
     rageMeterGroup.add(rageMeter);
 
-    rageMeterFull = new FunkinSprite(0, 0).loadTexture('whitty/erect/rageMeter/redStuff', 'shared');
+    rageMeterFull = new FunkinSprite(0, 0).loadTexture('whitty/erect/rageMeter/redStuff');
     rageMeterFull.scale.set(0.85, 0.85);
     rageMeterFull.updateHitbox();
     rageMeterFull.y = rageMeter.y;
@@ -690,7 +687,7 @@ class OverheadPicoMixSong extends Song
 
   function setupConversation()
   {
-    fakeWhitty = FunkinSprite.createTextureAtlas(0, 0, 'characters/whitty/whittyOverheadPicoCutscene', 'shared');
+    fakeWhitty = FunkinSprite.createTextureAtlas(0, 0, 'characters/whitty/whittyOverheadPicoCutscene');
     fakeWhitty.anim.addByFrameLabel('whosThisBonusWeekend', 'whosThisBonusWeekend', 24, false);
     fakeWhitty.anim.addByFrameLabel('wetty', 'wetty', 24, true);
     fakeWhitty.anim.addByFrameLabel('boiIfYouDontShutYoAssUp', 'boiIfYouDontShutYoAssUp', 24, false);
@@ -710,11 +707,11 @@ class OverheadPicoMixSong extends Song
     });
     currentStage.getDad().visible = false;
 
-    motherTrucker = new FunkinSprite(-2000, 650).loadTexture('whitty/erect/twoTrucksHavingSex', 'shared');
+    motherTrucker = new FunkinSprite(-2000, 650).loadTexture('whitty/erect/twoTrucksHavingSex');
     currentStage.add(motherTrucker);
     motherTrucker.zIndex = 111;
 
-    darkness = new FunkinSprite(0, 0).loadTexture('whitty/erect/darkness', 'shared');
+    darkness = new FunkinSprite(0, 0).loadTexture('whitty/erect/darkness');
     currentStage.add(darkness);
     darkness.cameras = [PlayState.instance.camCutscene];
     darkness.alpha = 0.001;
@@ -722,7 +719,7 @@ class OverheadPicoMixSong extends Song
     darkness.updateHitbox();
     darkness.zIndex = 1001;
 
-    waterScreenSplash = new FunkinSprite(0, 0).loadTexture('whitty/erect/waterScreenSplash', 'shared');
+    waterScreenSplash = new FunkinSprite(0, 0).loadTexture('whitty/erect/waterScreenSplash');
     currentStage.add(waterScreenSplash);
     waterScreenSplash.cameras = [PlayState.instance.camCutscene];
     waterScreenSplash.alpha = 0.001;
@@ -1315,7 +1312,7 @@ class OverheadPicoMixSong extends Song
     FlxTween.tween(PlayState.instance.camHUD, {alpha: 0}, 0.5);
     setRageMeter(false, null, null, false, null);
 
-    stabbedPico = FunkinSprite.createTextureAtlas(bf.x - 340, bf.y - 98, 'characters/pico-whitty/picoOverheadEnding', 'shared');
+    stabbedPico = FunkinSprite.createTextureAtlas(bf.x - 340, bf.y - 98, 'characters/pico-whitty/picoOverheadEnding');
     stabbedPico.anim.addByFrameLabel('picoCut', 'picoCut', 24, false);
     stabbedPico.animation.play('picoCut');
     stabbedPico.shader = bf.shader;
@@ -1323,7 +1320,7 @@ class OverheadPicoMixSong extends Song
     currentStage.add(stabbedPico);
     bf.visible = false;
 
-    pissedWhitty = FunkinSprite.createTextureAtlas(dad.x - 155, dad.y, 'characters/whitty/whittyPicoOverheadEnding', 'shared');
+    pissedWhitty = FunkinSprite.createTextureAtlas(dad.x - 155, dad.y, 'characters/whitty/whittyPicoOverheadEnding');
     pissedWhitty.anim.addByFrameLabel('whittyCut', 'whittyCut', 24, false);
     pissedWhitty.animation.play('whittyCut');
     if (currentStage.getDad().shader != null) pissedWhitty.shader = currentStage.getDad().shader;
@@ -1331,7 +1328,7 @@ class OverheadPicoMixSong extends Song
     pissedWhitty.zIndex = dad.zIndex + 1;
     currentStage.add(pissedWhitty);
 
-    neneDies = FunkinSprite.createTextureAtlas(gf.x - 1495, gf.y + 25, 'characters/nene-whitty/neneOverheadEnding', 'shared');
+    neneDies = FunkinSprite.createTextureAtlas(gf.x - 1495, gf.y + 25, 'characters/nene-whitty/neneOverheadEnding');
     neneDies.anim.addByFrameLabel('neneCut', 'neneCut', 24, false);
     neneDies.animation.play('neneCut'); //ohfuckohnonenegettheFUCKoutofthereholyshitpleasenenefuckfuckohfuck
     neneDies.shader = gf.shader;
@@ -1339,7 +1336,7 @@ class OverheadPicoMixSong extends Song
     neneDies.zIndex = gf.zIndex + 1;
     currentStage.add(neneDies);
 
-    carLightTween = FunkinSprite.createTextureAtlas(-400, 1000, 'whitty/erect/carLightTween', 'shared');
+    carLightTween = FunkinSprite.createTextureAtlas(-400, 1000, 'whitty/erect/carLightTween');
     carLightTween.anim.addByFrameLabel('carLight', 'carLight', 24, false);
     carLightTween.blend = 0;
     carLightTween.zIndex = neneDies.zIndex + 1;
@@ -1348,7 +1345,7 @@ class OverheadPicoMixSong extends Song
 
 
 
-    bulletOverhead = FunkinSprite.createTextureAtlas(1100, 500, 'whitty/erect/bulletOverhead', 'shared');
+    bulletOverhead = FunkinSprite.createTextureAtlas(1100, 500, 'whitty/erect/bulletOverhead');
     bulletOverhead.anim.addByFrameLabel('bulletOverhead', 'bulletOverhead', 24, false);
     currentStage.add(bulletOverhead);
     bulletOverhead.zIndex = 52;
@@ -1366,7 +1363,7 @@ class OverheadPicoMixSong extends Song
     behindWhittyDarkness.alpha = 0.01;
 
 
-    doomsday = new FunkinSprite(0, 0).loadTexture('whitty/erect/doomsday', 'shared');
+    doomsday = new FunkinSprite(0, 0).loadTexture('whitty/erect/doomsday');
     currentStage.add(doomsday);
     doomsday.cameras = [PlayState.instance.camCutscene];
     doomsday.alpha = 0;
@@ -1375,7 +1372,7 @@ class OverheadPicoMixSong extends Song
     doomsday.zIndex = 1002;
     doomsday.blend = 3;
 
-    flashback = new FunkinSprite(0, 0).loadTexture('whitty/erect/flashback', 'shared');
+    flashback = new FunkinSprite(0, 0).loadTexture('whitty/erect/flashback');
     currentStage.add(flashback);
     flashback.cameras = [PlayState.instance.camCutscene];
     flashback.alpha = 0;
@@ -1410,7 +1407,7 @@ class OverheadPicoMixSong extends Song
     super.onUpdate(ev);
     if (inBallisticTeaser)
     {
-    if (save.data.whittyShaders)
+    if (Save.instance.getModOptions('whittyxpansion').whittyShaders)
     {
       cameraPosVal = FlxG.camera.scroll.x;
       ballisticShader.setFloat("force", FlxMath.remapToRange(cameraPosVal, playerDefCamPos, whittyDefCamPos, 0.04, 0.3));
@@ -1479,7 +1476,7 @@ class OverheadPicoMixSong extends Song
 
     PlayState.instance.currentStage.refresh();
     
-    if (save.data.whittyShaders)
+    if (Save.instance.getModOptions('whittyxpansion').whittyShaders)
     {
       colorShaderDad = new AdjustColorShader();
       colorShaderGf = new AdjustColorShader();
@@ -1550,7 +1547,7 @@ class OverheadPicoMixSong extends Song
 
     //-------------------------------------------------------------------------------------------------------------------- character fakes
 
-    fakeBallisticWhitty = FunkinSprite.createTextureAtlas(0, 0, 'characters/whitty/whittyBallisticPicoIntro', 'shared');
+    fakeBallisticWhitty = FunkinSprite.createTextureAtlas(0, 0, 'characters/whitty/whittyBallisticPicoIntro');
     fakeBallisticWhitty.anim.addByFrameLabel('whittyBallisticPicoStand', 'whittyBallisticPicoStand', 24, true);
     fakeBallisticWhitty.anim.addByFrameLabel('whittyBallisticPicoLighter', 'whittyBallisticPicoLighter', 24, false);
     fakeBallisticWhitty.setPosition(currentStage.getDad().x - 20, currentStage.getDad().y + 70);
@@ -1561,7 +1558,7 @@ class OverheadPicoMixSong extends Song
 
     fakeBallisticWhitty.visible = false;
 
-    djDarnell = FunkinSprite.createTextureAtlas(0, 0, 'characters/darnellSpeakerIntro', 'shared');
+    djDarnell = FunkinSprite.createTextureAtlas(0, 0, 'characters/darnellSpeakerIntro');
     djDarnell.anim.addByFrameLabel('darnellBallisticIntroSpeaker', 'darnellBallisticIntroSpeaker', 24, false);
     djDarnell.anim.addByFrameLabel('darnellBallisticIntroTransform', 'darnellBallisticIntroTransform', 24, false);
     djDarnell.anim.addByFrameLabel('darnellBallisticIntroIdle', 'darnellBallisticIntroIdle', 24, true);
@@ -1575,7 +1572,7 @@ class OverheadPicoMixSong extends Song
     djDarnell.zIndex = 51;
     djDarnell.visible = false;
 
-    bombGraphic = FunkinSprite.createTextureAtlas(0, 0, 'whitty/xplodeTimer/bombGraphic', 'shared');
+    bombGraphic = FunkinSprite.createTextureAtlas(0, 0, 'whitty/xplodeTimer/bombGraphic');
     bombGraphic.anim.addByFrameLabel('bombIdle', 'bombIdle', 24, false);
     bombGraphic.anim.addByFrameLabel('bombIntro', 'bombIntro', 24, false);
     bombGraphic.anim.addByFrameLabel('bombPanic1', 'bombPanic1', 24, false);
@@ -1624,7 +1621,7 @@ class OverheadPicoMixSong extends Song
     whitRoute.zIndex = 406;
     whitRoute.alpha = 0;
 
-    if (save.data.whittyShaders) {
+    if (Save.instance.getModOptions('whittyxpansion').whittyShaders) {
 			var cameraCutShader = new AdjustColorShader();
 			cameraCutShader.hue = 0;
 			cameraCutShader.saturation = 0;
@@ -1913,7 +1910,7 @@ class OverheadPicoMixSong extends Song
             FlxTween.tween(thefunnyeffect, {alpha: 1}, 266 / 24, {ease: FlxEase.cubeIn});
             whittyCutsceneCamera(1.2, 218 / 24, false, -90, -70, 218 / 24, FlxEase.smoothStepInOut, FlxEase.smoothStepInOut);
             
-            if (save.data.whittyShaders){
+            if (Save.instance.getModOptions('whittyxpansion').whittyShaders){
             PlayState.instance.camGame.filters = [new ShaderFilter(cameraCutShader)];
 					  FlxTween.num(0, -25, 9, {ease: FlxEase.smoothStepIn}, function(num) {
 						  cameraCutShader.brightness = num;
@@ -1964,7 +1961,7 @@ class OverheadPicoMixSong extends Song
           FlxTween.cancelTweensOf(thefunnyeffect);
           FlxTween.tween(thefunnyeffect, {alpha: 0}, 2, {ease: FlxEase.cubeIn}); 
           whittyCutsceneCamera(0.7, 3.3, true, -300, -60, 3.3, FlxEase.expoInOut, FlxEase.expoInOut);
-          if (save.data.whittyShaders){
+          if (Save.instance.getModOptions('whittyxpansion').whittyShaders){
           FlxTween.num(-25, 0, 3, {ease: FlxEase.expoInOut}, function(num) {
 						  cameraCutShader.brightness = num;
 						  cameraCutShader.saturation = num;
@@ -2002,7 +1999,7 @@ class OverheadPicoMixSong extends Song
         {
           whittyCutsceneCamera(0.6, 2, true, -300, -60, 2, FlxEase.expoOut, FlxEase.expoOut);
           thefunnyeffect.color = 0xFFFFFFFF;
-          if (save.data.whittyShaders){
+          if (Save.instance.getModOptions('whittyxpansion').whittyShaders){
           FlxTween.num(-25, 0, 2, {ease: FlxEase.smoothStepOut}, function(num) {
 						  cameraCutShader.brightness = num;
               cameraCutShader.contrast = num * -1;
@@ -2024,7 +2021,7 @@ class OverheadPicoMixSong extends Song
           PlayState.instance.currentStage.getNamedProp("floorLight").visible = false;
           behindWhittyDarkness.alpha = 0.5;
           FlxTween.tween(behindWhittyDarkness, {alpha: 0}, 1.5, {ease: FlxEase.sineOut});
-          if (save.data.whittyShaders){
+          if (Save.instance.getModOptions('whittyxpansion').whittyShaders){
           FlxTween.num(0, -50, 20, {ease: FlxEase.smoothStepOut}, function(num) {
               cameraCutShader.saturation = num;
               cameraCutShader.brightness = num;
@@ -2149,7 +2146,7 @@ class OverheadPicoMixSong extends Song
           wallKnife.alpha = 1;
           behindWhittyDarkness.alpha = 0.5;
           FlxTween.tween(behindWhittyDarkness, {alpha: 0}, 1.5, {ease: FlxEase.sineOut});
-          if (save.data.whittyShaders){
+          if (Save.instance.getModOptions('whittyxpansion').whittyShaders){
           FlxTween.num(10, 0, 3, {ease: FlxEase.expoOut}, function(num) {
               cameraCutShader.saturation = num;
               cameraCutShader.hue = num;
@@ -2171,7 +2168,7 @@ class OverheadPicoMixSong extends Song
         callback: () ->
         {
           whittyCutsceneCamera(0.75, 1.1, true, -450, 140, 1.1, FlxEase.quintIn, FlxEase.quintIn);
-          if (save.data.whittyShaders){
+          if (Save.instance.getModOptions('whittyxpansion').whittyShaders){
           FlxTween.num(0, 30, 1, {ease: FlxEase.quintIn}, function(num) {
               cameraCutShader.contrast = num;
               cameraCutShader.brightness = num * -1;
@@ -2184,7 +2181,7 @@ class OverheadPicoMixSong extends Song
         {
           whittyCutsceneCamera(0.6, 0.9, true, -300, 60, 0.9, FlxEase.elasticOut, FlxEase.elasticOut);
           PlayState.instance.camGame.flash(0x60FFFFFF, 1);
-          if (save.data.whittyShaders){
+          if (Save.instance.getModOptions('whittyxpansion').whittyShaders){
             FlxTween.num(30, 0, 0.9, {ease: FlxEase.expoOut}, function(num) {
               cameraCutShader.contrast = num;
               cameraCutShader.brightness = num * -1;
@@ -2305,7 +2302,7 @@ class OverheadPicoMixSong extends Song
           conversation.music.fadeOut(0.1, 0);
           bf.visible = true;
           
-          if (save.data.whittyShaders)
+          if (Save.instance.getModOptions('whittyxpansion').whittyShaders)
         {
           ballisticShader = new FlxRuntimeShader(Assets.getText(Paths.frag("chromaticAberrationShader")));
           PlayState.instance.camGame.filters = [new ShaderFilter(ballisticShader)];

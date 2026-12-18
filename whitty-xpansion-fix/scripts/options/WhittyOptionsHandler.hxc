@@ -4,25 +4,45 @@ import funkin.modding.module.Module;
 import funkin.ui.options.OptionsState;
 import funkin.save.Save;
 import funkin.ui.options.PreferencesMenu;
-import flixel.util.FlxSave;
 import funkin.data.freeplay.player.PlayerRegistry;
 import funkin.ui.freeplay.FreeplayState;
 
 // A main module that handles adding every option instead of having them all in separate scripts
 class WhittyPreferences extends Module
 {
-  var save:FlxSave;
+  // `flixel.util.FlxSave` is blacklisted in the newer versions of the game,
+  // so the options are now stored with the game's own mod options save.
+  static final MOD_ID:String = 'whittyxpansion';
 
   function new()
   {
     super("WhittyPreferences");
 
-    save = new FlxSave();
-    save.bind("WhittyOptions", "FunkinCrew");
-    save.data.WhittyMenu ??= 'Always On';
-    save.data.whittyShaders ??= true;
-    save.data.ballisticScreenShake ??= true;
-    save.flush();
+    var options:Dynamic = getOptions();
+    options.WhittyMenu ??= 'Always On';
+    options.whittyShaders ??= true;
+    options.ballisticScreenShake ??= true;
+    Save.instance.setModOptions(MOD_ID, options);
+  }
+
+  function getOptions():Dynamic
+  {
+    return Save.instance.getModOptions(MOD_ID);
+  }
+
+  function setOption(name:String, value:Dynamic):Void
+  {
+    var options:Dynamic = getOptions();
+    switch (name)
+    {
+      case 'WhittyMenu':
+        options.WhittyMenu = value;
+      case 'whittyShaders':
+        options.whittyShaders = value;
+      case 'ballisticScreenShake':
+        options.ballisticScreenShake = value;
+    }
+    Save.instance.setModOptions(MOD_ID, options);
   }
 
   function onStateChangeEnd(callback)
@@ -61,20 +81,17 @@ class WhittyPreferences extends Module
         // turn that option choice off sense no playable whitty yet
         ['Always On' => 'Always On', 'Off' => 'Off'], function(value:String, oValue:String):Void
       {
-        save.data.WhittyMenu = value;
-        save.flush();
-      }, save.data.WhittyMenu);
+        setOption('WhittyMenu', value);
+      }, getOptions().WhittyMenu);
       prefs.createPrefItemCheckbox('Whitty Shaders', "Enables shaders for some stages and characters\n(DISABLING WILL LOOK LIKE SHIT)",
         function(value:Bool):Void
         {
-          save.data.whittyShaders = value;
-          save.flush();
-        }, save.data.whittyShaders);
+          setOption('whittyShaders', value);
+        }, getOptions().whittyShaders);
       prefs.createPrefItemCheckbox('Ballistic Screen Shake', "Toggles on or off the screen shake during Ballistic", function(value:Bool):Void
       {
-        save.data.ballisticScreenShake = value;
-        save.flush();
-      }, save.data.ballisticScreenShake);
+        setOption('ballisticScreenShake', value);
+      }, getOptions().ballisticScreenShake);
     }
   }
 }

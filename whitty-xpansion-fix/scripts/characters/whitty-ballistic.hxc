@@ -1,9 +1,9 @@
 package whitty.characters;
 
+import funkin.save.Save;
 import funkin.play.character.MultiAnimateAtlasCharacter;
 import funkin.play.character.CharacterType;
 import funkin.play.PlayState;
-import flixel.util.FlxSave;
 import funkin.FunkinMemory;
 
 class WhittyBallisticCharacter extends MultiAnimateAtlasCharacter
@@ -11,8 +11,6 @@ class WhittyBallisticCharacter extends MultiAnimateAtlasCharacter
   function new()
   {
     super('whitty-ballistic');
-    save = new FlxSave();
-    save.bind("WhittyOptions", "FunkinCrew");
   }
 
 
@@ -52,7 +50,7 @@ class WhittyBallisticCharacter extends MultiAnimateAtlasCharacter
     // Override the hit note animation.
     if (!event.note.noteData.getMustHitNote() && characterType == CharacterType.DAD)
     {
-      if (save.data.ballisticScreenShake)
+      if (Save.instance.getModOptions('whittyxpansion').ballisticScreenShake)
       {
         if (PlayState.instance?.currentStage != null)
         {

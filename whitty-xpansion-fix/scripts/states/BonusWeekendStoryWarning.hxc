@@ -13,7 +13,7 @@ import funkin.input.Control;
 import funkin.input.Device;
 import funkin.input.FunkinAction;
 import funkin.util.InputUtil;
-import funkin.mobile.input.ControlsHandler;
+import funkin.touch.input.ControlsHandler;
 import funkin.modding.ModStore;
 import Reflect;
 

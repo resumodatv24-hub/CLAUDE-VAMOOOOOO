@@ -10,16 +10,35 @@ import flixel.tweens.FlxTween;
 import funkin.util.HapticUtil;
 import flixel.tweens.FlxEase;
 import flixel.math.FlxPoint;
+import funkin.assets.Paths as NewPaths;
+import funkin.assets.Assets.AssetType;
 
 class PicoWhittyCharacter extends PicoPlayerBaseCharacter
 {
-  override function get_CACHE_IMAGE_PATHS():Array<String> {
-    return ["characters/nene-whitty/neneStandingKnifeToss", "weekend1:characters/pico/explosion-death/spritemap1", "weekend1:PicoBullet"];
-  }
-  
-  override function get_CACHE_SOUND_PATHS():Array<String>
+  /**
+   * The newer versions of the game removed `CACHE_IMAGE_PATHS` and `CACHE_SOUND_PATHS`.
+   * Characters now list the extra assets they need with a static `queryAssets` function instead.
+   */
+  public static function queryAssets(type:AssetType, charId:String):Array<AssetPath>
   {
-    return ["gameplay/gameover/whittyHaymaker/fried", "gameplay/gameover/whittyHaymaker/friedretry"];
+    var results = PicoPlayerBaseCharacter.queryAssets(type, charId);
+
+    switch (type)
+    {
+      case "IMAGE":
+        results.push(NewPaths.image('characters/nene-whitty/neneStandingKnifeToss'));
+
+      case "XML":
+        results.push(NewPaths.xml('characters/nene-whitty/neneStandingKnifeToss'));
+
+      case "SOUND":
+        results.push(NewPaths.sound('gameplay/gameover/whittyHaymaker/fried'));
+        results.push(NewPaths.sound('gameplay/gameover/whittyHaymaker/friedretry'));
+
+      default:
+        // nothing
+    }
+    return results;
   }
 
   public function new() {
@@ -51,7 +70,7 @@ class PicoWhittyCharacter extends PicoPlayerBaseCharacter
     super.resetCharacter(resetCamera);
   }
   
-  public override function onNoteMiss(event:HitNoteScriptEvent):Void {
+  public override function onNoteMiss(event:NoteScriptEvent):Void {
     if (event.eventCanceled) return;
     if (event.note.noteData.getMustHitNote() && characterType == CharacterType.BF) { // Override the hit note animation.
 			switch (event.note.kind) {
@@ -110,7 +129,7 @@ class PicoWhittyCharacter extends PicoPlayerBaseCharacter
   /**
    * Initialize the haymaker game over static sound
    */
-  override function createHaymakerAssets():Void {
+  function createHaymakerAssets():Void {
     haymakerLoop = FunkinSound.load(Paths.sound('gameplay/gameover/whittyHaymaker/fried'), 1.0, true);
     haymakerRetry = FunkinSound.load(Paths.sound('gameplay/gameover/whittyHaymaker/friedretry'), 1.0);
 

@@ -1,5 +1,6 @@
 package whitty.stages;
 
+import funkin.save.Save;
 import funkin.play.stage.Stage;
 import flixel.tweens.FlxTween;
 import flixel.tweens.FlxEase;
@@ -7,7 +8,6 @@ import flixel.math.FlxMath;
 import StringTools;
 import funkin.play.character.CharacterType;
 import funkin.graphics.shaders.AdjustColorShader;
-import flixel.util.FlxSave;
 import funkin.audio.FunkinSound;
 import funkin.util.Sequence;
 import funkin.FunkinMemory;
@@ -24,8 +24,6 @@ class WhittyAlleyBallisticErectStage extends Stage
   public function new()
   {
     super('whittyAlleyBallisticErect');
-    save = new FlxSave();
-    save.bind("WhittyOptions", "FunkinCrew");
   }
 
   var colorShaderBf:AdjustColorShader;
@@ -47,7 +45,7 @@ class WhittyAlleyBallisticErectStage extends Stage
     floorLight = getNamedProp('floorLight');
     fastCar = getNamedProp('fastCar');
 
-    if (save.data.whittyShaders)
+    if (Save.instance.getModOptions('whittyxpansion').whittyShaders)
     {
       ballisticShader = new FlxRuntimeShader(Assets.getText(Paths.frag("chromaticAberrationShader")));
       //PlayState.instance.camGame.filters = [new ShaderFilter(ballisticShader)];
@@ -76,7 +74,7 @@ class WhittyAlleyBallisticErectStage extends Stage
   function onDestroy()
   {
     super.onDestroy();
-    if (save.data.whittyShaders) FlxG.game.setFilters([]);
+    if (Save.instance.getModOptions('whittyxpansion').whittyShaders) FlxG.game.setFilters([]);
   }
 
   public override function onCountdownStart(event:CountdownScriptEvent):Void
@@ -99,7 +97,7 @@ class WhittyAlleyBallisticErectStage extends Stage
     // Apply the shader automatically to each character as it gets added.
     super.addCharacter(character, charType);
 
-    if (save.data.whittyShaders)
+    if (Save.instance.getModOptions('whittyxpansion').whittyShaders)
     {
       colorShaderDad = new AdjustColorShader();
       colorShaderGf = new AdjustColorShader();
@@ -150,7 +148,7 @@ class WhittyAlleyBallisticErectStage extends Stage
   function onUpdate(ev)
   {
     super.onUpdate(ev);
-    if (save.data.whittyShaders)
+    if (Save.instance.getModOptions('whittyxpansion').whittyShaders)
     {
       cameraPosVal = FlxG.camera.scroll.x;
       ballisticShader.setFloat("force", FlxMath.remapToRange(cameraPosVal, playerDefCamPos, whittyDefCamPos, 0.04, 0.3));

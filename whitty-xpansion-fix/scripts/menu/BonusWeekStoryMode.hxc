@@ -11,17 +11,19 @@ import flixel.tweens.FlxTween;
 import funkin.play.PlayStatePlaylist;
 import funkin.data.song.SongRegistry;
 import funkin.Highscore;
-import funkin.Tallies;
+import funkin.Highscore.Tallies;
 import flixel.addons.transition.FlxTransitionableState;
-import funkin.ui.transition.LoadingState;
+import funkin.ui.transition.Transition;
+import funkin.ui.transition.Transition.TransitionType;
+import funkin.ui.transition.Transition.FadeType;
 import flixel.util.FlxColor;
 import funkin.graphics.FunkinSprite;
 import flixel.text.FlxText;
 import flixel.math.FlxMath;
-import funkin.mobile.input.ControlsHandler;
+import funkin.touch.input.ControlsHandler;
 import haxe.Json;
 import funkin.data.freeplay.player.PlayerRegistry;
-import funkin.util.assets.DataAssets;
+import funkin.assets.Assets as NewAssets;
 import haxe.ds.StringMap;
 import funkin.save.Save;
 import funkin.input.Control;
@@ -46,7 +48,8 @@ class BonusWeekStoryMode extends Module
   {
     super('BonusWeekStoryMode', 9999, {state: StoryMenuState});
 
-    var dataList:Array<String> = DataAssets.listDataFilesInPath('ui/storymenu/whittyplayers/');
+    // `DataAssets` was removed, the new `Assets.listDataFilesInPath` takes the path from the `assets` folder.
+    var dataList:Array<String> = NewAssets.listDataFilesInPath('data/ui/storymenu/whittyplayers/');
     dataList.sort((a, b) -> return SortUtil.defaultsThenAlphabetically(['bf', 'pico'], a, b));
     for (index => player in dataList)
     {
@@ -286,8 +289,6 @@ class BonusWeekStoryMode extends Module
 
   function handleKeyPresses():Void
   {
-    if ((FlxG.state.stickerSubState?.switchingState ?? false)) return;
-
     var idThing:String = FlxG.state.currentLevelId;
 
     if (idThing != 'bonusweek') return;
@@ -366,13 +367,11 @@ class BonusWeekStoryMode extends Module
 
     selectedLevel = true;
 
-    Paths.setCurrentLevel('whitty-bonus-weekend');
-
     PlayStatePlaylist.playlistSongIds = playerData.get(curSelected).data.songs.copy();
     PlayStatePlaylist.isStoryMode = true;
     PlayStatePlaylist.campaignScore = 0;
 
-    var targetSongId:Hundrec = PlayStatePlaylist.playlistSongIds.shift();
+    var targetSongId:String = PlayStatePlaylist.playlistSongIds.shift();
 
     var targetVariation:String = (curSelectedChar == '' ? Constants.DEFAULT_VARIATION : curSelectedChar);
     var targetSong = SongRegistry.instance.fetchEntry(targetSongId, {variation: targetVariation});
@@ -388,8 +387,8 @@ class BonusWeekStoryMode extends Module
 
     new FlxTimer().start(1, function(tmr:FlxTimer)
     {
-      #if mobile
-      FlxTween.tween(FlxG.state.backButton, {alpha: 0}, 0.2, {ease: FlxEase.quadOut});
+      #if FEATURE_TOUCH_CONTROLS
+      if (FlxG.state.backButton != null) FlxTween.tween(FlxG.state.backButton, {alpha: 0}, 0.2, {ease: FlxEase.quadOut});
       #end
 
       FlxTransitionableState.skipNextTransIn = false;
@@ -399,12 +398,16 @@ class BonusWeekStoryMode extends Module
 
       FlxG.camera.fade(FlxColor.BLACK, 0.2, false, function()
       {
-        LoadingState.loadPlayState({
+        // `LoadingState.loadPlayState()` was replaced by `Transition.openPlayState()`.
+        Transition.openPlayState({
           targetSong: targetSong,
           targetDifficulty: PlayStatePlaylist.campaignDifficulty,
           targetVariation: targetVariation,
           targetInstrumental: targetInstId
-        }, true);
+        }, {
+          transition: TransitionType.LoadingScreen(FadeType.None, FadeType.Fade('South')),
+          shouldStopMusic: true
+        }, false);
       });
     });
   }

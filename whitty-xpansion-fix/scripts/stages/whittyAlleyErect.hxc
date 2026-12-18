@@ -1,5 +1,6 @@
 package whitty.stages;
 
+import funkin.save.Save;
 import funkin.play.stage.Stage;
 import flixel.tweens.FlxTween;
 import flixel.tweens.FlxEase;
@@ -7,20 +8,17 @@ import flixel.math.FlxMath;
 import StringTools;
 import funkin.play.character.CharacterType;
 import funkin.graphics.shaders.AdjustColorShader;
-import flixel.util.FlxSave;
 import funkin.audio.FunkinSound;
 import funkin.util.Sequence;
 import funkin.FunkinMemory;
 import funkin.play.PlayState;
-import funkin.mobile.input.ControlsHandler;
+import funkin.touch.input.ControlsHandler;
 
 class WhittyAlleyErectStage extends Stage
 {
   public function new()
   {
     super('whittyAlleyErect');
-    save = new FlxSave();
-    save.bind("WhittyOptions", "FunkinCrew");
   }
 
   var colorShaderBf:AdjustColorShader;
@@ -43,7 +41,7 @@ class WhittyAlleyErectStage extends Stage
     floorLight = getNamedProp('floorLight');
     fastCar = getNamedProp('fastCar');
 
-    if (save.data.whittyShaders)
+    if (Save.instance.getModOptions('whittyxpansion').whittyShaders)
     {
       colorShaderBf = new AdjustColorShader();
       colorShaderDad = new AdjustColorShader();

@@ -19,9 +19,11 @@ class WhittyMainMenu extends Module
     super.onStateChangeEnd(event);
     if (!Std.isOfType(event.targetState, MainMenuState)) return;
 
+    if (FlxG.state.rightWatermarkText == null) return;
     var originalText:String = FlxG.state.rightWatermarkText.text;
 
-    var metadata:ModMetadata = PolymodHandler.modFileSystem.getMetadataById("whittyxpansion");
+    var metadata:ModMetadata = PolymodHandler.modFileSystem?.getMetadataById("whittyxpansion");
+    if (metadata == null) return;
     var version:String = Version.toString(metadata.modVersion);
 
     FlxG.state.rightWatermarkText.text = "V.S. Whitty: X-PANSION v" + version;

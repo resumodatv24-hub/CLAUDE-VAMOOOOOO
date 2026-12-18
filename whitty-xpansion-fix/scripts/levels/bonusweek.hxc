@@ -2,7 +2,6 @@ package whitty.levels;
 
 import funkin.ui.story.Level;
 import funkin.ui.story.LevelProp;
-import funkin.ui.story.ScriptedLevel;
 import funkin.ui.freeplay.FreeplayState;
 import funkin.modding.module.ModuleHandler;
 import funkin.ui.story.StoryMenuState;
@@ -11,7 +10,7 @@ import funkin.data.song.SongRegistry;
 import Reflect;
 
 // import funkin.data.story.level.LevelPropData;
-class BonusWeekLevel extends ScriptedLevel
+class BonusWeekLevel extends Level
 {
   function new()
   {

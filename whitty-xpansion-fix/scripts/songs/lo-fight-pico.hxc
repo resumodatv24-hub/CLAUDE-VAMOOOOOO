@@ -161,7 +161,7 @@ class LoFightPicoMixSong extends Song
       isMobilePauseButtonPressed = TouchUtil.overlapsComplex(PlayState.instance.pauseButton) && TouchUtil.justPressed;
     }
 
-    if ((PlayState.instance.controls.CUTSCENE_ADVANCE || isMobilePauseButtonPressed) && !cutsceneSkipped)
+    if ((PlayState.instance.controls.CUTSCENE_NEXT || isMobilePauseButtonPressed) && !cutsceneSkipped)
     {
       if (!canSkipCutscene)
       {
@@ -181,7 +181,7 @@ class LoFightPicoMixSong extends Song
         }
       }
     }
-    if ((PlayState.instance.controls.CUTSCENE_ADVANCE || isMobilePauseButtonPressed) && !cutsceneSkipped && canSkipCutscene)
+    if ((PlayState.instance.controls.CUTSCENE_NEXT || isMobilePauseButtonPressed) && !cutsceneSkipped && canSkipCutscene)
     {
       skipCutscene();
       trace('skipped');
@@ -190,19 +190,19 @@ class LoFightPicoMixSong extends Song
 
   function setupConversation()
   {
-    flashAlley = new FunkinSprite(-1000, -500).loadTexture('whitty/erect/alleyShootLight', 'shared');
+    flashAlley = new FunkinSprite(-1000, -500).loadTexture('whitty/erect/alleyShootLight');
     flashAlley.alpha = 0.001;
     flashAlley.zIndex = 45;
     flashAlley.blend = 0;
     PlayState.instance.currentStage.add(flashAlley);
 
-    extraLamp = new FunkinSprite(377, 20).loadTexture('whitty/erect/lampLight', 'shared');
+    extraLamp = new FunkinSprite(377, 20).loadTexture('whitty/erect/lampLight');
     PlayState.instance.currentStage.add(extraLamp);
     extraLamp.alpha = 0.001;
     extraLamp.zIndex = 101;
     extraLamp.blend = 0;
 
-    fakeWhitty = FunkinSprite.createTextureAtlas(0, 0, 'characters/whitty/whittyLoFightPicoCutscene', 'shared');
+    fakeWhitty = FunkinSprite.createTextureAtlas(0, 0, 'characters/whitty/whittyLoFightPicoCutscene');
     fakeWhitty.anim.addByFrameLabel('peterWhatAreYouDoing', 'peterWhatAreYouDoing', 20, false);
     fakeWhitty.anim.addByFrameLabel('handsUpBitch', 'handsUpBitch', 24, false);
     fakeWhitty.anim.addByFrameLabel('WhittyTalk-scared', 'whittyTalkScared', 24, false);
@@ -221,34 +221,34 @@ class LoFightPicoMixSong extends Song
       if (animName == "WhittyTalk-scared") fakeWhitty.animation.play('WhittyShittingHimself', true);
     });
 
-    shadowPico = new FunkinSprite(0, 0).loadTexture('whitty/erect/shadowPico', 'shared');
+    shadowPico = new FunkinSprite(0, 0).loadTexture('whitty/erect/shadowPico');
     PlayState.instance.currentStage.add(shadowPico);
     shadowPico.setPosition(1200, 100);
     shadowPico.zIndex = 73;
     shadowPico.alpha = 0.001;
 
-    aBullet = FunkinSprite.createTextureAtlas(0, 0, 'whitty/erect/bulletShoot', 'shared');
+    aBullet = FunkinSprite.createTextureAtlas(0, 0, 'whitty/erect/bulletShoot');
     aBullet.anim.addByFrameLabel('aBullet', 'aBullet', 24, false);
     aBullet.setPosition(-600, 470);
     PlayState.instance.currentStage.add(aBullet);
     aBullet.alpha = 0.001;
     aBullet.zIndex = 72;
 
-    nenePhone = FunkinSprite.createTextureAtlas(0, 0, 'whitty/erect/nenePhone', 'shared');
+    nenePhone = FunkinSprite.createTextureAtlas(0, 0, 'whitty/erect/nenePhone');
     nenePhone.anim.addByFrameLabel('nenePhone', 'nenePhone', 24, false);
     nenePhone.setPosition(1910, 400);
     PlayState.instance.currentStage.add(nenePhone);
     nenePhone.alpha = 0.001;
     nenePhone.zIndex = 72;
 
-    micToss = FunkinSprite.createTextureAtlas(0, 0, 'whitty/erect/micToss', 'shared');
+    micToss = FunkinSprite.createTextureAtlas(0, 0, 'whitty/erect/micToss');
     micToss.anim.addByFrameLabel('micToss', 'micToss', 29, false);
     micToss.setPosition(680, -150);
     PlayState.instance.currentStage.add(micToss);
     micToss.alpha = 0.001;
     micToss.zIndex = 72;
 
-    carAlarm = FunkinSprite.createTextureAtlas(0, 0, 'whitty/erect/carAlarm', 'shared');
+    carAlarm = FunkinSprite.createTextureAtlas(0, 0, 'whitty/erect/carAlarm');
     carAlarm.anim.addByFrameLabel('carAlarm', 'carAlarm', 20, true);
     carAlarm.setPosition(-900, -100);
     PlayState.instance.currentStage.add(carAlarm);
@@ -257,7 +257,7 @@ class LoFightPicoMixSong extends Song
     carAlarm.zIndex = 74;
     carAlarm.blend = 11;
 
-    darkness = new FunkinSprite(0, 0).loadTexture('whitty/erect/darkness', 'shared');
+    darkness = new FunkinSprite(0, 0).loadTexture('whitty/erect/darkness');
     PlayState.instance.currentStage.add(darkness);
     darkness.cameras = [PlayState.instance.camCutscene];
     darkness.alpha = 0.001;
@@ -265,7 +265,7 @@ class LoFightPicoMixSong extends Song
     darkness.updateHitbox();
     darkness.zIndex = 1001;
 
-    whitSub = new FunkinSprite(0, 0).loadTexture('whitty/erect/subtitles', 'shared');
+    whitSub = new FunkinSprite(0, 0).loadTexture('whitty/erect/subtitles');
     PlayState.instance.currentStage.add(whitSub);
     whitSub.cameras = [PlayState.instance.camCutscene];
     whitSub.screenCenter();
@@ -273,7 +273,7 @@ class LoFightPicoMixSong extends Song
     whitSub.alpha = 0.001;
     whitSub.zIndex = 1002;
 
-    whitDom = new FunkinSprite(0, 0).loadTexture('whitty/erect/domtitles', 'shared');
+    whitDom = new FunkinSprite(0, 0).loadTexture('whitty/erect/domtitles');
     PlayState.instance.currentStage.add(whitDom);
     whitDom.cameras = [PlayState.instance.camCutscene];
     whitDom.screenCenter();
@@ -281,7 +281,7 @@ class LoFightPicoMixSong extends Song
     whitDom.alpha = 0.001;
     whitDom.zIndex = 1002;
 
-    skipText = new FlxText(936, 618, 0, 'Skip [ ' + PlayState.instance.controls.getDialogueNameFromToken("CUTSCENE_ADVANCE", true) + ' ]', 20);
+    skipText = new FlxText(936, 618, 0, 'Skip [ ' + PlayState.instance.controls.getDialogueNameFromToken("CUTSCENE_NEXT", true) + ' ]', 20);
     skipText.setFormat(Paths.font('vcr.ttf'), 40, 0xFFFFFFFF, "right", FlxTextBorderStyle.OUTLINE, 0xFF000000);
     skipText.scrollFactor.set();
     skipText.borderSize = 2;

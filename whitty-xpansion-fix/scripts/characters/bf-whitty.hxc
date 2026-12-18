@@ -88,7 +88,7 @@ class BoyfriendWhittyCharacter extends MultiAnimateAtlasCharacter
       GameOverSubState.instance.mustNotExit = false;
       this.playAnimation('firstDeath', true);
       // Play the "blue balled" sound. May play a variant if one has been assigned.
-      GameOverSubState.playBlueBalledSFX();
+      GameOverSubState.instance?.playBlueBalledSFX();
     });
   }
 

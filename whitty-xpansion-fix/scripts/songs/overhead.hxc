@@ -438,7 +438,7 @@ class OverheadSong extends Song
     whittysCrack.zIndex = 11;
     whittysCrack.blend = 5;
 
-    thefunnyeffect = FunkinSprite.createSparrow(0, 0, 'whitty/thefunnyeffect', 'shared');
+    thefunnyeffect = FunkinSprite.createSparrow(0, 0, 'whitty/thefunnyeffect');
     thefunnyeffect.animation.addByPrefix('RoaringKnightAhOverlay', 'RoaringKnightAhOverlay', 12, true);
     thefunnyeffect.animation.play('RoaringKnightAhOverlay');
     PlayState.instance.add(thefunnyeffect);

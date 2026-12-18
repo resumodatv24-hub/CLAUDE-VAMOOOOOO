@@ -6,7 +6,7 @@ import funkin.ui.mainmenu.MainMenuState;
 import funkin.ui.freeplay.SongMenuItem;
 import funkin.audio.FunkinSound;
 import haxe.ds.ObjectMap;
-import funkin.ui.charSelect.Lock;
+import funkin.ui.charSelect.icons.Lock;
 import funkin.graphics.FunkinSprite;
 import flixel.util.FlxTimer;
 import funkin.graphics.shaders.AdjustColorShader;
@@ -80,10 +80,8 @@ class LockBallisticPicoMix extends Module
 
   function customDisplay(cap:SongMenuItem)
   {
-    var lock:Lock = new Lock(0, 0, FlxG.random.int(0, 8), {
-      swfMode: true,
-      uniqueInCache: true
-    });
+    // The lock constructor no longer takes atlas settings, it sets them up by itself now.
+    var lock:Lock = new Lock(0, 0, FlxG.random.int(0, 8));
     lock.offset.x -= 30;
     lock.anim.play("selected");
     lock.setGraphicSize(Std.int(lock.width * 0.65));
