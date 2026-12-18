@@ -24,13 +24,13 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="Seu avatar que fala quando você fala"
+            android:text="Seu avatar por cima do jogo, falando quando você fala"
             android:textColor="@color/on_surface_muted"
             android:textSize="15sp" />
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
-            android:layout_height="280dp"
+            android:layout_height="240dp"
             android:layout_marginTop="20dp"
             app:cardCornerRadius="24dp"
             app:strokeWidth="0dp">
@@ -55,14 +55,28 @@
         </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnStage"
+            android:id="@+id/btnRecord"
             android:layout_width="match_parent"
             android:layout_height="64dp"
             android:layout_marginTop="20dp"
-            android:text="Ir para o palco e gravar"
+            android:backgroundTint="@color/rec_red"
+            android:text="Gravar a tela com o avatar"
+            android:textColor="@android:color/white"
             android:textSize="17sp"
             app:cornerRadius="20dp"
-            app:icon="@drawable/ic_play"
+            app:icon="@drawable/ic_record"
+            app:iconGravity="textStart"
+            app:iconTint="@android:color/white" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnOverlay"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:layout_marginTop="10dp"
+            android:text="Só o avatar flutuante (para lives)"
+            app:cornerRadius="20dp"
+            app:icon="@drawable/ic_pip"
             app:iconGravity="textStart" />
 
         <com.google.android.material.button.MaterialButton
@@ -77,25 +91,25 @@
             app:iconGravity="textStart" />
 
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnStage"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:layout_marginTop="10dp"
+            android:text="Testar avatar e microfone"
+            app:cornerRadius="20dp"
+            app:icon="@drawable/ic_mic"
+            app:iconGravity="textStart" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSettings"
             style="@style/Widget.Material3.Button.TonalButton"
             android:layout_width="match_parent"
             android:layout_height="58dp"
             android:layout_marginTop="10dp"
-            android:text="Animação, fundo e vídeo"
+            android:text="Configurações"
             app:cornerRadius="20dp"
             app:icon="@drawable/ic_tune"
-            app:iconGravity="textStart" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnOverlay"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="58dp"
-            android:layout_marginTop="10dp"
-            android:text="Avatar flutuante (sobre jogos e lives)"
-            app:cornerRadius="20dp"
-            app:icon="@drawable/ic_pip"
             app:iconGravity="textStart" />
 
         <TextView
@@ -103,7 +117,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:lineSpacingExtra="3dp"
-            android:text="Dicas:\n• No palco, os botões de expressão ficam fora do vídeo final (dá para mudar em Configurações).\n• Fundo verde = chroma key: dá para recortar o avatar em qualquer editor ou app de live.\n• O avatar flutuante aparece por cima de outros apps; use junto com o gravador de tela ou a live do seu app favorito."
+            android:text="Como gravar:\n1. Toque em Gravar e aceite a captura de tela (escolha a tela inteira).\n2. O app sai da frente: abra o jogo e deixe o celular na horizontal.\n3. Troque a expressão pela faixa de botões na borda da tela (ela fica fora do vídeo) ou tocando no avatar.\n4. Toque em Parar na faixa. O vídeo vai para Filmes/PNGTuber."
             android:textColor="@color/on_surface_muted"
             android:textSize="13sp" />
     </LinearLayout>

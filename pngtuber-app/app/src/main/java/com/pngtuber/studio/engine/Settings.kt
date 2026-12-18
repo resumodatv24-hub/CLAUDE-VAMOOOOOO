@@ -4,7 +4,7 @@ import android.content.SharedPreferences
 
 /** Chaves das preferências (as mesmas usadas em res/xml/preferences.xml). */
 object Keys {
-    const val THRESHOLD = "threshold"
+    const val MIC_SENSITIVITY = "mic_sensitivity"
     const val HOLD_MS = "hold_ms"
     const val SHOUT_LEVEL = "shout_level"
     const val BOUNCE_MODE = "bounce_mode"
@@ -15,23 +15,20 @@ object Keys {
     const val EXPR_POP = "expr_pop"
     const val SHAKE = "shake"
     const val DIM_IDLE = "dim_idle"
-    const val SCALE = "avatar_scale"
-    const val OFFSET_X = "avatar_offset_x"
-    const val OFFSET_Y = "avatar_offset_y"
     const val MIRROR = "mirror"
-    const val BG_TYPE = "bg_type"
-    const val BG_COLOR = "bg_color"
-    const val BG_IMAGE = "bg_image"
-    const val VIDEO_ASPECT = "video_aspect"
     const val VIDEO_QUALITY = "video_quality"
+    const val VIDEO_FPS = "video_fps"
+    const val INTERNAL_AUDIO = "internal_audio"
     const val HIDE_CONTROLS = "hide_controls_in_video"
+    const val STRIP_SIDE = "strip_side"
     const val VOLUME_KEYS = "volume_keys"
     const val OVERLAY_SIZE = "overlay_size"
 }
 
 /** Foto (imutável) das configurações. Recarregada sempre que algo muda. */
 data class Settings(
-    val threshold: Float,
+    /** Sensibilidade do microfone, 0..100 (maior = abre a boca com voz mais baixa). */
+    val sensitivity: Int,
     val holdMs: Int,
     val shoutLevel: Float,
     val bounceMode: String,
@@ -42,22 +39,23 @@ data class Settings(
     val exprPop: Boolean,
     val shake: Boolean,
     val dimIdle: Boolean,
-    val scale: Float,
-    val offsetX: Float,
-    val offsetY: Float,
     val mirror: Boolean,
-    val bgType: String,
-    val bgColor: Int,
-    val bgImage: String?,
-    val videoAspect: String,
     val videoQuality: String,
+    val videoFps: Int,
+    val internalAudio: Boolean,
     val hideControlsInVideo: Boolean,
+    val stripOnRight: Boolean,
     val volumeKeys: Boolean,
     val overlaySizeDp: Int,
 ) {
+    /** Volume (0..1) a partir do qual o avatar abre a boca. */
+    val threshold: Float get() = (100 - sensitivity) / 100f
+
     companion object {
+        const val DEFAULT_SENSITIVITY = 70
+
         fun load(p: SharedPreferences) = Settings(
-            threshold = p.getInt(Keys.THRESHOLD, 30) / 100f,
+            sensitivity = p.getInt(Keys.MIC_SENSITIVITY, DEFAULT_SENSITIVITY).coerceIn(0, 100),
             holdMs = p.getInt(Keys.HOLD_MS, 250),
             shoutLevel = p.getInt(Keys.SHOUT_LEVEL, 85) / 100f,
             bounceMode = p.getString(Keys.BOUNCE_MODE, "start") ?: "start",
@@ -68,25 +66,14 @@ data class Settings(
             exprPop = p.getBoolean(Keys.EXPR_POP, true),
             shake = p.getBoolean(Keys.SHAKE, true),
             dimIdle = p.getBoolean(Keys.DIM_IDLE, false),
-            scale = p.getInt(Keys.SCALE, 80) / 100f,
-            offsetX = p.getInt(Keys.OFFSET_X, 0) / 100f,
-            offsetY = p.getInt(Keys.OFFSET_Y, 5) / 100f,
             mirror = p.getBoolean(Keys.MIRROR, false),
-            bgType = p.getString(Keys.BG_TYPE, "green") ?: "green",
-            bgColor = p.getInt(Keys.BG_COLOR, 0xFF2A1B4D.toInt()),
-            bgImage = p.getString(Keys.BG_IMAGE, null),
-            videoAspect = p.getString(Keys.VIDEO_ASPECT, "9:16") ?: "9:16",
             videoQuality = p.getString(Keys.VIDEO_QUALITY, "720") ?: "720",
+            videoFps = (p.getString(Keys.VIDEO_FPS, "30") ?: "30").toIntOrNull() ?: 30,
+            internalAudio = p.getBoolean(Keys.INTERNAL_AUDIO, true),
             hideControlsInVideo = p.getBoolean(Keys.HIDE_CONTROLS, true),
+            stripOnRight = (p.getString(Keys.STRIP_SIDE, "right") ?: "right") == "right",
             volumeKeys = p.getBoolean(Keys.VOLUME_KEYS, true),
             overlaySizeDp = p.getInt(Keys.OVERLAY_SIZE, 160),
         )
-    }
-
-    /** Proporção largura/altura do vídeo. */
-    fun aspectRatio(): Float = when (videoAspect) {
-        "16:9" -> 16f / 9f
-        "1:1" -> 1f
-        else -> 9f / 16f
     }
 }

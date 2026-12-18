@@ -1,7 +1,11 @@
 package com.pngtuber.studio.ui
 
 import android.Manifest
+import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.media.projection.MediaProjectionConfig
+import android.media.projection.MediaProjectionManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -19,16 +23,33 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var b: ActivityMainBinding
 
-    private val micForOverlay = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) startOverlayFlow() else Toast.makeText(this, "Sem o microfone o avatar não consegue falar.", Toast.LENGTH_LONG).show()
-    }
+    /** O que fazer depois que as permissões estiverem ok. */
+    private enum class Goal { RECORD, OVERLAY }
+    private var goal = Goal.OVERLAY
+    private var askedNotification = false
 
-    private val notifPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
-        startOverlayFlow(askedNotification = true)
+    private val permission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok || askedNotification) continueFlow()
+        else Toast.makeText(this, "Sem essa permissão não dá para continuar.", Toast.LENGTH_LONG).show()
     }
 
     private val overlayPermission = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        if (Settings.canDrawOverlays(this)) startOverlayFlow()
+        if (Settings.canDrawOverlays(this)) continueFlow()
+    }
+
+    private val screenCapture = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
+        val data = res.data
+        if (res.resultCode != Activity.RESULT_OK || data == null) {
+            Toast.makeText(this, "Gravação cancelada.", Toast.LENGTH_SHORT).show()
+            return@registerForActivityResult
+        }
+        val i = Intent(this, OverlayService::class.java)
+            .setAction(OverlayService.ACTION_START_RECORDING)
+            .putExtra(OverlayService.EXTRA_CODE, res.resultCode)
+            .putExtra(OverlayService.EXTRA_DATA, data)
+        ContextCompat.startForegroundService(this, i)
+        Toast.makeText(this, "Gravando! Abra o jogo e deixe o celular na horizontal.", Toast.LENGTH_LONG).show()
+        moveTaskToBack(true)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,68 +60,116 @@ class MainActivity : AppCompatActivity() {
         b.preview.roundCorners(24f)
         b.preview.setOnClickListener {
             Engine.state.demoTalk = !Engine.state.demoTalk
-            b.previewHint.text = if (Engine.state.demoTalk) "Toque para parar o teste" else "Toque para testar a fala"
+            updateHint()
         }
-        b.preview.setOnLongClickListener {
-            Engine.nextExpression(); true
-        }
+        b.preview.setOnLongClickListener { Engine.nextExpression(); true }
 
+        b.btnRecord.setOnClickListener {
+            if (OverlayService.recording) {
+                startService(Intent(this, OverlayService::class.java).setAction(OverlayService.ACTION_STOP_RECORDING))
+                b.root.postDelayed({ updateButtons() }, 400)
+            } else {
+                begin(Goal.RECORD)
+            }
+        }
+        b.btnOverlay.setOnClickListener {
+            if (OverlayService.running) {
+                startService(Intent(this, OverlayService::class.java).setAction(OverlayService.ACTION_CLOSE))
+                b.root.postDelayed({ updateButtons() }, 400)
+            } else {
+                begin(Goal.OVERLAY)
+            }
+        }
         b.btnStage.setOnClickListener { startActivity(Intent(this, StageActivity::class.java)) }
         b.btnExpressions.setOnClickListener { startActivity(Intent(this, ExpressionsActivity::class.java)) }
         b.btnSettings.setOnClickListener { startActivity(Intent(this, SettingsActivity::class.java)) }
-        b.btnOverlay.setOnClickListener {
-            if (OverlayService.running) {
-                startService(Intent(this, OverlayService::class.java).setAction(OverlayService.ACTION_STOP))
-                b.root.postDelayed({ updateOverlayButton() }, 300)
-            } else {
-                startOverlayFlow()
-            }
-        }
     }
 
     override fun onResume() {
         super.onResume()
-        updateOverlayButton()
+        updateButtons()
+        updateHint()
     }
 
     override fun onPause() {
         super.onPause()
         Engine.state.demoTalk = false
-        b.previewHint.text = "Toque para testar a fala"
     }
 
-    private fun updateOverlayButton() {
-        b.btnOverlay.text = if (OverlayService.running) "Fechar avatar flutuante" else "Avatar flutuante (sobre jogos e lives)"
+    private fun updateHint() {
+        b.previewHint.text = when {
+            Engine.hasNoImages() -> "Comece adicionando suas imagens em Avatar e expressões"
+            Engine.state.demoTalk -> "Toque para parar o teste"
+            else -> "Toque para testar a fala"
+        }
     }
 
-    private fun startOverlayFlow(askedNotification: Boolean = false) {
-        if (!Engine.hasMicPermission()) {
-            micForOverlay.launch(Manifest.permission.RECORD_AUDIO)
+    private fun updateButtons() {
+        b.btnRecord.text = if (OverlayService.recording) "Parar gravação" else "Gravar a tela com o avatar"
+        b.btnOverlay.text = if (OverlayService.running) "Fechar avatar flutuante" else "Só o avatar flutuante (para lives)"
+    }
+
+    private fun begin(g: Goal) {
+        goal = g
+        askedNotification = false
+        if (Engine.hasNoImages()) {
+            MaterialAlertDialogBuilder(this)
+                .setTitle("Seu avatar ainda não tem imagens")
+                .setMessage("Adicione pelo menos a imagem parada e a falando em Avatar e expressões.")
+                .setPositiveButton("Adicionar agora") { _, _ -> startActivity(Intent(this, ExpressionsActivity::class.java)) }
+                .setNegativeButton("Continuar assim") { _, _ -> continueFlow() }
+                .show()
             return
         }
-        if (!askedNotification && Build.VERSION.SDK_INT >= 33 &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
-            android.content.pm.PackageManager.PERMISSION_GRANTED
+        continueFlow()
+    }
+
+    private fun granted(p: String) = ContextCompat.checkSelfPermission(this, p) == PackageManager.PERMISSION_GRANTED
+
+    /** Pede uma permissão de cada vez e, no fim, faz o que foi pedido. */
+    private fun continueFlow() {
+        if (!granted(Manifest.permission.RECORD_AUDIO)) {
+            permission.launch(Manifest.permission.RECORD_AUDIO)
+            return
+        }
+        if (Build.VERSION.SDK_INT >= 33 && !askedNotification && !granted(Manifest.permission.POST_NOTIFICATIONS)) {
+            askedNotification = true
+            permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            return
+        }
+        if (goal == Goal.RECORD && Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
+            !granted(Manifest.permission.WRITE_EXTERNAL_STORAGE)
         ) {
-            notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            permission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
             return
         }
         if (!Settings.canDrawOverlays(this)) {
             MaterialAlertDialogBuilder(this)
                 .setTitle("Permitir sobreposição")
-                .setMessage("Para o avatar aparecer por cima de outros apps (jogos, lives), ative \"Sobrepor a outros apps\" para o PNG Tuber Studio na próxima tela.")
+                .setMessage("Para o avatar aparecer por cima do jogo, ative \"Sobrepor a outros apps\" para o PNG Tuber Studio na próxima tela e volte aqui.")
                 .setPositiveButton("Abrir") { _, _ ->
-                    overlayPermission.launch(
-                        Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
-                    )
+                    overlayPermission.launch(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
                 }
                 .setNegativeButton("Agora não", null)
                 .show()
             return
         }
-        ContextCompat.startForegroundService(this, Intent(this, OverlayService::class.java))
-        Toast.makeText(this, "Arraste o avatar para mover. Toque nele para trocar a expressão.", Toast.LENGTH_LONG).show()
-        b.root.postDelayed({ updateOverlayButton() }, 300)
-        moveTaskToBack(true)
+        when (goal) {
+            Goal.OVERLAY -> {
+                ContextCompat.startForegroundService(this, Intent(this, OverlayService::class.java))
+                Toast.makeText(this, "Arraste o avatar para mover. Toque nele para trocar a expressão.", Toast.LENGTH_LONG).show()
+                moveTaskToBack(true)
+            }
+            Goal.RECORD -> {
+                val mpm = getSystemService(MediaProjectionManager::class.java)
+                val intent = if (Build.VERSION.SDK_INT >= 34) {
+                    // Tela inteira: o avatar flutuante precisa aparecer no vídeo.
+                    mpm.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
+                } else {
+                    mpm.createScreenCaptureIntent()
+                }
+                screenCapture.launch(intent)
+            }
+        }
     }
 }

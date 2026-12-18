@@ -11,40 +11,6 @@
         <item>off</item>
     </string-array>
 
-    <string-array name="bg_names">
-        <item>Verde (chroma key)</item>
-        <item>Azul (chroma key)</item>
-        <item>Magenta (chroma key)</item>
-        <item>Roxo escuro</item>
-        <item>Rosa claro</item>
-        <item>Cinza escuro</item>
-        <item>Preto</item>
-        <item>Branco</item>
-        <item>Imagem da galeria</item>
-    </string-array>
-    <string-array name="bg_values">
-        <item>green</item>
-        <item>blue</item>
-        <item>magenta</item>
-        <item>purple</item>
-        <item>pink</item>
-        <item>gray</item>
-        <item>black</item>
-        <item>white</item>
-        <item>image</item>
-    </string-array>
-
-    <string-array name="aspect_names">
-        <item>Vertical 9:16 (TikTok, Reels, Shorts)</item>
-        <item>Horizontal 16:9 (YouTube)</item>
-        <item>Quadrado 1:1</item>
-    </string-array>
-    <string-array name="aspect_values">
-        <item>9:16</item>
-        <item>16:9</item>
-        <item>1:1</item>
-    </string-array>
-
     <string-array name="quality_names">
         <item>720p (arquivo menor)</item>
         <item>1080p (mais nítido)</item>
@@ -52,5 +18,23 @@
     <string-array name="quality_values">
         <item>720</item>
         <item>1080</item>
+    </string-array>
+
+    <string-array name="fps_names">
+        <item>30 quadros por segundo</item>
+        <item>60 quadros por segundo (mais fluido)</item>
+    </string-array>
+    <string-array name="fps_values">
+        <item>30</item>
+        <item>60</item>
+    </string-array>
+
+    <string-array name="side_names">
+        <item>Direita</item>
+        <item>Esquerda</item>
+    </string-array>
+    <string-array name="side_values">
+        <item>right</item>
+        <item>left</item>
     </string-array>
 </resources>

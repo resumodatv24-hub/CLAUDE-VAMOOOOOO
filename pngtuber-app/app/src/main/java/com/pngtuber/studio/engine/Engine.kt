@@ -11,9 +11,9 @@ import androidx.core.content.ContextCompat
 import androidx.preference.PreferenceManager
 import com.pngtuber.studio.R
 import com.pngtuber.studio.data.AvatarRepository
-import com.pngtuber.studio.data.DefaultAvatar
+import com.pngtuber.studio.data.Expression
 import com.pngtuber.studio.data.ImageStore
-import com.pngtuber.studio.record.VideoRecorder
+import com.pngtuber.studio.record.AudioSink
 import java.io.File
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.math.log10
@@ -42,7 +42,7 @@ object Engine {
     @Volatile var muted = false
 
     /** Gravação em andamento (recebe o áudio do microfone). */
-    @Volatile var recorder: VideoRecorder? = null
+    @Volatile var recorder: AudioSink? = null
 
     private var monitor: AudioMonitor? = null
     private var micUsers = 0
@@ -64,13 +64,24 @@ object Engine {
         images = ImageStore(File(app.filesDir, "images"))
         repo = AvatarRepository(File(app.filesDir, "avatar.json"), images)
         repo.load()
-        if (repo.expressions.isEmpty()) resetToDefaultAvatar()
+
+        // Versões antigas vinham com um bichinho de exemplo: remove se ele ainda estiver lá.
+        if (!prefs.getBoolean("sample_removed", false)) {
+            val sample = listOf("Normal", "Feliz", "Surpreso", "Bravo", "Triste")
+            if (repo.expressions.map { it.name } == sample) repo.replaceAll(emptyList())
+            prefs.edit().putBoolean("sample_removed", true).apply()
+        }
+        if (repo.expressions.isEmpty()) resetToEmpty()
     }
 
-    fun resetToDefaultAvatar() {
-        repo.replaceAll(DefaultAvatar.create(images))
+    /** Apaga tudo e deixa uma expressão vazia, pronta para receber as imagens. */
+    fun resetToEmpty() {
+        repo.replaceAll(listOf(Expression(name = "Normal", emoji = "🙂")))
         setExpression(0)
     }
+
+    /** O avatar ainda não tem nenhuma imagem. */
+    fun hasNoImages(): Boolean = repo.expressions.all { it.idle == null && it.talk == null }
 
     fun reloadSettings() {
         settings = Settings.load(prefs)

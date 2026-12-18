@@ -33,9 +33,9 @@ class ExpressionsActivity : AppCompatActivity() {
         b.toolbar.setOnMenuItemClickListener {
             if (it.itemId == R.id.action_reset) {
                 MaterialAlertDialogBuilder(this)
-                    .setTitle("Restaurar avatar de exemplo?")
-                    .setMessage("Todas as suas expressões e imagens serão apagadas e trocadas pelo bichinho de exemplo.")
-                    .setPositiveButton("Restaurar") { _, _ -> Engine.resetToDefaultAvatar() }
+                    .setTitle("Apagar tudo?")
+                    .setMessage("Todas as suas expressões e imagens serão apagadas.")
+                    .setPositiveButton("Apagar") { _, _ -> Engine.resetToEmpty() }
                     .setNegativeButton("Cancelar", null)
                     .show()
             }
