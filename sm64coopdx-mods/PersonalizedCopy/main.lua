@@ -1,6 +1,5 @@
 -- name: Every Copy Is Personalized
 -- description: \#ff4040\Every Copy of Mario 64 Is Personalized\n\n\#dcdcdc\The castle has only one room now. Its only door leads to a meadow that is not Bob-omb Battlefield.\nThere is exactly one star.\n\nDon't take it.
--- incompatible: romhack
 
 ------------------------------------------------------------------------
 -- Names used by the levels/*.c scripts. DynOS resolves them at load time

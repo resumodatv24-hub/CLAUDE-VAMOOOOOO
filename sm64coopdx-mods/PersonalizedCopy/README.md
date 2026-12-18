@@ -21,7 +21,7 @@ Mod de terror para **Super Mario 64 Coop DX**, inspirado em "Every Copy of Mario
 3. Abra o jogo. Na primeira vez, a tela de carregamento mostra "Generating DynOS Packs": é o jogo compilando as fases deste mod. Isso só acontece uma vez.
 4. Ao criar o servidor, ative **Every Copy Is Personalized** na lista de mods.
 
-O mod está marcado como `incompatible: romhack`, porque substitui o interior do castelo. Ele não pode ser ativado junto com outra romhack.
+Não ative junto com outra romhack (Star Road, Super Mario 74 etc.): as duas tentariam substituir o castelo. O mod não usa a marcação `incompatible: romhack` de propósito, porque ela deixa o botão do mod cinza sempre que uma romhack embutida do jogo estiver ligada.
 
 ## Como as fases carregam
 
