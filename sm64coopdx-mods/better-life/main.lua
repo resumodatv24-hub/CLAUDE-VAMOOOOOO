@@ -1,4 +1,4 @@
--- name: Better Live
+-- name: Better Life
 -- description: Melhorias de qualidade de vida:\n\n- Sem a introducao da Peach\n- Sem o Lakitu na porta do castelo\n- Sem caixas de texto (menos as que tem opcoes)\n- Canhao mais rapido (entrar e voar)\n- Continua na fase depois de pegar uma estrela\n- Estrela das portas de estrela mais rapida
 
 ------------------------------------------------------------------------

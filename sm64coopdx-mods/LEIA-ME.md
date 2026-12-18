@@ -1,6 +1,6 @@
-# Better Live — mod para Super Mario 64 Coop DX
+# Better Life — mod para Super Mario 64 Coop DX
 
-Mod de qualidade de vida para o **sm64coopdx**. Tudo fica em `better-live/main.lua`.
+Mod de qualidade de vida para o **sm64coopdx**. Tudo fica em `better-life/main.lua`.
 
 ## O que ele muda
 
@@ -25,11 +25,11 @@ local DIALOG_CAMERA_SPEED = 3
 
 ## Como instalar
 
-1. Baixe `better-live.zip` (ou a pasta `better-live`), extraia e copie a pasta `better-live` para a pasta de mods do coop:
+1. Baixe `better-life.zip` (ou a pasta `better-life`), extraia e copie a pasta `better-life` para a pasta de mods do coop:
    - **Windows:** `%appdata%\sm64coopdx\mods\`
    - **Linux:** `~/.local/share/sm64coopdx/mods/`
    - **macOS:** `~/Library/Application Support/sm64coopdx/mods/`
-2. Abra o jogo, vá em **Host → Mods** e ative **Better Live**.
+2. Abra o jogo, vá em **Host → Mods** e ative **Better Life**.
 3. Quem entrar na sua partida baixa o mod automaticamente.
 
 ## Observações
