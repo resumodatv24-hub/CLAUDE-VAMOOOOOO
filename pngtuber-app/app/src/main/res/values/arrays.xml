@@ -29,15 +29,6 @@
         <item>60</item>
     </string-array>
 
-    <string-array name="side_names">
-        <item>Direita</item>
-        <item>Esquerda</item>
-    </string-array>
-    <string-array name="side_values">
-        <item>right</item>
-        <item>left</item>
-    </string-array>
-
     <string-array name="avatar_position_names">
         <item>Livre (arraste com o dedo)</item>
         <item>Fixo onde eu deixei</item>
@@ -55,14 +46,4 @@
         <item>tr</item>
     </string-array>
 
-    <string-array name="video_mode_names">
-        <item>Tela inteira, botões invisíveis (Android 14+)</item>
-        <item>Cortar a borda dos botões (vídeo 16:9)</item>
-        <item>Tela inteira, com os botões aparecendo</item>
-    </string-array>
-    <string-array name="video_mode_values">
-        <item>app</item>
-        <item>crop</item>
-        <item>full</item>
-    </string-array>
 </resources>

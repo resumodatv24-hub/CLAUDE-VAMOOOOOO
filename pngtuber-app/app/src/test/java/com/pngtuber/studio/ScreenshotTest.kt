@@ -10,7 +10,6 @@ import android.view.View
 import androidx.test.core.app.ApplicationProvider
 import com.pngtuber.studio.data.Expression
 import com.pngtuber.studio.engine.Engine
-import com.pngtuber.studio.overlay.ControlStrip
 import com.pngtuber.studio.record.ScreenRecorder
 import com.pngtuber.studio.render.AvatarRenderer
 import com.pngtuber.studio.ui.ExpressionEditActivity
@@ -94,43 +93,15 @@ class ScreenshotTest {
     }
 
     @Test
-    fun videoModeDefaultsAndMigration() {
-        val p = Engine.prefs
-        val S = com.pngtuber.studio.engine.Settings
-        // Android 14 (sdk 34 no teste): padrão = tela inteira com botões invisíveis.
-        p.edit().remove("video_mode").remove("hide_controls_in_video").commit()
-        assertEquals("app", S.load(p).videoMode)
-        assertTrue(S.load(p).controlsHiddenInVideo)
-        // Quem tinha desligado "esconder botões" continua com a tela inteira com botões.
-        p.edit().putBoolean("hide_controls_in_video", false).commit()
-        assertEquals("full", S.load(p).videoMode)
-        p.edit().putString("video_mode", "crop").commit()
-        assertTrue(S.load(p).cropVideo)
-        p.edit().remove("video_mode").remove("hide_controls_in_video").commit()
-    }
-
-    @Test
-    @Config(sdk = [33])
-    fun oldAndroidFallsBackToCrop() {
-        val p = Engine.prefs
-        p.edit().putString("video_mode", "app").commit()
-        assertEquals("crop", com.pngtuber.studio.engine.Settings.load(p).videoMode)
-        p.edit().remove("video_mode").commit()
-        assertEquals("crop", com.pngtuber.studio.engine.Settings.load(p).videoMode)
-    }
-
-    @Test
-    fun cropExcludesStrip() {
-        // Celular 20:9 deitado (2400x1080), faixa de 176 px: o recorte é 16:9 (1920) e cabe ao lado da faixa.
-        val p = ScreenRecorder.plan(1080, 2400, 176, hideStrip = true, quality = "720")
+    fun planRecordsWholeScreenLandscape() {
+        // Celular 20:9 (2400x1080), em pé ou deitado: o vídeo é a tela inteira, deitada.
+        val p = ScreenRecorder.plan(1080, 2400, quality = "720")
         assertEquals(2400, p.vw)
         assertEquals(1080, p.vh)
-        assertEquals(1920, p.cropW)
-        assertEquals(16f / 9f, p.outW.toFloat() / p.outH, 0.02f)
-        // Sem esconder: pega a tela toda.
-        assertEquals(2400, ScreenRecorder.plan(2400, 1080, 176, hideStrip = false, quality = "720").cropW)
-        // Celular 16:9: o recorte encolhe só o necessário para tirar a faixa.
-        assertEquals(1920 - 176, ScreenRecorder.plan(1920, 1080, 176, hideStrip = true, quality = "720").cropW)
+        // Sem codificadores no Robolectric a qualidade pode cair; o formato tem que ser o da tela (20:9).
+        assertEquals(2400f / 1080f, p.outW.toFloat() / p.outH, 0.03f)
+        assertEquals(0, p.outW % 16)
+        assertEquals(p, ScreenRecorder.plan(2400, 1080, quality = "720"))
     }
 
     @Test
@@ -150,11 +121,26 @@ class ScreenshotTest {
         shot(Robolectric.buildActivity(SettingsActivity::class.java).setup().get(), "5_settings")
     }
 
-    /** Simula a tela do jogo deitada com o avatar flutuante e a faixa de botões (aberta ou escondida). */
+    /** Simula a tela do jogo deitada com o avatar flutuante (sem menu: é assim que sai no vídeo). */
     @Test
     fun overlayMockup() {
-        mockup(hidden = false, locked = true, name = "6_overlay_mockup")
-        mockup(hidden = true, locked = false, name = "7_overlay_menu_escondido")
+        withFakeAvatar()
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val density = ctx.resources.displayMetrics.density
+        val w = 1600
+        val h = 720
+        val screen = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val c = Canvas(screen)
+        c.drawColor(0xFF3A7D44.toInt()) // "jogo"
+        val p = Paint().apply { color = 0xFF2E5E8C.toInt() }
+        c.drawRect(0f, h * 0.6f, w.toFloat(), h.toFloat(), p)
+
+        val size = (160 * density).toInt()
+        val av = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        Engine.state.talking = true
+        AvatarRenderer(true).draw(Canvas(av), size, size, 5000)
+        c.drawBitmap(av, 16 * density, (h - size - 16 * density), null)
+        save(screen, "6_overlay_mockup")
     }
 
     @Test
@@ -168,65 +154,5 @@ class ScreenshotTest {
         }
         p.edit().remove(com.pngtuber.studio.engine.Keys.AVATAR_POSITION).commit()
         assertEquals(false, com.pngtuber.studio.engine.Settings.load(p).avatarLocked)
-    }
-
-    private fun mockup(hidden: Boolean, locked: Boolean, name: String) {
-        withFakeAvatar()
-        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
-        val density = ctx.resources.displayMetrics.density
-        val w = 1600
-        val h = 720
-        val screen = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-        val c = Canvas(screen)
-        c.drawColor(0xFF3A7D44.toInt()) // "jogo"
-        val p = Paint().apply { color = 0xFF2E5E8C.toInt() }
-        c.drawRect(0f, h * 0.6f, w.toFloat(), h.toFloat(), p)
-
-        val sw = (ControlStrip.WIDTH_DP * density).toInt()
-        val cropW = minOf(w - sw, h * 16 / 9)
-        val left = ((w - sw) - cropW) / 2f
-
-        // avatar flutuante (fundo transparente), no canto de baixo dentro do recorte
-        val size = (160 * density).toInt()
-        val av = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-        Engine.state.talking = true
-        AvatarRenderer(true).draw(Canvas(av), size, size, 5000)
-        c.drawBitmap(av, left + 16 * density, (h - size - 16 * density), null)
-
-        if (!hidden) {
-            val strip = ControlStrip(ctx, true, {}, {}, {})
-            strip.setMode(ControlStrip.Mode.RECORDING, System.nanoTime())
-            strip.setLocked(locked)
-            strip.measure(View.MeasureSpec.makeMeasureSpec(sw, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
-            strip.layout(0, 0, sw, h)
-            c.save()
-            c.translate((w - sw).toFloat(), 0f)
-            strip.draw(c)
-            c.restore()
-        } else {
-            // lingueta igual à do OverlayService
-            val hw = (26 * density).toInt()
-            val hh = (76 * density).toInt()
-            val r = 14 * density
-            val handle = android.widget.ImageView(ctx).apply {
-                setImageResource(R.drawable.ic_chevron_left)
-                setPadding((2 * density).toInt(), 0, (2 * density).toInt(), 0)
-                background = android.graphics.drawable.GradientDrawable().apply {
-                    setColor(0xCC120D1F.toInt())
-                    cornerRadii = floatArrayOf(r, r, 0f, 0f, 0f, 0f, r, r)
-                }
-            }
-            handle.measure(View.MeasureSpec.makeMeasureSpec(hw, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(hh, View.MeasureSpec.EXACTLY))
-            handle.layout(0, 0, hw, hh)
-            c.save()
-            c.translate((w - hw).toFloat(), ((h - hh) / 2).toFloat())
-            handle.draw(c)
-            c.restore()
-        }
-
-        // contorno do que entra no vídeo (16:9 sem a faixa)
-        val line = Paint().apply { style = Paint.Style.STROKE; strokeWidth = 4f; color = Color.YELLOW }
-        c.drawRect(left, 2f, left + cropW, h - 2f, line)
-        save(screen, name)
     }
 }

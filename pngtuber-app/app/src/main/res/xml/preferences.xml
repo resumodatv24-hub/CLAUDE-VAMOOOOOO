@@ -34,26 +34,6 @@
     </PreferenceCategory>
 
     <PreferenceCategory app:title="Gravação da tela" app:iconSpaceReserved="false">
-        <ListPreference
-            app:key="video_mode"
-            app:title="Botões no vídeo"
-            app:entries="@array/video_mode_names"
-            app:entryValues="@array/video_mode_values"
-            app:useSimpleSummaryProvider="true"
-            app:iconSpaceReserved="false" />
-        <Preference
-            app:key="video_mode_help"
-            app:selectable="false"
-            app:summary="Tela inteira sem os botões: na hora de gravar, escolha gravar &quot;Um app&quot; e toque no jogo. O app desenha o avatar no vídeo e os botões ficam invisíveis. Se escolher &quot;Tela inteira&quot;, ele corta a borda dos botões."
-            app:iconSpaceReserved="false" />
-        <ListPreference
-            app:key="strip_side"
-            app:title="Lado da faixa de botões"
-            app:defaultValue="right"
-            app:entries="@array/side_names"
-            app:entryValues="@array/side_values"
-            app:useSimpleSummaryProvider="true"
-            app:iconSpaceReserved="false" />
         <SwitchPreferenceCompat
             app:key="internal_audio"
             app:title="Gravar o som do jogo"
@@ -100,7 +80,7 @@
         <Preference
             app:key="avatar_position_help"
             app:selectable="false"
-            app:summary="Fixo = o avatar não sai do lugar se você encostar nele sem querer (tocar ainda troca a expressão). Os cantos ficam dentro da área que vai para o vídeo. Também dá para travar e destravar na hora pelo cadeado da faixa de botões."
+            app:summary="Fixo = o avatar não sai do lugar se você encostar nele sem querer (tocar nele ainda troca a expressão)."
             app:iconSpaceReserved="false" />
     </PreferenceCategory>
 

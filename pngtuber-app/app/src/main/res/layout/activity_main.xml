@@ -117,7 +117,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:lineSpacingExtra="3dp"
-            android:text="Como gravar:\n1. Toque em Gravar e aceite a captura de tela (escolha a tela inteira).\n2. O app sai da frente: abra o jogo e deixe o celular na horizontal.\n3. Troque a expressão pela faixa de botões na borda da tela (ela fica fora do vídeo) ou tocando no avatar.\n4. Toque em Parar na faixa. O vídeo vai para Filmes/PNGTuber."
+            android:text="Como gravar:\n1. Toque em Gravar e aceite a captura de tela (escolha a tela inteira).\n2. O app sai da frente: abra o jogo e deixe o celular na horizontal.\n3. Só o avatar fica na tela. Toque nele para trocar a expressão; arraste para mudar de lugar.\n4. Para parar, toque em Parar gravação na notificação (ou volte ao app). O vídeo vai para Filmes/PNGTuber."
             android:textColor="@color/on_surface_muted"
             android:textSize="13sp" />
     </LinearLayout>
