@@ -278,7 +278,7 @@ local function set_state(s)
         hud_hide()
         if cam == nil then cam_begin() end
         local fy = find_floor_height(p.x, p.y + 100, p.z)
-        st.startYaw = m.faceAngle.y
+        st.startYaw, st.ownBuddy = m.faceAngle.y, nil
         st.land = v(p.x, (fy > -10000) and fy or p.y, p.z)
         st.sky = v(p.x, st.land.y + 1500, p.z)
         -- Mario waits up there, unseen, until the sparkle
@@ -340,6 +340,14 @@ local function start_bowser_scene(m)
     if st.state ~= ST.NONE or seen("bowser_entry") then return end
     mark_seen("bowser_entry")
     st.state, st.t, st.sub = ST.DOOR_ENTRY, 0, 0
+end
+
+-- Bob-omb Battlefield, or a mod's own version of it (e.g. PersonalizedCopy's
+-- "BOB-OMB MEADOW", which its castle door leads to instead of the painting)
+local function is_bob_level(lvl)
+    if lvl == LEVEL_BOB then return true end
+    local info = smlua_level_util_get_info(lvl)
+    return info ~= nil and info.fullName ~= nil and info.fullName:upper():find("BOB%-OMB") ~= nil
 end
 
 local function start_bob_scene(m)
@@ -546,6 +554,21 @@ local function tick(m)
         if t >= 40 then set_state(ST.RESTORE_GAMEPLAY) return end
 
     elseif s >= ST.CAMERA_LOOKS_AT_SKY and s <= ST.SKY_SPARKLE then
+        if s == ST.CAMERA_LOOKS_AT_SKY and t == 0 and find_buddy(st.land) == nil then
+            -- a level with no pink Bob-omb of its own (a mod's custom level): the scene
+            -- brings one, standing ahead of the landing spot from the very first frame
+            local fx, fz = forward(st.startYaw, 1)
+            local bx, bz = st.land.x + fx * 650 - fz * 250, st.land.z + fz * 650 + fx * 250
+            local by = find_floor_height(bx, st.land.y + 300, bz)
+            if by < -10000 or math.abs(by - st.land.y) > 300 then
+                bx, by, bz = st.land.x - fz * 400, st.land.y, st.land.z + fx * 400
+            end
+            st.ownBuddy = spawn_non_sync_object(id_bhvStoryActor, E_MODEL_BOBOMB_BUDDY, bx, by, bz, function(o)
+                o.oAnimations = gObjectAnimations.bobomb_seg8_anims_0802396C
+                obj_init_animation(o, 0)
+            end)
+            if st.ownBuddy ~= nil then place(st.ownBuddy, v(bx, by, bz), (yaw_to(bx, bz, st.land.x, st.land.z) + 0xC000) % 0x10000 - 0x8000) end   -- looking aside
+        end
         p.x, p.y, p.z = st.sky.x, st.sky.y, st.sky.z   -- unseen, up where he will appear
         cam_goal(st.skyShot, st.sky, 0.04)              -- slow tilt up to the sky
         if s == ST.CAMERA_LOOKS_AT_SKY then
@@ -571,7 +594,7 @@ local function tick(m)
         anim = (t < 15) and CHAR_ANIM_GENERAL_LAND or CHAR_ANIM_IDLE_HEAD_CENTER
         cam_goal(st.skyShot, v(p.x, p.y + 100, p.z), 0.08)
         if t >= 30 then
-            st.buddy = find_buddy(p)
+            st.buddy = find_buddy(p) or st.ownBuddy
             set_state(st.buddy and ST.BUDDY_NOTICES_PLAYER or ST.RESTORE_GAMEPLAY)
             return
         end
@@ -580,6 +603,7 @@ local function tick(m)
         local b = st.budPos
         if not alive(st.buddy) then set_state(ST.RESTORE_GAMEPLAY) return end
         st.budYaw = approach_s16_symmetric(st.budYaw, yaw_to(b.x, b.z, p.x, p.z), 0x600)
+        place(st.buddy, b, st.budYaw)   -- the scene's own Bob-omb has no code of its own to move it
         m.faceAngle.y = approach_s16_symmetric(m.faceAngle.y, yaw_to(p.x, p.z, b.x, b.z), 0x400)
         cam_two_shot(v(p.x, p.y, p.z), v(b.x, b.y, b.z), 650, 220, 0.06)
 
@@ -663,7 +687,7 @@ hook_event(HOOK_ON_LEVEL_INIT, function()
     end
     pending.bowser = (cur == LEVEL_CASTLE and prev == LEVEL_CASTLE_GROUNDS and not seen("bowser_entry"))
     -- cutscene 3: into Bob-omb Battlefield from the castle, i.e. through its painting
-    pending.bob = (cur == LEVEL_BOB and prev == LEVEL_CASTLE and not seen("bob_arrival"))
+    pending.bob = (is_bob_level(cur) and prev == LEVEL_CASTLE and not seen("bob_arrival"))
 end)
 
 -- while cutscene 3 holds the pink Bob-omb Buddy, its own code (which walks it
@@ -689,7 +713,7 @@ hook_event(HOOK_ON_SYNC_VALID, function()
         pending.bowser = false
         start_bowser_scene(m)
     end
-    if pending.bob and cur == LEVEL_BOB then
+    if pending.bob and is_bob_level(cur) then
         pending.bob = false
         start_bob_scene(m)
     end

@@ -35,7 +35,9 @@ Mod para **Super Mario 64 Coop DX (v1.5.1)** com três cutscenes curtas da hist�
 
 ## 3. Chegada em Bob-omb Battlefield
 
-**Quando:** na primeira vez que você entra em **Bob-omb Battlefield** pelo quadro do castelo, naquele arquivo de save. Recarregar a fase (troca de ato, estrela) ou entrar nela de outro jeito não dispara a cena.
+**Quando:** na primeira vez que você entra em **Bob-omb Battlefield** pelo quadro do castelo, naquele arquivo de save. Com o **PersonalizedCopy** ligado, vale a fase dele, **BOB-OMB MEADOW**, ao entrar pela porta da sala do castelo (vale qualquer fase de mod com "BOB-OMB" no nome, vindo do castelo). Recarregar a fase (troca de ato, estrela) ou entrar nela de outro jeito não dispara a cena.
+
+**Fase sem Bob-omb rosa** (como a do PersonalizedCopy, que só tem Bob-ombs pretos): a cena traz um Bob-omb rosa, que já está parado à frente do ponto de pouso desde o começo. Ele é só da cena: depois dela continua lá, mas não conversa de novo.
 
 **Sequência:**
 1. No lugar do giro normal de chegada, a câmera fica baixa atrás do ponto de pouso e vai inclinando até o céu encher a tela.
