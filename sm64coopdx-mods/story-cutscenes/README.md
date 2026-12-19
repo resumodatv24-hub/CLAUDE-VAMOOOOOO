@@ -26,9 +26,9 @@ Mod para **Super Mario 64 Coop DX (v1.5.1)** com duas cutscenes curtas da histó
 **Quando:** na primeira vez que você passa pela porta da frente do castelo, do pátio para dentro, naquele arquivo de save. Outras portas e os quadros não disparam a cena.
 
 **Sequência:**
-1. A porta e a transição funcionam normalmente. A cena só começa depois que o Mario termina de entrar.
-2. Ele dá alguns passos, ouve a risada do Bowser, olha para os lados e recua assustado.
-3. O Bowser aparece na frente dele, sem luta, e fala o texto de entrada do castelo do jogo.
+1. A cena começa junto com a animação do próprio jogo do Mario abrindo a porta e entrando, já filmada de dentro do saguão.
+2. Logo que ele entra, ouve a risada do Bowser, vira a cabeça para os lados e recua assustado.
+3. A câmera corta para o lado do Mario, olhando o saguão. O Bowser aparece na frente dele, sem luta, e fala o texto de entrada do castelo do jogo.
 4. Ele ri, sobe e desaparece, e o controle volta na hora.
 
 **Detalhe:** num save novo o jogo mostraria esse mesmo texto sozinho. O mod bloqueia essa cópia, para ele aparecer só uma vez, dentro da cena.

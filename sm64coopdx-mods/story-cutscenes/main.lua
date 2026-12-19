@@ -144,6 +144,7 @@ local function story_abort()
     hud_show()
     local m = gMarioStates[0]
     m.marioObj.header.gfx.node.flags = m.marioObj.header.gfx.node.flags | GRAPH_RENDER_ACTIVE
+    m.marioBodyState.allowPartRotation = 0   -- in case it stopped mid head turn
     if m.action == ACT_PC_STORY then set_mario_action(m, ACT_IDLE, 0) end
     st.state, st.t, st.sub = ST.NONE, 0, 0
 end
@@ -206,15 +207,14 @@ local function set_state(s)
         st.lkFrom = st.lakitu and v(st.lakitu.oPosX, st.lakitu.oPosY, st.lakitu.oPosZ) or v(p.x, p.y + 200, p.z)
         st.lkTo   = v(cam.home.x, cam.home.y, cam.home.z)   -- he becomes the game camera
 
-    elseif s == ST.DOOR_ENTRY then
-        hold_mario(m)
-        hud_hide()
-        cam_begin()
-
     elseif s == ST.BOWSER_VOICE then
+        hold_mario(m)
         sfx_at(SOUND_OBJ_BOWSER_INTRO_LAUGH, m.marioObj)
 
     elseif s == ST.MARIO_REACTION then
+        -- the game only clears this when Mario is created: give the head back
+        m.marioBodyState.allowPartRotation = 0
+        m.marioBodyState.headAngle.y = 0
         play_character_sound(m, CHAR_SOUND_WHOA)
 
     elseif s == ST.BOWSER_APPEARS then
@@ -231,6 +231,12 @@ local function set_state(s)
             place(st.bowser, v(bx, by, bz), yaw_to(bx, bz, p.x, p.z))
             sfx_at(SOUND_OBJ2_BOWSER_ROAR, st.bowser)
         end
+        -- cut to beside Mario, looking down the hall: Bowser in the middle of the
+        -- frame and the hall behind him (only a little back: the door is there)
+        local ux, uz = forward(m.faceAngle.y, 1)
+        st.bowserShot = v(p.x - ux * 150 + uz * 280, p.y + 220, p.z - uz * 150 - ux * 280)
+        st.bowserLook = v(lerp(p.x, bx, 0.75), lerp(p.y + 130, by + 200, 0.75), lerp(p.z, bz, 0.75))
+        cam_cut(st.bowserShot, st.bowserLook)
 
     elseif s == ST.BOWSER_DIALOGUE then
         -- the game's own "reading an automatic dialog" action shows CastleEnterDialog
@@ -277,7 +283,7 @@ end
 local function start_bowser_scene(m)
     if st.state ~= ST.NONE or seen("bowser_entry") then return end
     mark_seen("bowser_entry")
-    st.state, st.t, st.sub = ST.DOOR_ENTRY, 0, -1   -- sub -1: the door is still opening/closing
+    st.state, st.t, st.sub = ST.DOOR_ENTRY, 0, 0
 end
 
 ------------------------------------------------------------------------
@@ -388,31 +394,36 @@ local function tick(m)
         end
         if t >= 95 then set_state(ST.RESTORE_GAMEPLAY) return end
 
-    elseif s == ST.DOOR_ENTRY and st.sub == -1 then
-        -- let the door finish (a new save then starts the game's own Bowser text: we take over before it shows)
-        if spawning(m) then return end
+    elseif s == ST.DOOR_ENTRY then
+        -- the scene starts with the game's own door animation: Mario opens the
+        -- door and walks in while we already film him from inside the hall
+        -- (behind him is the door). It goes on as soon as the door is done; on
+        -- a new save the game then starts its own Bowser text, which we take over
+        -- before it shows.
+        local fx, fz = forward(m.faceAngle.y, 1)
+        local shot = v(p.x + fx * 650 - fz * 200, p.y + 200, p.z + fz * 650 + fx * 200)
+        local look = v(p.x, p.y + 120, p.z)
+        if cam == nil then
+            hud_hide()
+            cam_begin()
+            cam_cut(shot, look)
+        end
+        if spawning(m) then
+            cam_goal(shot, look, 0.1)
+            st.t = st.t + 1
+            cam_update()
+            return
+        end
         st.startYaw = m.faceAngle.y
-        set_state(ST.DOOR_ENTRY)
-        hold_mario(m)
+        set_state(ST.BOWSER_VOICE)
         return
 
-    elseif s == ST.DOOR_ENTRY then
-        -- a few steps into the room, then stop
-        local fx, fz = forward(m.faceAngle.y, 1)
-        if t < 30 then
-            local nx, nz = p.x + fx * 4, p.z + fz * 4
-            local ny = find_floor_height(nx, p.y + 100, nz)
-            if ny > -10000 and math.abs(ny - p.y) < 50 then p.x, p.y, p.z = nx, ny, nz end
-            anim = CHAR_ANIM_WALKING
-        end
-        -- from inside the hall, in front of Mario (behind him is the door)
-        local shot = v(p.x + fx * 650 - fz * 200, p.y + 200, p.z + fz * 650 + fx * 200)
-        if t == 0 then cam_cut(shot, v(p.x, p.y + 120, p.z)) end
-        cam_goal(shot, v(p.x, p.y + 120, p.z), 0.08)
-        if t >= 40 then set_state(ST.BOWSER_VOICE) end
-
     elseif s == ST.BOWSER_VOICE then
-        anim = (t % 30 < 15) and CHAR_ANIM_IDLE_HEAD_LEFT or CHAR_ANIM_IDLE_HEAD_RIGHT
+        -- one smooth look left and right with the head only, over a still pose
+        -- (switching between two idle animations made him snap)
+        anim = CHAR_ANIM_FIRST_PERSON
+        m.marioBodyState.allowPartRotation = 1
+        m.marioBodyState.headAngle.y = math.floor(0x2400 * math.sin(t * 2 * math.pi / 45) * math.min(1, t / 8))
         if t >= 45 then set_state(ST.MARIO_REACTION) end
 
     elseif s == ST.MARIO_REACTION then
@@ -431,7 +442,7 @@ local function tick(m)
         local b = st.bowser
         if alive(b) then
             b.oOpacity = math.min(255, t * 7)
-            cam_two_shot(v(p.x, p.y, p.z), v(b.oPosX, b.oPosY + 150, b.oPosZ), 600, 220, 0.06)
+            cam_goal(st.bowserShot, st.bowserLook, 0.06)
         end
         anim = CHAR_ANIM_SHIVERING
         if t >= 60 then set_state(ST.BOWSER_DIALOGUE) end
@@ -526,7 +537,7 @@ end)
 hook_event(HOOK_UPDATE, function()
     local s = st.state
     if s == ST.NONE or s == ST.WAITING_FOR_FIRST_SPAWN or s == ST.BOWSER_DIALOGUE
-        or (s == ST.DOOR_ENTRY and st.sub == -1) then return end
+        or s == ST.DOOR_ENTRY then return end   -- the door animation is the game's
     local m = gMarioStates[0]
     if m.action ~= ACT_PC_STORY then set_mario_action(m, ACT_PC_STORY, 0) end
 end)
