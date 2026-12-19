@@ -62,7 +62,7 @@ A cena começa no instante em que você chega à fase (o primeiro quadro), sem e
 
 **Sequência:**
 1. A cena original do jogo, com a câmera dela: o Chain Chomp sai pulando, quebra a grade da estrela e pula para longe.
-2. Ao mesmo tempo, o Mario dá tchau para ele (a animação de aceno do próprio jogo), do começo ao fim da cena.
+2. Ao mesmo tempo, o Mario dá tchau para ele (a animação de aceno do próprio jogo), do começo ao fim da cena, e vai se virando para continuar olhando para o Chain Chomp enquanto ele pula e vai embora.
 3. Quando a cena do jogo acaba, o controle volta, como no original. Não tem cena extra depois.
 
 **Detalhe:** se o Chain Chomp for solto por outro jogador, ou sem a cena original, não tem tchau.

@@ -1,5 +1,5 @@
 -- name: Story Cutscenes
--- description: Cutscenes da historia. As tres primeiras repetem toda vez ate voce pegar uma estrela de Bob-omb Battlefield nesse save:\n\n- Inicio do jogo: Mario sai do cano e o Lakitu desce, se apresenta e vira a camera\n- Entrada pela porta do castelo: o Bowser aparece, fala e vai embora\n- Entrada no quadro de Bob-omb Battlefield: Mario desce do ceu num brilho e o Bob-omb rosa vem falar com ele\n- Ao soltar o Chain Chomp: o Mario da tchau junto com a cena original\n\nTexto: A ou B.
+-- description: Cutscenes da historia. As tres primeiras repetem toda vez ate voce pegar uma estrela de Bob-omb Battlefield nesse save:\n\n- Inicio do jogo: Mario sai do cano e o Lakitu desce, se apresenta e vira a camera\n- Entrada pela porta do castelo: o Bowser aparece, fala e vai embora\n- Entrada no quadro de Bob-omb Battlefield: Mario desce do ceu num brilho e o Bob-omb rosa vem falar com ele\n- Ao soltar o Chain Chomp: o Mario olha para ele e da tchau junto com a cena original\n\nTexto: A ou B.
 
 ------------------------------------------------------------------------
 -- The two story cutscenes:
@@ -737,7 +737,15 @@ end
 local function chomp_wave(m)
     if st.chompWatched == nil then return end
     if m.action ~= ACT_READING_NPC_DIALOG then st.chompWatched = nil return end
-    if m.actionState >= 8 then set_character_animation(m, CHAR_ANIM_CREDITS_WAVING) end
+    if m.actionState < 8 then return end
+    set_character_animation(m, CHAR_ANIM_CREDITS_WAVING)
+    -- and keeps facing it while it lunges about and jumps away (the game turned
+    -- him to it only once; it already drew him this frame, so redraw the turn)
+    local o = st.chompWatched
+    if alive(o) then
+        m.faceAngle.y = approach_s16_symmetric(m.faceAngle.y, yaw_to(m.pos.x, m.pos.z, o.oPosX, o.oPosZ), 0x800)
+        m.marioObj.header.gfx.angle.y = m.faceAngle.y
+    end
 end
 hook_behavior(id_bhvChainChomp, OBJ_LIST_GENACTOR, false, nil, watch_chomp)
 

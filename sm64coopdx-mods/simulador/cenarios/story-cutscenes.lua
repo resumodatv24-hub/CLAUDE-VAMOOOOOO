@@ -198,16 +198,23 @@ return function(sim, Sim)
     sim:run(3)
     sim:check(sim.meta[m].anim == CHAR_ANIM_FIRST_PERSON, "enquanto ele vira para o Chain Chomp, a animacao e a do jogo")
     m.actionState = 8
-    local waving, frames = true, 0
-    for _, st in ipairs({ CHAIN_CHOMP_RELEASED_LUNGE_AROUND, CHAIN_CHOMP_RELEASED_BREAK_GATE, CHAIN_CHOMP_RELEASED_JUMP_AWAY,
+    local waving, frames, facing = true, 0, true
+    -- it lunges about and jumps away: each status puts it somewhere else
+    local spots = { { 1300, 1300 }, { 600, 1400 }, { 1500, 400 }, { 200, 200 } }
+    for i, st in ipairs({ CHAIN_CHOMP_RELEASED_LUNGE_AROUND, CHAIN_CHOMP_RELEASED_BREAK_GATE, CHAIN_CHOMP_RELEASED_JUMP_AWAY,
                           CHAIN_CHOMP_RELEASED_END_CUTSCENE }) do
         chomp.oChainChompReleaseStatus = st
+        chomp.oPosX, chomp.oPosZ = spots[i][1], spots[i][2]
         for _ = 1, 20 do
             sim:run(1)
             frames = frames + 1
             if sim.meta[m].anim ~= CHAR_ANIM_CREDITS_WAVING or m.action ~= ACT_READING_NPC_DIALOG or sim.cam_frozen then waving = false end
         end
+        local want = b.atan2s(chomp.oPosZ - m.pos.z, chomp.oPosX - m.pos.x)
+        local off = math.abs((m.faceAngle.y - want + 0x8000) % 0x10000 - 0x8000)
+        if off > 0x100 or m.marioObj.header.gfx.angle.y ~= m.faceAngle.y then facing = false end
     end
+    sim:check(facing, "o Mario fica virado para o Chain Chomp enquanto ele pula e vai embora")
     sim:check(waving, "da tchau durante toda a cena original (" .. frames .. " quadros), sem mexer na camera nem no controle")
     b.set_mario_action(m, ACT_IDLE, 0)
     m.area.camera.cutscene = 0
