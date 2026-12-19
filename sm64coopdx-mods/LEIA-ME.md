@@ -66,3 +66,10 @@ Mod de terror: o castelo vira uma sala com uma porta, a porta leva a uma fase no
 ## Story Cutscenes (`story-cutscenes/`)
 
 Duas cutscenes da história, uma vez por arquivo de save: o Lakitu se apresentando no primeiro início e o Bowser na primeira entrada pela porta do castelo. Instalação, funcionamento e limites estão em [`story-cutscenes/README.md`](story-cutscenes/README.md).
+
+## [CS] Sonic (`char-select-sonic/`)
+
+O mod **[CS] Extra Characters Plus v1.3.1** (ULTRA BROS TEAM) só com o Sonic. Os outros 15 personagens (e os movesets novos do Mario, Luigi, Toad, Wario e Waluigi) foram apagados, com os modelos, sons, animações e texturas deles. O Sonic ficou inteiro: golpes (spin dash, homing attack, insta-shield...), anéis, vozes, cores, ícones e grafite.
+
+- Precisa do mod **Character Select** ligado junto, como o original.
+- Não ligue junto com o Extra Characters Plus original: os dois criariam o mesmo Sonic.
