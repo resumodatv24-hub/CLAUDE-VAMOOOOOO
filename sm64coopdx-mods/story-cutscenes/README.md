@@ -1,6 +1,6 @@
 # Story Cutscenes
 
-Mod para **Super Mario 64 Coop DX (v1.5.1)** com duas cutscenes curtas da história. Cada uma aparece **uma vez por arquivo de save**.
+Mod para **Super Mario 64 Coop DX (v1.5.1)** com três cutscenes curtas da história. Cada uma aparece **uma vez por arquivo de save**.
 
 ## Como instalar
 
@@ -33,6 +33,23 @@ Mod para **Super Mario 64 Coop DX (v1.5.1)** com duas cutscenes curtas da histó
 
 **Detalhe:** num save novo o jogo mostraria esse mesmo texto sozinho. O mod bloqueia essa cópia, para ele aparecer só uma vez, dentro da cena.
 
+## 3. Chegada em Bob-omb Battlefield
+
+**Quando:** na primeira vez que você entra em **Bob-omb Battlefield** pelo quadro do castelo, naquele arquivo de save. Recarregar a fase (troca de ato, estrela) ou entrar nela de outro jeito não dispara a cena.
+
+**Sequência:**
+1. No lugar do giro normal de chegada, a câmera fica baixa atrás do ponto de pouso e vai inclinando até o céu encher a tela.
+2. Aparece um brilho no céu, feito com as faíscas do próprio jogo (as das estrelas), que cresce.
+3. O Mario sai do brilho e desce devagar até o chão, com a câmera acompanhando, e pousa com o som de aterrissagem.
+4. O Bob-omb rosa do começo da fase (o mais perto do pouso) se vira para ele e dá **dois pulinhos**.
+5. Ele anda até o Mario, para a uma distância de conversa, olha para ele e fala.
+6. Quando a caixa de texto fecha, a câmera, o HUD e o controle voltam.
+
+**Detalhes:**
+- O texto do Bob-omb é **novo**, escrito para esta cena (não é do jogo). Sai em português se o jogo estiver em português, senão em inglês. Para mudar, edite `BUDDY_TEXT` no começo do `main.lua`.
+- É o Bob-omb rosa de verdade da fase. Depois da cena ele fica onde parou e continua normal: dá para falar com ele com B, como sempre.
+- Se ele achar um buraco ou degrau no caminho, para ali e fala de onde está.
+
 ## Como passar o texto
 
 Aperte **A** ou **B**, como em qualquer caixa de texto do jogo. A cena só continua depois que a caixa fecha.
@@ -43,12 +60,13 @@ Aperte **A** ou **B**, como em qualquer caixa de texto do jogo. A cena só conti
 - **Por save:** a marca é separada por arquivo de save (1 a 4).
 - **Onde fica:** neste computador, no armazenamento de mods do jogo (`mod_storage`), dentro da pasta `sav`.
 - **O que não repete:** morrer, renascer, voltar ao pátio ou sair no meio não repete a cena.
-- **Morte ou troca de fase no meio:** a cena se desfaz na hora. Somem o cano, o Lakitu e o Bowser, e a câmera, o HUD e o controle voltam.
+- **Morte ou troca de fase no meio:** a cena se desfaz na hora. Somem o cano, o Lakitu, o Bowser e o brilho, o Bob-omb rosa é solto, e a câmera, o HUD e o controle voltam.
 - **Para ver de novo:** use outro arquivo de save, ou apague o arquivo do mod dentro da pasta `sav` do jogo.
 
 ## Limites
 
 - As cenas aparecem **só para quem as dispara**. Os outros jogadores não veem o cano, o Lakitu nem o Bowser, e o jogo deles não para.
+- Na cena 3, o Bob-omb rosa anda até você só na sua tela. Para os outros jogadores ele continua no lugar original.
 - Pode ser ligado junto com o **Better Life**.
 - O Lakitu e o Bowser da cena são só visuais: não colidem nem atacam.
 
@@ -57,7 +75,7 @@ Aperte **A** ou **B**, como em qualquer caixa de texto do jogo. A cena só conti
 **Validado:**
 - **Sintaxe Lua** (5.3).
 - **Nomes da API:** toda função, constante e hook foi conferido contra o código-fonte da v1.5.1.
-- **Teste automático:** com o motor do jogo simulado, roda as duas cenas do começo ao fim e confere:
+- **Teste automático:** com o motor do jogo simulado, roda as três cenas do começo ao fim e confere:
   - a ordem: o cano termina antes do texto;
   - que a câmera, o HUD e o controle voltam;
   - que nenhum objeto sobra;
@@ -65,10 +83,13 @@ Aperte **A** ou **B**, como em qualquer caixa de texto do jogo. A cena só conti
   - que não começam duas vezes;
   - que se desfazem ao trocar de fase;
   - que esperam a porta e a introdução do jogo;
-  - que o texto do Bowser não aparece em dobro.
+  - que o texto do Bowser não aparece em dobro;
+  - na cena 3: o brilho vem antes do Mario, ele só desce e nunca fica abaixo do chão, o Bob-omb certo dá exatamente dois pulos, para a uma distância de conversa, está virado para o Mario quando fala, e só fala depois de tudo isso;
+  - na cena 3: que não dispara ao recarregar a fase nem vindo de fora do castelo.
 
 **Não foi testado dentro do jogo de verdade.** Só jogando dá para confirmar:
 - os enquadramentos da câmera;
 - a altura do cano;
 - o tamanho da nuvem do Lakitu;
-- o lugar onde o Bowser aparece no saguão.
+- o lugar onde o Bowser aparece no saguão;
+- na cena 3: o tamanho do brilho no céu, a câmera olhando para cima perto da cerca do começo da fase, e se o texto cabe direito nas caixas.

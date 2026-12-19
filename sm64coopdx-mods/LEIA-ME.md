@@ -65,7 +65,7 @@ Mod de terror: o castelo vira uma sala com uma porta, a porta leva a uma fase no
 
 ## Story Cutscenes (`story-cutscenes/`)
 
-Duas cutscenes da história, uma vez por arquivo de save: o Lakitu se apresentando no primeiro início e o Bowser na primeira entrada pela porta do castelo. Instalação, funcionamento e limites estão em [`story-cutscenes/README.md`](story-cutscenes/README.md).
+Três cutscenes da história, uma vez por arquivo de save: o Lakitu se apresentando no primeiro início, o Bowser na primeira entrada pela porta do castelo e a chegada do céu em Bob-omb Battlefield, com o Bob-omb rosa vindo falar. Instalação, funcionamento e limites estão em [`story-cutscenes/README.md`](story-cutscenes/README.md).
 
 ## [CS] Sonic (`char-select-sonic/`)
 

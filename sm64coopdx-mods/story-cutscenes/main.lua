@@ -1,5 +1,5 @@
 -- name: Story Cutscenes
--- description: Duas cutscenes da historia, uma vez por arquivo de save:\n\n- Primeiro inicio: Mario sai do cano e o Lakitu desce, se apresenta e vira a camera\n- Primeira entrada pela porta do castelo: o Bowser aparece, fala e vai embora\n\nTexto: A ou B.
+-- description: Tres cutscenes da historia, uma vez por arquivo de save:\n\n- Primeiro inicio: Mario sai do cano e o Lakitu desce, se apresenta e vira a camera\n- Primeira entrada pela porta do castelo: o Bowser aparece, fala e vai embora\n- Primeira entrada no quadro de Bob-omb Battlefield: Mario desce do ceu num brilho e o Bob-omb rosa vem falar com ele\n\nTexto: A ou B.
 
 ------------------------------------------------------------------------
 -- The two story cutscenes:
@@ -7,7 +7,10 @@
 --      then flies behind Mario and becomes the camera.
 --   2) first entry through the castle's front door: Bowser's laugh, Mario
 --      jumps back, Bowser appears, speaks and leaves.
--- Both are local to the player who triggers them and run once per save slot
+--   3) first entry into Bob-omb Battlefield through its painting: the camera
+--      looks up, a sparkle, Mario comes down out of it, the pink Bob-omb Buddy
+--      hops twice, walks over and talks.
+-- All are local to the player who triggers them and run once per save slot
 -- (remembered with mod_storage, i.e. on this computer).
 ------------------------------------------------------------------------
 
@@ -19,9 +22,25 @@ local ST = {
     -- cutscene 2
     DOOR_ENTRY = 11, BOWSER_VOICE = 12, MARIO_REACTION = 13, BOWSER_APPEARS = 14,
     BOWSER_DIALOGUE = 15, BOWSER_EXITS = 16,
-    -- both
+    -- all
     RESTORE_GAMEPLAY = 20,
+    -- cutscene 3
+    CAMERA_LOOKS_AT_SKY = 31, SKY_SPARKLE = 32, PLAYER_DESCENDS = 33, PLAYER_LANDS = 34,
+    BUDDY_NOTICES_PLAYER = 35, BUDDY_HOP_ONE = 36, BUDDY_HOP_TWO = 37,
+    BUDDY_APPROACHES = 38, BUDDY_DIALOGUE = 39,
 }
+
+------------------------------------------------------------------------
+-- The pink Bob-omb Buddy's line in cutscene 3 (new text, not from the game).
+-- Edit it here. Up to 3 lines per box; a box holds about 24 letters per line.
+------------------------------------------------------------------------
+local BUDDY_TEXT = {
+    English    = "Whoa! You just fell\nout of the sky in a\nflash of light!\nI've never seen anyone\narrive like that!\nWelcome, buddy!",
+    Portuguese = "Uau! Voce caiu do ceu\nnum clarao de luz!\nNunca vi ninguem\nchegar desse jeito!\nBem-vindo ao campo\nde batalha!",
+}
+local BUDDY_DIALOG = smlua_text_utils_allocate_dialog()
+smlua_text_utils_dialog_replace(BUDDY_DIALOG, 1, 3, 95, 200,
+    BUDDY_TEXT[smlua_text_utils_get_language()] or BUDDY_TEXT.English)
 
 -- Bowser animation indices (bowser_seg6_anims_06057690, as used by bowser.inc.c)
 local BOWSER_ANIM_IN_AIR = 9
@@ -31,7 +50,7 @@ local BOWSER_ANIM_IDLE   = 12
 ACT_PC_STORY = allocate_mario_action(ACT_GROUP_CUTSCENE | ACT_FLAG_STATIONARY | ACT_FLAG_INTANGIBLE | ACT_FLAG_INVULNERABLE)
 
 local st = { state = ST.NONE, t = 0, sub = 0 }
-local pending = { bowser = false }
+local pending = { bowser = false, bob = false }
 local session = { started = false, lastLevel = nil }
 local cam = nil   -- scripted camera while a scene runs
 
@@ -135,6 +154,8 @@ local function remove_actors()
         st[k] = nil
     end
     st.cloud = nil
+    -- the real Bob-omb Buddy is not ours: it is only let go (it stays where it walked to)
+    st.buddy, st.budPos = nil, nil
 end
 
 local function story_abort()
@@ -252,6 +273,41 @@ local function set_state(s)
             sfx_at(SOUND_OBJ_BOWSER_LAUGH, st.bowser)
         end
 
+    elseif s == ST.CAMERA_LOOKS_AT_SKY then
+        hold_mario(m)
+        hud_hide()
+        if cam == nil then cam_begin() end
+        local fy = find_floor_height(p.x, p.y + 100, p.z)
+        st.startYaw = m.faceAngle.y
+        st.land = v(p.x, (fy > -10000) and fy or p.y, p.z)
+        st.sky = v(p.x, st.land.y + 1500, p.z)
+        -- Mario waits up there, unseen, until the sparkle
+        m.marioObj.header.gfx.node.flags = m.marioObj.header.gfx.node.flags & ~GRAPH_RENDER_ACTIVE
+        -- low, behind the landing spot; it then tilts up until the sky fills the frame
+        local fx, fz = forward(st.startYaw, 1)
+        st.skyShot = v(st.land.x - fx * 700, st.land.y + 120, st.land.z - fz * 700)
+        cam_cut(st.skyShot, v(st.land.x + fx * 300, st.land.y + 250, st.land.z + fz * 300))
+
+    elseif s == ST.SKY_SPARKLE then
+        sfx_at(SOUND_GENERAL2_STAR_APPEARS, m.marioObj)
+
+    elseif s == ST.PLAYER_DESCENDS then
+        m.marioObj.header.gfx.node.flags = m.marioObj.header.gfx.node.flags | GRAPH_RENDER_ACTIVE
+        play_character_sound(m, CHAR_SOUND_YAHOO)
+
+    elseif s == ST.PLAYER_LANDS then
+        p.x, p.y, p.z = st.land.x, st.land.y, st.land.z
+        play_mario_landing_sound(m, SOUND_ACTION_TERRAIN_LANDING)
+        play_character_sound(m, CHAR_SOUND_HAHA)
+
+    elseif s == ST.BUDDY_NOTICES_PLAYER then
+        local b = st.buddy
+        st.budPos = v(b.oPosX, b.oPosY, b.oPosZ)
+        st.budFloor, st.budYaw = b.oPosY, b.oFaceAngleYaw
+
+    elseif s == ST.BUDDY_DIALOGUE then
+        create_dialog_box(BUDDY_DIALOG)
+
     elseif s == ST.RESTORE_GAMEPLAY then
         remove_actors()
         cam_end()
@@ -285,6 +341,34 @@ local function start_bowser_scene(m)
     mark_seen("bowser_entry")
     st.state, st.t, st.sub = ST.DOOR_ENTRY, 0, 0
 end
+
+local function start_bob_scene(m)
+    if st.state ~= ST.NONE or seen("bob_arrival") then return end
+    mark_seen("bob_arrival")
+    set_state(ST.CAMERA_LOOKS_AT_SKY)   -- takes over the game's spin-from-the-sky spawn
+end
+
+-- the pink Bob-omb Buddy of the starting area: the nearest one to the landing spot
+local function find_buddy(p)
+    local best, bestD = nil, 3000
+    for _, id in ipairs({ id_bhvBobombBuddy, id_bhvBobombBuddyOpensCannon }) do
+        local o = obj_get_nearest_object_with_behavior_id(gMarioStates[0].marioObj, id)
+        if o ~= nil then
+            local d = math.sqrt((o.oPosX - p.x) ^ 2 + (o.oPosZ - p.z) ^ 2)
+            if d < bestD then best, bestD = o, d end
+        end
+    end
+    return best
+end
+
+-- the game's own sparkle (the one stars and boo cages give off), made bigger
+local function sparkle(c, spread, size)
+    spawn_non_sync_object(id_bhvSparkle, E_MODEL_SPARKLES_ANIMATION,
+        c.x + (math.random() - 0.5) * spread, c.y + (math.random() - 0.5) * spread, c.z + (math.random() - 0.5) * spread,
+        function(o) obj_scale(o, size * (0.6 + math.random() * 0.8)) end)
+end
+
+local BUDDY_HOP_TIME, BUDDY_HOP_HEIGHT = 12, 55
 
 ------------------------------------------------------------------------
 -- One frame of the running scene (local player only)
@@ -460,6 +544,82 @@ local function tick(m)
         end
         anim = CHAR_ANIM_IDLE_HEAD_CENTER
         if t >= 40 then set_state(ST.RESTORE_GAMEPLAY) return end
+
+    elseif s >= ST.CAMERA_LOOKS_AT_SKY and s <= ST.SKY_SPARKLE then
+        p.x, p.y, p.z = st.sky.x, st.sky.y, st.sky.z   -- unseen, up where he will appear
+        cam_goal(st.skyShot, st.sky, 0.04)              -- slow tilt up to the sky
+        if s == ST.CAMERA_LOOKS_AT_SKY then
+            if t >= 50 then set_state(ST.SKY_SPARKLE) end
+        else
+            -- the glow grows first; only then does Mario come out of it
+            if t % 2 == 0 then sparkle(st.sky, 60 + t * 3, 3 + t / 12) end
+            if t >= 50 then set_state(ST.PLAYER_DESCENDS) end
+        end
+        anim = CHAR_ANIM_GENERAL_FALL
+
+    elseif s == ST.PLAYER_DESCENDS then
+        -- eased: quick out of the light, slowing down to a soft landing
+        local f = 1 - (1 - math.min(1, t / 90)) ^ 2
+        p.x, p.y, p.z = st.land.x, lerp(st.sky.y, st.land.y, f), st.land.z
+        if t < 20 and t % 2 == 0 then sparkle(st.sky, 260, 7) end
+        if t % 4 == 0 then sparkle(v(p.x, p.y + 80, p.z), 120, 2) end
+        anim = CHAR_ANIM_GENERAL_FALL
+        cam_goal(st.skyShot, v(p.x, p.y + 80, p.z), 0.12)   -- the camera follows him down
+        if t >= 90 then set_state(ST.PLAYER_LANDS) end
+
+    elseif s == ST.PLAYER_LANDS then
+        anim = (t < 15) and CHAR_ANIM_GENERAL_LAND or CHAR_ANIM_IDLE_HEAD_CENTER
+        cam_goal(st.skyShot, v(p.x, p.y + 100, p.z), 0.08)
+        if t >= 30 then
+            st.buddy = find_buddy(p)
+            set_state(st.buddy and ST.BUDDY_NOTICES_PLAYER or ST.RESTORE_GAMEPLAY)
+            return
+        end
+
+    elseif s >= ST.BUDDY_NOTICES_PLAYER and s <= ST.BUDDY_DIALOGUE then
+        local b = st.budPos
+        if not alive(st.buddy) then set_state(ST.RESTORE_GAMEPLAY) return end
+        st.budYaw = approach_s16_symmetric(st.budYaw, yaw_to(b.x, b.z, p.x, p.z), 0x600)
+        m.faceAngle.y = approach_s16_symmetric(m.faceAngle.y, yaw_to(p.x, p.z, b.x, b.z), 0x400)
+        cam_two_shot(v(p.x, p.y, p.z), v(b.x, b.y, b.z), 650, 220, 0.06)
+
+        if s == ST.BUDDY_NOTICES_PLAYER then
+            -- turns to the newcomer, then a short pause
+            if t >= 35 then set_state(ST.BUDDY_HOP_ONE) end
+
+        elseif s == ST.BUDDY_HOP_ONE or s == ST.BUDDY_HOP_TWO then
+            local f = math.min(1, t / BUDDY_HOP_TIME)
+            b.y = st.budFloor + 4 * BUDDY_HOP_HEIGHT * f * (1 - f)
+            if t == BUDDY_HOP_TIME then sfx_at(SOUND_OBJ_BOBOMB_WALK, st.buddy) end
+            -- each hop lands fully, with a beat before the next step
+            if t >= BUDDY_HOP_TIME + 5 then
+                set_state(s == ST.BUDDY_HOP_ONE and ST.BUDDY_HOP_TWO or ST.BUDDY_APPROACHES)
+            end
+
+        elseif s == ST.BUDDY_APPROACHES then
+            local dx, dz = p.x - b.x, p.z - b.z
+            local d = math.sqrt(dx * dx + dz * dz)
+            local stop = d <= 220 or t >= 150
+            if not stop then
+                -- one small step on solid, level-enough ground; anything else ends the walk
+                local nx, nz = b.x + dx / d * 6, b.z + dz / d * 6
+                local ny = find_floor_height(nx, b.y + 100, nz)
+                if ny > -10000 and math.abs(ny - b.y) < 60 then
+                    b.x, b.y, b.z, st.budFloor = nx, ny, nz, ny
+                else
+                    stop = true
+                end
+                if t % 11 == 0 then sfx_at(SOUND_OBJ_BOBOMB_WALK, st.buddy) end
+            end
+            -- faces the player before speaking
+            if stop and math.abs((st.budYaw - yaw_to(b.x, b.z, p.x, p.z) + 0x8000) % 0x10000 - 0x8000) < 0x200 then
+                set_state(ST.BUDDY_DIALOGUE)
+            end
+
+        elseif s == ST.BUDDY_DIALOGUE then
+            -- the box advances with A/B, like any talk; the scene ends once it is closed
+            if t > 5 and get_dialog_id() == DIALOG_NONE then set_state(ST.RESTORE_GAMEPLAY) return end
+        end
     end
 
     st.t = st.t + 1
@@ -502,7 +662,19 @@ hook_event(HOOK_ON_LEVEL_INIT, function()
         story_abort()
     end
     pending.bowser = (cur == LEVEL_CASTLE and prev == LEVEL_CASTLE_GROUNDS and not seen("bowser_entry"))
+    -- cutscene 3: into Bob-omb Battlefield from the castle, i.e. through its painting
+    pending.bob = (cur == LEVEL_BOB and prev == LEVEL_CASTLE and not seen("bob_arrival"))
 end)
+
+-- while cutscene 3 holds the pink Bob-omb Buddy, its own code (which walks it
+-- back down with gravity and turns it) is overruled; this runs right after it
+local function hold_buddy(o)
+    if st.budPos == nil or st.buddy == nil or o ~= st.buddy then return end
+    place(o, st.budPos, st.budYaw)
+    o.oVelY, o.oForwardVel = 0, 0
+end
+hook_behavior(id_bhvBobombBuddy, OBJ_LIST_GENACTOR, false, nil, hold_buddy)
+hook_behavior(id_bhvBobombBuddyOpensCannon, OBJ_LIST_GENACTOR, false, nil, hold_buddy)
 
 -- objects are only spawned once the area is in sync
 hook_event(HOOK_ON_SYNC_VALID, function()
@@ -516,6 +688,10 @@ hook_event(HOOK_ON_SYNC_VALID, function()
     if pending.bowser and cur == LEVEL_CASTLE then
         pending.bowser = false
         start_bowser_scene(m)
+    end
+    if pending.bob and cur == LEVEL_BOB then
+        pending.bob = false
+        start_bob_scene(m)
     end
 end)
 
