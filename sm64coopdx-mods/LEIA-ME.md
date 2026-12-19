@@ -8,12 +8,13 @@ Mod de qualidade de vida para o **sm64coopdx**. Tudo fica em `better-life/main.l
 |---|----------|---------------|
 | 1 | Introdução da Peach com botão para pular | A intro toca como no original (só num save novo), com a carta da Peach. Durante ela aparece "Z: pular introdução"; apertando **Z** o jardim do castelo é recarregado já com você parado na frente do cano. |
 | 2 | Sem o Lakitu na porta do castelo | O Lakitu que espera na ponte do castelo depois da intro é apagado assim que nasce. |
-| 3 | Nenhuma caixa de texto, menos as com opções | Bloqueia todos os diálogos, menos: corrida do Koopa the Quick, corrida do pinguim, interruptores de boné, macaco da gaiola e o "salvar?" da estrela de 100 moedas. As placas deixam de ser lidas e as pausas que só existiam para mostrar texto (ex.: depois de abrir uma porta de estrela) são puladas. |
+| 3 | Diálogos normais | Todas as caixas de texto do jogo aparecem como no original (placas, NPCs, Bowser...). A pergunta "salvar?" depois de uma estrela só aparece onde o jogo original perguntava, como na estrela de 100 moedas. |
 | 4 | Animação do canhão mais rápida | O canhão sobe, gira e inclina **3x** mais rápido, e a câmera que gira em volta dele também. |
 | 5 | Voo do canhão mais rápido, mesmo destino | O personagem roda **2** passos da física original por quadro, então a trajetória é idêntica, só que mais rápida. Perto de parede, chão ou objetos o voo volta à velocidade normal por um instante, para moedas, paredes quebráveis etc. funcionarem como no jogo original. |
 | 6 | Continua na fase depois de pegar a estrela | Usa a opção "ficar na fase" do coop. Se o host já escolheu "Non-Stop", isso é respeitado. Nas fases do Bowser a chave continua levando de volta ao castelo. |
 | 7 | Estrela da porta de estrela mais rápida | A estrela que sobe, gira e entra na porta anda **2x** mais rápido, e o personagem invoca/devolve a estrela 2x mais rápido. |
-| 8 | A fase muda depois da estrela da missão | No original, pegar a estrela da missão te tira da fase e a missão seguinte muda a fase (a torre do Whomp aparece, o King Bob-omb some, o navio de Jolly Roger sobe...). Aqui, depois da dança da estrela, a fase é recarregada na missão seguinte e você volta para o mesmo lugar. Só a estrela da missão em que você está faz isso. Se você estiver numa área sem entrada própria (ex.: dentro do navio), a troca acontece quando você voltar para a área principal. As moedas e moedas vermelhas recomeçam do zero, como quando se sai da fase no original. |
+| 8 | A fase muda depois da estrela da missão | No original, pegar a estrela da missão te tira da fase e a missão seguinte muda a fase (a torre do Whomp aparece, o King Bob-omb some, o navio de Jolly Roger sobe...). Aqui, depois da dança da estrela, a fase é recarregada na missão seguinte e você volta para o mesmo lugar. Só a estrela da missão em que você está faz isso. Se você estiver numa área sem entrada própria (ex.: dentro do navio), a troca acontece quando você voltar para a área principal. Você **não perde** o que juntou: o número de moedas continua o mesmo, e as moedas vermelhas que você já pegou não voltam (a estrela vermelha continua contando de onde parou). As moedas amarelas e os inimigos voltam, como numa fase nova. |
+| 9 | Pinguim da corrida sem trapaça | Na corrida de Cool, Cool Mountain, o pinguim acelerava até mais que o dobro quando você passava na frente dele, e de longe parecia que ele teleportava. Agora ele desce sempre no ritmo normal do caminho. |
 
 As velocidades podem ser mudadas no começo do `main.lua`:
 
@@ -21,7 +22,6 @@ As velocidades podem ser mudadas no começo do `main.lua`:
 local CANNON_ANIM_SPEED = 3
 local CANNON_FLIGHT_SPEED = 2
 local STAR_DOOR_SPEED = 2
-local DIALOG_CAMERA_SPEED = 3
 ```
 
 ## Como instalar
@@ -35,8 +35,9 @@ local DIALOG_CAMERA_SPEED = 3
 
 ## Observações
 
-- Quando um NPC "fala", a câmera ainda dá uma virada rápida (3x mais rápida que o normal), porque é ela que avisa o jogo que a conversa acabou. Sem isso, estrelas dos Toads, canhões do Bob-omb amigo etc. não funcionariam.
-- Ao pegar uma estrela que antes tirava você da fase, o jogo salva sozinho (o coop já fazia isso). A pergunta "salvar?" só aparece onde o jogo original perguntava, como na estrela de 100 moedas.
+- Ao pegar uma estrela que antes tirava você da fase, o jogo salva sozinho (o coop já fazia isso).
+- Na troca de missão, só as moedas vermelhas que **você** pegou ficam guardadas. Em partida com outras pessoas, as que elas pegaram voltam para você.
+- Se você tinha 100 moedas ou mais e a estrela de 100 moedas tinha aparecido mas não foi pega, ela some na troca de missão e não volta nessa visita.
 
 ---
 

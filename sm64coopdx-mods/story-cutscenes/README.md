@@ -49,7 +49,7 @@ Aperte **A** ou **B**, como em qualquer caixa de texto do jogo. A cena só conti
 ## Limites
 
 - As cenas aparecem **só para quem as dispara**. Os outros jogadores não veem o cano, o Lakitu nem o Bowser, e o jogo deles não para.
-- Se o **Better Life** estiver ligado junto, ele bloqueia essas caixas de texto e tira o Lakitu do começo. As cenas continuam, só que sem o texto.
+- Pode ser ligado junto com o **Better Life**.
 - O Lakitu e o Bowser da cena são só visuais: não colidem nem atacam.
 
 ## O que foi validado (e o que não foi)

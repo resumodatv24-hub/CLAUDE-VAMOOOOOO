@@ -1,5 +1,5 @@
 -- name: Better Life
--- description: Melhorias de qualidade de vida:\n\n- Introducao da Peach com botao para pular (Z)\n- Sem o Lakitu na porta do castelo\n- Sem caixas de texto (menos as que tem opcoes)\n- Canhao mais rapido (entrar e voar)\n- Continua na fase depois de pegar uma estrela\n- A fase muda para a proxima missao depois da estrela da missao\n- Estrela das portas de estrela mais rapida
+-- description: Melhorias de qualidade de vida:\n\n- Introducao da Peach com botao para pular (Z)\n- Sem o Lakitu na porta do castelo\n- Canhao mais rapido (entrar e voar)\n- Continua na fase depois de pegar uma estrela\n- A fase muda para a proxima missao depois da estrela da missao, sem perder as moedas\n- Estrela das portas de estrela mais rapida\n- Pinguim da corrida sem trapaca
 
 ------------------------------------------------------------------------
 -- Configuracao
@@ -12,8 +12,6 @@ local CANNON_ANIM_SPEED = 3
 local CANNON_FLIGHT_SPEED = 2
 -- Quantas vezes mais rapida a animacao da estrela ao abrir uma porta de estrela
 local STAR_DOOR_SPEED = 2
--- Quantas vezes mais rapida a camera que gira quando um NPC "fala" (o texto ja nao aparece)
-local DIALOG_CAMERA_SPEED = 3
 
 ------------------------------------------------------------------------
 -- Utilitarios
@@ -77,37 +75,10 @@ hook_behavior(id_bhvCameraLakitu, OBJ_LIST_DEFAULT, false, function(o)
 end, nil)
 
 ------------------------------------------------------------------------
--- 3) Sem caixas de texto, menos as que tem opcoes
+-- 3) Pergunta "salvar?" so nas estrelas que nao tiravam da fase
 ------------------------------------------------------------------------
 
-local function dialog_has_choices(dialogId)
-    local d = gBehaviorValues.dialogs
-    return dialogId == d.KoopaQuickBobStartDialog     -- Koopa the Quick (corrida)
-        or dialogId == d.KoopaQuickThiStartDialog     -- Koopa the Quick (revanche)
-        or dialogId == d.RacingPenguinStartDialog     -- Pinguim da corrida
-        or dialogId == d.RacingPenguinBigStartDialog  -- Pinguim da corrida (revanche)
-        or dialogId == d.CapswitchBaseDialog          -- Interruptores de bone (salvar?)
-        or dialogId == d.CapswitchBaseDialog + 1
-        or dialogId == d.CapswitchBaseDialog + 2
-        or dialogId == d.CapswitchWingDialog
-        or dialogId == d.CapswitchMetalDialog
-        or dialogId == d.CapswitchVanishDialog
-        or dialogId == d.UkikiHeldDialog              -- Macaco da gaiola (soltar?)
-        or dialogId == d.HundredCoinsDialog           -- Estrela de 100 moedas (salvar?)
-        or dialogId == d.CollectedStarDialog          -- Estrela "sem sair" (salvar?)
-end
-
-local function on_dialog(dialogId)
-    -- a carta da Peach faz parte da intro (que tem o botao de pular)
-    return dialogId == gBehaviorValues.dialogs.PeachLetterDialog or dialog_has_choices(dialogId)
-end
-
--- Placas: sem texto nao ha o que ler, entao o personagem nem para na frente delas.
--- Estrelas: guarda se a estrela era "sem sair" no jogo original.
 local function allow_interact(m, o, interactType)
-    if interactType == INTERACT_TEXT and (o.oInteractionSubtype & INT_SUBTYPE_SIGN) ~= 0 then
-        return false
-    end
     if interactType == INTERACT_STAR_OR_KEY and m.playerIndex == 0 then
         -- A estrela era "sem sair da fase" no jogo original (ex.: 100 moedas)?
         -- Pergunta "salvar?" apenas nesses casos, como no original.
@@ -116,30 +87,6 @@ local function allow_interact(m, o, interactType)
         gBehaviorValues.ShowStarDialog = noExit and 1 or 0
     end
     return true
-end
-
--- Acoes que so existem para mostrar um texto (porta de estrela aberta,
--- "voce tem X estrelas", etc.) sao puladas na hora.
-local function skip_automatic_dialog(m)
-    if m.playerIndex ~= 0 or m.action ~= ACT_READING_AUTOMATIC_DIALOG then return end
-
-    local arg = m.actionArg
-    local dialogId = (arg >> 16) & 0xFFFF
-    if dialogId == 0 then dialogId = arg & 0xFFFF end
-    if dialog_has_choices(dialogId) then return end
-    -- a primeira entrada no castelo tem que terminar sozinha (sem texto, a caixa
-    -- ja e bloqueada): e no fim dela que o jogo libera a musica de dentro do castelo
-    if dialogId == gBehaviorValues.dialogs.CastleEnterDialog then return end
-
-    disable_time_stop()
-    if m.prevAction == ACT_STAR_DANCE_WATER then
-        set_mario_action(m, ACT_WATER_IDLE, 0)
-    elseif m.prevAction == ACT_UNLOCKING_STAR_DOOR then
-        -- igual ao jogo: depois de abrir a porta o personagem anda para ela
-        set_mario_action(m, ACT_WALKING, 0)
-    else
-        set_mario_action(m, ACT_IDLE, 0)
-    end
 end
 
 ------------------------------------------------------------------------
@@ -240,8 +187,6 @@ local function speed_up_camera_cutscenes()
     local extra = 0
     if c.cutscene == CUTSCENE_ENTER_CANNON then
         extra = CANNON_ANIM_SPEED - 1
-    elseif c.cutscene == CUTSCENE_DIALOG then
-        extra = DIALOG_CAMERA_SPEED - 1
     end
 
     local cutscene = c.cutscene
@@ -408,12 +353,22 @@ end
 -- No jogo original, pegar a estrela da missao te tira da fase e no menu voce
 -- escolhe a proxima missao, que muda a fase (a torre do Whomp aparece, o
 -- King Bob-omb some, o navio de Jolly Roger sobe...). Aqui a fase e recarregada
--- na missao seguinte e o personagem volta para onde estava.
+-- na missao seguinte e o personagem volta para onde estava, com as mesmas
+-- moedas e sem as moedas vermelhas que ja pegou.
 local actChange = nil   -- { level, act }: esperando o fim da danca da estrela
-local actRestore = nil  -- posicao para devolver depois de recarregar
+local actRestore = nil  -- posicao e moedas para devolver depois de recarregar
+local redsTaken = { level = -1 }  -- moedas vermelhas que voce pegou nesta visita a fase: { area, x, y, z }
 
 local function on_interact(m, o, interactType, interactValue)
-    if m.playerIndex ~= 0 or interactType ~= INTERACT_STAR_OR_KEY or not interactValue then return end
+    if m.playerIndex ~= 0 then return end
+    -- (o jogo sempre manda interactValue = false para moedas, mesmo pegando)
+    if interactType == INTERACT_COIN and obj_has_behavior_id(o, id_bhvRedCoin) ~= 0 then
+        local np = gNetworkPlayers[0]
+        if redsTaken.level ~= np.currLevelNum then redsTaken = { level = np.currLevelNum } end
+        table.insert(redsTaken, { area = np.currAreaIndex, x = o.oPosX, y = o.oPosY, z = o.oPosZ })
+        return
+    end
+    if interactType ~= INTERACT_STAR_OR_KEY or not interactValue then return end
     if gServerSettings.stayInLevelAfterStar == STAR_LEAVE_LEVEL then return end
     local np = gNetworkPlayers[0]
     if np.currCourseNum < COURSE_MIN or np.currCourseNum > COURSE_RR then return end
@@ -424,10 +379,37 @@ local function on_interact(m, o, interactType, interactValue)
     actChange = { level = np.currLevelNum, act = act + 1 }
 end
 
+-- a fase recarregada traz de volta as moedas vermelhas: tira as que voce ja pegou
+local function remove_taken_red_coins(area)
+    local o = obj_get_first_with_behavior_id(id_bhvRedCoin)
+    while o ~= nil do
+        local nextCoin = obj_get_next_with_same_behavior_id(o)
+        for _, r in ipairs(redsTaken) do
+            if r.area == area and dist_between_object_and_point(o, r.x, r.y, r.z) < 50 then
+                obj_mark_for_deletion(o)
+                break
+            end
+        end
+        o = nextCoin
+    end
+end
+
+-- a estrela das moedas vermelhas conta as que ja foram pegas quando nasce;
+-- ela nasceu antes de as moedas sumirem, entao a conta e refeita aqui
+local function fix_red_coin_star(m)
+    if m.area == nil or m.area.numRedCoins == 0 then return end
+    local taken = m.area.numRedCoins - obj_count_objects_with_behavior_id(id_bhvRedCoin)
+    for _, id in ipairs({ id_bhvHiddenRedCoinStar, id_bhvBowserCourseRedCoinStar }) do
+        local star = obj_get_first_with_behavior_id(id)
+        if star ~= nil then star.oHiddenStarTriggerCounter = taken end
+    end
+end
+
 local function update_act_change(m)
     if m.playerIndex ~= 0 then return end
 
-    -- depois de recarregar: 1o quadro devolve a posicao, 2o reposiciona a camera
+    -- depois de recarregar: 1o quadro devolve a posicao e as moedas,
+    -- 2o acerta a estrela vermelha e reposiciona a camera
     if actRestore ~= nil and actRestore.arrived then
         if not actRestore.moved then
             m.pos.x, m.pos.y, m.pos.z = actRestore.x, actRestore.y, actRestore.z
@@ -435,8 +417,13 @@ local function update_act_change(m)
             m.forwardVel = 0
             m.faceAngle.y = actRestore.yaw
             set_mario_action(m, ACT_FREEFALL, 0)   -- cai no chao ou entra na agua sozinho
+            -- o contador do HUD junto, para nao "contar" as moedas de novo (e dar vidas)
+            m.numCoins = actRestore.coins
+            hud_set_value(HUD_DISPLAY_COINS, actRestore.coins)
+            remove_taken_red_coins(actRestore.area)
             actRestore.moved = true
         else
+            fix_red_coin_star(m)
             if m.area ~= nil and m.area.camera ~= nil then reset_camera(m.area.camera) end
             actRestore = nil
         end
@@ -452,7 +439,7 @@ local function update_act_change(m)
     -- so recarrega numa area com entrada propria (ex.: dentro do navio nao tem);
     -- senao espera o jogador voltar para a area principal
     actRestore = { level = np.currLevelNum, area = np.currAreaIndex,
-                   x = m.pos.x, y = m.pos.y, z = m.pos.z, yaw = m.faceAngle.y }
+                   x = m.pos.x, y = m.pos.y, z = m.pos.z, yaw = m.faceAngle.y, coins = m.numCoins }
     if warp_to_level(actChange.level, np.currAreaIndex, actChange.act) then
         actChange = nil
     else
@@ -461,8 +448,9 @@ local function update_act_change(m)
 end
 
 local function on_warp()
-    if actRestore == nil then return end
     local np = gNetworkPlayers[0]
+    if np.currLevelNum ~= redsTaken.level then redsTaken = { level = -1 } end   -- saiu da fase
+    if actRestore == nil then return end
     if np.currLevelNum == actRestore.level and np.currAreaIndex == actRestore.area then
         actRestore.arrived = true
     else
@@ -471,18 +459,31 @@ local function on_warp()
 end
 
 ------------------------------------------------------------------------
+-- 9) Pinguim da corrida (Cool, Cool Mountain) sem trapaca
+------------------------------------------------------------------------
+
+-- No jogo, quando voce passa na frente dele, o pinguim acelera ate mais que o
+-- dobro (de 70 para 150) para te alcancar, e de longe parece que ele teleporta.
+-- Aqui ele fica sempre no ritmo normal do caminho (o mesmo de quando voce
+-- esta atras dele). O loop do jogo roda antes deste, entao a trava vale ja
+-- para o proximo quadro.
+hook_behavior(id_bhvRacingPenguin, OBJ_LIST_GENACTOR, false, nil, function(o)
+    if o.oAction ~= RACING_PENGUIN_ACT_RACE then return end
+    local normalSpeed = ((o.oPathedPrevWaypointFlags & 0xFF) >= 35) and 60 or 70
+    if o.oForwardVel > normalSpeed then o.oForwardVel = normalSpeed end
+end)
+
+------------------------------------------------------------------------
 -- Hooks
 ------------------------------------------------------------------------
 
 local function mario_update(m)
     skip_intro(m)
-    skip_automatic_dialog(m)
     speed_up_cannon_flight(m)
     speed_up_star_door(m)
     update_act_change(m)
 end
 
-hook_event(HOOK_ON_DIALOG, on_dialog)
 hook_event(HOOK_ALLOW_INTERACT, allow_interact)
 hook_event(HOOK_ON_INTERACT, on_interact)
 hook_event(HOOK_ON_WARP, on_warp)
