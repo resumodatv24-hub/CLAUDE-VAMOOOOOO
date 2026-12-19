@@ -446,6 +446,7 @@ function Sim:_impls()
         if m.action ~= action then sim:event("Mario: acao %s -> %s", sim:action_name(m.action), sim:action_name(action)) end
         m.prevAction = m.action
         m.action, m.actionArg, m.actionState, m.actionTimer = action, arg, 0, 0
+        sim:_fire(HOOK_ON_SET_MARIO_ACTION, m)   -- as in mario.c, after the action is set
         return 1
     end
     I.set_character_animation = function(m, a) meta[m].anim = a; return 0 end

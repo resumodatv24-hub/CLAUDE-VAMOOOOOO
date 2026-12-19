@@ -15,13 +15,18 @@ Mod de qualidade de vida para o **sm64coopdx**. Tudo fica em `better-life/main.l
 | 7 | Estrela da porta de estrela mais rápida | A estrela que sobe, gira e entra na porta anda **2x** mais rápido, e o personagem invoca/devolve a estrela 2x mais rápido. |
 | 8 | A fase muda depois da estrela da missão | No original, pegar a estrela da missão te tira da fase e a missão seguinte muda a fase (a torre do Whomp aparece, o King Bob-omb some, o navio de Jolly Roger sobe...). Aqui, depois da dança da estrela, a fase é recarregada na missão seguinte e você volta para o mesmo lugar. Só a estrela da missão em que você está faz isso. Se você estiver numa área sem entrada própria (ex.: dentro do navio), a troca acontece quando você voltar para a área principal. Você **não perde** o que juntou: o número de moedas continua o mesmo, e as moedas vermelhas que você já pegou não voltam (a estrela vermelha continua contando de onde parou). As moedas amarelas e os inimigos voltam, como numa fase nova. |
 | 9 | Pinguim da corrida sem trapaça | Na corrida de Cool, Cool Mountain, o pinguim acelerava até mais que o dobro quando você passava na frente dele, e de longe parecia que ele teleportava. Agora ele desce sempre no ritmo normal do caminho. |
+| 10 | Nado 50% mais rápido, com curvas fáceis | Nadando (braçada ou pernada, também segurando algo) o personagem anda **1,5x** mais por quadro. Virar responde na hora: além do giro do jogo, que demora quase um segundo para chegar no máximo, o analógico já vira um pouco desde o primeiro quadro. Com o boné de metal nada muda. |
+| 11 | Entrar na água sem perder a velocidade | O jogo dividia a velocidade por 4 (e a queda por 2) ao cair na água. Agora você entra com a mesma velocidade que tinha: correndo, caindo, voando, de mergulho... Essa velocidade continua enquanto você nada e cai devagar (0,2 por quadro), até chegar na velocidade normal do nado. Parado na água ela cai mais rápido. |
+| 12 | Voo sem subir sozinho | No voo, acima de uma certa velocidade o jogo levantava o bico do personagem sozinho, e ele ia subindo aos poucos. Agora o bico só sobe quando você manda. Devagar, ele ainda abaixa o bico como no jogo (para não ficar parado no ar). |
 
-As velocidades podem ser mudadas no começo do `main.lua`:
+As velocidades podem ser mudadas no começo do `main.lua` e na parte do nado:
 
 ```lua
 local CANNON_ANIM_SPEED = 3
 local CANNON_FLIGHT_SPEED = 2
 local STAR_DOOR_SPEED = 2
+local SWIM_SPEED = 1.5   -- nado
+local SWIM_TURN = 6      -- giro extra do nado
 ```
 
 ## Como instalar

@@ -1,5 +1,5 @@
 -- name: Better Life
--- description: Melhorias de qualidade de vida:\n\n- Introducao da Peach com botao para pular (Z)\n- Sem o Lakitu na porta do castelo\n- Canhao mais rapido (entrar e voar)\n- Continua na fase depois de pegar uma estrela\n- A fase muda para a proxima missao depois da estrela da missao, sem perder as moedas\n- Estrela das portas de estrela mais rapida\n- Pinguim da corrida sem trapaca
+-- description: Melhorias de qualidade de vida:\n\n- Introducao da Peach com botao para pular (Z)\n- Sem o Lakitu na porta do castelo\n- Canhao mais rapido (entrar e voar)\n- Continua na fase depois de pegar uma estrela\n- A fase muda para a proxima missao depois da estrela da missao, sem perder as moedas\n- Estrela das portas de estrela mais rapida\n- Pinguim da corrida sem trapaca\n- Nado 50% mais rapido, com curvas faceis\n- Entrar na agua nao faz perder a velocidade\n- Voo sem subir sozinho quando esta rapido
 
 ------------------------------------------------------------------------
 -- Configuracao
@@ -474,6 +474,77 @@ hook_behavior(id_bhvRacingPenguin, OBJ_LIST_GENACTOR, false, nil, function(o)
 end)
 
 ------------------------------------------------------------------------
+-- 8) Nado 50% mais rapido e com curvas faceis
+-- 9) Entrar na agua sem perder a velocidade (correndo, caindo, voando...)
+-- 10) Voo sem subir sozinho quando esta rapido
+------------------------------------------------------------------------
+
+local SWIM_SPEED = 1.5   -- o nado anda 1.5x mais por quadro
+local SWIM_TURN = 6      -- giro extra imediato por ponto do analogico (o do jogo demora ~40 quadros para chegar no maximo)
+
+local SWIMS = {
+    [ACT_BREASTSTROKE] = true, [ACT_SWIMMING_END] = true, [ACT_FLUTTER_KICK] = true,
+    [ACT_HOLD_BREASTSTROKE] = true, [ACT_HOLD_SWIMMING_END] = true, [ACT_HOLD_FLUTTER_KICK] = true,
+}
+
+local carry = 0          -- velocidade que veio de fora da agua; cai devagar enquanto nada
+local flyPitch = nil     -- inclinacao do voo no comeco do quadro
+
+local function on_set_action(m)
+    if m.playerIndex ~= 0 then return end
+    if m.action == ACT_WATER_PLUNGE then
+        -- o jogo divide a velocidade por 4 e a queda por 2 ao cair na agua: desfaz
+        m.forwardVel = m.forwardVel * 4
+        m.vel.y = m.vel.y * 2
+        carry = m.forwardVel
+    elseif (m.action & ACT_GROUP_MASK) ~= ACT_GROUP_SUBMERGED then
+        carry = 0
+    end
+end
+
+local function before_mario_update(m)
+    if m.playerIndex ~= 0 then return end
+    flyPitch = (m.action == ACT_FLYING) and m.faceAngle.x or nil
+end
+
+local function swim_vel(m, speed, keepY)
+    local p, y = m.faceAngle.x, m.faceAngle.y
+    if not keepY then m.vel.y = m.vel.y - m.forwardVel * sins(p) + speed * sins(p) end
+    m.vel.x = speed * coss(p) * sins(y)
+    m.vel.z = speed * coss(p) * coss(y)
+end
+
+local function before_phys_step(m, stepType)
+    if m.playerIndex ~= 0 then return end
+
+    if stepType == STEP_TYPE_AIR then
+        -- update_flying soma (velocidade - 32) * 6 na inclinacao: acima de 32 o nariz
+        -- sobe sozinho. Refaz a inclinacao sem esse termo (abaixo de 32 fica como no jogo).
+        if m.action ~= ACT_FLYING or flyPitch == nil or m.forwardVel <= 32 then return end
+        local p = flyPitch + m.angleVel.x
+        if p > 0x2AAA then p = 0x2AAA elseif p < -0x2AAA then p = -0x2AAA end
+        m.faceAngle.x = p
+        local fv, y = m.forwardVel, m.faceAngle.y
+        m.vel.x = fv * coss(p) * sins(y)
+        m.vel.y = fv * sins(p)
+        m.vel.z = fv * coss(p) * coss(y)
+        m.slideVelX, m.slideVelZ = m.vel.x, m.vel.z
+        return
+    end
+
+    if stepType ~= STEP_TYPE_WATER or (m.flags & MARIO_METAL_CAP) ~= 0 then return end
+    if m.action == ACT_WATER_PLUNGE then
+        if carry > m.forwardVel then swim_vel(m, carry, true) end
+    elseif SWIMS[m.action] then
+        m.faceAngle.y = s16(m.faceAngle.y - m.controller.stickX * SWIM_TURN)
+        swim_vel(m, math.max(m.forwardVel * SWIM_SPEED, carry), false)
+        carry = math.max(0, carry - 0.2)
+    else
+        carry = math.max(0, carry - 1)
+    end
+end
+
+------------------------------------------------------------------------
 -- Hooks
 ------------------------------------------------------------------------
 
@@ -490,3 +561,6 @@ hook_event(HOOK_ON_WARP, on_warp)
 hook_event(HOOK_MARIO_UPDATE, mario_update)
 hook_event(HOOK_UPDATE, speed_up_camera_cutscenes)
 hook_event(HOOK_ON_HUD_RENDER, render_skip_intro_hint)
+hook_event(HOOK_ON_SET_MARIO_ACTION, on_set_action)
+hook_event(HOOK_BEFORE_MARIO_UPDATE, before_mario_update)
+hook_event(HOOK_BEFORE_PHYS_STEP, before_phys_step)

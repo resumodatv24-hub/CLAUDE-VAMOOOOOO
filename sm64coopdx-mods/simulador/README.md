@@ -54,6 +54,7 @@ lua autoteste/rodar.lua                                             # confere o 
 | `gerar_api.py` | gera os dois acima a partir do código do jogo: `python3 gerar_api.py <pasta do sm64coopdx>` |
 | `cenarios/story-cutscenes.lua` | roteiro das três cenas, incluindo sair no meio de cada uma |
 | `cenarios/brilliant-sparkles.lua` | cores dos brilhos, quem brilha e o limite por quadro |
+| `cenarios/better-life.lua` | nado, entrada na água e voo do Better Life (com cópias em Lua da física de nado e voo do jogo) |
 | `autoteste/` | um mod com um erro de cada tipo, para provar que o simulador acha todos |
 
 **Outra versão do jogo:** baixe o código daquela versão e rode `python3 gerar_api.py <pasta> <versão>`.
