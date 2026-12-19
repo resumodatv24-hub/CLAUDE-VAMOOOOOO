@@ -1,0 +1,109 @@
+-- Roteiro do Story Cutscenes: o caminho de um save novo pelas tres cenas.
+-- uso: lua testar.lua ../story-cutscenes cenarios/story-cutscenes.lua [-v]
+return function(sim, Sim)
+    local b = sim.base
+    local m = sim.marios[0]
+
+    -- runs until the scene has handed control back (camera, HUD, Mario idle)
+    local function until_free(max)
+        local started = false
+        local n = sim:run(max, function(s)
+            if s.cam_frozen then started = true end
+            return started and not s.cam_frozen and s.hud and m.action == ACT_IDLE
+        end)
+        return started, n
+    end
+
+    print("-- 1) primeiro inicio no patio do castelo")
+    sim:warp(LEVEL_CASTLE_GROUNDS, { action = ACT_IDLE, pos = { x = -1328, y = 260, z = 4664 }, yaw = 0x8000 })
+    local started, n = until_free(2000)
+    sim:check(started, "cena do Lakitu comecou")
+    sim:check(n ~= nil, "cena do Lakitu terminou e devolveu o controle" .. (n and (" (" .. n .. " quadros)") or ""))
+
+    print("-- 2) porta da frente do castelo")
+    sim.never_entered_castle = true   -- save novo: o jogo mostra o texto do Bowser sozinho
+    sim:warp(LEVEL_CASTLE, { action = ACT_WARP_DOOR_SPAWN, pos = { x = -1024, y = 0, z = 1300 }, yaw = 0x8000 })
+    started, n = until_free(2000)
+    sim:check(started, "cena do Bowser comecou")
+    sim:check(n ~= nil, "cena do Bowser terminou e devolveu o controle" .. (n and (" (" .. n .. " quadros)") or ""))
+
+    local function bob_scene(label, level, pos, objects)
+        print("-- " .. label)
+        sim:warp(level, { action = ACT_SPAWN_SPIN_AIRBORNE, pos = pos, yaw = 0x6000, objects = objects })
+        local sawSky, sparkBefore, hops, up, talked, talkDist = false, nil, 0, false, false, nil
+        local buddy
+        local done = sim:run(3000, function(s)
+            if s.cam_frozen and not s:mario_visible() then sawSky = true end
+            if sparkBefore == nil and s:mario_visible() and sawSky then sparkBefore = s:count_objects(E_MODEL_SPARKLES_ANIMATION) end
+            -- the pink Bob-omb is the one that leaves the floor
+            if not buddy then
+                for _, o in ipairs(s.objects) do
+                    if s.meta[o].model == E_MODEL_BOBOMB_BUDDY and o.oPosY > s.floor(o.oPosX, o.oPosZ) + 1 then buddy = o end
+                end
+            end
+            if buddy then
+                if buddy.oPosY > s.floor(buddy.oPosX, buddy.oPosZ) + 1 then up = true elseif up then up = false; hops = hops + 1 end
+            end
+            if s.dialog and s.dialog_texts[s.dialog.id] and not talked then
+                talked = true
+                if buddy then talkDist = math.sqrt((buddy.oPosX - m.pos.x) ^ 2 + (buddy.oPosZ - m.pos.z) ^ 2) end
+            end
+            return talked and not s.cam_frozen and m.action == ACT_IDLE
+        end)
+        sim:check(sawSky, "a camera olha o ceu com o Mario escondido la em cima")
+        sim:check((sparkBefore or 0) > 0, "o brilho aparece antes do Mario")
+        sim:check(math.abs(m.pos.y - sim.floor(m.pos.x, m.pos.z)) < 1, "o Mario termina no chao")
+        sim:check(hops == 2, "o Bob-omb rosa da exatamente dois pulos (deu " .. hops .. ")")
+        sim:check(talked, "o Bob-omb fala o texto da cena")
+        sim:check(talkDist ~= nil and talkDist <= 230, "ele para perto do Mario para falar (" .. tostring(talkDist and math.floor(talkDist)) .. ")")
+        sim:check(done ~= nil, "a cena termina e devolve o controle")
+    end
+
+    bob_scene("3) Bob-omb Battlefield pelo quadro", LEVEL_BOB, { x = -6558, y = 1000, z = 6464 }, {
+        { bhv = b.id_bhvBobombBuddy, model = E_MODEL_BOBOMB_BUDDY, x = -5723, y = 140, z = 6017 },
+        { bhv = b.id_bhvBobombBuddy, model = E_MODEL_BOBOMB_BUDDY, x = -6250, y = 0, z = 6680 },
+    })
+
+    print("-- 4) de novo: nao repete")
+    sim:warp(LEVEL_CASTLE, { action = ACT_IDLE })
+    sim:warp(LEVEL_BOB, { action = ACT_SPAWN_SPIN_AIRBORNE, pos = { x = -6558, y = 1000, z = 6464 } })
+    sim:run(120)
+    sim:check(not sim.cam_frozen and m.action == ACT_IDLE, "a cena do Bob-omb nao se repete no mesmo save")
+
+    print("-- 5) com o PersonalizedCopy: a porta leva a BOB-OMB MEADOW (sem Bob-omb rosa)")
+    sim.storage[("bob_arrival_seen_%d"):format(sim.save_slot)] = nil
+    local meadow = b.level_register("level_pc_meadow_entry", COURSE_NONE, "BOB-OMB MEADOW", "meadow", 28000, 0x28, 0x28, 0x28)
+    sim:warp(LEVEL_CASTLE, { action = ACT_IDLE })
+    bob_scene("5) BOB-OMB MEADOW", meadow, { x = -3000, y = 500, z = 3000 }, {
+        { bhv = b.id_bhvBobomb, model = E_MODEL_BLACK_BOBOMB, x = -1200, y = 69, z = 2600 },
+    })
+
+    print("-- 6) sair no meio de cada cena (morte / troca de fase), em outro save")
+    sim.save_slot = 2
+    local function interrupted(label, frames, s)
+        s = s or sim
+        local mm = s.marios[0]
+        s:run(frames)
+        local mid = s.cam_frozen
+        local errors = #s.errors
+        s:warp(LEVEL_WF, { action = ACT_IDLE })   -- anywhere unrelated
+        s:run(5)
+        sim:check(mid, label .. ": estava no meio da cena")
+        sim:check(not s.cam_frozen and s.hud and mm.action ~= s.mod_env.ACT_PC_STORY, label .. ": camera, HUD e controle voltam")
+        sim:check(#s.errors == errors, label .. ": nenhum erro ao desfazer a cena")
+    end
+    -- the Lakitu scene plays when the game starts: a fresh game for it
+    local fresh = Sim.new()
+    fresh.auto_a = 20
+    fresh:load_mod(sim.mod_folder)
+    fresh:warp(LEVEL_CASTLE_GROUNDS, { action = ACT_IDLE, pos = { x = -1328, y = 260, z = 4664 } })
+    interrupted("Lakitu", 330, fresh)
+    sim.never_entered_castle = true
+    sim:warp(LEVEL_CASTLE_GROUNDS, { action = ACT_IDLE })   -- the scene is "courtyard -> castle"
+    sim:warp(LEVEL_CASTLE, { action = ACT_WARP_DOOR_SPAWN, pos = { x = -1024, y = 0, z = 1300 }, yaw = 0x8000 })
+    interrupted("Bowser", 130)
+    sim:warp(LEVEL_CASTLE, { action = ACT_IDLE })
+    sim:warp(LEVEL_BOB, { action = ACT_SPAWN_SPIN_AIRBORNE, pos = { x = -6558, y = 1000, z = 6464 }, yaw = 0x6000, objects = {
+        { bhv = b.id_bhvBobombBuddy, model = E_MODEL_BOBOMB_BUDDY, x = -6250, y = 0, z = 6680 } } })
+    interrupted("Bob-omb", 300)
+end

@@ -77,6 +77,7 @@ Aperte **A** ou **B**, como em qualquer caixa de texto do jogo. A cena só conti
 **Validado:**
 - **Sintaxe Lua** (5.3).
 - **Nomes da API:** toda função, constante e hook foi conferido contra o código-fonte da v1.5.1.
+- **Simulador** (`../simulador`, com a API real da v1.5.1): o roteiro `cenarios/story-cutscenes.lua` passa as três cenas, a do Bob-omb também na fase do PersonalizedCopy, e sai no meio de cada uma. Termina com 0 erros da API. Foi ele que achou o erro de mexer na nuvem do Lakitu e nos objetos da cena depois que o jogo já os tinha apagado (corrigido).
 - **Teste automático:** com o motor do jogo simulado, roda as três cenas do começo ao fim e confere:
   - a ordem: o cano termina antes do texto;
   - que a câmera, o HUD e o controle voltam;

@@ -73,3 +73,7 @@ O mod **[CS] Extra Characters Plus v1.3.1** (ULTRA BROS TEAM) só com o Sonic. O
 
 - Precisa do mod **Character Select** ligado junto, como o original.
 - Não ligue junto com o Extra Characters Plus original: os dois criariam o mesmo Sonic.
+
+## Simulador (`simulador/`)
+
+Ferramenta para testar os mods **sem o jogo**, com a API real do sm64coopdx v1.5.1 tirada do código-fonte do jogo. Ela confere cada chamada, cada campo e cada objeto apagado, e mostra no terminal os erros que o jogo só mostraria no console. Como usar está em [`simulador/README.md`](simulador/README.md).

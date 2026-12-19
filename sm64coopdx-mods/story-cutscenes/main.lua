@@ -147,10 +147,12 @@ end
 ------------------------------------------------------------------------
 -- Cleanup: safe to call at any time, restores everything a scene changed
 ------------------------------------------------------------------------
-local function remove_actors()
-    if alive(st.cloud) then st.cloud.oAction = CLOUD_ACT_UNLOAD end   -- the cloud removes its own parts
+-- gone: the level was already unloaded (warp), so the game has freed every
+-- object; touching one then only logs "freed object" errors: just forget them
+local function remove_actors(gone)
+    if not gone and alive(st.cloud) then st.cloud.oAction = CLOUD_ACT_UNLOAD end   -- the cloud removes its own parts
     for _, k in ipairs({ "lakitu", "bowser", "pipe" }) do
-        if alive(st[k]) then obj_mark_for_deletion(st[k]) end
+        if not gone and alive(st[k]) then obj_mark_for_deletion(st[k]) end
         st[k] = nil
     end
     st.cloud = nil
@@ -160,7 +162,7 @@ end
 
 local function story_abort()
     if st.state == ST.NONE then return end
-    remove_actors()
+    remove_actors(true)   -- only called on a level change
     cam_end()
     hud_show()
     local m = gMarioStates[0]
@@ -482,7 +484,9 @@ local function tick(m)
         local near = (lp.x - cam.pos.x) ^ 2 + (lp.y - cam.pos.y) ^ 2 + (lp.z - cam.pos.z) ^ 2 < 250 * 250
         if (t >= 80 or near) and alive(st.lakitu) then
             st.lakitu.header.gfx.node.flags = st.lakitu.header.gfx.node.flags | GRAPH_RENDER_INVISIBLE
+            -- the cloud deletes itself next frame: never touch it again
             if alive(st.cloud) then st.cloud.oAction = CLOUD_ACT_UNLOAD end
+            st.cloud = nil
         end
         if t >= 95 then set_state(ST.RESTORE_GAMEPLAY) return end
 
