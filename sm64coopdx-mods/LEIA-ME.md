@@ -61,3 +61,7 @@ Versão do mod **AI hunter** do Blocky que funciona sozinho. Fica em `ai-hunter-
 ## Every Copy Is Personalized (`PersonalizedCopy/`)
 
 Mod de terror: o castelo vira uma sala com uma porta, a porta leva a uma fase nova parecida com Bob-omb Battlefield, e pegar a única estrela dispara a cena da entidade. Instalação, funcionamento e limites estão em [`PersonalizedCopy/README.md`](PersonalizedCopy/README.md).
+
+## Story Cutscenes (`story-cutscenes/`)
+
+Duas cutscenes da história, uma vez por arquivo de save: o Lakitu se apresentando no primeiro início e o Bowser na primeira entrada pela porta do castelo. Instalação, funcionamento e limites estão em [`story-cutscenes/README.md`](story-cutscenes/README.md).

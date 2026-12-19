@@ -100,42 +100,6 @@ Tudo está no `main.lua`, como uma máquina de estados. A cena dura cerca de 12,
 - Não há como voltar ao pátio do castelo pela sala: a única porta é a da fase. Isso é de propósito, pelo pedido.
 - Se um jogador entrar no servidor e ocupar o slot da entidade no meio da cena, a entidade passa para outro slot livre.
 
-## Cutscenes da história (`story.lua`)
-
-São duas cenas curtas. Estão no arquivo `story.lua` e não mexem na cena de terror do `main.lua`.
-
-**1. Lakitu no primeiro início**
-- **Quando:** na primeira vez que você entra no pátio do castelo com o mod ligado, naquele arquivo de save.
-- **Sequência:**
-  1. O Mario sai do cano: o cano sobe, ele pula, aterrissa e o cano desce.
-  2. O Lakitu de verdade desce do céu na nuvem dele.
-  3. Ele para na frente do Mario, flutuando, e fala o texto de apresentação do jogo.
-  4. Depois voa para trás do Mario. A câmera "entra" nele, e o controle volta.
-- **Save novo com a introdução da Peach ligada:** a cena espera a introdução do jogo terminar e aproveita a saída do cano dela, sem repetir o cano.
-- **O Lakitu do jogo some:** o que normalmente espera na ponte para dar esse mesmo texto é removido.
-
-**2. Bowser na primeira entrada pela porta do castelo**
-- **Quando:** na primeira vez que você passa pela porta da frente do castelo (do pátio para dentro), naquele arquivo de save.
-- **Sequência:**
-  1. A porta e a transição funcionam normalmente. A cena só começa depois que o Mario termina de entrar.
-  2. Ele dá alguns passos, ouve a risada do Bowser e olha para os lados, assustado.
-  3. O Bowser aparece na frente dele (sem luta) e fala o texto de entrada do castelo do jogo.
-  4. Ele ri, sobe e desaparece, e o controle volta na hora.
-- **Save novo:** o jogo mostraria esse mesmo texto sozinho; o mod bloqueia essa cópia para ele aparecer só uma vez, dentro da cena.
-
-**Como passar o texto:** **A** ou **B**, como em qualquer caixa de texto do jogo. A cena só continua depois que a caixa fecha.
-
-**Uma vez só:**
-- Cada cena fica marcada como vista **no momento em que começa**, separada por arquivo de save (1 a 4). A marca fica guardada **neste computador** (`mod_storage` do jogo, chaves `lakitu_intro_seen_<save>` e `bowser_entry_seen_<save>`).
-- Morrer, renascer, voltar ao pátio ou sair no meio não repete a cena.
-- Se você morrer ou trocar de fase no meio, a cena se desfaz na hora: some o Lakitu, o Bowser e o cano, e a câmera, o HUD e o controle voltam.
-- Para ver de novo, use outro arquivo de save, ou apague o arquivo `.sav` do mod na pasta `sav` do jogo.
-
-**Limites:**
-- As cenas são **só de quem as dispara**. Os outros jogadores não veem o cano, o Lakitu nem o Bowser, e o jogo deles não para.
-- Se o **Better Life** estiver ligado junto, ele bloqueia essas caixas de texto. As cenas continuam, só que sem o texto.
-- O Lakitu e o Bowser da cena são só visuais: não colidem nem atacam.
-
 ## O que foi validado (e o que não foi)
 
 Validado:
@@ -148,21 +112,11 @@ Validado:
   - que tocar a estrela duas vezes não reinicia a cena;
   - que sair no meio da cena desfaz tudo;
   - que um jogador entrando no slot da entidade não quebra a cena.
-- **Cutscenes da história.** Outro teste simulado roda as duas cenas do começo ao fim e confere:
-  - a ordem: cano antes do texto;
-  - que a câmera, o HUD e o controle voltam;
-  - que nenhum objeto sobra;
-  - que nenhuma das duas se repete;
-  - que não começam duas vezes;
-  - que se desfazem ao trocar de fase;
-  - que esperam a porta e a introdução do jogo;
-  - que o texto do Bowser não aparece em dobro.
 
 **Não foi testado dentro do jogo de verdade**, porque o jogo não roda no ambiente onde o mod foi feito. Pontos que só dá para confirmar jogando:
 - o encaixe visual da porta na abertura da parede;
 - os enquadramentos da câmera;
-- a escala das chamas;
-- nas cutscenes: os enquadramentos, a altura do cano, o tamanho da nuvem do Lakitu e o lugar onde o Bowser aparece na sala.
+- a escala das chamas.
 
 Se algo ficar estranho, os números estão no começo do `main.lua` (`STAR`, `FIRE`, `ENTITY_START`) e no `tools/levelgen.py`.
 

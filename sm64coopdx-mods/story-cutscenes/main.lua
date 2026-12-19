@@ -1,12 +1,14 @@
+-- name: Story Cutscenes
+-- description: Duas cutscenes da historia, uma vez por arquivo de save:\n\n- Primeiro inicio: Mario sai do cano e o Lakitu desce, se apresenta e vira a camera\n- Primeira entrada pela porta do castelo: o Bowser aparece, fala e vai embora\n\nTexto: A ou B.
+
 ------------------------------------------------------------------------
--- story.lua: the two story cutscenes of this test mod.
+-- The two story cutscenes:
 --   1) first start: Mario comes out of the pipe, Lakitu flies down, talks,
 --      then flies behind Mario and becomes the camera.
 --   2) first entry through the castle's front door: Bowser's laugh, Mario
 --      jumps back, Bowser appears, speaks and leaves.
 -- Both are local to the player who triggers them and run once per save slot
--- (remembered with mod_storage, i.e. on this computer). Nothing here touches
--- the meadow cinematic in main.lua.
+-- (remembered with mod_storage, i.e. on this computer).
 ------------------------------------------------------------------------
 
 local ST = {
