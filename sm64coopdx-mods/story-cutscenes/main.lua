@@ -1,5 +1,5 @@
 -- name: Story Cutscenes
--- description: Tres cutscenes da historia, uma vez por arquivo de save:\n\n- Primeiro inicio: Mario sai do cano e o Lakitu desce, se apresenta e vira a camera\n- Primeira entrada pela porta do castelo: o Bowser aparece, fala e vai embora\n- Primeira entrada no quadro de Bob-omb Battlefield: Mario desce do ceu num brilho e o Bob-omb rosa vem falar com ele\n\nTexto: A ou B.
+-- description: Tres cutscenes da historia. Repetem toda vez ate voce pegar uma estrela de Bob-omb Battlefield nesse save:\n\n- Inicio do jogo: Mario sai do cano e o Lakitu desce, se apresenta e vira a camera\n- Entrada pela porta do castelo: o Bowser aparece, fala e vai embora\n- Entrada no quadro de Bob-omb Battlefield: Mario desce do ceu num brilho e o Bob-omb rosa vem falar com ele\n\nTexto: A ou B.
 
 ------------------------------------------------------------------------
 -- The two story cutscenes:
@@ -10,8 +10,8 @@
 --   3) first entry into Bob-omb Battlefield through its painting: the camera
 --      looks up, a sparkle, Mario comes down out of it, the pink Bob-omb Buddy
 --      hops twice, walks over and talks.
--- All are local to the player who triggers them and run once per save slot
--- (remembered with mod_storage, i.e. on this computer).
+-- All are local to the player who triggers them and play again on every entry
+-- until the save slot has a Bob-omb Battlefield star (see has_star).
 ------------------------------------------------------------------------
 
 local ST = {
@@ -55,11 +55,13 @@ local session = { started = false, lastLevel = nil }
 local cam = nil   -- scripted camera while a scene runs
 
 ------------------------------------------------------------------------
--- One-time flags (per save slot, on this computer)
+-- A level's scene plays on every entry until this save slot has a star from
+-- that level. The two opening scenes go with the first level, Bob-omb Battlefield.
 ------------------------------------------------------------------------
-local function flag_key(name) return name .. "_seen_" .. get_current_save_file_num() end
-local function seen(name) return mod_storage_load_bool(flag_key(name), false) end
-local function mark_seen(name) mod_storage_save_bool(flag_key(name), true) end
+local function has_star(course)
+    return save_file_get_star_flags(get_current_save_file_num() - 1, course - 1) ~= 0
+end
+local function has_bob_star() return has_star(COURSE_BOB) end
 
 ------------------------------------------------------------------------
 -- Small helpers
@@ -332,15 +334,13 @@ local function spawning(m)
 end
 
 local function start_lakitu_scene(m)
-    if st.state ~= ST.NONE or seen("lakitu_intro") then return end
-    mark_seen("lakitu_intro")   -- saved now, so a crash or a warp never replays it
+    if st.state ~= ST.NONE or has_bob_star() then return end
     st.nativePipe = false
     st.state, st.t, st.sub = ST.WAITING_FOR_FIRST_SPAWN, 0, 0
 end
 
 local function start_bowser_scene(m)
-    if st.state ~= ST.NONE or seen("bowser_entry") then return end
-    mark_seen("bowser_entry")
+    if st.state ~= ST.NONE or has_bob_star() then return end
     st.state, st.t, st.sub = ST.DOOR_ENTRY, 0, 0
 end
 
@@ -353,8 +353,7 @@ local function is_bob_level(lvl)
 end
 
 local function start_bob_scene(m)
-    if st.state ~= ST.NONE or seen("bob_arrival") then return end
-    mark_seen("bob_arrival")
+    if st.state ~= ST.NONE or has_bob_star() then return end
     set_state(ST.CAMERA_LOOKS_AT_SKY)   -- takes over the game's spin-from-the-sky spawn
 end
 
@@ -689,9 +688,9 @@ hook_event(HOOK_ON_LEVEL_INIT, function()
     if st.state ~= ST.NONE and not (st.state == ST.WAITING_FOR_FIRST_SPAWN and cur == LEVEL_CASTLE_GROUNDS) then
         story_abort()
     end
-    pending.bowser = (cur == LEVEL_CASTLE and prev == LEVEL_CASTLE_GROUNDS and not seen("bowser_entry"))
+    pending.bowser = (cur == LEVEL_CASTLE and prev == LEVEL_CASTLE_GROUNDS and not has_bob_star())
     -- cutscene 3: into Bob-omb Battlefield from the castle, i.e. through its painting
-    pending.bob = (is_bob_level(cur) and prev == LEVEL_CASTLE and not seen("bob_arrival"))
+    pending.bob = (is_bob_level(cur) and prev == LEVEL_CASTLE and not has_bob_star())
 end)
 
 -- while cutscene 3 holds the pink Bob-omb Buddy, its own code (which walks it

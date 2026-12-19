@@ -1,15 +1,15 @@
 # Story Cutscenes
 
-Mod para **Super Mario 64 Coop DX (v1.5.1)** com três cutscenes curtas da história. Cada uma aparece **uma vez por arquivo de save**.
+Mod para **Super Mario 64 Coop DX (v1.5.1)** com três cutscenes curtas da história. Elas se repetem **até você pegar uma estrela de Bob-omb Battlefield** naquele arquivo de save.
 
 ## Como instalar
 
 1. Extraia `story-cutscenes.zip` e coloque a pasta `story-cutscenes` dentro da pasta `mods` do jogo.
 2. No jogo, ao criar a partida, ative **Story Cutscenes** na lista de mods.
 
-## 1. Lakitu no primeiro início
+## 1. Lakitu no início
 
-**Quando:** na primeira vez que você aparece no pátio do castelo com o mod ligado, naquele arquivo de save.
+**Quando:** toda vez que você abre o jogo (ou liga o mod) e aparece no pátio do castelo, enquanto o save não tiver estrela de Bob-omb Battlefield.
 
 **Sequência:**
 1. O Mario sai do cano: o cano sobe, ele pula, aterrissa e o cano desce.
@@ -21,9 +21,9 @@ Mod para **Super Mario 64 Coop DX (v1.5.1)** com três cutscenes curtas da hist�
 - Num save novo com a introdução da Peach ligada, a cena espera a introdução do jogo terminar e aproveita a saída do cano dela, sem repetir o cano.
 - O Lakitu que normalmente espera na ponte para dar esse mesmo texto é removido.
 
-## 2. Bowser na primeira entrada pela porta do castelo
+## 2. Bowser na entrada pela porta do castelo
 
-**Quando:** na primeira vez que você passa pela porta da frente do castelo, do pátio para dentro, naquele arquivo de save. Outras portas e os quadros não disparam a cena.
+**Quando:** toda vez que você passa pela porta da frente do castelo, do pátio para dentro, enquanto o save não tiver estrela de Bob-omb Battlefield. Outras portas e os quadros não disparam a cena.
 
 **Sequência:**
 1. A cena começa junto com a animação do próprio jogo do Mario abrindo a porta e entrando, já filmada de dentro do saguão.
@@ -35,7 +35,7 @@ Mod para **Super Mario 64 Coop DX (v1.5.1)** com três cutscenes curtas da hist�
 
 ## 3. Chegada em Bob-omb Battlefield
 
-**Quando:** na primeira vez que você entra em **Bob-omb Battlefield** pelo quadro do castelo, naquele arquivo de save. Com o **PersonalizedCopy** ligado, vale a fase dele, **BOB-OMB MEADOW**, ao entrar pela porta da sala do castelo (vale qualquer fase de mod com "BOB-OMB" no nome, vindo do castelo). Recarregar a fase (troca de ato, estrela) ou entrar nela de outro jeito não dispara a cena.
+**Quando:** toda vez que você entra em **Bob-omb Battlefield** pelo quadro do castelo, enquanto o save não tiver estrela de Bob-omb Battlefield. Com o **PersonalizedCopy** ligado, vale a fase dele, **BOB-OMB MEADOW**, ao entrar pela porta da sala do castelo (vale qualquer fase de mod com "BOB-OMB" no nome, vindo do castelo). Recarregar a fase (troca de ato, estrela) ou entrar nela de outro jeito não dispara a cena.
 
 **Fase sem Bob-omb rosa** (como a do PersonalizedCopy, que só tem Bob-ombs pretos): a cena traz um Bob-omb rosa, que já está parado à frente do ponto de pouso desde o começo. Ele é só da cena: depois dela continua lá, mas não conversa de novo.
 
@@ -56,14 +56,14 @@ Mod para **Super Mario 64 Coop DX (v1.5.1)** com três cutscenes curtas da hist�
 
 Aperte **A** ou **B**, como em qualquer caixa de texto do jogo. A cena só continua depois que a caixa fecha.
 
-## Uma vez só
+## Até pegar uma estrela
 
-- **Quando marca:** cada cena fica marcada como vista no momento em que começa.
-- **Por save:** a marca é separada por arquivo de save (1 a 4).
-- **Onde fica:** neste computador, no armazenamento de mods do jogo (`mod_storage`), dentro da pasta `sav`.
-- **O que não repete:** morrer, renascer, voltar ao pátio ou sair no meio não repete a cena.
+- **Regra:** a cena de uma fase acontece toda vez que você entra nela, até o save ter **uma estrela daquela fase**. As cenas do Lakitu e do Bowser contam como de Bob-omb Battlefield, a primeira fase. As cenas das próximas fases vão seguir a mesma regra, cada uma com a estrela da sua fase.
+- **Por save:** vale a estrela do arquivo de save que está sendo jogado (1 a 4). Não precisa apagar nada: um save que já tem estrela de Bob-omb Battlefield não mostra as cenas; um sem estrela mostra.
+- **A estrela da BOB-OMB MEADOW do PersonalizedCopy não conta**, porque ela não é guardada como estrela de Bob-omb Battlefield.
+- **O que não repete na hora:** morrer ou renascer dentro da fase não repete a cena; ela volta só ao entrar de novo.
 - **Morte ou troca de fase no meio:** a cena se desfaz na hora. Somem o cano, o Lakitu, o Bowser e o brilho, o Bob-omb rosa é solto, e a câmera, o HUD e o controle voltam.
-- **Para ver de novo:** use outro arquivo de save, ou apague o arquivo do mod dentro da pasta `sav` do jogo.
+- **Para ver de novo:** use um arquivo de save sem estrela de Bob-omb Battlefield.
 
 ## Limites
 
@@ -77,12 +77,11 @@ Aperte **A** ou **B**, como em qualquer caixa de texto do jogo. A cena só conti
 **Validado:**
 - **Sintaxe Lua** (5.3).
 - **Nomes da API:** toda função, constante e hook foi conferido contra o código-fonte da v1.5.1.
-- **Simulador** (`../simulador`, com a API real da v1.5.1): o roteiro `cenarios/story-cutscenes.lua` passa as três cenas, a do Bob-omb também na fase do PersonalizedCopy, e sai no meio de cada uma. Termina com 0 erros da API. Foi ele que achou o erro de mexer na nuvem do Lakitu e nos objetos da cena depois que o jogo já os tinha apagado (corrigido).
+- **Simulador** (`../simulador`, com a API real da v1.5.1): o roteiro `cenarios/story-cutscenes.lua` passa as três cenas, a do Bob-omb também na fase do PersonalizedCopy, confere que elas repetem sem estrela e param com uma estrela de Bob-omb Battlefield, e sai no meio de cada uma. Termina com 0 erros da API. Foi ele que achou o erro de mexer na nuvem do Lakitu e nos objetos da cena depois que o jogo já os tinha apagado (corrigido).
 - **Teste automático:** com o motor do jogo simulado, roda as três cenas do começo ao fim e confere:
   - a ordem: o cano termina antes do texto;
   - que a câmera, o HUD e o controle voltam;
   - que nenhum objeto sobra;
-  - que nenhuma das duas se repete;
   - que não começam duas vezes;
   - que se desfazem ao trocar de fase;
   - que esperam a porta e a introdução do jogo;

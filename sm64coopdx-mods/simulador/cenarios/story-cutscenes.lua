@@ -1,4 +1,5 @@
--- Roteiro do Story Cutscenes: o caminho de um save novo pelas tres cenas.
+-- Roteiro do Story Cutscenes: o caminho de um save novo pelas tres cenas, que
+-- repetem ate o save ter uma estrela de Bob-omb Battlefield.
 -- uso: lua testar.lua ../story-cutscenes cenarios/story-cutscenes.lua [-v]
 return function(sim, Sim)
     local b = sim.base
@@ -64,19 +65,56 @@ return function(sim, Sim)
         { bhv = b.id_bhvBobombBuddy, model = E_MODEL_BOBOMB_BUDDY, x = -6250, y = 0, z = 6680 },
     })
 
-    print("-- 4) de novo: nao repete")
-    sim:warp(LEVEL_CASTLE, { action = ACT_IDLE })
-    sim:warp(LEVEL_BOB, { action = ACT_SPAWN_SPIN_AIRBORNE, pos = { x = -6558, y = 1000, z = 6464 } })
-    sim:run(120)
-    sim:check(not sim.cam_frozen and m.action == ACT_IDLE, "a cena do Bob-omb nao se repete no mesmo save")
+    -- the Lakitu scene plays when the game starts: a fresh game for it
+    local function fresh_game(with_star)
+        local g = Sim.new()
+        g.auto_a = 20
+        g:load_mod(sim.mod_folder)
+        if with_star then g:give_star(COURSE_BOB) end
+        g:warp(LEVEL_CASTLE_GROUNDS, { action = ACT_IDLE, pos = { x = -1328, y = 260, z = 4664 } })
+        return g
+    end
+    local function enter_bob()
+        sim:warp(LEVEL_CASTLE, { action = ACT_IDLE })
+        sim:warp(LEVEL_BOB, { action = ACT_SPAWN_SPIN_AIRBORNE, pos = { x = -6558, y = 1000, z = 6464 }, yaw = 0x6000, objects = {
+            { bhv = b.id_bhvBobombBuddy, model = E_MODEL_BOBOMB_BUDDY, x = -6250, y = 0, z = 6680 } } })
+    end
+    local function enter_castle()
+        sim:warp(LEVEL_CASTLE_GROUNDS, { action = ACT_IDLE })
+        sim:warp(LEVEL_CASTLE, { action = ACT_WARP_DOOR_SPAWN, pos = { x = -1024, y = 0, z = 1300 }, yaw = 0x8000 })
+    end
+
+    print("-- 4) sem estrela de Bob-omb Battlefield: as tres cenas repetem")
+    enter_bob()
+    sim:check((until_free(3000)), "a cena do Bob-omb repete ao entrar de novo")
+    enter_castle()
+    sim:check((until_free(2000)), "a cena do Bowser repete ao entrar de novo")
+    local g = fresh_game(false)
+    g:run(60)
+    sim:check(g.cam_frozen, "a cena do Lakitu repete ao abrir o jogo de novo")
 
     print("-- 5) com o PersonalizedCopy: a porta leva a BOB-OMB MEADOW (sem Bob-omb rosa)")
-    sim.storage[("bob_arrival_seen_%d"):format(sim.save_slot)] = nil
     local meadow = b.level_register("level_pc_meadow_entry", COURSE_NONE, "BOB-OMB MEADOW", "meadow", 28000, 0x28, 0x28, 0x28)
     sim:warp(LEVEL_CASTLE, { action = ACT_IDLE })
     bob_scene("5) BOB-OMB MEADOW", meadow, { x = -3000, y = 500, z = 3000 }, {
         { bhv = b.id_bhvBobomb, model = E_MODEL_BLACK_BOBOMB, x = -1200, y = 69, z = 2600 },
     })
+
+    print("-- 5b) depois de pegar uma estrela de Bob-omb Battlefield: nenhuma cena")
+    sim:give_star(COURSE_BOB)
+    enter_bob()
+    sim:run(120)
+    sim:check(not sim.cam_frozen and m.action == ACT_IDLE, "a cena do Bob-omb nao acontece mais")
+    enter_castle()
+    sim:run(120)
+    sim:check(not sim.cam_frozen and m.action == ACT_IDLE, "a cena do Bowser nao acontece mais")
+    g = fresh_game(true)
+    g:run(120)
+    sim:check(not g.cam_frozen, "a cena do Lakitu nao acontece mais")
+    sim:warp(LEVEL_CASTLE, { action = ACT_IDLE })
+    sim:warp(meadow, { action = ACT_SPAWN_SPIN_AIRBORNE, pos = { x = -3000, y = 500, z = 3000 } })
+    sim:run(120)
+    sim:check(not sim.cam_frozen, "nem na BOB-OMB MEADOW")
 
     print("-- 6) sair no meio de cada cena (morte / troca de fase), em outro save")
     sim.save_slot = 2
@@ -92,18 +130,10 @@ return function(sim, Sim)
         sim:check(not s.cam_frozen and s.hud and mm.action ~= s.mod_env.ACT_PC_STORY, label .. ": camera, HUD e controle voltam")
         sim:check(#s.errors == errors, label .. ": nenhum erro ao desfazer a cena")
     end
-    -- the Lakitu scene plays when the game starts: a fresh game for it
-    local fresh = Sim.new()
-    fresh.auto_a = 20
-    fresh:load_mod(sim.mod_folder)
-    fresh:warp(LEVEL_CASTLE_GROUNDS, { action = ACT_IDLE, pos = { x = -1328, y = 260, z = 4664 } })
-    interrupted("Lakitu", 330, fresh)
+    interrupted("Lakitu", 330, fresh_game(false))
     sim.never_entered_castle = true
-    sim:warp(LEVEL_CASTLE_GROUNDS, { action = ACT_IDLE })   -- the scene is "courtyard -> castle"
-    sim:warp(LEVEL_CASTLE, { action = ACT_WARP_DOOR_SPAWN, pos = { x = -1024, y = 0, z = 1300 }, yaw = 0x8000 })
+    enter_castle()   -- the scene is "courtyard -> castle"
     interrupted("Bowser", 130)
-    sim:warp(LEVEL_CASTLE, { action = ACT_IDLE })
-    sim:warp(LEVEL_BOB, { action = ACT_SPAWN_SPIN_AIRBORNE, pos = { x = -6558, y = 1000, z = 6464 }, yaw = 0x6000, objects = {
-        { bhv = b.id_bhvBobombBuddy, model = E_MODEL_BOBOMB_BUDDY, x = -6250, y = 0, z = 6680 } } })
+    enter_bob()
     interrupted("Bob-omb", 300)
 end

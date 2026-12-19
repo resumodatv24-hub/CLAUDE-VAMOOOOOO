@@ -46,6 +46,7 @@ function Sim.new(opts)
     self.frame_n = 0
     self.language = opts.language or "English"
     self.save_slot = opts.save_slot or 1
+    self.stars = {}   -- ["file:course"] = star bits, as save_file_get_star_flags(file, course) reads them
     self.floor = opts.floor or function(x, z) return 0 end
     self.storage = opts.storage or {}
     self.verbose = opts.verbose
@@ -449,6 +450,7 @@ function Sim:_impls()
 
     -- save / storage
     I.get_current_save_file_num = function() return sim.save_slot end
+    I.save_file_get_star_flags = function(file, course) return sim.stars[file .. ":" .. course] or 0 end
     local function store(k, v)
         if type(k) ~= "string" or #k > 32 or k:find("[^%w_ ]") then
             sim:error(("mod_storage: invalid key '%s' (letters, digits, _ and space; max 32)"):format(tostring(k)))
@@ -803,6 +805,12 @@ function Sim:check(cond, msg)
         self.failed = (self.failed or 0) + 1
     end
     return cond
+end
+
+-- the current save slot gets star 1 of a course (COURSE_BOB, ...)
+function Sim:give_star(course)
+    self.stars[(self.save_slot - 1) .. ":" .. (course - 1)] = 1
+    self:event("estrela do curso %d no save %d", course, self.save_slot)
 end
 
 function Sim:count_objects(model)
