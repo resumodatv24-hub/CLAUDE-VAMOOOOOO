@@ -376,7 +376,60 @@ function Sim:_impls()
         end
         return best
     end
+    I.obj_get_next_with_same_behavior_id = function(o)
+        local list = each(meta[o].bhv)
+        for i, x in ipairs(list) do if x == o then return list[i + 1] end end
+    end
+    I.dist_between_objects = function(a, b) return math.sqrt(dist2(a, b)) end
     I.obj_scale = function(o, s) o.header.gfx.scale.x, o.header.gfx.scale.y, o.header.gfx.scale.z = s, s, s end
+
+    -- models from the mod's actors/ folder: the game compiles actors/<x>/geo.inc.c
+    -- into <name>.bin; an unknown name gives the error model
+    I.smlua_model_util_get_id = function(name)
+        local base = sim.mod_folder .. "/actors/"
+        local f = io.open(base .. name .. ".bin", "rb")
+        if not f then
+            f = io.open(base .. name:gsub("_geo$", "") .. "/geo.inc.c", "r")
+            if f and not f:read("a"):find("GeoLayout%s+" .. name .. "%s*%[") then f:close(); f = nil end
+        end
+        if not f then
+            sim:error(("smlua_model_util_get_id: '%s' nao existe em actors/ (o jogo usa o modelo de erro)"):format(name))
+            return E_MODEL_ERROR_MODEL
+        end
+        f:close()
+        sim.custom_models = sim.custom_models or {}
+        local id = E_MODEL_MAX + #sim.custom_models
+        sim.custom_models[#sim.custom_models + 1] = name
+        return id
+    end
+
+    -- display lists: only the game's ones listed here, as their command codes
+    -- (from the game's actors/*/model.inc.c); edits are recorded in sim.gfx_set
+    local VANILLA_DL = {
+        sparkles_animation_seg4_dl_04035288 = { 0xD9, 0xFC, 0xFB, 0xD7, 0xF5, 0xE6, 0xF3, 0xF5, 0xF2, 0x01, 0x06, 0xD7, 0xD9, 0xFC, 0xFB },
+        sparkles_seg4_dl_0402A490 = { 0xFC, 0xD7, 0xF5, 0xE6, 0xF3, 0xF5, 0xF2, 0x01, 0x06, 0xD7, 0xFC },
+    }
+    sim.gfx, sim.gfx_set = {}, {}
+    I.gfx_get_from_name = function(name)
+        local ops = VANILLA_DL[name]
+        if not ops then return nil end
+        if not sim.gfx[name] then
+            sim.gfx[name] = {}
+            for i, op in ipairs(ops) do
+                local c = sim.new_cobject("LOT_GFX")
+                meta[c].op, meta[c].dl, meta[c].i = op, name, i
+                sim.gfx[name][i] = c
+            end
+        end
+        return sim.gfx[name][1]
+    end
+    I.gfx_parse = function(cmd, fn)
+        local m = meta[cmd]
+        for i = m.i, #sim.gfx[m.dl] do
+            local c = sim.gfx[m.dl][i]
+            if sim:_call("gfx_parse", fn, c, meta[c].op) == true then return end
+        end
+    end
     I.obj_init_animation = function(o, i) meta[o].anim = i end
     I.cur_obj_init_animation = function() end
     I.define_custom_obj_fields = function(t)
@@ -554,6 +607,22 @@ function Sim:_handwritten()
     H.table_copy = function(t) local r = {} for k, v in pairs(t) do r[k] = v end return r end
     H.table_deepcopy = function(t) local function c(x) if type(x) ~= "table" then return x end local r = {} for k, v in pairs(x) do r[k] = c(v) end return r end return c(t) end
     H.log_to_console = function(s) sim:event("console: %s", tostring(s)) end
+    -- smlua_functions.c: one value per %-specifier, else the call is skipped
+    H.gfx_set_command = function(cmd, command, ...)
+        if sim.lot_of(cmd) ~= "LOT_GFX" then sim:error("gfx_set_command: Failed to convert parameter 1") return end
+        if type(command) ~= "string" then sim:error("gfx_set_command: Failed to convert parameter 2") return end
+        local want, got = select(2, command:gsub("%%", "")), select("#", ...)
+        if want ~= got then
+            sim:error(('gfx_set_command: Command "%s": Invalid number of command parameters: Expected %d, provided %d'):format(command, want, got))
+            return
+        end
+        local args = { ... }
+        local n = 0
+        local text = command:gsub("%%%a", function() n = n + 1; return tostring(math.floor(args[n])) end)
+        local m = sim.meta[cmd]
+        sim.gfx_set[#sim.gfx_set + 1] = { dl = m.dl, i = m.i, op = m.op, text = text }
+        sim:event("display list %s[%d] = %s", tostring(m.dl), m.i, text)
+    end
     H.collision_find_surface_on_ray = function(sx, sy, sz, dx, dy, dz)
         local hit = sim.ray and sim.ray(sx, sy, sz, dx, dy, dz)
         return sim.new_cobject("LOT_RAYINTERSECTIONINFO", {

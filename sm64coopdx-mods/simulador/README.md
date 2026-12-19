@@ -20,6 +20,8 @@ A API vem do **código-fonte do sm64coopdx v1.5.1** (gerada pelo `gerar_api.py`)
 - A câmera da fase só fica pronta no fim do primeiro quadro. Congelar a câmera (`camera_freeze`) antes disso dá erro: no jogo, a câmera pula quando é solta.
 - Caixas de texto passam pelo `HOOK_ON_DIALOG`. O "jogador" fecha cada caixa depois de 20 quadros.
 - Chão plano na altura 0, a não ser que o cenário diga outra coisa.
+- Modelos de `actors/` (`smlua_model_util_get_id`): dá erro se o nome não existe na pasta `actors` do mod (no jogo, vira o modelo de erro).
+- Listas de desenho (`gfx_get_from_name`, `gfx_parse`, `gfx_set_command`): só as dos brilhos do jogo, com os comandos tirados do código-fonte; cada mudança fica registrada, e `gfx_set_command` confere o número de valores como o jogo.
 
 **O que não é simulado:**
 - desenho, som, colisão de verdade e a física do Mario;
@@ -51,6 +53,7 @@ lua autoteste/rodar.lua                                             # confere o 
 | `api_v1.5.1.lua`, `constantes_v1.5.1.lua` | a API e as constantes do jogo (geradas, não editar) |
 | `gerar_api.py` | gera os dois acima a partir do código do jogo: `python3 gerar_api.py <pasta do sm64coopdx>` |
 | `cenarios/story-cutscenes.lua` | roteiro das três cenas, incluindo sair no meio de cada uma |
+| `cenarios/brilliant-sparkles.lua` | cores dos brilhos, quem brilha e o limite por quadro |
 | `autoteste/` | um mod com um erro de cada tipo, para provar que o simulador acha todos |
 
 **Outra versão do jogo:** baixe o código daquela versão e rode `python3 gerar_api.py <pasta> <versão>`.
