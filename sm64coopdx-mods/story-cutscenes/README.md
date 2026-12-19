@@ -1,6 +1,6 @@
 # Story Cutscenes
 
-Mod para **Super Mario 64 Coop DX (v1.5.1)** com três cutscenes curtas da história. Elas se repetem **até você pegar uma estrela de Bob-omb Battlefield** naquele arquivo de save.
+Mod para **Super Mario 64 Coop DX (v1.5.1)** com cutscenes curtas da história. As três primeiras se repetem **até você pegar uma estrela de Bob-omb Battlefield** naquele arquivo de save; a quarta (Chain Chomp) acompanha a cena original do jogo.
 
 ## Como instalar
 
@@ -26,8 +26,8 @@ Mod para **Super Mario 64 Coop DX (v1.5.1)** com três cutscenes curtas da hist�
 **Quando:** toda vez que você passa pela porta da frente do castelo, do pátio para dentro, enquanto o save não tiver estrela de Bob-omb Battlefield. Outras portas e os quadros não disparam a cena.
 
 **Sequência:**
-1. A cena começa junto com a animação do próprio jogo do Mario abrindo a porta e entrando, já filmada de dentro do saguão.
-2. Logo que ele entra, ouve a risada do Bowser, vira a cabeça para os lados e recua assustado.
+1. A cena começa no instante em que você entra (o segundo quadro da fase, antes da tela clarear), já com a câmera no lugar, dentro do saguão, filmando a animação do próprio jogo do Mario abrindo a porta. A risada do Bowser começa nesse mesmo instante.
+2. Terminada a porta, ele vira a cabeça para os lados e recua assustado.
 3. A câmera corta para o lado do Mario, olhando o saguão. O Bowser aparece na frente dele, sem luta, e fala o texto de entrada do castelo do jogo.
 4. Ele ri, sobe e desaparece, e o controle volta na hora.
 
@@ -36,6 +36,8 @@ Mod para **Super Mario 64 Coop DX (v1.5.1)** com três cutscenes curtas da hist�
 ## 3. Chegada em Bob-omb Battlefield
 
 **Quando:** toda vez que você entra em **Bob-omb Battlefield** pelo quadro do castelo, enquanto o save não tiver estrela de Bob-omb Battlefield. Com o **PersonalizedCopy** ligado, vale a fase dele, **BOB-OMB MEADOW**, ao entrar pela porta da sala do castelo (vale qualquer fase de mod com "BOB-OMB" no nome, vindo do castelo). Recarregar a fase (troca de ato, estrela) ou entrar nela de outro jeito não dispara a cena.
+
+A cena começa no instante em que você chega à fase (o segundo quadro), sem esperar a fase sincronizar.
 
 **Fase sem Bob-omb rosa** (como a do PersonalizedCopy, que só tem Bob-ombs pretos): a cena traz um Bob-omb rosa, que já está parado à frente do ponto de pouso desde o começo. Ele é só da cena: depois dela continua lá, mas não conversa de novo.
 
@@ -51,6 +53,17 @@ Mod para **Super Mario 64 Coop DX (v1.5.1)** com três cutscenes curtas da hist�
 - O texto do Bob-omb é **novo**, escrito para esta cena (não é do jogo). Sai em português se o jogo estiver em português, senão em inglês. Para mudar, edite `BUDDY_TEXT` no começo do `main.lua`.
 - É o Bob-omb rosa de verdade da fase. Depois da cena ele fica onde parou e continua normal: dá para falar com ele com B, como sempre.
 - Se ele achar um buraco ou degrau no caminho, para ali e fala de onde está.
+
+## 4. Chain Chomp solto em Bob-omb Battlefield
+
+**Quando:** toda vez que você solta o Chain Chomp (três pancadas de bunda na estaca) e a cena original do jogo acontece.
+
+**Sequência:**
+1. A cena original do jogo, sem mudança: o Chain Chomp sai pulando, quebra a grade da estrela e pula para longe.
+2. Quando ela acaba e a câmera do jogo volta, a câmera gira até ficar na frente do Mario.
+3. O Mario dá tchau (a animação de aceno do próprio jogo) e o controle volta.
+
+**Detalhe:** se o Chain Chomp for solto por outro jogador, ou sem a cena original, não tem tchau.
 
 ## Como passar o texto
 

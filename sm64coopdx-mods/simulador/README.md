@@ -16,7 +16,8 @@ A API vem do **código-fonte do sm64coopdx v1.5.1** (gerada pelo `gerar_api.py`)
 ## O mundo simulado
 
 - Um quadro segue a ordem do jogo: `HOOK_BEFORE_MARIO_UPDATE`, a ação do Mario, `HOOK_MARIO_UPDATE`, os objetos (`hook_behavior`), `HOOK_UPDATE`.
-- Ao trocar de fase: os objetos da fase anterior são apagados, depois vêm `HOOK_ON_LEVEL_INIT`, `HOOK_ON_WARP` e, dois quadros depois, `HOOK_ON_SYNC_VALID`.
+- Ao trocar de fase: os objetos da fase anterior são apagados, depois vêm `HOOK_ON_LEVEL_INIT`, `HOOK_ON_WARP` e, dez quadros depois (como no `network.c` do jogo), `HOOK_ON_SYNC_VALID`.
+- A câmera da fase só fica pronta no fim do primeiro quadro. Congelar a câmera (`camera_freeze`) antes disso dá erro: no jogo, a câmera pula quando é solta.
 - Caixas de texto passam pelo `HOOK_ON_DIALOG`. O "jogador" fecha cada caixa depois de 20 quadros.
 - Chão plano na altura 0, a não ser que o cenário diga outra coisa.
 

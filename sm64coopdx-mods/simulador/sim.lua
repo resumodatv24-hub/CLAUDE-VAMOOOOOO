@@ -439,7 +439,13 @@ function Sim:_impls()
     I.log_to_console = function(s) sim:event("console: %s", tostring(s)) end
 
     -- camera and HUD
-    I.camera_freeze = function() if not sim.cam_frozen then sim:event("camera congelada (cena)") end sim.cam_frozen = true end
+    I.camera_freeze = function()
+        if not sim.cam_ready then
+            sim:error("camera_freeze no 1o quadro da fase: o jogo ainda nao montou a camera (init_camera roda no fim do quadro e fica parado enquanto ela estiver congelada); ao soltar, a camera pula")
+        end
+        if not sim.cam_frozen then sim:event("camera congelada (cena)"); sim.froze_at = sim.frame_n end
+        sim.cam_frozen = true
+    end
     I.camera_unfreeze = function() if sim.cam_frozen then sim:event("camera do jogo de volta") end sim.cam_frozen = false end
     I.camera_is_frozen = function() return sim.cam_frozen end
     I.hud_hide = function() if sim.hud then sim:event("HUD escondido") end sim.hud = false end
@@ -730,6 +736,8 @@ function Sim:frame()
             om.age = om.age + 1
         end
     end
+    -- update_camera(): skipped while frozen, and with it the area's camera setup
+    if not self.cam_frozen then self.cam_ready = true end
     self:_fire(HOOK_UPDATE)
     -- deleted objects leave the list at the end of the frame
     local keep = {}
@@ -783,9 +791,11 @@ function Sim:warp(level, opts)
         self.objects[#self.objects + 1] = o
         if spec.ref then spec.ref(o) end
     end
+    self.cam_ready = false   -- the game sets up the area's camera at the end of the 1st frame
     self:_fire(HOOK_ON_LEVEL_INIT)
     self:_fire(HOOK_ON_WARP)
-    for _ = 1, (opts.sync_delay or 2) do self:frame() end
+    -- network.c: the area counts as loaded LOADING_LEVEL_THRESHOLD (10) frames in
+    for _ = 1, (opts.sync_delay or 10) do self:frame() end
     self:_fire(HOOK_ON_SYNC_VALID)
 end
 

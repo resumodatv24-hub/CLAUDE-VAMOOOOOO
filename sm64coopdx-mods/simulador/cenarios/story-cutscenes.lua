@@ -23,14 +23,18 @@ return function(sim, Sim)
 
     print("-- 2) porta da frente do castelo")
     sim.never_entered_castle = true   -- save novo: o jogo mostra o texto do Bowser sozinho
+    local f0 = sim.frame_n
     sim:warp(LEVEL_CASTLE, { action = ACT_WARP_DOOR_SPAWN, pos = { x = -1024, y = 0, z = 1300 }, yaw = 0x8000 })
+    sim:check(sim.cam_frozen and sim.froze_at - f0 <= 1, "a cena do Bowser comeca assim que o Mario entra (quadro " .. tostring(sim.froze_at and sim.froze_at - f0 + 1) .. ")")
     started, n = until_free(2000)
     sim:check(started, "cena do Bowser comecou")
     sim:check(n ~= nil, "cena do Bowser terminou e devolveu o controle" .. (n and (" (" .. n .. " quadros)") or ""))
 
     local function bob_scene(label, level, pos, objects)
         print("-- " .. label)
+        local f0 = sim.frame_n
         sim:warp(level, { action = ACT_SPAWN_SPIN_AIRBORNE, pos = pos, yaw = 0x6000, objects = objects })
+        sim:check(sim.cam_frozen and sim.froze_at - f0 <= 1, "a cena comeca assim que o Mario entra (quadro " .. tostring(sim.froze_at and sim.froze_at - f0 + 1) .. ")")
         local sawSky, sparkBefore, hops, up, talked, talkDist = false, nil, 0, false, false, nil
         local buddy
         local done = sim:run(3000, function(s)
@@ -136,4 +140,35 @@ return function(sim, Sim)
     interrupted("Bowser", 130)
     enter_bob()
     interrupted("Bob-omb", 300)
+
+    print("-- 7) soltar o Chain Chomp: depois da cena original, o Mario da tchau")
+    local chomp
+    sim:warp(LEVEL_BOB, { action = ACT_IDLE, pos = { x = 1000, y = 0, z = 1000 }, objects = {
+        { bhv = b.id_bhvChainChomp, model = E_MODEL_CHAIN_CHOMP, x = 1300, y = 0, z = 1300, ref = function(o) chomp = o end } } })
+    -- the game's own release scene: Mario in its NPC-dialog action, the camera in its cutscene
+    m.action = ACT_READING_NPC_DIALOG
+    m.area.camera.cutscene = CUTSCENE_STAR_SPAWN
+    for _, s in ipairs({ CHAIN_CHOMP_RELEASED_LUNGE_AROUND, CHAIN_CHOMP_RELEASED_BREAK_GATE, CHAIN_CHOMP_RELEASED_JUMP_AWAY,
+                         CHAIN_CHOMP_RELEASED_END_CUTSCENE }) do
+        chomp.oChainChompReleaseStatus = s
+        sim:run(20)
+    end
+    sim:check(not sim.cam_frozen, "espera o Mario sair da cena original")
+    m.action = ACT_IDLE
+    sim:run(5)
+    sim:check(not sim.cam_frozen, "espera a camera da cena original voltar")
+    m.area.camera.cutscene = 0
+    local waved = false
+    local done = sim:run(300, function(s)
+        if s.meta[m].anim == CHAR_ANIM_CREDITS_WAVING then waved = true end
+        return waved and not s.cam_frozen and m.action == ACT_IDLE
+    end)
+    sim:check(waved, "a camera vira para o Mario e ele da tchau")
+    sim:check(done ~= nil, "a cena termina e devolve o controle")
+    -- released without the game's scene (another player, or on joining): no wave
+    sim:warp(LEVEL_BOB, { action = ACT_IDLE, pos = { x = 1000, y = 0, z = 1000 }, objects = {
+        { bhv = b.id_bhvChainChomp, model = E_MODEL_CHAIN_CHOMP, x = 1300, y = 0, z = 1300, ref = function(o) chomp = o end } } })
+    chomp.oChainChompReleaseStatus = CHAIN_CHOMP_RELEASED_END_CUTSCENE
+    sim:run(60)
+    sim:check(not sim.cam_frozen, "sem a cena original (outro jogador soltou), nada de tchau")
 end
