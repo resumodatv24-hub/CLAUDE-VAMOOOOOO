@@ -74,12 +74,29 @@ local function cam_begin()
     local l = gLakituState
     cam = { pos = v(l.pos.x, l.pos.y, l.pos.z), foc = v(l.focus.x, l.focus.y, l.focus.z) }
     cam.gpos, cam.gfoc, cam.k = v(cam.pos.x, cam.pos.y, cam.pos.z), v(cam.foc.x, cam.foc.y, cam.foc.z), 0.08
+    -- where the game's camera was: a spot it already checked is clear of walls
+    cam.home = v(l.pos.x, l.pos.y, l.pos.z)
     camera_freeze()
+end
+
+-- keep the camera on the near side of any wall between it and what it looks at
+local function cam_inside(f, p)
+    local info = collision_find_surface_on_ray(f.x, f.y, f.z, p.x - f.x, p.y - f.y, p.z - f.z)
+    if info == nil or info.surface == nil then return p end
+    local h = info.hitPos
+    return v(lerp(f.x, h.x, 0.85), lerp(f.y, h.y, 0.85), lerp(f.z, h.z, 0.85))
 end
 
 local function cam_goal(p, f, k)
     if cam == nil then return end
-    cam.gpos, cam.gfoc, cam.k = p, f, k or cam.k
+    cam.gpos, cam.gfoc, cam.k = cam_inside(f, p), f, k or cam.k
+end
+
+-- jump straight to a shot (no glide from wherever the camera was)
+local function cam_cut(p, f)
+    if cam == nil then return end
+    cam_goal(p, f)
+    cam.pos, cam.foc = v(cam.gpos.x, cam.gpos.y, cam.gpos.z), v(f.x, f.y, f.z)
 end
 
 -- a shot from the side of the line a-b, looking at its middle
@@ -156,17 +173,19 @@ local function set_state(s)
         m.pos.y = st.floorY
         m.marioObj.header.gfx.node.flags = m.marioObj.header.gfx.node.flags & ~GRAPH_RENDER_ACTIVE
         sfx_at(SOUND_MENU_EXIT_PIPE, m.marioObj)
-        local fx, fz = forward(st.startYaw, 1)
-        cam_goal(v(p.x + fx * 650 - fz * 450, st.floorY + 260, p.z + fz * 650 + fx * 450),
-                 v(p.x, st.floorY + 150, p.z), 0.1)
+        -- the whole Lakitu scene is filmed from the game camera's own spot, which
+        -- is clear of trees and the waterfall; only where it looks changes
+        cam_goal(cam.home, v(p.x, st.floorY + 150, p.z), 0.1)
 
     elseif s == ST.LAKITU_DESCENDS then
         hold_mario(m)
         hud_hide()
         if cam == nil then cam_begin() end
         local fx, fz = forward(st.startYaw, 1)
-        st.lkFrom  = v(p.x + fx * 1400 - fz * 900, p.y + 1800, p.z + fz * 1400 + fx * 900)
-        st.lkHover = v(p.x + fx * 300, p.y + 170, p.z + fz * 300)
+        -- straight down from high above the spot in front of Mario: open air,
+        -- no low sweep past the trees
+        st.lkHover = v(p.x + fx * 350, p.y + 200, p.z + fz * 350)
+        st.lkFrom  = v(st.lkHover.x + fx * 250, st.lkHover.y + 1400, st.lkHover.z + fz * 250)
         st.lakitu = spawn_non_sync_object(id_bhvStoryActor, E_MODEL_LAKITU, st.lkFrom.x, st.lkFrom.y, st.lkFrom.z, function(o)
             o.oAnimations = gObjectAnimations.lakitu_seg6_anims_060058F8
             obj_init_animation(o, 0)
@@ -184,9 +203,8 @@ local function set_state(s)
         create_dialog_box(gBehaviorValues.dialogs.LakituIntroDialog)
 
     elseif s == ST.LAKITU_MOVES_BEHIND_MARIO then
-        local fx, fz = forward(st.startYaw, 1)
-        st.lkFrom = st.lakitu and v(st.lakitu.oPosX, st.lakitu.oPosY, st.lakitu.oPosZ) or v(p.x, p.y + 170, p.z)
-        st.lkTo   = v(p.x - fx * 850, p.y + 330, p.z - fz * 850)
+        st.lkFrom = st.lakitu and v(st.lakitu.oPosX, st.lakitu.oPosY, st.lakitu.oPosZ) or v(p.x, p.y + 200, p.z)
+        st.lkTo   = v(cam.home.x, cam.home.y, cam.home.z)   -- he becomes the game camera
 
     elseif s == ST.DOOR_ENTRY then
         hold_mario(m)
@@ -326,17 +344,16 @@ local function tick(m)
 
     elseif s == ST.LAKITU_DESCENDS then
         local f = ease(t / 120)
-        local fx, fz = forward(st.startYaw, 1)
-        local arc = math.sin(f * math.pi) * 450   -- curve in from the side
-        local lp = v(lerp(st.lkFrom.x, st.lkHover.x, f) - fz * arc, lerp(st.lkFrom.y, st.lkHover.y, f),
-                     lerp(st.lkFrom.z, st.lkHover.z, f) + fx * arc)
+        local lp = v(lerp(st.lkFrom.x, st.lkHover.x, f), lerp(st.lkFrom.y, st.lkHover.y, f),
+                     lerp(st.lkFrom.z, st.lkHover.z, f))
         if alive(st.lakitu) then
             place(st.lakitu, lp, yaw_to(lp.x, lp.z, p.x, p.z))
             sfx_at(SOUND_AIR_LAKITU_FLY, st.lakitu)
         end
         m.faceAngle.y = approach_s16_symmetric(m.faceAngle.y, yaw_to(p.x, p.z, lp.x, lp.z), 0x400)
         anim = (f < 0.6) and CHAR_ANIM_FIRST_PERSON or CHAR_ANIM_IDLE_HEAD_CENTER
-        cam_two_shot(v(p.x, p.y, p.z), lp, 750, 160, 0.06)
+        -- over Mario's shoulder, following Lakitu down
+        cam_goal(cam.home, v(lerp(p.x, lp.x, 0.6), lerp(p.y + 120, lp.y, 0.6), lerp(p.z, lp.z, 0.6)), 0.08)
         if t >= 120 then set_state(ST.LAKITU_DIALOGUE) end
 
     elseif s == ST.LAKITU_DIALOGUE then
@@ -346,7 +363,9 @@ local function tick(m)
             sfx_at(SOUND_AIR_LAKITU_FLY, st.lakitu)
         end
         m.faceAngle.y = yaw_to(p.x, p.z, st.lkHover.x, st.lkHover.z)
-        cam_two_shot(v(p.x, p.y, p.z), st.lkHover, 650, 120, 0.06)
+        -- both in frame: a bit closer in, on the same clear line toward Mario
+        local mid = v((p.x + st.lkHover.x) / 2, (p.y + 120 + st.lkHover.y) / 2, (p.z + st.lkHover.z) / 2)
+        cam_goal(v(lerp(cam.home.x, p.x, 0.25), lerp(cam.home.y, p.y + 200, 0.25), lerp(cam.home.z, p.z, 0.25)), mid, 0.05)
         -- the dialog box advances with A/B; when it closes (or was blocked) go on
         if t > 5 and get_dialog_id() == DIALOG_NONE then set_state(ST.LAKITU_MOVES_BEHIND_MARIO) end
 
@@ -359,12 +378,13 @@ local function tick(m)
             sfx_at(SOUND_AIR_LAKITU_FLY, st.lakitu)
         end
         m.faceAngle.y = approach_s16_symmetric(m.faceAngle.y, st.startYaw, 0x300)
-        -- the camera slides into Lakitu's place: he is the cameraman now
-        local dx, dz = p.x - lp.x, p.z - lp.z
-        local len = math.max(1, math.sqrt(dx * dx + dz * dz))
-        cam_goal(v(lp.x + dx / len * 60, lp.y, lp.z + dz / len * 60), v(p.x, p.y + 120, p.z), lerp(0.05, 0.25, f))
-        if t >= 80 and alive(st.lakitu) then   -- the camera is on him: stop drawing him
+        -- he flies over Mario back to the camera's spot: he is the cameraman now
+        cam_goal(cam.home, v(p.x, p.y + 120, p.z), lerp(0.05, 0.25, f))
+        -- the camera is on him: stop drawing him and let his cloud go
+        local near = (lp.x - cam.pos.x) ^ 2 + (lp.y - cam.pos.y) ^ 2 + (lp.z - cam.pos.z) ^ 2 < 250 * 250
+        if (t >= 80 or near) and alive(st.lakitu) then
             st.lakitu.header.gfx.node.flags = st.lakitu.header.gfx.node.flags | GRAPH_RENDER_INVISIBLE
+            if alive(st.cloud) then st.cloud.oAction = CLOUD_ACT_UNLOAD end
         end
         if t >= 95 then set_state(ST.RESTORE_GAMEPLAY) return end
 
@@ -385,8 +405,10 @@ local function tick(m)
             if ny > -10000 and math.abs(ny - p.y) < 50 then p.x, p.y, p.z = nx, ny, nz end
             anim = CHAR_ANIM_WALKING
         end
-        cam_goal(v(p.x - fx * 500 + fz * 250, p.y + 220, p.z - fz * 500 - fx * 250),
-                 v(p.x + fx * 400, p.y + 150, p.z + fz * 400), 0.08)
+        -- from inside the hall, in front of Mario (behind him is the door)
+        local shot = v(p.x + fx * 650 - fz * 200, p.y + 200, p.z + fz * 650 + fx * 200)
+        if t == 0 then cam_cut(shot, v(p.x, p.y + 120, p.z)) end
+        cam_goal(shot, v(p.x, p.y + 120, p.z), 0.08)
         if t >= 40 then set_state(ST.BOWSER_VOICE) end
 
     elseif s == ST.BOWSER_VOICE then
@@ -409,7 +431,7 @@ local function tick(m)
         local b = st.bowser
         if alive(b) then
             b.oOpacity = math.min(255, t * 7)
-            cam_two_shot(v(p.x, p.y, p.z), v(b.oPosX, b.oPosY + 150, b.oPosZ), 850, 220, 0.06)
+            cam_two_shot(v(p.x, p.y, p.z), v(b.oPosX, b.oPosY + 150, b.oPosZ), 600, 220, 0.06)
         end
         anim = CHAR_ANIM_SHIVERING
         if t >= 60 then set_state(ST.BOWSER_DIALOGUE) end
