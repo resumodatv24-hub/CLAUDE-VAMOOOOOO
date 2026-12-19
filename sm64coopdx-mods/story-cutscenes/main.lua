@@ -1,5 +1,5 @@
 -- name: Story Cutscenes
--- description: Cutscenes da historia. As tres primeiras repetem toda vez ate voce pegar uma estrela de Bob-omb Battlefield nesse save:\n\n- Inicio do jogo: Mario sai do cano e o Lakitu desce, se apresenta e vira a camera\n- Entrada pela porta do castelo: o Bowser aparece, fala e vai embora\n- Entrada no quadro de Bob-omb Battlefield: Mario desce do ceu num brilho e o Bob-omb rosa vem falar com ele\n- Ao soltar o Chain Chomp: depois da cena original, a camera vira para o Mario e ele da tchau\n\nTexto: A ou B.
+-- description: Cutscenes da historia. As tres primeiras repetem toda vez ate voce pegar uma estrela de Bob-omb Battlefield nesse save:\n\n- Inicio do jogo: Mario sai do cano e o Lakitu desce, se apresenta e vira a camera\n- Entrada pela porta do castelo: o Bowser aparece, fala e vai embora\n- Entrada no quadro de Bob-omb Battlefield: Mario desce do ceu num brilho e o Bob-omb rosa vem falar com ele\n- Ao soltar o Chain Chomp: o Mario da tchau junto com a cena original\n\nTexto: A ou B.
 
 ------------------------------------------------------------------------
 -- The two story cutscenes:
@@ -10,8 +10,7 @@
 --   3) first entry into Bob-omb Battlefield through its painting: the camera
 --      looks up, a sparkle, Mario comes down out of it, the pink Bob-omb Buddy
 --      hops twice, walks over and talks.
---   4) Chain Chomp released: after the game's own scene, the camera turns to
---      Mario and he waves goodbye.
+--   4) Chain Chomp released: Mario waves goodbye during the game's own scene.
 -- All are local to the player who triggers them. 1-3 play again on every entry
 -- until the save slot has a Bob-omb Battlefield star (see has_star); 4 plays
 -- every time the game's release scene does.
@@ -31,10 +30,7 @@ local ST = {
     CAMERA_LOOKS_AT_SKY = 31, SKY_SPARKLE = 32, PLAYER_DESCENDS = 33, PLAYER_LANDS = 34,
     BUDDY_NOTICES_PLAYER = 35, BUDDY_HOP_ONE = 36, BUDDY_HOP_TWO = 37,
     BUDDY_APPROACHES = 38, BUDDY_DIALOGUE = 39,
-    -- cutscene 4: after the game's own Chain Chomp release scene
-    CHOMP_WAVE = 41,
 }
-local CHOMP_WAVE_TIME = 75   -- frames: the camera swings round, then the wave
 
 ------------------------------------------------------------------------
 -- The pink Bob-omb Buddy's line in cutscene 3 (new text, not from the game).
@@ -95,17 +91,9 @@ end
 
 ------------------------------------------------------------------------
 -- Scripted camera: camera_freeze() stops the game camera, we write the
--- Lakitu state the renderer reads. Moves are eased, never teleported.
+-- Lakitu state the renderer reads. Every move is a glide from where the
+-- camera is, never a cut.
 ------------------------------------------------------------------------
-local function cam_begin()
-    local l = gLakituState
-    cam = { pos = v(l.pos.x, l.pos.y, l.pos.z), foc = v(l.focus.x, l.focus.y, l.focus.z) }
-    cam.gpos, cam.gfoc, cam.k = v(cam.pos.x, cam.pos.y, cam.pos.z), v(cam.foc.x, cam.foc.y, cam.foc.z), 0.08
-    -- where the game's camera was: a spot it already checked is clear of walls
-    cam.home = v(l.pos.x, l.pos.y, l.pos.z)
-    camera_freeze()
-end
-
 -- keep the camera on the near side of any wall between it and what it looks at
 local function cam_inside(f, p)
     local info = collision_find_surface_on_ray(f.x, f.y, f.z, p.x - f.x, p.y - f.y, p.z - f.z)
@@ -114,16 +102,30 @@ local function cam_inside(f, p)
     return v(lerp(f.x, h.x, 0.85), lerp(f.y, h.y, 0.85), lerp(f.z, h.z, 0.85))
 end
 
+-- start from the game camera (pulled to this side of a wall, e.g. the door
+-- behind Mario) and freeze it
+local function cam_capture()
+    local l = gLakituState
+    cam.foc = v(l.focus.x, l.focus.y, l.focus.z)
+    cam.pos = cam_inside(cam.foc, v(l.pos.x, l.pos.y, l.pos.z))
+    -- where the game's camera was: a spot it already checked is clear of walls
+    cam.home = v(l.pos.x, l.pos.y, l.pos.z)
+    cam.gpos = cam.gpos or v(cam.pos.x, cam.pos.y, cam.pos.z)
+    cam.gfoc = cam.gfoc or v(cam.foc.x, cam.foc.y, cam.foc.z)
+    cam.waiting = false
+    camera_freeze()
+end
+
+local function cam_begin()
+    cam = { k = 0.08, waiting = true }
+    -- on a level's 1st frame the game sets its camera up only at the end of the
+    -- frame, and not at all while frozen: take it over from the 2nd frame on
+    if session.levelFrames >= 2 then cam_capture() end
+end
+
 local function cam_goal(p, f, k)
     if cam == nil then return end
     cam.gpos, cam.gfoc, cam.k = cam_inside(f, p), f, k or cam.k
-end
-
--- jump straight to a shot (no glide from wherever the camera was)
-local function cam_cut(p, f)
-    if cam == nil then return end
-    cam_goal(p, f)
-    cam.pos, cam.foc = v(cam.gpos.x, cam.gpos.y, cam.gpos.z), v(f.x, f.y, f.z)
 end
 
 -- a shot from the side of the line a-b, looking at its middle
@@ -136,6 +138,10 @@ end
 
 local function cam_update()
     if cam == nil then return end
+    if cam.waiting then
+        if session.levelFrames < 2 then return end
+        cam_capture()
+    end
     for _, axis in ipairs({ "x", "y", "z" }) do
         cam.pos[axis] = lerp(cam.pos[axis], cam.gpos[axis], cam.k)
         cam.foc[axis] = lerp(cam.foc[axis], cam.gfoc[axis], cam.k)
@@ -266,7 +272,6 @@ local function set_state(s)
         local ux, uz = forward(m.faceAngle.y, 1)
         st.bowserShot = v(p.x - ux * 150 + uz * 280, p.y + 220, p.z - uz * 150 - ux * 280)
         st.bowserLook = v(lerp(p.x, bx, 0.75), lerp(p.y + 130, by + 200, 0.75), lerp(p.z, bz, 0.75))
-        cam_cut(st.bowserShot, st.bowserLook)
 
     elseif s == ST.BOWSER_DIALOGUE then
         -- the game's own "reading an automatic dialog" action shows CastleEnterDialog
@@ -295,7 +300,7 @@ local function set_state(s)
         -- low, behind the landing spot; it then tilts up until the sky fills the frame
         local fx, fz = forward(st.startYaw, 1)
         st.skyShot = v(st.land.x - fx * 700, st.land.y + 120, st.land.z - fz * 700)
-        cam_cut(st.skyShot, v(st.land.x + fx * 300, st.land.y + 250, st.land.z + fz * 300))
+        cam_goal(st.skyShot, v(st.land.x + fx * 300, st.land.y + 250, st.land.z + fz * 300), 0.06)
 
     elseif s == ST.SKY_SPARKLE then
         sfx_at(SOUND_GENERAL2_STAR_APPEARS, m.marioObj)
@@ -316,14 +321,6 @@ local function set_state(s)
 
     elseif s == ST.BUDDY_DIALOGUE then
         create_dialog_box(BUDDY_DIALOG)
-
-    elseif s == ST.CHOMP_WAVE then
-        hold_mario(m)
-        hud_hide()
-        if cam == nil then cam_begin() end
-        -- from where the game's camera left off, it swings round to Mario's front
-        local fx, fz = forward(m.faceAngle.y, 1)
-        cam_goal(v(p.x + fx * 450 - fz * 120, p.y + 160, p.z + fz * 450 + fx * 120), v(p.x, p.y + 110, p.z), 0.07)
 
     elseif s == ST.RESTORE_GAMEPLAY then
         remove_actors()
@@ -404,7 +401,7 @@ local function tick(m)
     if s == ST.WAITING_FOR_FIRST_SPAWN then
         -- the vanilla intro (new save, intro not skipped) already does the pipe
         if m.action == ACT_INTRO_CUTSCENE and m.actionArg >= 4 then st.nativePipe = true end   -- landed outside the pipe
-        if spawning(m) then return end
+        if spawning(m) or session.levelFrames < 2 then return end   -- its shots start from the game camera's spot
         st.startYaw = m.faceAngle.y
         set_state(st.nativePipe and ST.LAKITU_DESCENDS or ST.PIPE_EXIT)
         return
@@ -514,7 +511,7 @@ local function tick(m)
         if cam == nil then
             hud_hide()
             cam_begin()
-            cam_cut(shot, look)
+            cam_goal(shot, look, 0.1)
             sfx_at(SOUND_OBJ_BOWSER_INTRO_LAUGH, m.marioObj)   -- the moment Mario is in
         end
         if spawning(m) then
@@ -551,7 +548,7 @@ local function tick(m)
         local b = st.bowser
         if alive(b) then
             b.oOpacity = math.min(255, t * 7)
-            cam_goal(st.bowserShot, st.bowserLook, 0.06)
+            cam_goal(st.bowserShot, st.bowserLook, 0.08)
         end
         anim = CHAR_ANIM_SHIVERING
         if t >= 60 then set_state(ST.BOWSER_DIALOGUE) end
@@ -586,7 +583,10 @@ local function tick(m)
             end)
             if st.ownBuddy ~= nil then place(st.ownBuddy, v(bx, by, bz), (yaw_to(bx, bz, st.land.x, st.land.z) + 0xC000) % 0x10000 - 0x8000) end   -- looking aside
         end
-        p.x, p.y, p.z = st.sky.x, st.sky.y, st.sky.z   -- unseen, up where he will appear
+        -- unseen, up where he will appear (on the 1st frame still on the ground,
+        -- where the game sets its camera up, so the glide starts low)
+        local at = cam.waiting and st.land or st.sky
+        p.x, p.y, p.z = at.x, at.y, at.z
         cam_goal(st.skyShot, st.sky, 0.04)              -- slow tilt up to the sky
         if s == ST.CAMERA_LOOKS_AT_SKY then
             if t >= 50 then set_state(ST.SKY_SPARKLE) end
@@ -662,10 +662,6 @@ local function tick(m)
             if t > 5 and get_dialog_id() == DIALOG_NONE then set_state(ST.RESTORE_GAMEPLAY) return end
         end
 
-    elseif s == ST.CHOMP_WAVE then
-        -- turns to the camera, then waves goodbye to the Chain Chomp's way
-        anim = (t < 20) and CHAR_ANIM_IDLE_HEAD_CENTER or CHAR_ANIM_CREDITS_WAVING
-        if t >= CHOMP_WAVE_TIME then set_state(ST.RESTORE_GAMEPLAY) return end
     end
 
     st.t = st.t + 1
@@ -708,10 +704,11 @@ hook_event(HOOK_ON_LEVEL_INIT, function()
         story_abort()
     end
     session.levelFrames = 0
-    st.chompWatched, st.chompPending = nil, false
+    st.chompWatched = nil
     pending.bowser = (cur == LEVEL_CASTLE and prev == LEVEL_CASTLE_GROUNDS and not has_bob_star())
-    -- cutscene 3: into Bob-omb Battlefield from the castle, i.e. through its painting
-    pending.bob = (is_bob_level(cur) and prev == LEVEL_CASTLE and not has_bob_star())
+    -- cutscene 3: into Bob-omb Battlefield from any other level (the painting, a
+    -- mod's door, a warp...); a reload of the same level (new act) doesn't count
+    pending.bob = (is_bob_level(cur) and prev ~= cur and not has_bob_star())
 end)
 
 -- while cutscene 3 holds the pink Bob-omb Buddy, its own code (which walks it
@@ -725,16 +722,22 @@ hook_behavior(id_bhvBobombBuddy, OBJ_LIST_GENACTOR, false, nil, hold_buddy)
 hook_behavior(id_bhvBobombBuddyOpensCannon, OBJ_LIST_GENACTOR, false, nil, hold_buddy)
 
 -- cutscene 4: the game's own Chain Chomp release scene (it lunges about, breaks
--- the gate, jumps away) holds Mario in an NPC-dialog action; once it and its
--- camera are done, our scene turns the camera to Mario for a wave
+-- the gate, jumps away) holds Mario in an NPC-dialog action; Mario waves goodbye
+-- all through it (see chomp_wave)
 local function watch_chomp(o)
     local s = o.oChainChompReleaseStatus
     if s >= CHAIN_CHOMP_RELEASED_LUNGE_AROUND and s <= CHAIN_CHOMP_RELEASED_JUMP_AWAY
         and gMarioStates[0].action == ACT_READING_NPC_DIALOG then
         st.chompWatched = o   -- released by us, with the game's scene running
-    elseif s == CHAIN_CHOMP_RELEASED_END_CUTSCENE and st.chompWatched == o then
-        st.chompWatched, st.chompPending = nil, true
     end
+end
+
+-- the NPC-dialog action only sets Mario's animation while he turns to the NPC
+-- (actionState < 8); after that the wave is ours, until the game lets him go
+local function chomp_wave(m)
+    if st.chompWatched == nil then return end
+    if m.action ~= ACT_READING_NPC_DIALOG then st.chompWatched = nil return end
+    if m.actionState >= 8 then set_character_animation(m, CHAR_ANIM_CREDITS_WAVING) end
 end
 hook_behavior(id_bhvChainChomp, OBJ_LIST_GENACTOR, false, nil, watch_chomp)
 
@@ -756,10 +759,6 @@ local function start_pending(m)
     elseif pending.bob and is_bob_level(cur) then
         pending.bob = false
         start_bob_scene(m)
-    elseif st.chompPending and m.action ~= ACT_READING_NPC_DIALOG
-        and (m.area == nil or m.area.camera == nil or m.area.camera.cutscene == 0) then
-        st.chompPending = false
-        set_state(ST.CHOMP_WAVE)
     end
 end
 
@@ -774,13 +773,13 @@ end)
 
 hook_event(HOOK_MARIO_UPDATE, function(m)
     if m.playerIndex ~= 0 then return end
-    -- the scenes start the moment Mario is in the level, not at sync-valid (that
-    -- comes 10 frames later, and through a painting even during the act select).
-    -- Not on the 1st frame: the game sets up its camera at the end of it, and a
-    -- camera frozen before that would jump once the scene lets it go.
+    -- the scenes start on the level's 1st frame, the moment Mario is in, not at
+    -- sync-valid (that comes 10 frames later); the camera follows from the 2nd
+    -- frame (see cam_begin)
     session.levelFrames = session.levelFrames + 1
-    if st.state == ST.NONE and session.levelFrames >= 2 then start_pending(m) end
+    if st.state == ST.NONE then start_pending(m) end
     if st.state ~= ST.NONE then tick(m) end
+    chomp_wave(m)
 end)
 
 -- nothing may take the player out of a scene, except the dialog the scene itself uses

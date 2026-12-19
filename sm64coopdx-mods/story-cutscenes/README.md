@@ -2,6 +2,8 @@
 
 Mod para **Super Mario 64 Coop DX (v1.5.1)** com cutscenes curtas da história. As três primeiras se repetem **até você pegar uma estrela de Bob-omb Battlefield** naquele arquivo de save; a quarta (Chain Chomp) acompanha a cena original do jogo.
 
+**Câmera:** todo movimento de câmera do mod é deslizado, sem cortes. A câmera da cena parte de onde a câmera do jogo estava e vai até cada posição.
+
 ## Como instalar
 
 1. Extraia `story-cutscenes.zip` e coloque a pasta `story-cutscenes` dentro da pasta `mods` do jogo.
@@ -26,18 +28,18 @@ Mod para **Super Mario 64 Coop DX (v1.5.1)** com cutscenes curtas da história. 
 **Quando:** toda vez que você passa pela porta da frente do castelo, do pátio para dentro, enquanto o save não tiver estrela de Bob-omb Battlefield. Outras portas e os quadros não disparam a cena.
 
 **Sequência:**
-1. A cena começa no instante em que você entra (o segundo quadro da fase, antes da tela clarear), já com a câmera no lugar, dentro do saguão, filmando a animação do próprio jogo do Mario abrindo a porta. A risada do Bowser começa nesse mesmo instante.
+1. A cena começa no instante em que você entra (o primeiro quadro da fase, antes da tela clarear), com a animação do próprio jogo do Mario abrindo a porta. A risada do Bowser começa nesse mesmo instante. A câmera parte de onde o jogo a coloca (puxada para dentro do saguão, se estiver atrás da porta) e desliza até a frente do Mario.
 2. Terminada a porta, ele vira a cabeça para os lados e recua assustado.
-3. A câmera corta para o lado do Mario, olhando o saguão. O Bowser aparece na frente dele, sem luta, e fala o texto de entrada do castelo do jogo.
+3. A câmera desliza para o lado do Mario, olhando o saguão. O Bowser aparece na frente dele, sem luta, e fala o texto de entrada do castelo do jogo.
 4. Ele ri, sobe e desaparece, e o controle volta na hora.
 
 **Detalhe:** num save novo o jogo mostraria esse mesmo texto sozinho. O mod bloqueia essa cópia, para ele aparecer só uma vez, dentro da cena.
 
 ## 3. Chegada em Bob-omb Battlefield
 
-**Quando:** toda vez que você entra em **Bob-omb Battlefield** pelo quadro do castelo, enquanto o save não tiver estrela de Bob-omb Battlefield. Com o **PersonalizedCopy** ligado, vale a fase dele, **BOB-OMB MEADOW**, ao entrar pela porta da sala do castelo (vale qualquer fase de mod com "BOB-OMB" no nome, vindo do castelo). Recarregar a fase (troca de ato, estrela) ou entrar nela de outro jeito não dispara a cena.
+**Quando:** toda vez que você entra em **Bob-omb Battlefield** vindo de outra fase (pelo quadro do castelo, por um warp, etc.), enquanto o save não tiver estrela de Bob-omb Battlefield. Com o **PersonalizedCopy** ligado, vale a fase dele, **BOB-OMB MEADOW** (vale qualquer fase de mod com "BOB-OMB" no nome). Recarregar a mesma fase (troca de ato, estrela) não dispara a cena.
 
-A cena começa no instante em que você chega à fase (o segundo quadro), sem esperar a fase sincronizar.
+A cena começa no instante em que você chega à fase (o primeiro quadro), sem esperar a fase sincronizar. A câmera da cena assume no quadro seguinte, quando o jogo já preparou a dele, e desliza a partir dali.
 
 **Fase sem Bob-omb rosa** (como a do PersonalizedCopy, que só tem Bob-ombs pretos): a cena traz um Bob-omb rosa, que já está parado à frente do ponto de pouso desde o começo. Ele é só da cena: depois dela continua lá, mas não conversa de novo.
 
@@ -59,9 +61,9 @@ A cena começa no instante em que você chega à fase (o segundo quadro), sem es
 **Quando:** toda vez que você solta o Chain Chomp (três pancadas de bunda na estaca) e a cena original do jogo acontece.
 
 **Sequência:**
-1. A cena original do jogo, sem mudança: o Chain Chomp sai pulando, quebra a grade da estrela e pula para longe.
-2. Quando ela acaba e a câmera do jogo volta, a câmera gira até ficar na frente do Mario.
-3. O Mario dá tchau (a animação de aceno do próprio jogo) e o controle volta.
+1. A cena original do jogo, com a câmera dela: o Chain Chomp sai pulando, quebra a grade da estrela e pula para longe.
+2. Ao mesmo tempo, o Mario dá tchau para ele (a animação de aceno do próprio jogo), do começo ao fim da cena.
+3. Quando a cena do jogo acaba, o controle volta, como no original. Não tem cena extra depois.
 
 **Detalhe:** se o Chain Chomp for solto por outro jogador, ou sem a cena original, não tem tchau.
 
@@ -90,7 +92,7 @@ Aperte **A** ou **B**, como em qualquer caixa de texto do jogo. A cena só conti
 **Validado:**
 - **Sintaxe Lua** (5.3).
 - **Nomes da API:** toda função, constante e hook foi conferido contra o código-fonte da v1.5.1.
-- **Simulador** (`../simulador`, com a API real da v1.5.1): o roteiro `cenarios/story-cutscenes.lua` passa as três cenas, a do Bob-omb também na fase do PersonalizedCopy, confere que elas repetem sem estrela e param com uma estrela de Bob-omb Battlefield, e sai no meio de cada uma. Termina com 0 erros da API. Foi ele que achou o erro de mexer na nuvem do Lakitu e nos objetos da cena depois que o jogo já os tinha apagado (corrigido).
+- **Simulador** (`../simulador`, com a API real da v1.5.1): o roteiro `cenarios/story-cutscenes.lua` passa as três cenas, a do Bob-omb também na fase do PersonalizedCopy e vindo de outra fase, confere que elas começam no primeiro quadro, que a câmera desliza sem cortes e que o Mario dá tchau durante a soltura do Chain Chomp, confere que elas repetem sem estrela e param com uma estrela de Bob-omb Battlefield, e sai no meio de cada uma. Termina com 0 erros da API. Foi ele que achou o erro de mexer na nuvem do Lakitu e nos objetos da cena depois que o jogo já os tinha apagado (corrigido).
 - **Teste automático:** com o motor do jogo simulado, roda as três cenas do começo ao fim e confere:
   - a ordem: o cano termina antes do texto;
   - que a câmera, o HUD e o controle voltam;
