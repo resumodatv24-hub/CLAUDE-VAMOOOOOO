@@ -1,0 +1,23 @@
+{
+	"codenameChart": true,
+	"scrollSpeed": 1.5,
+	"noteTypes": [],
+	"events": [
+		{"name": "Camera Movement", "time": 0, "params": [0]},
+		{"name": "Camera Movement", "time": 4000, "params": [1]}
+	],
+	"strumLines": [
+		{"position": "dad", "characters": ["dad"], "type": 0, "visible": true, "notes": [
+			{"id": 0, "time": 2000, "sLen": 0, "type": 0},
+			{"id": 1, "time": 2500, "sLen": 0, "type": 0},
+			{"id": 2, "time": 3000, "sLen": 0, "type": 0},
+			{"id": 3, "time": 3500, "sLen": 500, "type": 0}
+		]},
+		{"position": "boyfriend", "characters": ["bf"], "type": 1, "visible": true, "notes": [
+			{"id": 0, "time": 6000, "sLen": 0, "type": 0},
+			{"id": 1, "time": 6500, "sLen": 0, "type": 0},
+			{"id": 2, "time": 7000, "sLen": 0, "type": 0},
+			{"id": 3, "time": 7500, "sLen": 500, "type": 0}
+		]}
+	]
+}

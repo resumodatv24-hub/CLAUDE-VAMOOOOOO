@@ -1,0 +1,12 @@
+{
+	"displayName": "Teste Mobile",
+	"bpm": 120,
+	"beatsPerMeasure": 4,
+	"stepsPerBeat": 4,
+	"needsVoices": false,
+	"icon": "bf",
+	"color": "#31B0D1",
+	"difficulties": ["normal"],
+	"opponentModeAllowed": true,
+	"coopAllowed": true
+}
