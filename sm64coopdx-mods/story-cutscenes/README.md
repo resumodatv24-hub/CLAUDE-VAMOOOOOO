@@ -47,7 +47,7 @@ A cena começa no instante em que você chega à fase (o primeiro quadro), sem e
 1. No lugar do giro normal de chegada, a câmera fica baixa atrás do ponto de pouso e vai inclinando até o céu encher a tela.
 2. Aparece um brilho no céu, feito com as faíscas do próprio jogo (as das estrelas), que cresce.
 3. O Mario sai do brilho e desce devagar até o chão, com a câmera acompanhando, e pousa com o som de aterrissagem.
-4. O Bob-omb rosa do começo da fase (o mais perto do pouso) se vira para ele e dá **dois pulinhos**.
+4. O Bob-omb rosa do começo da fase (o mais perto do pouso) se vira para ele e dá **dois pulinhos** rápidos, com som de pulo (o "boing" do jogo) e de queda.
 5. Ele anda até o Mario, para a uma distância de conversa, olha para ele e fala.
 6. Quando a caixa de texto fecha, a câmera, o HUD e o controle voltam.
 

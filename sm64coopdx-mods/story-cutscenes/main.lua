@@ -319,6 +319,9 @@ local function set_state(s)
         st.budPos = v(b.oPosX, b.oPosY, b.oPosZ)
         st.budFloor, st.budYaw = b.oPosY, b.oFaceAngleYaw
 
+    elseif s == ST.BUDDY_HOP_ONE or s == ST.BUDDY_HOP_TWO then
+        if alive(st.buddy) then sfx_at(SOUND_GENERAL_BOING1, st.buddy) end   -- the jump
+
     elseif s == ST.BUDDY_DIALOGUE then
         create_dialog_box(BUDDY_DIALOG)
 
@@ -387,7 +390,7 @@ local function sparkle(c, spread, size)
         function(o) obj_scale(o, size * (0.6 + math.random() * 0.8)) end)
 end
 
-local BUDDY_HOP_TIME, BUDDY_HOP_HEIGHT = 12, 55
+local BUDDY_HOP_TIME, BUDDY_HOP_HEIGHT, BUDDY_HOP_PAUSE = 7, 55, 3
 
 ------------------------------------------------------------------------
 -- One frame of the running scene (local player only)
@@ -631,9 +634,9 @@ local function tick(m)
         elseif s == ST.BUDDY_HOP_ONE or s == ST.BUDDY_HOP_TWO then
             local f = math.min(1, t / BUDDY_HOP_TIME)
             b.y = st.budFloor + 4 * BUDDY_HOP_HEIGHT * f * (1 - f)
-            if t == BUDDY_HOP_TIME then sfx_at(SOUND_OBJ_BOBOMB_WALK, st.buddy) end
+            if t == BUDDY_HOP_TIME then sfx_at(SOUND_OBJ_BOBOMB_WALK, st.buddy) end  -- lands
             -- each hop lands fully, with a beat before the next step
-            if t >= BUDDY_HOP_TIME + 5 then
+            if t >= BUDDY_HOP_TIME + BUDDY_HOP_PAUSE then
                 set_state(s == ST.BUDDY_HOP_ONE and ST.BUDDY_HOP_TWO or ST.BUDDY_APPROACHES)
             end
 
