@@ -86,7 +86,16 @@ O voo dura o mesmo número de quadros que a queda original, então as câmeras d
 - **Para sair:** como no jogo original, o final vai até a tela do fim. Para voltar a jogar, saia da partida.
 - **Créditos:** durante os créditos, que passam pelas fases, nenhuma cena do mod toca, e o jogo nunca para na tela de escolher missão (a da Bob-omb Battlefield é a primeira fase dos créditos).
 
-A próxima parte (a estrela indo ao vitral, a Peach e os Toads) entra logo depois da aterrissagem, nesse mesmo final.
+**Parte 3: a estrela vai até o vitral.** No final original, a estrela grande já aparece pronta em frente ao vitral enquanto o Mario levanta a mão. Agora:
+
+1. Ela **nasce pequena na mão levantada do Mario**, durante o close no rosto dele.
+2. Sobe num **arco** até o vitral, crescendo e soltando brilhos, enquanto a câmera do jogo sobe junto.
+3. Chega no lugar e no tamanho que o jogo usa (cerca de 2,5 s depois) e ali **gira cada vez mais rápido**, com cada vez mais brilho.
+4. Depois vem o **clarão do jogo**: a estrela some e a Peach aparece no lugar dela, como no original.
+
+A estrela é a do próprio jogo, só movida pelo mod. Não dá para pegá-la e ela não mexe no save.
+
+A próxima parte (a Peach descendo, o Mario se assustando, os Toads) entra depois do clarão, nesse mesmo final.
 
 ## Como passar o texto
 

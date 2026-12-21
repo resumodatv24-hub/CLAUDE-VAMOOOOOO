@@ -909,10 +909,73 @@ local function fly_update(m)
     a.x, a.y, a.z = fly.done and 0 or fly.pitch, m.faceAngle.y, 0
 end
 
+------------------------------------------------------------------------
+-- The ending, part 3: the star leaves Mario and flies to the stained-glass
+-- window. The game spawns the big star (scale 3) already in front of the
+-- window when the landing animation ends (end_peach_cutscene_mario_landing),
+-- spins it there while Mario raises his hand (end_peach_cutscene_summon_jumbo_star,
+-- actionArg 2, 255 frames), then flashes and puts Peach in its place. Here,
+-- during that raised hand, the star grows out of his hand, flies up in an arc
+-- to its spot, and there spins faster and faster in more and more sparkles
+-- until the game's flash. Star, flash, Peach and camera (which rises toward
+-- the window meanwhile) stay the game's; bhvStaticObject moves the model with
+-- oPos every frame, and has no interaction, so it can't be collected.
+------------------------------------------------------------------------
+local STAR_SPOT = v(0, 2528, -1800)   -- where the game spawns it
+local STAR_OUT, STAR_FLY, STAR_SCALE, STAR_FLASH = 30, 150, 3, 255
+local starFx = nil   -- nil: not looked for yet, false: not found, table: moving it
+
+local function find_end_star()
+    local o = obj_get_first_with_behavior_id(id_bhvStaticObject)
+    while o ~= nil do
+        if math.abs(o.oPosX - STAR_SPOT.x) + math.abs(o.oPosY - STAR_SPOT.y) + math.abs(o.oPosZ - STAR_SPOT.z) < 5
+            and o.header.gfx.scale.x > 2.5 then return o end
+        o = obj_get_next_with_same_behavior_id(o)
+    end
+    return nil
+end
+
+local function star_update(m)
+    if m.action ~= ACT_END_PEACH_CUTSCENE or m.actionArg ~= 2 then starFx = nil return end
+    if starFx == nil then   -- the frame the game spawned it, before it is ever drawn
+        local o = find_end_star()
+        local fx, fz = forward(m.faceAngle.y, 40)
+        starFx = o ~= nil and { o = o, hand = v(m.pos.x + fx, m.pos.y + 190, m.pos.z + fz), dest = v(o.oPosX, o.oPosY, o.oPosZ) }
+    end
+    if not starFx or not alive(starFx.o) then return end
+    local s, o, t = starFx, starFx.o, m.actionTimer
+    local x, y, z, scale
+    if t <= STAR_OUT then                                    -- grows out of the raised hand
+        local k = t / STAR_OUT
+        x, y, z, scale = s.hand.x, s.hand.y + 40 * k, s.hand.z, 0.6 * k
+    elseif t <= STAR_OUT + STAR_FLY then                     -- arc up to the window
+        local k = (t - STAR_OUT) / STAR_FLY
+        k = k * k * (3 - 2 * k)
+        local a = v(s.hand.x, s.hand.y + 40, s.hand.z)
+        local c = v(lerp(a.x, s.dest.x, 0.3), s.dest.y + 400, lerp(a.z, s.dest.z, 0.3))
+        local u = 1 - k
+        x = u * u * a.x + 2 * u * k * c.x + k * k * s.dest.x
+        y = u * u * a.y + 2 * u * k * c.y + k * k * s.dest.y
+        z = u * u * a.z + 2 * u * k * c.z + k * k * s.dest.z
+        scale = lerp(0.6, STAR_SCALE, k)
+        if t % 3 == 0 then sparkle(v(x, y, z), 60 + 120 * k, 1 + 2 * k) end
+    else                                                     -- at the window: faster, brighter
+        local k = math.min(1, (t - STAR_OUT - STAR_FLY) / (STAR_FLASH - STAR_OUT - STAR_FLY))
+        x, y, z, scale = s.dest.x, s.dest.y, s.dest.z, STAR_SCALE
+        o.oFaceAngleYaw = o.oFaceAngleYaw + math.floor(k * 0x1400)   -- on top of the game's 0x400
+        if t % 2 == 0 then
+            for _ = 1, 1 + math.floor(k * 3) do sparkle(s.dest, 300, 3 + 4 * k) end
+        end
+    end
+    o.oPosX, o.oPosY, o.oPosZ = x, y, z
+    obj_scale(o, scale)
+end
+
 hook_event(HOOK_MARIO_UPDATE, function(m)
     if m.playerIndex ~= 0 then return end
     start_requested_ending(m)
     fly_update(m)
+    star_update(m)
     -- the scenes start on the level's 1st frame, the moment Mario is in, not at
     -- sync-valid (that comes 10 frames later); the camera follows from the 2nd
     -- frame (see cam_begin)

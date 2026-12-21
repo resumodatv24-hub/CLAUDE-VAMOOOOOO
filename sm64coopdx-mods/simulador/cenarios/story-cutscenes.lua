@@ -276,10 +276,31 @@ return function(sim, Sim)
     -- final; aqui fica uma copia da queda e da aterrissagem do jogo
     -- (end_peach_cutscene_mario_falling/_landing em mario_actions_cutscene.c,
     -- perform_air_step e apply_gravity em mario_step.c), com o hook antes do passo.
-    local land
+    local land, endStar
     sim.actions[ACT_END_PEACH_CUTSCENE] = function(m)
         m.floorHeight = sim.floor(m.pos.x, m.pos.z, m.pos.y)
-        if m.actionArg ~= 0 then b.set_character_animation(m, CHAR_ANIM_GENERAL_LAND) return end
+        if m.actionArg == 1 then   -- _mario_landing: at the animation's end, the big star in front of the window
+            b.set_character_animation(m, CHAR_ANIM_GENERAL_LAND)
+            if b.is_anim_at_end(m) ~= 0 then
+                m.capTimer = 60
+                endStar = sim.new_object(id_bhvStaticObject, E_MODEL_STAR)
+                endStar.oPosX, endStar.oPosY, endStar.oPosZ = 0, 2528, -1800
+                b.obj_scale(endStar, 3.0)
+                sim.objects[#sim.objects + 1] = endStar
+                m.actionArg, m.actionState, m.actionTimer = 2, 0, 0   -- advance_cutscene_step
+            end
+            return
+        elseif m.actionArg == 2 then   -- _summon_jumbo_star: hand up, the star spins, 255 frames
+            b.set_character_animation(m, m.actionState == 0 and CHAR_ANIM_CREDITS_RAISE_HAND or CHAR_ANIM_CREDITS_LOWER_HAND)
+            if endStar then endStar.oFaceAngleYaw = endStar.oFaceAngleYaw + 0x400 end
+            if m.actionTimer == 255 then m.actionArg, m.actionState, m.actionTimer = 3, 0, 0 end
+            return
+        elseif m.actionArg == 3 then   -- _spawn_peach: flash, the star goes at 40 (Peach comes)
+            if m.actionTimer == 40 and endStar then endStar.activeFlags = ACTIVE_FLAG_DEACTIVATED end
+            return
+        elseif m.actionArg ~= 0 then
+            return
+        end
         m.flags = m.flags | MARIO_WING_CAP | MARIO_CAP_ON_HEAD
         b.set_character_animation(m, CHAR_ANIM_GENERAL_FALL)
         m.forwardVel, m.vel.x, m.vel.z = 0, 0, 0
@@ -364,5 +385,38 @@ return function(sim, Sim)
     ending(function() if sim.meta[m].anim == CHAR_ANIM_WING_CAP_FLY or m.pos.x ~= 0 then flew = true end end)
     sim.floor = floor0
     sim:check(not flew and land ~= nil, "sem chao no caminho, cai reto como no jogo")
+
+    -- 10: final, parte 3: a estrela sai da mao do Mario e voa ate o vitral
+    endStar = nil
+    ending()
+    local DEST = { x = 0, y = 2528, z = -1800 }
+    local first, smooth, arrivedAt, arrivedScale, stays, lastS, gone = nil, true, nil, nil, true, nil, false
+    local yaw = {}
+    for _ = 1, 700 do
+        sim:run(1)
+        local o = endStar
+        if m.actionArg == 2 and o then
+            local d = math.sqrt((o.oPosX - DEST.x) ^ 2 + (o.oPosY - DEST.y) ^ 2 + (o.oPosZ - DEST.z) ^ 2)
+            if first == nil then
+                first = { d = math.sqrt((o.oPosX - m.pos.x) ^ 2 + (o.oPosZ - m.pos.z) ^ 2), h = o.oPosY - m.pos.y,
+                          s = o.header.gfx.scale.x }
+            end
+            if lastS and math.abs(o.oPosX - lastS.x) + math.abs(o.oPosY - lastS.y) + math.abs(o.oPosZ - lastS.z) > 120 then smooth = false end
+            if arrivedAt == nil and d < 1 then arrivedAt, arrivedScale = m.actionTimer, o.header.gfx.scale.x end
+            if arrivedAt and d >= 1 then stays = false end
+            yaw[m.actionTimer] = o.oFaceAngleYaw
+            lastS = { x = o.oPosX, y = o.oPosY, z = o.oPosZ }
+        end
+        if m.actionArg == 3 and m.actionTimer > 41 then gone = o ~= nil and sim.meta[o].freed == true break end   -- the sim frees it at the frame's end
+    end
+    sim:check(first and first.d < 100 and first.h > 100 and first.h < 300 and first.s < 0.2,
+        "a estrela nasce pequena na mao levantada do Mario (nunca aparece antes no vitral)")
+    sim:check(smooth, "ela voa sem pulos ate o vitral")
+    sim:check(arrivedAt and arrivedAt <= 200 and stays and math.abs(arrivedScale - 3) < 0.01,
+        "chega ao lugar do jogo em frente ao vitral, no tamanho do jogo, antes do clarao, e fica la")
+    local function spin(t) return yaw[t] and yaw[t - 1] and yaw[t] - yaw[t - 1] end
+    sim:check(spin(190) and spin(250) and spin(190) >= 0x400 and spin(250) > spin(190),
+        string.format("no vitral gira cada vez mais rapido ate o clarao (%s -> %s por quadro)", tostring(spin(190)), tostring(spin(250))))
+    sim:check(gone, "no clarao o jogo tira a estrela e poe a Peach, como antes")
     sim.actions[ACT_END_PEACH_CUTSCENE] = nil
 end
