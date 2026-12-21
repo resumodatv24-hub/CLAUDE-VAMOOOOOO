@@ -111,6 +111,20 @@ Deixa o BLJ (pulo longo de costas) fácil de fazer. No jogo, o A tem que ser ape
 
 **Como fazer:** dê um pulo longo, puxe o direcional para trás no ar (a velocidade fica negativa, de costas) e vá apertando A, ou segure A. A velocidade cresce do jeito do jogo, 1,5 vez a cada pulo longo, então ainda funciona melhor em escadas e rampas, como no BLJ normal. Pulo longo para frente e as outras aterrissagens ficam como no jogo, e o mod só mexe no seu Mario.
 
+## Estrela Veloz (`estrela-veloz/`)
+
+Cada estrela do save deixa o personagem **3% mais rápido** andando, correndo, no ar e nadando, e **sem limite**:
+
+| Estrelas | Velocidade |
+|---|---|
+| 10 | x1,30 |
+| 70 | x3,10 |
+| 120 | x4,60 |
+
+Quando a contagem muda (pegou estrela), o chat mostra a velocidade nova. A altura dos pulos não muda, e nas cutscenes (dança da estrela, finais) fica tudo normal. Só mexe no seu Mario.
+
+- **Cuidado:** muito rápido, o jogo pode deixar o Mario atravessar paredes finas ou cair de beiradas. Isso é a colisão do próprio jogo.
+
 ## Simulador (`simulador/`)
 
 Ferramenta para testar os mods **sem o jogo**, com a API real do sm64coopdx v1.5.1 tirada do código-fonte do jogo. Ela confere cada chamada, cada campo e cada objeto apagado, e mostra no terminal os erros que o jogo só mostraria no console. Como usar está em [`simulador/README.md`](simulador/README.md).
