@@ -55,6 +55,7 @@ lua autoteste/rodar.lua                                             # confere o 
 | `cenarios/story-cutscenes.lua` | roteiro das três cenas, incluindo sair no meio de cada uma |
 | `cenarios/brilliant-sparkles.lua` | cores dos brilhos, quem brilha e o limite por quadro |
 | `cenarios/better-life.lua` | nado, entrada na água e voo do Better Life (com cópias em Lua da física de nado e voo do jogo) |
+| `cenarios/pulo-continuo.lua` | A segurado conta como apertado só no chão, e nunca no ar, na água, em poste ou em texto |
 | `autoteste/` | um mod com um erro de cada tipo, para provar que o simulador acha todos |
 
 **Outra versão do jogo:** baixe o código daquela versão e rode `python3 gerar_api.py <pasta> <versão>`.

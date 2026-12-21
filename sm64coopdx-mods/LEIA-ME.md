@@ -83,6 +83,14 @@ O mod **[CS] Extra Characters Plus v1.3.1** (ULTRA BROS TEAM) só com o Sonic. O
 
 "Brilho Brilhante": moedas e estrelas brilham perto do Mario, as amarelas e as estrelas em amarelo, as vermelhas em vermelho e as azuis em azul. Os brilhos do próprio jogo (sair de uma fase, pegar uma estrela) ficam amarelos. Instalação, funcionamento e limites estão em [`brilliant-sparkles/README.md`](brilliant-sparkles/README.md).
 
+## Pulo Contínuo (`pulo-continuo/`)
+
+Segure **A** (o A do controle do jogo) e o Mario fica pulando sozinho até você soltar. Cada vez que ele toca o chão com o A segurado, o mod conta como se você tivesse apertado de novo, então o pulo é o do próprio jogo: pulo, pulo duplo, pulo triplo. Com Z segurado junto, saem pulo para trás ou pulo longo seguidos, o que também ajuda no BLJ.
+
+- **Onde não age:** no ar, na água, em postes, bordas e portas, com uma caixa de texto aberta, com o jogo pausado e nas cutscenes. Nesses casos o A funciona como sempre.
+- **Multijogador:** só mexe no seu Mario.
+- **Instalar:** coloque a pasta `pulo-continuo` (ou o `pulo-continuo.zip` descompactado) na pasta `mods` do sm64coopdx e ative em Mods.
+
 ## Simulador (`simulador/`)
 
 Ferramenta para testar os mods **sem o jogo**, com a API real do sm64coopdx v1.5.1 tirada do código-fonte do jogo. Ela confere cada chamada, cada campo e cada objeto apagado, e mostra no terminal os erros que o jogo só mostraria no console. Como usar está em [`simulador/README.md`](simulador/README.md).
