@@ -113,13 +113,13 @@ Deixa o BLJ (pulo longo de costas) fácil de fazer. No jogo, o A tem que ser ape
 
 ## Estrela Veloz (`estrela-veloz/`)
 
-Cada estrela do save deixa o personagem **3% mais rápido** andando, correndo, no ar e nadando, e **sem limite**:
+Cada estrela do save deixa o personagem **10% mais rápido** andando, correndo, no ar e nadando, e **sem limite**:
 
 | Estrelas | Velocidade |
 |---|---|
-| 10 | x1,30 |
-| 70 | x3,10 |
-| 120 | x4,60 |
+| 10 | x2 |
+| 70 | x8 |
+| 120 | x13 |
 
 Quando a contagem muda (pegou estrela), o chat mostra a velocidade nova. A altura dos pulos não muda, e nas cutscenes (dança da estrela, finais) fica tudo normal. Só mexe no seu Mario.
 

@@ -58,7 +58,7 @@ lua autoteste/rodar.lua                                             # confere o 
 | `cenarios/pulo-continuo.lua` | A segurado conta como apertado só no chão, e nunca no ar, na água, em poste ou em texto |
 | `cenarios/tas-teste.lua` | o `/tas` espera o Mario ganhar controle e põe no controle os botões e o direcional do `.m64`, ajustados como o jogo |
 | `cenarios/blj-facil.lua` | A apertado até 6 quadros antes (ou segurado) vira A com Z na aterrissagem do pulo longo para trás, e só nela |
-| `cenarios/estrela-veloz.lua` | Cada estrela aumenta 3% a velocidade para os lados no passo de física, sem limite (500 estrelas = x16), uma vez por quadro, devolvida depois; nada em cutscene nem em outro jogador |
+| `cenarios/estrela-veloz.lua` | Cada estrela aumenta 10% a velocidade para os lados no passo de física, sem limite (500 estrelas = x51), uma vez por quadro, devolvida depois; nada em cutscene nem em outro jogador |
 | `autoteste/` | um mod com um erro de cada tipo, para provar que o simulador acha todos |
 
 **Outra versão do jogo:** baixe o código daquela versão e rode `python3 gerar_api.py <pasta> <versão>`.

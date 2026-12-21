@@ -1,7 +1,7 @@
 -- name: Estrela Veloz
--- description: A cada estrela que voce tem, o personagem fica 3% mais rapido (andando, pulando e nadando). Nao tem limite: quanto mais estrelas, mais rapido.
+-- description: A cada estrela que voce tem, o personagem fica 10% mais rapido (andando, pulando e nadando). Nao tem limite: quanto mais estrelas, mais rapido.
 
-local POR_ESTRELA = 0.03
+local POR_ESTRELA = 0.10
 
 local function mult(m)
     return 1 + POR_ESTRELA * m.numStars

@@ -1,4 +1,4 @@
--- Roteiro da Estrela Veloz: cada estrela deixa o passo de fisica 3% mais longo, sem limite.
+-- Roteiro da Estrela Veloz: cada estrela deixa o passo de fisica 10% mais longo, sem limite.
 -- uso: lua testar.lua ../estrela-veloz cenarios/estrela-veloz.lua [-v]
 return function(sim, Sim)
     local m = sim.marios[0]
@@ -19,15 +19,15 @@ return function(sim, Sim)
     local d, after = step(0, ACT_WALKING)
     sim:check(near(d.x, 10) and near(d.z, -20), "0 estrelas: velocidade normal")
     d, after = step(10, ACT_WALKING)
-    sim:check(near(d.x, 13) and near(d.z, -26), "10 estrelas andando: x1.30")
+    sim:check(near(d.x, 20) and near(d.z, -40), "10 estrelas andando: x2.00")
     sim:check(near(d.y, 5), "altura do pulo nao muda (so a velocidade para os lados)")
     sim:check(near(after.x, 10) and near(after.z, -20), "depois do quadro a velocidade volta (nao acumula)")
     local _, _, twice = step(10, ACT_WALKING)
-    sim:check(near(twice.x, 13), "dois passos no mesmo quadro: aumenta uma vez so")
+    sim:check(near(twice.x, 20), "dois passos no mesmo quadro: aumenta uma vez so")
     d = step(120, ACT_JUMP, STEP_TYPE_AIR)
-    sim:check(near(d.x, 46), "120 estrelas no ar: x4.60")
+    sim:check(near(d.x, 130), "120 estrelas no ar: x13.00")
     d = step(500, ACT_BREASTSTROKE, STEP_TYPE_WATER)
-    sim:check(near(d.x, 160), "500 estrelas nadando: x16 (sem limite)")
+    sim:check(near(d.x, 510), "500 estrelas nadando: x51 (sem limite)")
     d = step(50, ACT_STAR_DANCE_EXIT)
     sim:check(near(d.x, 10), "cutscene (danca da estrela) nao mexe")
 
@@ -44,8 +44,8 @@ return function(sim, Sim)
     m.numStars = 11
     sim:_fire(HOOK_MARIO_UPDATE, m)
     local said = false
-    for i = n + 1, #sim.log do if sim.log[i]:find("x1.33", 1, true) then said = true end end
-    sim:check(said, "pegou estrela: chat mostra a nova velocidade (x1.33)")
+    for i = n + 1, #sim.log do if sim.log[i]:find("x2.10", 1, true) then said = true end end
+    sim:check(said, "pegou estrela: chat mostra a nova velocidade (x2.10)")
 
     local m1 = sim.marios[1]
     if m1 then
