@@ -798,6 +798,13 @@ local function in_ending(m)
         or m.action == ACT_CREDITS_CUTSCENE or gNetworkPlayers[0].currActNum == 99
 end
 
+-- the ending and credits run as act 99 and fly through the levels (Bob-omb
+-- Battlefield first): never stop there at the act select. Outside them nil
+-- leaves the choice to the game (this hook only counts a boolean answer).
+hook_event(HOOK_USE_ACT_SELECT, function(levelNum)
+    if gNetworkPlayers[0].currActNum == 99 then return false end
+end)
+
 hook_chat_command("teste", "- (teste) comeca o final do jogo, sem mexer no save", function()
     local m = gMarioStates[0]
     if in_ending(m) then

@@ -76,7 +76,7 @@ O final novo está sendo feito em partes. Por enquanto existe só o comando de t
 - **Quando pode:** se o Mario estiver morto, numa cena do mod, numa caixa de texto ou com o jogo pausado, o comando espera e começa assim que ele estiver livre. Digitar de novo enquanto o final roda só mostra um aviso.
 - **Multijogador:** o final é só de quem digitou, como no jogo (o coop põe cada um no seu próprio final).
 - **Para sair:** como no jogo original, o final vai até a tela do fim. Para voltar a jogar, saia da partida.
-- **Créditos:** durante os créditos, que passam pelas fases, nenhuma cena do mod toca.
+- **Créditos:** durante os créditos, que passam pelas fases, nenhuma cena do mod toca, e o jogo nunca para na tela de escolher missão (a da Bob-omb Battlefield é a primeira fase dos créditos).
 
 As próximas partes (voo, estrela indo ao vitral, Peach, Toads) vão entrar no começo desse mesmo final.
 

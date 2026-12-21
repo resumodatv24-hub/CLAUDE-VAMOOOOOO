@@ -264,4 +264,11 @@ return function(sim, Sim)
     sim:run(2)
     sim:check(warps() == w1 + 1, "quando ele volta, o final comeca")
     sim:check(stars() == stars0, "nenhuma estrela ou progresso no save")
+    -- lvl_set_current_level asks HOOK_USE_ACT_SELECT before each level of the credits
+    sim:warp(LEVEL_CASTLE_GROUNDS, { action = ACT_END_PEACH_CUTSCENE, act = 99 })
+    local r = sim:_fire(HOOK_USE_ACT_SELECT, LEVEL_BOB)
+    sim:check(r[1] == false, "nos creditos o jogo nao para na tela de missoes da Bob-omb")
+    sim:warp(LEVEL_CASTLE, { action = ACT_IDLE })
+    r = sim:_fire(HOOK_USE_ACT_SELECT, LEVEL_BOB)
+    sim:check(r[1] == nil, "fora do final a tela de missoes fica como no jogo")
 end
