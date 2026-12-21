@@ -894,6 +894,10 @@ hook_event(HOOK_BEFORE_PHYS_STEP, function(m, stepType)
     m.pos.x, m.pos.y, m.pos.z = x, y, z
     m.vel.x, m.vel.y, m.vel.z = x - ax, y - ay, z - az
     m.faceAngle.y = fly.yaw
+    -- the game's step ends by moving the model to Mario (mario_step.c); skipped
+    -- here, so do it, or the model stays up where the game put Mario
+    local g = m.marioObj.header.gfx
+    g.pos.x, g.pos.y, g.pos.z = x, y, z
     set_character_animation(m, CHAR_ANIM_WING_CAP_FLY)
     return AIR_STEP_NONE
 end)

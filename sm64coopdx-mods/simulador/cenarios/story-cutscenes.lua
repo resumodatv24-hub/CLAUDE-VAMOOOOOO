@@ -290,6 +290,8 @@ return function(sim, Sim)
             local fy = sim.floor(m.pos.x, m.pos.z, m.pos.y)
             res = AIR_STEP_NONE
             if m.pos.y <= fy then m.pos.y, res = fy, AIR_STEP_LANDED end
+            local g = m.marioObj.header.gfx.pos   -- perform_air_step ends moving the model to Mario
+            g.x, g.y, g.z = m.pos.x, m.pos.y, m.pos.z
             if m.vel.y < 0 then   -- asa e A apertado: plana a -37.5
                 m.vel.y = m.vel.y - 2
                 if m.vel.y < -37.5 then m.vel.y = math.min(m.vel.y + 4, -37.5) end
@@ -323,7 +325,7 @@ return function(sim, Sim)
     sim.hooks[HOOK_BEFORE_PHYS_STEP] = saved
     -- with the mod
     local first, cont, closer, nose, facing, lastD, lastP = nil, true, true, true, true, nil, nil
-    local flewFrames = 0
+    local flewFrames, seen = 0, true
     local modFrames = ending(function(n)
         local p = m.pos
         local d = math.sqrt(p.x * p.x + p.z * p.z)
@@ -337,6 +339,8 @@ return function(sim, Sim)
             flewFrames = flewFrames + 1
             if lastD and d > lastD + 0.01 then closer = false end
             if gfx.x < 0 or gfx.x > 0x1C00 then nose = false end
+            local g = m.marioObj.header.gfx.pos
+            if math.abs(g.x - p.x) + math.abs(g.y - p.y) + math.abs(g.z - p.z) > 0.01 then seen = false end
             if m.faceAngle.y ~= YAW then facing = false end
         elseif m.actionArg == 0 and n > 1 and gfx.x ~= 0 then
             nose = false   -- after the glide, upright again
@@ -346,6 +350,7 @@ return function(sim, Sim)
     sim:check(first and first.d > 3000 and first.h > 2000 and first.anim == CHAR_ANIM_WING_CAP_FLY and first.wings,
         "o final comeca com o Mario voando de longe, com a asa, no ceu")
     sim:check(cont, "o voo e continuo: nada de teleporte durante a chegada")
+    sim:check(seen, "o modelo do Mario acompanha o voo (a camera mostra ele, nao um ponto vazio)")
     sim:check(closer and facing and flewFrames > 60, "ele chega cada vez mais perto do castelo, de frente para onde vai")
     sim:check(nose, "corpo inclinado no voo (bico para baixo) e reto depois")
     sim:check(land and math.abs(land.x) < 1 and math.abs(land.z) < 1, "aterrissa no mesmo lugar que o jogo")
