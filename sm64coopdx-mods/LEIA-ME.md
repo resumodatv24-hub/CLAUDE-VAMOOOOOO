@@ -99,6 +99,15 @@ Teste para ver se um TAS pronto sincroniza no sm64coopdx. O mod toca no seu Mari
 - **`/tas parar`** devolve o controle. **`/tas <número>`** começa de outro quadro do `.m64`, para tentar acertar o sincronismo (por exemplo, `/tas 1640`).
 - **Limites:** o mod só consegue mexer no controle do Mario, não nos menus. Na tela de escolher missão, ele espera, e você escolhe com o seu controle. Também espere que o Mario saia do caminho logo: o TAS foi feito no N64, e a câmera, o começo e partes do jogo são diferentes no coopdx.
 
+## BLJ Fácil (`blj-facil/`)
+
+Deixa o BLJ (pulo longo de costas) fácil de fazer. No jogo, o A tem que ser apertado **no quadro exato** em que o Mario toca o chão depois do pulo longo de costas, e com Z segurado. Com o mod:
+
+- um A apertado **até 6 quadros antes** de tocar o chão já vale, e segurar A também vale;
+- o **Z é segurado para você** nesse quadro.
+
+**Como fazer:** dê um pulo longo, puxe o direcional para trás no ar (a velocidade fica negativa, de costas) e vá apertando A, ou segure A. A velocidade cresce do jeito do jogo, 1,5 vez a cada pulo longo, então ainda funciona melhor em escadas e rampas, como no BLJ normal. Pulo longo para frente e as outras aterrissagens ficam como no jogo, e o mod só mexe no seu Mario.
+
 ## Simulador (`simulador/`)
 
 Ferramenta para testar os mods **sem o jogo**, com a API real do sm64coopdx v1.5.1 tirada do código-fonte do jogo. Ela confere cada chamada, cada campo e cada objeto apagado, e mostra no terminal os erros que o jogo só mostraria no console. Como usar está em [`simulador/README.md`](simulador/README.md).
