@@ -125,6 +125,10 @@ Quando a contagem muda (pegou estrela), o chat mostra a velocidade nova. A altur
 
 - **Cuidado:** muito rápido, o jogo pode deixar o Mario atravessar paredes finas ou cair de beiradas. Isso é a colisão do próprio jogo.
 
+## Bloppers Studio (`bloppers-studio/`)
+
+Estúdio para gravar bloopers: `/menu` abre um painel com três cubos de chroma key (verde, azul, rosa), HUD e sombra que somem, 21 olhos, 2 bocas e as 209 animações do jogo (uma vez, repetindo ou parada no último quadro). Instalação, controles e limitações estão em `bloppers-studio/README.md`.
+
 ## Simulador (`simulador/`)
 
 Ferramenta para testar os mods **sem o jogo**, com a API real do sm64coopdx v1.5.1 tirada do código-fonte do jogo. Ela confere cada chamada, cada campo e cada objeto apagado, e mostra no terminal os erros que o jogo só mostraria no console. Como usar está em [`simulador/README.md`](simulador/README.md).
