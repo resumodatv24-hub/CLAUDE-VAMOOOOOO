@@ -56,6 +56,7 @@ lua autoteste/rodar.lua                                             # confere o 
 | `cenarios/brilliant-sparkles.lua` | cores dos brilhos, quem brilha e o limite por quadro |
 | `cenarios/better-life.lua` | nado, entrada na água e voo do Better Life (com cópias em Lua da física de nado e voo do jogo) |
 | `cenarios/pulo-continuo.lua` | A segurado conta como apertado só no chão, e nunca no ar, na água, em poste ou em texto |
+| `cenarios/tas-teste.lua` | o `/tas` espera o Mario ganhar controle e põe no controle os botões e o direcional do `.m64`, ajustados como o jogo |
 | `autoteste/` | um mod com um erro de cada tipo, para provar que o simulador acha todos |
 
 **Outra versão do jogo:** baixe o código daquela versão e rode `python3 gerar_api.py <pasta> <versão>`.

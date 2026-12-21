@@ -91,6 +91,14 @@ Segure **A** (o A do controle do jogo) e o Mario fica pulando sozinho até você
 - **Multijogador:** só mexe no seu Mario.
 - **Instalar:** coloque a pasta `pulo-continuo` (ou o `pulo-continuo.zip` descompactado) na pasta `mods` do sm64coopdx e ative em Mods.
 
+## TAS Teste (`tas-teste/`)
+
+Teste para ver se um TAS pronto sincroniza no sm64coopdx. O mod toca no seu Mario os **2 primeiros minutos do TAS de 120 estrelas** do TASVideos (versão americana; autores: MKDasher, Nahoc, SonicPacker, Bauru, Eru, Goronem, Jesus, Kyman, Mokkori, Moltov, nothing693, Pasta, SilentSlayers, Snark, Tot). São os quadros 1637 a 5236 do `.m64`, que começam logo depois do texto da introdução.
+
+- **Como usar:** desligue os outros mods (o Better Life tira o Lakitu e muda a introdução) e comece um **save novo**. Durante a introdução, digite `/tas`. O TAS começa sozinho no primeiro quadro em que o Mario pode andar no pátio.
+- **`/tas parar`** devolve o controle. **`/tas <número>`** começa de outro quadro do `.m64`, para tentar acertar o sincronismo (por exemplo, `/tas 1640`).
+- **Limites:** o mod só consegue mexer no controle do Mario, não nos menus. Na tela de escolher missão, ele espera, e você escolhe com o seu controle. Também espere que o Mario saia do caminho logo: o TAS foi feito no N64, e a câmera, o começo e partes do jogo são diferentes no coopdx.
+
 ## Simulador (`simulador/`)
 
 Ferramenta para testar os mods **sem o jogo**, com a API real do sm64coopdx v1.5.1 tirada do código-fonte do jogo. Ela confere cada chamada, cada campo e cada objeto apagado, e mostra no terminal os erros que o jogo só mostraria no console. Como usar está em [`simulador/README.md`](simulador/README.md).
