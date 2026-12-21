@@ -1,5 +1,5 @@
 -- name: Story Cutscenes
--- description: Cutscenes da historia. As tres primeiras repetem toda vez ate voce pegar uma estrela de Bob-omb Battlefield nesse save:\n\n- Inicio do jogo: Mario sai do cano e o Lakitu desce, se apresenta e vira a camera\n- Entrada pela porta do castelo: o Bowser aparece, fala e vai embora\n- Entrada no quadro de Bob-omb Battlefield: Mario desce do ceu num brilho e o Bob-omb rosa vem falar com ele\n- Ao soltar o Chain Chomp: o Mario olha para ele e da tchau junto com a cena original\n\nTexto: A ou B.
+-- description: Cutscenes da historia. As tres primeiras repetem toda vez ate voce pegar uma estrela de Bob-omb Battlefield nesse save:\n\n- Inicio do jogo: Mario sai do cano e o Lakitu desce, se apresenta e vira a camera\n- Entrada pela porta do castelo: o Bowser aparece, fala e vai embora\n- Entrada no quadro de Bob-omb Battlefield: Mario desce do ceu num brilho e o Bob-omb rosa vem falar com ele\n- Ao soltar o Chain Chomp: o Mario olha para ele e da tchau junto com a cena original\n\nTeste: /teste comeca o final do jogo (sem mexer no save).\n\nTexto: A ou B.
 
 ------------------------------------------------------------------------
 -- The two story cutscenes:
@@ -712,6 +712,8 @@ hook_event(HOOK_ON_LEVEL_INIT, function()
     -- cutscene 3: into Bob-omb Battlefield from any other level (the painting, a
     -- mod's door, a warp...); a reload of the same level (new act) doesn't count
     pending.bob = (is_bob_level(cur) and prev ~= cur and not has_bob_star())
+    -- the credits fly through the levels (act 99): no story scene there
+    if gNetworkPlayers[0].currActNum == 99 then pending.bowser, pending.bob = false, false end
 end)
 
 -- while cutscene 3 holds the pink Bob-omb Buddy, its own code (which walks it
@@ -782,8 +784,47 @@ hook_event(HOOK_ON_DIALOG, function(dialogId)
     end
 end)
 
+------------------------------------------------------------------------
+-- The game's ending, test trigger: /teste starts it exactly the way the Grand
+-- Star does (mario_actions_cutscene.c, end of act_jumbo_star_cutscene:
+-- level_trigger_warp(m, WARP_OP_CREDITS_START)): castle grounds, Mario
+-- coming down from the sky with the Wing Cap. Nothing is saved: the ending
+-- itself writes nothing, and no star or flag is given.
+------------------------------------------------------------------------
+local endingRequest = false
+
+local function in_ending(m)
+    return m.action == ACT_JUMBO_STAR_CUTSCENE or m.action == ACT_END_PEACH_CUTSCENE
+        or m.action == ACT_CREDITS_CUTSCENE or gNetworkPlayers[0].currActNum == 99
+end
+
+hook_chat_command("teste", "- (teste) comeca o final do jogo, sem mexer no save", function()
+    local m = gMarioStates[0]
+    if in_ending(m) then
+        djui_chat_message_create("O final do jogo ja esta rodando.")
+    elseif endingRequest then
+        djui_chat_message_create("O final ja vai comecar, espere.")
+    else
+        endingRequest = true
+        djui_chat_message_create("Teste: comecando o final do jogo...")
+    end
+    return true
+end)
+
+-- the warp is asked from Mario's update (where the game itself asks it), once
+-- he is in a plain state: not dead, not in a scene, text box or cutscene
+local function start_requested_ending(m)
+    if not endingRequest then return end
+    if in_ending(m) then endingRequest = false return end
+    if st.state ~= ST.NONE or m.health < 0x100 or is_game_paused() or get_dialog_id() ~= DIALOG_NONE
+        or (m.action & ACT_GROUP_MASK) == ACT_GROUP_CUTSCENE then return end
+    endingRequest = false
+    level_trigger_warp(m, WARP_OP_CREDITS_START)
+end
+
 hook_event(HOOK_MARIO_UPDATE, function(m)
     if m.playerIndex ~= 0 then return end
+    start_requested_ending(m)
     -- the scenes start on the level's 1st frame, the moment Mario is in, not at
     -- sync-valid (that comes 10 frames later); the camera follows from the 2nd
     -- frame (see cam_begin)

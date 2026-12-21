@@ -228,4 +228,40 @@ return function(sim, Sim)
     sim.meta[m].anim = CHAR_ANIM_IDLE_HEAD_LEFT
     sim:run(60)
     sim:check(sim.meta[m].anim ~= CHAR_ANIM_CREDITS_WAVING and not sim.cam_frozen, "sem a cena original (outro jogador soltou), nada de tchau")
+
+    print("-- 8) /teste: comeca o final do proprio jogo, sem mexer no save")
+    local teste = sim.chat_commands and sim.chat_commands.teste
+    sim:check(teste ~= nil, "o comando /teste existe")
+    local function warps() return #(sim.trigger_warps or {}) end
+    local function stars() local n = 0; for _, v in pairs(sim.stars or {}) do n = n + v end; return n end
+    local stars0 = stars()
+    sim:warp(LEVEL_WF, { action = ACT_IDLE })
+    local w0 = warps()
+    teste("")
+    teste("")   -- typed twice before it starts
+    sim:run(2)
+    sim:check(warps() == w0 + 1 and sim.trigger_warps[warps()] == WARP_OP_CREDITS_START,
+        "pede o mesmo warp do final que a Grande Estrela pede, uma vez so")
+    -- the game then lands Mario in castle grounds, falling in its ending action
+    sim:warp(LEVEL_CASTLE_GROUNDS, { action = ACT_END_PEACH_CUTSCENE, act = 99, pos = { x = -128, y = 8000, z = 0 } })
+    local w1 = warps()
+    teste("")
+    sim:run(5)
+    sim:check(warps() == w1, "durante o final, /teste nao comeca outro")
+    sim:check(not sim.cam_frozen and sim.hud, "nenhuma cena do mod entra no final")
+    sim.save_slot = 3   -- a save with no Bob-omb Battlefield star: the arrival scene would play
+    sim:warp(LEVEL_BOB, { action = ACT_CREDITS_CUTSCENE, act = 99 })   -- the credits fly over Bob-omb Battlefield
+    sim:run(30)
+    sim:check(not sim.cam_frozen, "nos creditos a cena da Bob-omb nao toca")
+    -- dead: waits until Mario is back
+    sim:warp(LEVEL_WF, { action = ACT_IDLE })
+    w1 = warps()
+    m.health = 0xFF
+    teste("")
+    sim:run(5)
+    sim:check(warps() == w1, "com o Mario morto, espera")
+    m.health = 0x880
+    sim:run(2)
+    sim:check(warps() == w1 + 1, "quando ele volta, o final comeca")
+    sim:check(stars() == stars0, "nenhuma estrela ou progresso no save")
 end

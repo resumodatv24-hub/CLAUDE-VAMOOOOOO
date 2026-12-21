@@ -67,6 +67,19 @@ A cena começa no instante em que você chega à fase (o primeiro quadro), sem e
 
 **Detalhe:** se o Chain Chomp for solto por outro jogador, ou sem a cena original, não tem tchau.
 
+## Final do jogo (em construção) e o comando `/teste`
+
+O final novo está sendo feito em partes. Por enquanto existe só o comando de teste:
+
+- **`/teste`** (no chat): começa o **final do próprio jogo**, do mesmo jeito que a Grande Estrela começa. O jogo escurece a tela e leva você ao pátio do castelo, com o Mario descendo do céu com o Boné de Asa, e daí segue o final original inteiro (Peach, Toads, créditos).
+- **Não mexe no save:** não dá estrela nem marca o jogo como terminado. O próprio final do jogo também não salva nada.
+- **Quando pode:** se o Mario estiver morto, numa cena do mod, numa caixa de texto ou com o jogo pausado, o comando espera e começa assim que ele estiver livre. Digitar de novo enquanto o final roda só mostra um aviso.
+- **Multijogador:** o final é só de quem digitou, como no jogo (o coop põe cada um no seu próprio final).
+- **Para sair:** como no jogo original, o final vai até a tela do fim. Para voltar a jogar, saia da partida.
+- **Créditos:** durante os créditos, que passam pelas fases, nenhuma cena do mod toca.
+
+As próximas partes (voo, estrela indo ao vitral, Peach, Toads) vão entrar no começo desse mesmo final.
+
 ## Como passar o texto
 
 Aperte **A** ou **B**, como em qualquer caixa de texto do jogo. A cena só continua depois que a caixa fecha.

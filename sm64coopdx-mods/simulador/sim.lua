@@ -214,7 +214,7 @@ function Sim:_build_world()
     for i = 0, 15 do
         local mo = new_object(-1, 0)
         meta[mo].isMario = true
-        local m = new_cobject("LOT_MARIOSTATE", { playerIndex = i, marioObj = mo })
+        local m = new_cobject("LOT_MARIOSTATE", { playerIndex = i, marioObj = mo, health = 0x880 })   -- full health, as init_mario
         self.marios[i] = m
         self.netplayers[i] = new_cobject("LOT_NETWORKPLAYER", { localIndex = i, connected = (i == 0) })
     end
@@ -489,6 +489,13 @@ function Sim:_impls()
     I.smlua_text_utils_dialog_restore = function(id) sim.dialog_texts[id] = nil end
     I.smlua_text_utils_get_language = function() return sim.language end
     I.djui_chat_message_create = function(s) sim:event("chat: %s", s) end
+    -- only recorded: the warp itself (fade, level load) is the game's
+    I.level_trigger_warp = function(m, op)
+        sim.trigger_warps = sim.trigger_warps or {}
+        table.insert(sim.trigger_warps, op)
+        sim:event("warp pedido: %s", sim:name_of("WARP_OP_", op))
+        return 0
+    end
     I.djui_popup_create = function(s) sim:event("popup: %s", s) end
     I.log_to_console = function(s) sim:event("console: %s", tostring(s)) end
 
@@ -596,7 +603,10 @@ function Sim:_handwritten()
         table.insert(sim.bhv_hooks[id], { init = init, loop = loop, replace = replace, list = list })
         return id
     end
-    H.hook_chat_command = function() end
+    H.hook_chat_command = function(cmd, desc, fn)
+        sim.chat_commands = sim.chat_commands or {}
+        sim.chat_commands[cmd] = fn
+    end
     H.hook_on_sync_table_change = function() end
     for _, n in ipairs({ "hook_mod_menu_text", "hook_mod_menu_button", "hook_mod_menu_checkbox", "hook_mod_menu_slider", "hook_mod_menu_inputbox" }) do
         H[n] = function() return 0 end
