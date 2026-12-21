@@ -69,16 +69,24 @@ A cena começa no instante em que você chega à fase (o primeiro quadro), sem e
 
 ## Final do jogo (em construção) e o comando `/teste`
 
-O final novo está sendo feito em partes. Por enquanto existe só o comando de teste:
+O final novo está sendo feito em partes, por cima do final do próprio jogo.
 
-- **`/teste`** (no chat): começa o **final do próprio jogo**, do mesmo jeito que a Grande Estrela começa. O jogo escurece a tela e leva você ao pátio do castelo, com o Mario descendo do céu com o Boné de Asa, e daí segue o final original inteiro (Peach, Toads, créditos).
+**Parte 2: o Mario chega voando.** No final original, o Mario só cai reto do céu. Agora ele aparece longe, no céu atrás do pátio, voando com o Boné de Asa (pose de voo, corpo inclinado para baixo), e plana até a frente do castelo, mais devagar no fim. Pouco acima do chão ele solta o voo e cai os últimos passos. Daí em diante é tudo do jogo:
+
+- a aterrissagem com animação e som;
+- a câmera seguindo o Mario;
+- as asas sumindo depois que a aterrissagem termina (piscam e somem, como no jogo).
+
+O voo dura o mesmo número de quadros que a queda original, então as câmeras do final, que contam quadros, continuam encaixando. Se o caminho do voo passar por um lugar sem chão (uma fase de pátio modificada, por exemplo), o mod não voa e deixa a queda original.
+
+- **`/teste`** (no chat): começa o **final do próprio jogo**, do mesmo jeito que a Grande Estrela começa. O jogo escurece a tela e leva você ao pátio do castelo, com o Mario chegando voando com o Boné de Asa, e daí segue o final original inteiro (Peach, Toads, créditos).
 - **Não mexe no save:** não dá estrela nem marca o jogo como terminado. O próprio final do jogo também não salva nada.
 - **Quando pode:** se o Mario estiver morto, numa cena do mod, numa caixa de texto ou com o jogo pausado, o comando espera e começa assim que ele estiver livre. Digitar de novo enquanto o final roda só mostra um aviso.
 - **Multijogador:** o final é só de quem digitou, como no jogo (o coop põe cada um no seu próprio final).
 - **Para sair:** como no jogo original, o final vai até a tela do fim. Para voltar a jogar, saia da partida.
 - **Créditos:** durante os créditos, que passam pelas fases, nenhuma cena do mod toca, e o jogo nunca para na tela de escolher missão (a da Bob-omb Battlefield é a primeira fase dos créditos).
 
-As próximas partes (voo, estrela indo ao vitral, Peach, Toads) vão entrar no começo desse mesmo final.
+A próxima parte (a estrela indo ao vitral, a Peach e os Toads) entra logo depois da aterrissagem, nesse mesmo final.
 
 ## Como passar o texto
 

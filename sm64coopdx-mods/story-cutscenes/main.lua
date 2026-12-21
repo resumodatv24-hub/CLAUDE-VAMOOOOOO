@@ -829,9 +829,86 @@ local function start_requested_ending(m)
     level_trigger_warp(m, WARP_OP_CREDITS_START)
 end
 
+------------------------------------------------------------------------
+-- The ending, part 2: Mario flies in to the castle with the Wing Cap. The
+-- game drops him straight down from the sky (end_peach_cutscene_mario_falling,
+-- mario_actions_cutscene.c: actionArg 0, wings on, A held). Here only that
+-- phase's air step is replaced by a glide toward the castle, along the way the
+-- game faces him, ending just above the spot it would land him on. The last
+-- drop, the landing with its sound, and the wings running out after the
+-- landing animation (capTimer = 60) stay the game's own, and so does its camera.
+------------------------------------------------------------------------
+local FLY_BACK, FLY_UP, FLY_END = 4000, 2750, 250   -- start: this far behind / above the hand-off point; hand-off height
+local FLY_DROP_VEL = -20
+local fly = nil   -- nil: not decided yet, false: the game's own fall, table: the glide
+
+-- frames the game's fall takes for h units: the step moves, then apply_gravity
+-- (mario_step.c) glides at -37.5 with the Wing Cap and A held. The glide lasts
+-- as long, so the game's camera shots (timed in frames) still meet the landing.
+local function fall_frames(h, v)
+    local n = 0
+    while h > 0 and n < 900 do
+        h, n = h + v, n + 1
+        if v < 0 then
+            v = v - 2
+            if v < -37.5 then v = math.min(v + 4, -37.5) end
+        else
+            v = v - 4
+        end
+    end
+    return n
+end
+
+local function fly_point(f, k)
+    local h, v = 1 - (1 - k) ^ 2, 1 - (1 - k) ^ 3   -- the height eases out faster: a dive that levels off
+    return lerp(f.sx, f.ex, h), lerp(f.sy, f.ey, v), lerp(f.sz, f.ez, h)
+end
+
+local function fly_start(m)
+    local yaw, fy = m.faceAngle.y, m.floorHeight
+    local f = { yaw = yaw, t = 0, pitch = 0,
+        ex = m.pos.x, ey = fy + FLY_END, ez = m.pos.z,
+        sx = m.pos.x - sins(yaw) * FLY_BACK, sy = fy + FLY_END + FLY_UP, sz = m.pos.z - coss(yaw) * FLY_BACK }
+    f.time = fall_frames(m.pos.y - fy, m.vel.y) - fall_frames(FLY_END, FLY_DROP_VEL)
+    if f.time < 60 then return false end
+    for i = 0, 8 do   -- over the level all the way (no floor under Mario kills him)
+        if find_floor_height(lerp(f.sx, f.ex, i / 8), f.sy, lerp(f.sz, f.ez, i / 8)) < -10000 then return false end
+    end
+    return f
+end
+
+hook_event(HOOK_BEFORE_PHYS_STEP, function(m, stepType)
+    if m.playerIndex ~= 0 or stepType ~= STEP_TYPE_AIR then return end
+    if m.action ~= ACT_END_PEACH_CUTSCENE or m.actionArg ~= 0 then return end
+    if fly == nil then fly = (m.pos.y - m.floorHeight > FLY_UP) and fly_start(m) end
+    if not fly or fly.done then return end
+    fly.t = fly.t + 1
+    if fly.t > fly.time then
+        fly.done = true
+        m.vel.y = FLY_DROP_VEL   -- the game's own step from here: last drop and landing
+        return
+    end
+    local ax, ay, az = fly_point(fly, (fly.t - 1) / fly.time)
+    local x, y, z = fly_point(fly, fly.t / fly.time)
+    fly.pitch = math.min(-atan2s(math.sqrt((x - ax) ^ 2 + (z - az) ^ 2), y - ay), 0x1C00)   -- nose down
+    m.pos.x, m.pos.y, m.pos.z = x, y, z
+    m.vel.x, m.vel.y, m.vel.z = x - ax, y - ay, z - az
+    m.faceAngle.y = fly.yaw
+    set_character_animation(m, CHAR_ANIM_WING_CAP_FLY)
+    return AIR_STEP_NONE
+end)
+
+local function fly_update(m)
+    if m.action ~= ACT_END_PEACH_CUTSCENE or m.actionArg ~= 0 then fly = nil return end
+    if not fly then return end
+    local a = m.marioObj.header.gfx.angle
+    a.x, a.y, a.z = fly.done and 0 or fly.pitch, m.faceAngle.y, 0
+end
+
 hook_event(HOOK_MARIO_UPDATE, function(m)
     if m.playerIndex ~= 0 then return end
     start_requested_ending(m)
+    fly_update(m)
     -- the scenes start on the level's 1st frame, the moment Mario is in, not at
     -- sync-valid (that comes 10 frames later); the camera follows from the 2nd
     -- frame (see cam_begin)

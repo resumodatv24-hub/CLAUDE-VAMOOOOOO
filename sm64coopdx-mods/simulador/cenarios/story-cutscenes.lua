@@ -271,4 +271,93 @@ return function(sim, Sim)
     sim:warp(LEVEL_CASTLE, { action = ACT_IDLE })
     r = sim:_fire(HOOK_USE_ACT_SELECT, LEVEL_BOB)
     sim:check(r[1] == nil, "fora do final a tela de missoes fica como no jogo")
+
+    -- 9: final, parte 2: o Mario chega voando. O simulador nao tem a acao do
+    -- final; aqui fica uma copia da queda e da aterrissagem do jogo
+    -- (end_peach_cutscene_mario_falling/_landing em mario_actions_cutscene.c,
+    -- perform_air_step e apply_gravity em mario_step.c), com o hook antes do passo.
+    local land
+    sim.actions[ACT_END_PEACH_CUTSCENE] = function(m)
+        m.floorHeight = sim.floor(m.pos.x, m.pos.z, m.pos.y)
+        if m.actionArg ~= 0 then b.set_character_animation(m, CHAR_ANIM_GENERAL_LAND) return end
+        m.flags = m.flags | MARIO_WING_CAP | MARIO_CAP_ON_HEAD
+        b.set_character_animation(m, CHAR_ANIM_GENERAL_FALL)
+        m.forwardVel, m.vel.x, m.vel.z = 0, 0, 0
+        local r = sim:_fire(HOOK_BEFORE_PHYS_STEP, m, STEP_TYPE_AIR, 0)
+        local res = type(r[1]) == "number" and r[1] or nil
+        if res == nil then
+            m.pos.x, m.pos.y, m.pos.z = m.pos.x + m.vel.x, m.pos.y + m.vel.y, m.pos.z + m.vel.z
+            local fy = sim.floor(m.pos.x, m.pos.z, m.pos.y)
+            res = AIR_STEP_NONE
+            if m.pos.y <= fy then m.pos.y, res = fy, AIR_STEP_LANDED end
+            if m.vel.y < 0 then   -- asa e A apertado: plana a -37.5
+                m.vel.y = m.vel.y - 2
+                if m.vel.y < -37.5 then m.vel.y = math.min(m.vel.y + 4, -37.5) end
+            else
+                m.vel.y = m.vel.y - 4
+            end
+        end
+        if res == AIR_STEP_LANDED then
+            land = { frame = sim.frame_n, x = m.pos.x, z = m.pos.z }
+            m.actionArg = 1
+        end
+    end
+    local YAW = -0x8000   -- level_update.c: 0x100 * marioAngle (-128) da entrada dos creditos: de frente para o castelo
+    local function ending(f)
+        land = nil
+        local f0 = sim.frame_n
+        sim:warp(LEVEL_CASTLE_GROUNDS, { action = ACT_END_PEACH_CUTSCENE, act = 99, yaw = YAW,
+            pos = { x = 0, y = 8000, z = 0 }, sync_delay = 0 })   -- every frame of the fall counted here
+        local n = 0
+        while land == nil and n < 600 do
+            sim:run(1)
+            n = n + 1
+            if f then f(n) end
+        end
+        return land and land.frame - f0
+    end
+    -- the game's own fall, without the mod's step
+    local saved = sim.hooks[HOOK_BEFORE_PHYS_STEP]
+    sim.hooks[HOOK_BEFORE_PHYS_STEP] = {}
+    local nativeFrames = ending()
+    sim.hooks[HOOK_BEFORE_PHYS_STEP] = saved
+    -- with the mod
+    local first, cont, closer, nose, facing, lastD, lastP = nil, true, true, true, true, nil, nil
+    local flewFrames = 0
+    local modFrames = ending(function(n)
+        local p = m.pos
+        local d = math.sqrt(p.x * p.x + p.z * p.z)
+        local gfx = m.marioObj.header.gfx.angle
+        if n == 1 then
+            first = { d = d, h = p.y - m.floorHeight, anim = sim.meta[m].anim, wings = (m.flags & MARIO_WING_CAP) ~= 0 }
+        elseif lastP then
+            if math.abs(p.x - lastP.x) + math.abs(p.y - lastP.y) + math.abs(p.z - lastP.z) > 150 then cont = false end
+        end
+        if sim.meta[m].anim == CHAR_ANIM_WING_CAP_FLY then
+            flewFrames = flewFrames + 1
+            if lastD and d > lastD + 0.01 then closer = false end
+            if gfx.x < 0 or gfx.x > 0x1C00 then nose = false end
+            if m.faceAngle.y ~= YAW then facing = false end
+        elseif m.actionArg == 0 and n > 1 and gfx.x ~= 0 then
+            nose = false   -- after the glide, upright again
+        end
+        lastD, lastP = d, { x = p.x, y = p.y, z = p.z }
+    end)
+    sim:check(first and first.d > 3000 and first.h > 2000 and first.anim == CHAR_ANIM_WING_CAP_FLY and first.wings,
+        "o final comeca com o Mario voando de longe, com a asa, no ceu")
+    sim:check(cont, "o voo e continuo: nada de teleporte durante a chegada")
+    sim:check(closer and facing and flewFrames > 60, "ele chega cada vez mais perto do castelo, de frente para onde vai")
+    sim:check(nose, "corpo inclinado no voo (bico para baixo) e reto depois")
+    sim:check(land and math.abs(land.x) < 1 and math.abs(land.z) < 1, "aterrissa no mesmo lugar que o jogo")
+    sim:check(nativeFrames and modFrames and math.abs(modFrames - nativeFrames) <= 3,
+        string.format("aterrissa no mesmo tempo que o jogo (as cameras do final contam quadros): %s x %s",
+            tostring(modFrames), tostring(nativeFrames)))
+    -- no floor under the path: the game's own fall (no floor kills Mario)
+    local floor0 = sim.floor
+    sim.floor = function(x, z, y) if x * x + z * z > 1000 * 1000 then return -11000 end return floor0(x, z, y) end
+    local flew = false
+    ending(function() if sim.meta[m].anim == CHAR_ANIM_WING_CAP_FLY or m.pos.x ~= 0 then flew = true end end)
+    sim.floor = floor0
+    sim:check(not flew and land ~= nil, "sem chao no caminho, cai reto como no jogo")
+    sim.actions[ACT_END_PEACH_CUTSCENE] = nil
 end
