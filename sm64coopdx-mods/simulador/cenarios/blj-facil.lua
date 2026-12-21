@@ -49,6 +49,24 @@ return function(sim, Sim)
     a = frame(ACT_LONG_JUMP_LAND, -45)
     sim:check(not a, "o A guardado vale uma vez so")
 
+    -- the start: Z and A on the same frame while running
+    local function start(action, vel, pressed, down)
+        m.action, m.forwardVel = action, vel
+        c.buttonPressed, c.buttonDown = pressed, down
+        sim:_fire(HOOK_BEFORE_MARIO_UPDATE, m)
+        return m.action == ACT_LONG_JUMP, (c.buttonPressed & A_BUTTON) ~= 0
+    end
+    local lj, a2 = start(ACT_WALKING, 25, A_BUTTON | Z_TRIG, A_BUTTON | Z_TRIG)
+    sim:check(lj and not a2, "correndo, Z e A juntos: pulo longo (e nao o pulo normal)")
+    lj = start(ACT_WALKING, 25, A_BUTTON, A_BUTTON | Z_TRIG)
+    sim:check(lj, "correndo com Z segurado e A apertado: pulo longo")
+    lj, a2 = start(ACT_WALKING, 25, A_BUTTON, A_BUTTON)
+    sim:check(not lj and a2, "correndo so com A: pulo normal, como no jogo")
+    lj = start(ACT_WALKING, 5, A_BUTTON | Z_TRIG, A_BUTTON | Z_TRIG)
+    sim:check(not lj, "devagar (velocidade ate 10): nada muda, como no jogo")
+    lj = start(ACT_IDLE, 0, A_BUTTON | Z_TRIG, A_BUTTON | Z_TRIG)
+    sim:check(not lj, "parado: nada muda (agachado com A e o mortal para tras do jogo)")
+
     local m1 = sim.marios[1]
     if m1 then
         m1.action, m1.forwardVel, m1.controller.buttonPressed, m1.controller.buttonDown = ACT_LONG_JUMP_LAND, -45, 0, A_BUTTON

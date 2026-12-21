@@ -106,6 +106,9 @@ Deixa o BLJ (pulo longo de costas) fácil de fazer. No jogo, o A tem que ser ape
 - um A apertado **até 6 quadros antes** de tocar o chão já vale, e segurar A também vale;
 - o **Z é segurado para você** nesse quadro.
 
+- **Começo fácil:** no jogo, correndo, o A é conferido antes do Z. Por isso Z e A juntos dão um pulo normal (fácil de acontecer num celular). Com o mod, correndo com Z segurado (ou apertado junto) e A, sai sempre o pulo longo.
+- **Desligue o Pulo Contínuo** enquanto faz BLJ: segurando A no chão, ele dá pulos normais.
+
 **Como fazer:** dê um pulo longo, puxe o direcional para trás no ar (a velocidade fica negativa, de costas) e vá apertando A, ou segure A. A velocidade cresce do jeito do jogo, 1,5 vez a cada pulo longo, então ainda funciona melhor em escadas e rampas, como no BLJ normal. Pulo longo para frente e as outras aterrissagens ficam como no jogo, e o mod só mexe no seu Mario.
 
 ## Simulador (`simulador/`)
