@@ -1,0 +1,34 @@
+import funkin.Preferences;
+import funkin.modding.module.Module;
+import funkin.util.WindowUtil;
+import lime.graphics.bgfx.BGFX;
+
+/**
+ * O Freeplay trava e derruba o jogo no Vulkan em alguns aparelhos (FunkinCrew/Funkin#8774).
+ * O crash é no driver, então o script não consegue tratá-lo, só tirar o jogo do Vulkan.
+ */
+class FreeplayCrashFix extends Module
+{
+  public function new()
+  {
+    super('FreeplayCrashFix');
+  }
+
+  override function onCreate(event)
+  {
+    super.onCreate(event);
+
+    if (Preferences.getRendererName(BGFX.getRendererType()) != 'Vulkan') return;
+
+    for (name in Preferences.getAvailableRendererNames())
+    {
+      if (name != 'OpenGL' && name != 'OpenGLES') continue;
+
+      Preferences.renderer = name;
+      // O renderizador só é escolhido antes de a janela abrir, por isso precisa reiniciar.
+      WindowUtil.showWarning('Freeplay Crash Fix',
+        'O renderizador foi trocado de Vulkan para ' + name + '.\n\nFeche o jogo e abra de novo ANTES de entrar no Freeplay.');
+      return;
+    }
+  }
+}

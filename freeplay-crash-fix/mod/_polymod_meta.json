@@ -1,0 +1,8 @@
+{
+  "title": "Freeplay Crash Fix",
+  "description": "Corrige o crash ao entrar no Freeplay com o renderizador Vulkan, trocando para OpenGL.",
+  "contributors": [{ "name": "resumodatv24-hub" }],
+  "api_version": "0.9.0",
+  "mod_version": "1.0.0",
+  "license": "MIT"
+}
