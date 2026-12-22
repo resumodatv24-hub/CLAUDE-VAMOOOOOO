@@ -70,7 +70,7 @@ Mod de terror: o castelo vira uma sala com uma porta, a porta leva a uma fase no
 
 ## Story Cutscenes (`story-cutscenes/`)
 
-Três cutscenes da história, que se repetem até o save ter uma estrela de Bob-omb Battlefield: o Lakitu se apresentando no início, o Bowser na entrada pela porta do castelo e a chegada do céu em Bob-omb Battlefield, com o Bob-omb rosa vindo falar. E, ao soltar o Chain Chomp, o Mario dá tchau junto com a cena original. O Rei Bob-omb ganhou uma cena de chegada, uma de derrota (explosão gigante, a estrela surgindo e o Mario encantado) e uma saída com o Mario brilhando e sumindo. Instalação, funcionamento e limites estão em [`story-cutscenes/README.md`](story-cutscenes/README.md).
+Três cutscenes da história, que se repetem até o save ter uma estrela de Bob-omb Battlefield: o Lakitu se apresentando no início, o Bowser na entrada pela porta do castelo e a chegada do céu em Bob-omb Battlefield, com o Bob-omb rosa vindo falar. E, ao soltar o Chain Chomp, o Mario dá tchau junto com a cena original. O Rei Bob-omb ganhou uma cena de chegada, uma de derrota (explosão gigante, a estrela surgindo e o Mario encantado) e uma saída com o Mario brilhando e sumindo. A corrida com o Koopa the Quick ganhou uma linha de largada e a contagem 3, 2, 1, GO!. Instalação, funcionamento e limites estão em [`story-cutscenes/README.md`](story-cutscenes/README.md).
 
 ## [CS] Sonic (`char-select-sonic/`)
 

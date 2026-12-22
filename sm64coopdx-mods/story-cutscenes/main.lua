@@ -1,5 +1,5 @@
 -- name: Story Cutscenes
--- description: Cutscenes da historia. As tres primeiras repetem toda vez ate voce pegar uma estrela de Bob-omb Battlefield nesse save:\n\n- Inicio do jogo: Mario sai do cano e o Lakitu desce, se apresenta e vira a camera\n- Entrada pela porta do castelo: o Bowser aparece, fala e vai embora\n- Entrada no quadro de Bob-omb Battlefield: Mario desce do ceu num brilho e o Bob-omb rosa vem falar com ele\n- Ao soltar o Chain Chomp: o Mario olha para ele e da tchau junto com a cena original\n- Rei Bob-omb: pulo gigante para o meio do topo, explosao gigante, e a estrela surge e vem ate o Mario encantado\n\nTeste: /teste comeca o final do jogo (sem mexer no save).\n\nTexto: A ou B.
+-- description: Cutscenes da historia. As tres primeiras repetem toda vez ate voce pegar uma estrela de Bob-omb Battlefield nesse save:\n\n- Inicio do jogo: Mario sai do cano e o Lakitu desce, se apresenta e vira a camera\n- Entrada pela porta do castelo: o Bowser aparece, fala e vai embora\n- Entrada no quadro de Bob-omb Battlefield: Mario desce do ceu num brilho e o Bob-omb rosa vem falar com ele\n- Ao soltar o Chain Chomp: o Mario olha para ele e da tchau junto com a cena original\n- Rei Bob-omb: pulo gigante para o meio do topo, explosao gigante, e a estrela surge e vem ate o Mario encantado\n- Koopa the Quick: os dois na linha de largada e contagem 3, 2, 1, GO!\n\nTeste: /teste comeca o final do jogo (sem mexer no save).\n\nTexto: A ou B.
 
 ------------------------------------------------------------------------
 -- The two story cutscenes:
@@ -12,6 +12,7 @@
 --      hops twice, walks over and talks.
 --   4) Chain Chomp released: Mario waves goodbye during the game's own scene.
 --   5) King Bob-omb: intro, defeat and star exit, in scripts/king_bobomb.lua.
+--   6) Koopa the Quick: starting line and countdown, in scripts/koopa_race.lua.
 -- All are local to the player who triggers them. 1-3 play again on every entry
 -- until the save slot has a Bob-omb Battlefield star (see has_star); 4 plays
 -- every time the game's release scene does.
@@ -57,6 +58,7 @@ local pending = { bowser = false, bob = false }
 local session = { started = false, lastLevel = nil, levelFrames = 0 }
 local cam = nil   -- scripted camera while a scene runs
 local king        -- cutscene 5, King Bob-omb: scripts/king_bobomb.lua
+local race        -- cutscene 6, Koopa the Quick: scripts/koopa_race.lua
 
 ------------------------------------------------------------------------
 -- A level's scene plays on every entry until this save slot has a star from
@@ -344,6 +346,9 @@ local function set_state(s)
     elseif king.owns(s) then
         king.enter(s, m)
 
+    elseif race.owns(s) then
+        race.enter(s, m)
+
     elseif s == ST.RESTORE_GAMEPLAY then
         remove_actors()
         cam_end()
@@ -409,12 +414,14 @@ local function sparkle(c, spread, size)
         function(o) obj_scale(o, size * (0.6 + math.random() * 0.8)) end)
 end
 
-king = require("scripts/king_bobomb")({
+local shared = {
     st = st, RESTORE = ST.RESTORE_GAMEPLAY, set_state = set_state, hold_mario = hold_mario, bhvActor = id_bhvStoryActor,
     v = v, lerp = lerp, ease = ease, yaw_to = yaw_to, forward = forward, place = place, alive = alive,
     sfx_at = sfx_at, sparkle = sparkle,
     cam_begin = cam_begin, cam_goal = cam_goal, cam_two_shot = cam_two_shot, cam_shake = cam_shake,
-})
+}
+king = require("scripts/king_bobomb")(shared)
+race = require("scripts/koopa_race")(shared)
 
 local BUDDY_HOP_TIME, BUDDY_HOP_HEIGHT, BUDDY_HOP_PAUSE = 7, 55, 3
 
@@ -694,6 +701,10 @@ local function tick(m)
     elseif king.owns(s) then
         anim = king.tick(m, s, t)
         if st.state == ST.NONE then return end
+
+    elseif race.owns(s) then
+        anim = race.tick(m, s, t)
+        if st.state == ST.NONE then return end
     end
 
     st.t = st.t + 1
@@ -736,6 +747,7 @@ hook_event(HOOK_ON_LEVEL_INIT, function()
         story_abort()
     end
     king.level_init()
+    race.level_init()
     session.levelFrames = 0
     st.chompWatched = nil
     pending.bowser = (cur == LEVEL_CASTLE and prev == LEVEL_CASTLE_GROUNDS and not has_bob_star())
@@ -1012,6 +1024,7 @@ hook_event(HOOK_MARIO_UPDATE, function(m)
     session.levelFrames = session.levelFrames + 1
     if st.state == ST.NONE then start_pending(m) end
     king.update(m)
+    race.update()
     if st.state ~= ST.NONE then tick(m) end
     chomp_wave(m)
 end)

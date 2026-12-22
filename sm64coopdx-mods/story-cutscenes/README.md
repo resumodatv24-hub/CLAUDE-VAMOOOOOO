@@ -1,6 +1,6 @@
 # Story Cutscenes
 
-Mod para **Super Mario 64 Coop DX (v1.5.1)** com cutscenes curtas da história. As três primeiras se repetem **até você pegar uma estrela de Bob-omb Battlefield** naquele arquivo de save; a quarta (Chain Chomp) acompanha a cena original do jogo; a quinta (Rei Bob-omb) acontece até você pegar **a estrela daquela missão**.
+Mod para **Super Mario 64 Coop DX (v1.5.1)** com cutscenes curtas da história. As três primeiras se repetem **até você pegar uma estrela de Bob-omb Battlefield** naquele arquivo de save; a quarta (Chain Chomp) acompanha a cena original do jogo; a quinta (Rei Bob-omb) acontece até você pegar **a estrela daquela missão**; a sexta (Koopa the Quick) acontece em toda corrida.
 
 **Câmera:** todo movimento de câmera do mod é deslizado, sem cortes. A câmera da cena parte de onde a câmera do jogo estava e vai até cada posição.
 
@@ -95,6 +95,22 @@ A cena começa no instante em que você chega à fase (o primeiro quadro), sem e
 
 **Multijogador:** a cena é só de quem conversou com o chefe; os outros não param. Para eles, a luta fica um pouco estranha durante a cena de chegada (o chefe está parado para quem assiste). Na derrota, os outros veem a explosão gigante, sem a cena, e a mesma estrela.
 
+## 6. Corrida com o Koopa the Quick
+
+**Quando:** toda vez que você aceita a corrida dele em Bob-omb Battlefield. Se responder que não, tudo fica como no jogo. O Koopa the Quick de Tiny-Huge Island e os outros Koopas não mudam.
+
+1. A conversa original toca inteira. Quando a caixa fecha com um "sim", o Mario anda até a linha de largada, **ao lado do Koopa**, e os dois se viram para o caminho da corrida. O Koopa não sai do lugar original dele.
+2. A câmera vai para trás dos dois.
+3. Aparece a contagem **3, 2, 1**, um segundo cada, com um som por número. Ninguém se mexe.
+4. **GO!** sai junto com o tiro de largada do jogo. No mesmo quadro o Mario fica livre e a câmera do jogo volta.
+
+**Detalhes:**
+- **A corrida é a do jogo:** ele já esperava 50 quadros depois do "sim" antes do tiro. O mod só segura essa espera durante a contagem. O tiro, a música, o cronômetro, a rota, a chegada, a trapaça do canhão e a estrela são os originais.
+- **Chão ruim ao lado dele:** o mod confere o chão e as paredes e usa o outro lado. Se nenhum servir, o Mario larga de onde está.
+- **Ajustes:** os tempos e a distância ficam no começo de `scripts/koopa_race.lua`.
+
+**Multijogador:** só quem conversou vai para a largada. Os outros, na mesma fase, veem a mesma contagem e continuam livres para andar, como no jogo.
+
 ## Final do jogo (em construção) e o comando `/teste`
 
 O final novo está sendo feito em partes, por cima do final do próprio jogo.
@@ -152,6 +168,7 @@ Aperte **A** ou **B**, como em qualquer caixa de texto do jogo. A cena só conti
 - **Nomes da API:** toda função, constante e hook foi conferido contra o código-fonte da v1.5.1.
 - **Simulador** (`../simulador`, com a API real da v1.5.1): o roteiro `cenarios/story-cutscenes.lua` passa as três cenas, a do Bob-omb também na fase do PersonalizedCopy e vindo de outra fase, confere que elas começam no primeiro quadro, que a câmera desliza sem cortes e que o Mario dá tchau durante a soltura do Chain Chomp, confere que elas repetem sem estrela e param com uma estrela de Bob-omb Battlefield, e sai no meio de cada uma. Termina com 0 erros da API. Foi ele que achou o erro de mexer na nuvem do Lakitu e nos objetos da cena depois que o jogo já os tinha apagado (corrigido).
 - **Simulador, cena 5:** o roteiro `cenarios/story-cutscenes-king.lua` passa a chegada, a derrota e a saída com uma cópia enxuta do comportamento do chefe e da estrela. Confere a ordem, que cada coisa acontece uma vez só, a estrela certa, o Mario na beirada em 12 direções, a saída no meio da cena em 12 momentos, a missão já feita, e o que acontece quando a estrela ou a saída falham. Confere também que a cena começa logo depois da caixa, que o empurrão cai no quadro do pouso e que a estrela surge aos poucos. O simulador não desenha nada: a aparência só dá para ver no jogo.
+- **Simulador, cena 6:** o roteiro `cenarios/story-cutscenes-koopa.lua` passa da conversa ao GO! com uma cópia enxuta do código do Koopa. Confere que nada começa com o texto na tela, a linha de largada vindo de 48 posições, os dois parados na contagem, um tiro só, o Mario livre no quadro do GO!, a recusa, a saída em 5 momentos, chão ruim ao lado e outro jogador aceitando.
 - **Teste automático:** com o motor do jogo simulado, roda as três cenas do começo ao fim e confere:
   - a ordem: o cano termina antes do texto;
   - que a câmera, o HUD e o controle voltam;
@@ -169,4 +186,5 @@ Aperte **A** ou **B**, como em qualquer caixa de texto do jogo. A cena só conti
 - o tamanho da nuvem do Lakitu;
 - o lugar onde o Bowser aparece no saguão;
 - na cena 3: o tamanho do brilho no céu, a câmera olhando para cima perto da cerca do começo da fase, e se o texto cabe direito nas caixas;
+- na cena 6: a corrida de verdade até a chegada e a estrela, o lugar da largada no terreno, o enquadramento, o tamanho da contagem na tela do celular, os sons, e tudo com mais de um jogador;
 - na cena 5: a luta de verdade antes e depois da cena, os enquadramentos no topo da montanha, o tamanho da explosão, a estrela surgindo transparente, a força do tremor, a pose do Mario olhando para cima, o Mario sumindo, e tudo com mais de um jogador.
