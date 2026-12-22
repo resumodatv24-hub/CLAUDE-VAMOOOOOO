@@ -1,5 +1,5 @@
 -- name: Story Cutscenes
--- description: Cutscenes da historia. As tres primeiras repetem toda vez ate voce pegar uma estrela de Bob-omb Battlefield nesse save:\n\n- Inicio do jogo: Mario sai do cano e o Lakitu desce, se apresenta e vira a camera\n- Entrada pela porta do castelo: o Bowser aparece, fala e vai embora\n- Entrada no quadro de Bob-omb Battlefield: Mario desce do ceu num brilho e o Bob-omb rosa vem falar com ele\n- Ao soltar o Chain Chomp: o Mario olha para ele e da tchau junto com a cena original\n\nTeste: /teste comeca o final do jogo (sem mexer no save).\n\nTexto: A ou B.
+-- description: Cutscenes da historia. As tres primeiras repetem toda vez ate voce pegar uma estrela de Bob-omb Battlefield nesse save:\n\n- Inicio do jogo: Mario sai do cano e o Lakitu desce, se apresenta e vira a camera\n- Entrada pela porta do castelo: o Bowser aparece, fala e vai embora\n- Entrada no quadro de Bob-omb Battlefield: Mario desce do ceu num brilho e o Bob-omb rosa vem falar com ele\n- Ao soltar o Chain Chomp: o Mario olha para ele e da tchau junto com a cena original\n- Rei Bob-omb: pulo gigante, explosao gigante, a estrela vem ate o Mario e os Bob-ombs rosa agradecem\n\nTeste: /teste comeca o final do jogo (sem mexer no save).\n\nTexto: A ou B.
 
 ------------------------------------------------------------------------
 -- The two story cutscenes:
@@ -11,6 +11,7 @@
 --      looks up, a sparkle, Mario comes down out of it, the pink Bob-omb Buddy
 --      hops twice, walks over and talks.
 --   4) Chain Chomp released: Mario waves goodbye during the game's own scene.
+--   5) King Bob-omb: intro, defeat and star exit, in scripts/king_bobomb.lua.
 -- All are local to the player who triggers them. 1-3 play again on every entry
 -- until the save slot has a Bob-omb Battlefield star (see has_star); 4 plays
 -- every time the game's release scene does.
@@ -55,6 +56,7 @@ local st = { state = ST.NONE, t = 0, sub = 0 }
 local pending = { bowser = false, bob = false }
 local session = { started = false, lastLevel = nil, levelFrames = 0 }
 local cam = nil   -- scripted camera while a scene runs
+local king        -- cutscene 5, King Bob-omb: scripts/king_bobomb.lua
 
 ------------------------------------------------------------------------
 -- A level's scene plays on every entry until this save slot has a star from
@@ -150,6 +152,19 @@ local function cam_update()
     -- cur*/goal* too, so the game camera continues smoothly from here afterwards
     for _, p in ipairs({ l.pos, l.curPos, l.goalPos }) do p.x, p.y, p.z = cam.pos.x, cam.pos.y, cam.pos.z end
     for _, f in ipairs({ l.focus, l.curFocus, l.goalFocus }) do f.x, f.y, f.z = cam.foc.x, cam.foc.y, cam.foc.z end
+    local q = cam.shake
+    if q ~= nil then
+        local d = q.size * (1 - q.t / q.time) * (q.t % 2 == 0 and 1 or -1)
+        l.pos.y, l.focus.y = l.pos.y + d, l.focus.y + d
+        q.t = q.t + 1
+        if q.t >= q.time then cam.shake = nil end
+    end
+end
+
+-- the game's set_camera_shake_* only shows through update_camera, which does
+-- not run while the camera is frozen: the scene shakes its own
+local function cam_shake(size, time)
+    if cam ~= nil then cam.shake = { size = size, time = time, t = 0 } end
 end
 
 local function cam_end()
@@ -172,6 +187,7 @@ local function remove_actors(gone)
     st.cloud = nil
     -- the real Bob-omb Buddy is not ours: it is only let go (it stays where it walked to)
     st.buddy, st.budPos = nil, nil
+    king.cleanup(gone)
 end
 
 local function story_abort()
@@ -325,6 +341,9 @@ local function set_state(s)
     elseif s == ST.BUDDY_DIALOGUE then
         create_dialog_box(BUDDY_DIALOG)
 
+    elseif king.owns(s) then
+        king.enter(s, m)
+
     elseif s == ST.RESTORE_GAMEPLAY then
         remove_actors()
         cam_end()
@@ -389,6 +408,13 @@ local function sparkle(c, spread, size)
         c.x + (math.random() - 0.5) * spread, c.y + (math.random() - 0.5) * spread, c.z + (math.random() - 0.5) * spread,
         function(o) obj_scale(o, size * (0.6 + math.random() * 0.8)) end)
 end
+
+king = require("scripts/king_bobomb")({
+    st = st, RESTORE = ST.RESTORE_GAMEPLAY, set_state = set_state, hold_mario = hold_mario, bhvActor = id_bhvStoryActor,
+    v = v, lerp = lerp, ease = ease, yaw_to = yaw_to, forward = forward, place = place, alive = alive,
+    sfx_at = sfx_at, sparkle = sparkle,
+    cam_begin = cam_begin, cam_goal = cam_goal, cam_two_shot = cam_two_shot, cam_shake = cam_shake,
+})
 
 local BUDDY_HOP_TIME, BUDDY_HOP_HEIGHT, BUDDY_HOP_PAUSE = 7, 55, 3
 
@@ -665,6 +691,9 @@ local function tick(m)
             if t > 5 and get_dialog_id() == DIALOG_NONE then set_state(ST.RESTORE_GAMEPLAY) return end
         end
 
+    elseif king.owns(s) then
+        anim = king.tick(m, s, t)
+        if st.state == ST.NONE then return end
     end
 
     st.t = st.t + 1
@@ -706,6 +735,7 @@ hook_event(HOOK_ON_LEVEL_INIT, function()
     if st.state ~= ST.NONE and not (st.state == ST.WAITING_FOR_FIRST_SPAWN and cur == LEVEL_CASTLE_GROUNDS) then
         story_abort()
     end
+    king.level_init()
     session.levelFrames = 0
     st.chompWatched = nil
     pending.bowser = (cur == LEVEL_CASTLE and prev == LEVEL_CASTLE_GROUNDS and not has_bob_star())
@@ -981,6 +1011,7 @@ hook_event(HOOK_MARIO_UPDATE, function(m)
     -- frame (see cam_begin)
     session.levelFrames = session.levelFrames + 1
     if st.state == ST.NONE then start_pending(m) end
+    king.update(m)
     if st.state ~= ST.NONE then tick(m) end
     chomp_wave(m)
 end)

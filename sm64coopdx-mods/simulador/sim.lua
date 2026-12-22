@@ -381,6 +381,7 @@ function Sim:_impls()
         for i, x in ipairs(list) do if x == o then return list[i + 1] end end
     end
     I.dist_between_objects = function(a, b) return math.sqrt(dist2(a, b)) end
+    I.obj_scale_xyz = function(o, x, y, z) o.header.gfx.scale.x, o.header.gfx.scale.y, o.header.gfx.scale.z = x, y, z end
     I.obj_scale = function(o, s) o.header.gfx.scale.x, o.header.gfx.scale.y, o.header.gfx.scale.z = s, s, s end
 
     -- models from the mod's actors/ folder: the game compiles actors/<x>/geo.inc.c

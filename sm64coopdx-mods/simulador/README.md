@@ -53,6 +53,7 @@ lua autoteste/rodar.lua                                             # confere o 
 | `api_v1.5.1.lua`, `constantes_v1.5.1.lua` | a API e as constantes do jogo (geradas, não editar) |
 | `gerar_api.py` | gera os dois acima a partir do código do jogo: `python3 gerar_api.py <pasta do sm64coopdx>` |
 | `cenarios/story-cutscenes.lua` | roteiro das três cenas, incluindo sair no meio de cada uma |
+| `cenarios/story-cutscenes-king.lua` | cena do Rei Bob-omb: chegada, derrota, saída pela estrela, interrupções e falhas |
 | `cenarios/brilliant-sparkles.lua` | cores dos brilhos, quem brilha e o limite por quadro |
 | `cenarios/better-life.lua` | nado, entrada na água e voo do Better Life (com cópias em Lua da física de nado e voo do jogo) |
 | `cenarios/pulo-continuo.lua` | A segurado conta como apertado só no chão, e nunca no ar, na água, em poste ou em texto |
