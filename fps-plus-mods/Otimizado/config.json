@@ -1,0 +1,13 @@
+{
+	"config":[
+		{
+			"name": "Efeitos de Tela",
+			"type": "bool",
+			"properties": {
+				"defaultBool": false,
+				"trueName": "on",
+				"falseName": "off"
+			}
+		}
+	]
+}

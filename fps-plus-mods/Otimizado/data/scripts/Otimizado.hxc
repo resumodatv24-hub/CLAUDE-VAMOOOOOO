@@ -1,0 +1,20 @@
+package scripts;
+
+class Otimizado extends Script
+{
+
+	override public function create(){
+		//Chuva e outros filtros que o cenário aplica na tela inteira.
+		if(!ModConfig.get("resumodatv24.otimizado", "Efeitos de Tela")){
+			playstate.camGame.filters = [];
+		}
+	}
+
+	override public function update(elapsed:Float){
+		//O filtro de opacidade do HUD não muda nada em 100%, mas redesenha a tela inteira. Filtros de outros mods continuam ligados.
+		var filters = playstate.camHUD.filters;
+		var inutil = filters != null && filters.length == 1 && filters[0].shader == playstate.hudShader.shader && playstate.hudShader.alpha == 1;
+		playstate.camHUD.filtersEnabled = !inutil;
+	}
+
+}

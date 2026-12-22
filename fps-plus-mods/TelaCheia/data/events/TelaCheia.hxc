@@ -1,0 +1,16 @@
+package events;
+
+import flixel.FlxG;
+
+//Não é um evento de verdade: scripts de evento são os únicos que a engine carrega antes dos menus.
+class TelaCheia extends Events
+{
+
+	override function defineEvents(){
+		hideFromDropdown = true;
+
+		//Espera o jogo abrir, porque o Config.load() da engine redefine a tela cheia no começo.
+		FlxG.signals.postGameStart.addOnce(function(){ FlxG.fullscreen = true; });
+	}
+
+}

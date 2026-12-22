@@ -1,7 +1,7 @@
 {
 	"uid": "resumodatv24.telacheia",
 	"title": "Tela Cheia",
-	"description": "Coloca o jogo em tela cheia quando uma música começa.",
+	"description": "Abre o jogo em tela cheia, nos menus e nas músicas.",
 	"api_version": "1.4.0",
-	"mod_version": "1.0.0"
+	"mod_version": "1.1.0"
 }
