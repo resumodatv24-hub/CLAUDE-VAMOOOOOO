@@ -382,6 +382,7 @@ function Sim:_impls()
     end
     I.dist_between_objects = function(a, b) return math.sqrt(dist2(a, b)) end
     I.obj_scale_xyz = function(o, x, y, z) o.header.gfx.scale.x, o.header.gfx.scale.y, o.header.gfx.scale.z = x, y, z end
+    I.obj_set_model_extended = function(o, model) meta[o].model = model end
     I.obj_scale = function(o, s) o.header.gfx.scale.x, o.header.gfx.scale.y, o.header.gfx.scale.z = s, s, s end
 
     -- models from the mod's actors/ folder: the game compiles actors/<x>/geo.inc.c
@@ -399,6 +400,7 @@ function Sim:_impls()
         end
         f:close()
         sim.custom_models = sim.custom_models or {}
+        for i, known in ipairs(sim.custom_models) do if known == name then return E_MODEL_MAX + i - 1 end end
         local id = E_MODEL_MAX + #sim.custom_models
         sim.custom_models[#sim.custom_models + 1] = name
         return id
@@ -408,11 +410,17 @@ function Sim:_impls()
     -- (from the game's actors/*/model.inc.c); edits are recorded in sim.gfx_set
     local VANILLA_DL = {
         sparkles_animation_seg4_dl_04035288 = { 0xD9, 0xFC, 0xFB, 0xD7, 0xF5, 0xE6, 0xF3, 0xF5, 0xF2, 0x01, 0x06, 0xD7, 0xD9, 0xFC, 0xFB },
+        star_seg3_dl_0302B7B0 = { 0xDC, 0xDC, 0x01, 0x06 }, star_seg3_dl_0302B9C0 = { 0xFD, 0xE6, 0xF3, 0xDC, 0xDC, 0x01, 0x06 },
         sparkles_seg4_dl_0402A490 = { 0xFC, 0xD7, 0xF5, 0xE6, 0xF3, 0xF5, 0xF2, 0x01, 0x06, 0xD7, 0xFC },
     }
     sim.gfx, sim.gfx_set = {}, {}
     I.gfx_get_from_name = function(name)
         local ops = VANILLA_DL[name]
+        if not ops then   -- a display list of the mod's own actors
+            for f in io.popen('ls "' .. sim.mod_folder .. '"/actors/*/model.inc.c 2>/dev/null'):lines() do
+                if io.open(f):read("a"):find("Gfx%s+" .. name .. "%s*%[") then ops = { 0 } end
+            end
+        end
         if not ops then return nil end
         if not sim.gfx[name] then
             sim.gfx[name] = {}
@@ -630,7 +638,7 @@ function Sim:_handwritten()
         end
         local args = { ... }
         local n = 0
-        local text = command:gsub("%%%a", function() n = n + 1; return tostring(math.floor(args[n])) end)
+        local text = command:gsub("%%%a", function() n = n + 1; return type(args[n]) == "number" and tostring(math.floor(args[n])) or tostring((sim.meta[args[n]] or {}).dl) end)
         local m = sim.meta[cmd]
         sim.gfx_set[#sim.gfx_set + 1] = { dl = m.dl, i = m.i, op = m.op, text = text }
         sim:event("display list %s[%d] = %s", tostring(m.dl), m.i, text)

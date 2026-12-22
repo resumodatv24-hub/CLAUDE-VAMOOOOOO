@@ -5,12 +5,13 @@
 -- uso: lua testar.lua ../story-cutscenes cenarios/story-cutscenes-king.lua [-v]
 return function(sim0, Sim)
     local HOME = { x = 1636, y = 4242, z = -5567 }
-    local R = 1100   -- raio do topo; fora dele, o chao fica muito abaixo
+    local MID = { x = 2468, z = -4608 }   -- o meio do topo, onde ele cai
+    local R = 1700   -- raio do topo (suposto); fora dele, o chao fica muito abaixo
 
     local function game(opts)
         opts = opts or {}
         local s = Sim.new({ verbose = sim0.verbose, language = opts.language,
-            floor = function(x, z) return ((x - HOME.x) ^ 2 + (z - HOME.z) ^ 2 < R * R) and HOME.y or 0 end })
+            floor = function(x, z) return ((x - MID.x) ^ 2 + (z - MID.z) ^ 2 < R * R) and HOME.y or 0 end })
         s.auto_a = opts.auto_a or 20
         s:load_mod(sim0.mod_folder)
         local b, m = s.base, s.marios[0]
@@ -41,17 +42,23 @@ return function(sim0, Sim)
             if om.bhv == id_bhvKingBobomb then
                 if o.oHeldState ~= HELD_FREE then return end
                 local near = math.sqrt((m.pos.x - o.oPosX) ^ 2 + (m.pos.z - o.oPosZ) ^ 2) < 500 and math.abs(m.pos.y - o.oPosY) < 100
+                -- cur_obj_update_dialog_with_cutscene + cutscene_dialog: com a caixa fechada,
+                -- 1 quadro da camera, mais 12, e o Mario ainda leva 15 para sair da conversa
                 local function talk(id, nxt)
                     if o.oSubAction == 0 then
                         if near and m.action == ACT_IDLE then
-                            o.oSubAction = 1
+                            o.oSubAction, o.oDialogState, om.shut = 1, 2, 0
                             b.set_mario_action(m, ACT_READING_NPC_DIALOG, 2)
                             b.create_dialog_box(id)
                         end
                     elseif s.dialog == nil then
-                        if nxt == 2 then b.set_mario_action(m, ACT_IDLE, 0) end
-                        o.oAction = nxt
-                        G["closed" .. nxt] = s.frame_n
+                        om.shut = om.shut + 1
+                        if om.shut == 1 then G["shut" .. nxt] = s.frame_n end
+                        if om.shut >= 28 then
+                            o.oDialogState = 0
+                            if nxt == 2 then b.set_mario_action(m, ACT_IDLE, 0) end
+                            o.oAction = nxt
+                        end
                     end
                 end
                 if o.oAction == 0 then talk(DIALOG_017, 2)
@@ -141,29 +148,36 @@ return function(sim0, Sim)
     G.walk(0, 400)
     local early, top, lands, heldFight = false, 0, 0, 0
     local wasUp, back, scared = false, 0, false
+    local startAt, landAt, pushAt, landPos
     s:run(5)
     ok(s.dialog ~= nil and s.dialog.id == DIALOG_017, "o texto original dele abre")
     local n = s:run(900, function()
         if s.dialog and s.cam_frozen then early = true end
         local h = G.king.oPosY - HOME.y
         top = math.max(top, h)
-        if h > 1 then wasUp = true elseif wasUp then wasUp = false; lands = lands + 1 end
+        if s.cam_frozen and not startAt then startAt = s.frame_n end
+        if h > 1 then wasUp = true elseif wasUp then wasUp = false; lands = lands + 1; landAt = s.frame_n; landPos = d2(MID, G.king.oPosX, G.king.oPosZ) end
+        if not pushAt and d2(m.pos, HOME.x, HOME.z + 400) > 1 then pushAt = s.frame_n end
         if s.meta[m].anim == CHAR_ANIM_SOFT_BACK_KB then scared = true end
         back = math.max(back, d2(m.pos, HOME.x, HOME.z + 400))
         if s.cam_frozen then heldFight = G.fight or 0 end
-        return G.closed2 and s.frame_n > G.closed2 + 5 and G.free()
+        return G.shut2 and s.frame_n > G.shut2 + 5 and G.free()
     end)
     ok(not early, "a cena nao comeca com o texto na tela")
+    ok(startAt and startAt - G.shut2 <= 2, "a cena comeca assim que a caixa fecha (" .. tostring(startAt and startAt - G.shut2) .. " quadros; no jogo eram 28)")
+    ok(landPos and landPos < 1, "ele cai no meio do topo")
+    ok(pushAt and pushAt == landAt, "o Mario e empurrado no quadro exato em que ele cai (diferenca " .. tostring(pushAt and pushAt - landAt) .. ")")
     ok(lands == 1 and top > 1000, "um pulo so, enorme (" .. math.floor(top) .. " de altura)")
-    ok(scared and back > 120 and back <= 200, "o Mario recua assustado (" .. math.floor(back) .. ")")
+    ok(scared and back > 120 and back < 201, "o Mario recua assustado (" .. math.floor(back) .. ")")
     ok(heldFight == 0, "durante a cena a luta fica parada")
     ok(n ~= nil, "camera, HUD e controle voltam (" .. tostring(n) .. " quadros)")
-    ok(G.king.oHeldState == HELD_FREE and G.king.oAction == 2 and G.king.oPosY == HOME.y and G.king.header.gfx.scale.y == 1,
-        "o Rei Bob-omb volta ao lugar e ao tamanho dele, pronto para lutar")
+    ok(G.king.oHeldState == HELD_FREE and G.king.oAction == 2 and G.king.oPosY == HOME.y and d2(MID, G.king.oPosX, G.king.oPosZ) < 1 and G.king.header.gfx.scale.y == 1,
+        "o Rei Bob-omb fica no meio, no tamanho dele, pronto para lutar")
     s:run(30)
     ok((G.fight or 0) > 20, "e a luta do jogo segue")
     ok(G.maxCam > 0 and G.maxCam < 250, "a camera desliza, sem corte (maior passo " .. math.floor(G.maxCam) .. ")")
     G.walk(0, 400)
+    G.king.oPosX, G.king.oPosZ = HOME.x, HOME.z
     G.king.oAction = 0   -- everyone fell off: he goes home and talks again
     s:run(120)
     ok(G.king.oAction == 2 and G.free(), "se ele repete o texto na mesma visita, a cena nao repete")
@@ -174,43 +188,40 @@ return function(sim0, Sim)
     s:run(20)
     ok(G.booms == 0 and s:count_objects(E_MODEL_STAR) == 0, "pegar, tocar ou jogar nao dispara nada")
     G.beat()
-    local seen = { party = 0, thanks = false }
-    local starBefore, starAtTalk, talkFace, touched = false, nil, nil, false
+    local starBefore, op, up, fadeFrames, moved, away, blastAt, amazed = false, -1, true, 0, false, nil, nil, 0
+    local MF = s.base.smlua_model_util_get_id("story_star_fade_geo")
     n = s:run(1500, function()
-        seen.party = math.max(seen.party, s:count_objects(E_MODEL_BOBOMB_BUDDY))
-        if G.boomNow == 1 and G.star and G.star.header.gfx.node.flags & GRAPH_RENDER_INVISIBLE == 0 then starBefore = true end
-        if s.dialog and s.dialog_texts[s.dialog.id] then
-            seen.thanks = s.dialog_texts[s.dialog.id]
-            starAtTalk = G.star.activeFlags ~= ACTIVE_FLAG_DEACTIVATED and G.star.oAction
-            talkFace = 1e9
-            for _, o in ipairs(s.objects) do
-                if s.meta[o].model == E_MODEL_BOBOMB_BUDDY then
-                    local off = math.abs((o.oFaceAngleYaw - b.atan2s(m.pos.z - o.oPosZ, m.pos.x - o.oPosX) + 0x8000) % 0x10000 - 0x8000)
-                    local d = d2(m.pos, o.oPosX, o.oPosZ)
-                    if d < 200 then talkFace = off; seen.dist = d end
-                end
+        blastAt = blastAt or (s.cam_frozen and s.frame_n)
+        if G.star and G.star.header.gfx.node.flags & GRAPH_RENDER_INVISIBLE == 0 then
+            if G.boomNow == 1 then starBefore = true end
+            if s.meta[G.star].model == MF then
+                fadeFrames = fadeFrames + 1
+                if G.star.oOpacity < op or G.star.oOpacity - op > 20 then up = false end
+                op = G.star.oOpacity
+                if G.star.oAction ~= 0 then moved = true end
             end
+            if G.star.oAction == 3 and s.cam_frozen then amazed = amazed + 1 end
         end
-        return G.closed8 and s.frame_n > G.closed8 + 5 and G.free()
+        return G.shut8 and s.frame_n > G.shut8 + 5 and G.free()
     end)
+    ok(blastAt and blastAt - G.shut8 <= 2, "a explosao vem assim que a caixa fecha (" .. tostring(blastAt and blastAt - G.shut8) .. " quadros)")
     ok(G.native == 0, "a explosao original nao toca")
     ok(G.booms == 1, "a explosao gigante aparece uma vez")
     ok(G.stars == 1 and not G.nativeStarCut, "uma estrela so, sem a cena de estrela do jogo por cima")
     ok(G.star.oBehParams == 0, "e a estrela da missao dele (numero 1)")
     ok(not starBefore, "ela so aparece depois da explosao")
     ok(G.minY >= HOME.y and G.minHealth == 0x880, "o Mario nao cai do topo nem perde vida")
-    ok(seen.party == 5, "os Bob-ombs rosa chegam (" .. seen.party .. ")")
-    ok(seen.thanks and seen.thanks:find("Thank you"), "um deles agradece pelo texto do jogo")
-    ok(seen.dist and talkFace < 0x400, "de perto e virado para o Mario (" .. tostring(seen.dist and math.floor(seen.dist)) .. ")")
-    ok(starAtTalk == 3, "nessa hora a estrela ja esta parada e solta")
+    ok(fadeFrames >= 30 and up and op > 240 and not moved, "surge aos poucos, parada, antes de voar (" .. fadeFrames .. " quadros)")
+    ok(s.meta[G.star].model == E_MODEL_STAR, "e termina como a estrela normal do jogo")
+    ok(amazed >= 90, "o Mario fica encantado com ela parada (" .. amazed .. " quadros)")
+    ok(s:count_objects(E_MODEL_BOBOMB_BUDDY) == 0 and s.dialog == nil, "nenhum Bob-omb rosa, nenhum texto depois")
+    ok(#s.gfx_set == 2, "o modelo da estrela que surge usa as formas do jogo")
     ok(n ~= nil, "camera, HUD e controle voltam (" .. tostring(n) .. " quadros)")
     ok(G.maxCam < 250, "a camera desliza, sem corte (maior passo " .. math.floor(G.maxCam) .. ")")
     local sd = d2(m.pos, G.star.oPosX, G.star.oPosZ)
     ok(sd > 120 and sd <= 270 and G.star.oPosY - m.pos.y < 160 and G.awards == 0,
         "a estrela fica perto (" .. math.floor(sd) .. "), ao alcance andando, e nao e pega sozinha")
-    local still = s:count_objects(E_MODEL_BOBOMB_BUDDY)
     s:run(200)
-    ok(still == 5 and s:count_objects(E_MODEL_BOBOMB_BUDDY) == 0, "os Bob-ombs festejam mais um pouco e somem")
     ok(s:count_objects(E_MODEL_STAR) == 1, "a estrela continua la")
 
     print("-- 3) saida pela estrela")
@@ -249,7 +260,7 @@ return function(sim0, Sim)
 
     print("-- 5) interrompido em cada etapa (morte, saida pela pausa, fase recarregada)")
     local bad = {}
-    for _, stage in ipairs({ 10, 50, 90, 130, 170 }) do
+    for _, stage in ipairs({ 5, 35, 70, 105, 150 }) do
         local g = game()
         g.enter() ; g.walk(0, 400) ; g.s:run(26 + stage)
         if not g.s.cam_frozen then bad[#bad + 1] = "chegada " .. stage .. " fora da cena" end
@@ -261,14 +272,14 @@ return function(sim0, Sim)
     end
     ok(#bad == 0, "na chegada: tudo volta, e a cena recomeca na visita seguinte " .. table.concat(bad, ", "))
     bad = {}
-    for _, stage in ipairs({ 5, 60, 110, 190, 260, 330, 420 }) do
+    for _, stage in ipairs({ 5, 60, 100, 115, 150, 190, 260 }) do
         local g = game({ auto_a = 60 })
         g.enter() ; g.king.oAction = 2 ; g.walk(250, 0) ; g.beat()
-        g.s:run(200, function() return g.closed8 end)
+        g.s:run(200, function() return g.shut8 end)
         g.s:run(stage)
         if not g.s.cam_frozen then bad[#bad + 1] = "derrota " .. stage .. " fora da cena" end
         g.enter({ x = HOME.x, y = HOME.y, z = HOME.z + 1000 }) ; g.s:run(5)
-        if not g.free() or g.s:count_objects(E_MODEL_BOBOMB_BUDDY) > 0 or g.s:count_objects(E_MODEL_EXPLOSION) > 0 then bad[#bad + 1] = "derrota " .. stage end
+        if not g.free() or g.s:count_objects(E_MODEL_EXPLOSION) > 0 then bad[#bad + 1] = "derrota " .. stage end
         finish(g)
     end
     ok(#bad == 0, "na derrota: nada sobra, camera, HUD e controle voltam " .. table.concat(bad, ", "))
@@ -278,21 +289,12 @@ return function(sim0, Sim)
         g.enter() ; g.king.oAction = 2 ; g.walk(dx or 250, dz or 0)
         if g.king_at then g.king.oPosX, g.king.oPosZ = HOME.x + g.king_at[1], HOME.z + g.king_at[2] end
         g.beat()
-        return g.s:run(1800, function() return g.closed8 and g.s.frame_n > g.closed8 + 5 and g.free() end)
+        return g.s:run(1800, function() return g.shut8 and g.s.frame_n > g.shut8 + 5 and g.free() end)
     end
     local g = game({ no_star = true })
     n = defeat(g)
     local st = g.b.obj_get_first_with_behavior_id(id_bhvStar)
     ok(n and st and st.oBehParams == 0, "o jogo nao cria a estrela: o mod poe uma, da mesma missao") ; finish(g)
-
-    g = game()
-    local spawn = g.b.spawn_non_sync_object
-    g.b.spawn_non_sync_object = function(bhv, model, ...) if model == E_MODEL_BOBOMB_BUDDY then return nil end return spawn(bhv, model, ...) end
-    ok(defeat(g) and g.star.oAction == 3, "sem espaco para os Bob-ombs: a cena termina e a estrela fica") ; finish(g)
-
-    g = game()
-    table.insert(g.s.hooks[HOOK_ON_DIALOG], function(id) if g.s.dialog_texts[id] then return false end end)
-    ok(defeat(g), "o agradecimento bloqueado por outro mod: a cena termina") ; finish(g)
 
     g = game()
     g.enter() ; g.king.oAction = 2 ; g.walk(250, 0) ; g.beat()
@@ -315,8 +317,8 @@ return function(sim0, Sim)
     local fell, minBack, hurt = 0, math.huge, false
     for a = 0, 330, 30 do
         g = game()
-        local x, z = math.cos(math.rad(a)) * 1000, math.sin(math.rad(a)) * 1000
-        g.king_at = { x * 0.8, z * 0.8 }
+        local x, z = MID.x - HOME.x + math.cos(math.rad(a)) * 1600, MID.z - HOME.z + math.sin(math.rad(a)) * 1600
+        g.king_at = { x - math.cos(math.rad(a)) * 200, z - math.sin(math.rad(a)) * 200 }
         n = defeat(g, x, z)
         if g.minY < HOME.y or n == nil then fell = fell + 1 end
         minBack = math.min(minBack, d2(g.m.pos, HOME.x + x, HOME.z + z))
@@ -340,13 +342,27 @@ return function(sim0, Sim)
     g.s:run(30)
     ok(not g.s.cam_frozen, "a chegada lida por outro jogador nao para este") ; finish(g)
 
-    print("-- 9) portugues")
-    g = game({ language = "Portuguese" })
-    local pt
-    table.insert(g.s.hooks[HOOK_ON_DIALOG], function(id) pt = g.s.dialog_texts[id] or pt end)
-    defeat(g)
-    ok(pt and pt:find("Obrigado"), "o agradecimento sai em portugues")
-    local wide = 0
-    for line in (pt or ""):gmatch("[^\n]+") do wide = math.max(wide, #line) end
-    ok(wide <= 24, "cada linha cabe na caixa (" .. wide .. " letras)") ; finish(g)
+    print("-- 9) chegada com o Mario em volta dele, em todas as direcoes")
+    local worst, low, short, cam = nil, false, math.huge, 0
+    for a = 0, 330, 30 do
+        g = game()
+        local x, z = math.cos(math.rad(a)) * 400, math.sin(math.rad(a)) * 400
+        if (HOME.x + x - MID.x) ^ 2 + (HOME.z + z - MID.z) ^ 2 < (R - 130) ^ 2 then
+            g.enter() ; g.walk(x, z)
+            if not g.s:run(400, function() return g.shut2 and g.s.frame_n > g.shut2 + 5 and g.free() end) then worst = a end
+            if g.minY < HOME.y then low = true end
+            short = math.min(short, d2(g.m.pos, HOME.x + x, HOME.z + z))
+            cam = math.max(cam, g.maxCam)
+        end
+        finish(g)
+    end
+    ok(worst == nil and not low and short > 100, "termina sempre, sem queda, com recuo visivel (menor " .. math.floor(short) .. ")")
+    ok(cam < 250, "e a camera nunca corta (maior passo " .. math.floor(cam) .. ")")
+
+    print("-- 10) mapa sem o meio do topo: ele pula no proprio lugar")
+    g = game()
+    g.s.floor = function(x, z) return ((x - HOME.x) ^ 2 + (z - HOME.z) ^ 2 < 900 * 900) and HOME.y or 0 end
+    g.enter() ; g.walk(0, 400)
+    ok(g.s:run(400, function() return g.shut2 and g.s.frame_n > g.shut2 + 5 and g.free() end)
+        and d2(HOME, g.king.oPosX, g.king.oPosZ) < 1 and g.minY == HOME.y, "cai onde estava, e ninguem cai do topo") ; finish(g)
 end

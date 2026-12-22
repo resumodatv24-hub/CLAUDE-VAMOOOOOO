@@ -1,9 +1,10 @@
 ------------------------------------------------------------------------
 -- Cutscene 5: King Bob-omb (Big Bob-omb on the Summit), only while the save
 -- does not have that mission's star.
---   intro:   his own talk closes -> one huge jump, heavy landing, Mario scared back
+--   intro:   his own talk closes -> one huge jump to the middle of the summit; the
+--            landing throws Mario back, scared
 --   defeat:  one giant explosion instead of the game's, Mario blown back, the
---            star comes to him, the pink Bob-ombs hop in and thank him
+--            star fades in and comes to him
 --   exit:    during the game's star dance Mario sparkles and fades; award, save
 --            and warp to the castle stay the game's own
 -- main.lua owns the running scene (st, camera, Mario's hold, abort, restore) and
@@ -16,7 +17,7 @@ local st, set_state, sfx_at, sparkle = S.st, S.set_state, S.sfx_at, S.sparkle
 
 local KB = {
     CAMERA_TO_BOSS = 50, BOSS_PREPARE = 51, BOSS_JUMP = 52, BOSS_LANDS = 53, MARIO_SCARED = 54,
-    BLAST = 60, STAR_APPROACH = 61, MARIO_AMAZED = 62, BUDDIES_ENTER = 63, BUDDY_APPROACHES = 64, THANKS = 65,
+    BLAST = 60, STAR_APPROACH = 61, MARIO_AMAZED = 62,
 }
 local K = { states = KB }
 
@@ -24,25 +25,14 @@ local K = { states = KB }
 -- Adjust here (30 frames = 1 second)
 ------------------------------------------------------------------------
 local JUMP_HEIGHT, JUMP_TIME = 1100, 52
+local SUMMIT_X, SUMMIT_Z = 2468, -4608       -- its middle: the game's own camera zone there (sCamBOB)
 local SCARE_DIST, BLAST_DIST = 200, 380      -- how far Mario is pushed, floor permitting
+local LAND_TIME = 18                         -- the landing stays on screen, then the camera goes to Mario
 local BLAST_AIR, BLAST_TIME = 16, 98         -- in the air, and until he is back on his feet
 local BOOM_TIME, BOOM_SCALE = 27, 13         -- a normal Bob-omb's explosion: 9 frames, scale 2
 local STAR_DIST, STAR_HEIGHT = 260, 140      -- where the star waits, from Mario
-local HOP_AIR, HOP_TIME, HOP_HEIGHT, HOP_LEN = 9, 11, 70, 90
-local PARTY_TIME = 150                       -- the Bob-ombs stay this long after the scene
+local STAR_FADE = 30                         -- the star fades in, where he exploded
 local FADE_FROM, FADE_TO = 46, 76            -- of the star dance; the game warps at 80
-
--- the Bob-ombs' places: along Mario -> star, and to his side. The 1st one speaks
-local BUDDY_SPOTS = { { 60, 270 }, { 90, -280 }, { 340, 320 }, { 340, -320 }, { 500, 60 } }
-
--- new text, not the game's. Up to 3 lines per box, about 24 letters per line
-local THANKS_TEXT = {
-    English    = "Thank you for defeating\nKing Bob-omb!\nYou are our hero!\nThe battlefield is safe\nagain!",
-    Portuguese = "Obrigado por derrotar o\nRei Bob-omb!\nVoce e nosso heroi!\nO campo de batalha esta\nseguro de novo!",
-}
-local THANKS_DIALOG = smlua_text_utils_allocate_dialog()
-smlua_text_utils_dialog_replace(THANKS_DIALOG, 1, 3, 95, 200,
-    THANKS_TEXT[smlua_text_utils_get_language()] or THANKS_TEXT.English)
 
 -- King Bob-omb's animations (king_bobomb_seg5_anims_0500FE30, king_bobomb.inc.c)
 local ANIM_IDLE, ANIM_LAND, ANIM_JUMP = 5, 7, 8
@@ -52,9 +42,19 @@ local HELD_BY_SCENE = 4
 
 local introDone, before, boss, home, dust          -- this visit's fight
 local holdStar, starHidden, starWait, beaten       -- its star
-local boom, party, partyLeft = nil, {}, nil        -- things on screen, local only
+local boom, starFade = nil, nil                    -- things on screen, local only
+local boxShut                                      -- frames since his text box closed
 local exiting                                      -- nil, "touched", "fading"
-local to, starSpot, hopFrom, leader                -- the running scene's places
+local land, to, starSpot, side                         -- the running scene's places
+
+-- the game's star cannot be transparent: a model of ours draws its shapes while it
+-- fades in. Without it (a changed game) the star just shows
+local MODEL_FADE = smlua_model_util_get_id("story_star_fade_geo")
+local canFade = MODEL_FADE ~= E_MODEL_ERROR_MODEL
+for ours, games in pairs({ body = "star_seg3_dl_0302B7B0", eyes = "star_seg3_dl_0302B9C0" }) do
+    local ref, shape = gfx_get_from_name("story_star_fade_" .. ours .. "_shape_dl"), gfx_get_from_name(games)
+    if ref ~= nil and shape ~= nil then gfx_set_command(ref, "gsSPDisplayList(%g)", shape) else canFade = false end
+end
 
 local function in_bob() return gNetworkPlayers[0].currLevelNum == LEVEL_BOB end
 local function star_id(o) return (o.oBehParams >> 24) & 0xFF end
@@ -119,68 +119,6 @@ local function floor_under(p)
 end
 
 ------------------------------------------------------------------------
--- The pink Bob-ombs: visual only, on this player's screen only
-------------------------------------------------------------------------
-local function spawn_buddy(p, yaw)
-    return spawn_non_sync_object(S.bhvActor, E_MODEL_BOBOMB_BUDDY, p.x, p.y, p.z, function(o)
-        o.oAnimations = gObjectAnimations.bobomb_seg8_anims_0802396C
-        obj_init_animation(o, 0)
-        obj_scale(o, 0.1)
-        place(o, p, yaw)
-    end)
-end
-
-local function hop_to(b, goal, delay)
-    b.from, b.goal, b.t = v(b.at.x, b.at.y, b.at.z), goal, -delay
-    b.hops = math.max(1, math.ceil(dist(b.at, goal) / HOP_LEN))
-end
-
-local function buddy_update(b, look)
-    b.t = b.t + 1
-    if b.t < 0 then return end
-    if b.o == nil and not b.failed then
-        b.o = spawn_buddy(b.at, b.yaw)
-        b.failed = b.o == nil
-        b.age = 0
-    end
-    if not alive(b.o) then b.failed = true return end
-    b.age = b.age + 1
-    local step = b.t % HOP_TIME
-    local f = math.min(1, step / HOP_AIR)
-    local up = 0
-    if b.goal ~= nil then                       -- on the way
-        local k = math.min(1, (math.floor(b.t / HOP_TIME) + f) / b.hops)
-        b.at.x, b.at.z = lerp(b.from.x, b.goal.x, k), lerp(b.from.z, b.goal.z, k)
-        b.at.y = floor_under(b.at)
-        look = b.goal
-        up = HOP_HEIGHT
-        if step == 0 then sfx_at(SOUND_GENERAL_BOING1, b.o) end
-        if k >= 1 then b.goal, b.t = nil, b.rest end
-    elseif not b.still then                     -- there: small happy hops, each in its own time
-        local s = b.t % (HOP_TIME + 6)
-        f = math.min(1, s / HOP_AIR)
-        up = HOP_HEIGHT * 0.6
-    end
-    if dist(b.at, look) > 5 then
-        b.yaw = approach_s16_symmetric(b.yaw, yaw_to(b.at.x, b.at.z, look.x, look.z), 0xC00)
-    end
-    place(b.o, v(b.at.x, b.at.y + 4 * up * f * (1 - f), b.at.z), b.yaw)
-    obj_scale(b.o, math.min(1, b.age / 8) * (b.shrink or 1))
-end
-
-local function party_on_the_way()
-    for _, b in ipairs(party) do if b.goal ~= nil and not b.failed then return true end end
-    return false
-end
-
-local function party_remove(gone)
-    for _, b in ipairs(party) do
-        if not gone and alive(b.o) then obj_mark_for_deletion(b.o) end
-    end
-    party, partyLeft, leader = {}, nil, nil
-end
-
-------------------------------------------------------------------------
 -- The blast, instead of the game's own effect
 ------------------------------------------------------------------------
 -- he is hidden before king_bobomb_act_8 runs: it then skips its whole effect
@@ -242,13 +180,14 @@ local function stage(o)   -- the intro moves him
     cur_obj_become_intangible()
     o.oForwardVel, o.oVelY = 0, 0
     local m, s, t = gMarioStates[0], st.state, st.t
-    o.oMoveAngleYaw = approach_s16_symmetric(o.oMoveAngleYaw, yaw_to(home.x, home.z, m.pos.x, m.pos.z), 0x400)
-    local y, squash = home.y, 1
+    o.oMoveAngleYaw = approach_s16_symmetric(o.oMoveAngleYaw, yaw_to(o.oPosX, o.oPosZ, m.pos.x, m.pos.z), 0x400)
+    local x, y, z, squash = home.x, home.y, home.z, 1
     if s == KB.BOSS_PREPARE then
         squash = 1 - 0.22 * ease(t / 20)
     elseif s == KB.BOSS_JUMP then
         local f = math.min(1, t / JUMP_TIME)
-        y = home.y + 4 * JUMP_HEIGHT * f * (1 - f)
+        x, z = lerp(home.x, land.x, f), lerp(home.z, land.z, f)
+        y = lerp(home.y, land.y, f) + 4 * JUMP_HEIGHT * f * (1 - f)
         cur_obj_init_animation_and_extend_if_at_end(ANIM_JUMP)
     elseif s == KB.BOSS_LANDS then
         squash = 1 - 0.25 * math.max(0, 1 - t / 8)
@@ -259,8 +198,40 @@ local function stage(o)   -- the intro moves him
         end
     end
     if s ~= KB.BOSS_JUMP and s ~= KB.BOSS_LANDS then cur_obj_init_animation_with_sound(ANIM_IDLE) end
-    o.oPosX, o.oPosY, o.oPosZ = home.x, y, home.z
+    o.oPosX, o.oPosY, o.oPosZ = x, y, z
     obj_scale_xyz(o, 2 - squash, squash, 2 - squash)
+end
+
+-- the middle of the summit; where he stands if that is not level ground (another map)
+local function landing_spot(p)
+    local y = find_floor_height(SUMMIT_X, p.y + 100, SUMMIT_Z)
+    local q = v(SUMMIT_X, y, SUMMIT_Z)
+    return math.abs(y - p.y) < 60 and dist(p, q) < 2000 and q or p
+end
+
+-- after the box closes the game still spends about 27 frames ending its dialog
+-- camera and Mario's talk; end the talk here, as king_bobomb_act_0 and _7 do.
+-- One frame of that camera must run first: it brings the music back up
+local function skip_talk_end(o)
+    local a = o.oAction
+    if st.state ~= 0 or o.oDialogState ~= 2 or gMarioStates[0].action ~= ACT_READING_NPC_DIALOG
+        or not (a == 7 or a == 0 and not introDone) or not wanted(o) then
+        boxShut = nil
+        return
+    end
+    if get_dialog_id() ~= DIALOG_NONE then boxShut = 0 return end
+    if boxShut == nil then return end   -- not open yet
+    boxShut = boxShut + 1
+    if boxShut < 2 then return end
+    boxShut = nil
+    o.oDialogState, o.oDialogResponse = 0, 0
+    if a == 0 then
+        o.oAction = 2
+        o.oFlags = o.oFlags | OBJ_FLAG_HOLDABLE
+    else
+        o.oAction = 8
+        network_send_object(o, true)
+    end
 end
 
 local function boss_loop(o)
@@ -272,11 +243,14 @@ local function boss_loop(o)
     -- left on hold by a player who quit in the middle of their intro
     if o.oHeldState == HELD_BY_SCENE then o.oHeldState = HELD_FREE end
 
+    skip_talk_end(o)
+
     -- his behavior just went from the talk (0) to the fight (2): the box this
     -- player was reading has closed. A change that came from the network was
     -- already there before the behavior ran
     if before == 0 and o.oAction == 2 and not introDone and st.state == 0 and wanted(o) then
         introDone, boss, home = true, o, v(o.oPosX, o.oPosY, o.oPosZ)
+        land = landing_spot(home)
         set_state(KB.CAMERA_TO_BOSS)
         stage(o)
         return
@@ -307,23 +281,38 @@ local function boss_loop(o)
 end
 hook_behavior(id_bhvKingBobomb, OBJ_LIST_GENACTOR, false, nil, boss_loop)
 
--- the star waits unseen until the explosion is over; then the game's own code
--- lifts it from where he fell and brings it to its spot, spinning and sparkling
+-- the star waits unseen until the explosion is over, then fades in; then the game's
+-- own code lifts it from where he fell and brings it to its spot, spinning and sparkling
 hook_behavior(id_bhvStarSpawnCoordinates, OBJ_LIST_LEVEL, false, nil, function(o)
-    if holdStar and star_id(o) == 0 and o.oBehParams2ndByte == 0 and o.oAction == 0 then
+    if star_id(o) ~= 0 or o.oBehParams2ndByte ~= 0 then return end
+    if holdStar and o.oAction == 0 then
         o.oTimer = 0
         show(o, false)
         starHidden = true
-    elseif starHidden and star_id(o) == 0 and o.oBehParams2ndByte == 0 then
-        show(o, true)
+        return
+    end
+    if starHidden then
         starHidden = false
+        show(o, true)
+        if canFade then
+            starFade = 0
+            obj_set_model_extended(o, MODEL_FADE)
+        end
+    end
+    if starFade == nil then return end
+    o.oOpacity = math.floor(254 * starFade / STAR_FADE)
+    if o.oAction == 0 then o.oTimer = 0 end   -- it leaves once it is solid
+    starFade = starFade + 1
+    if starFade > STAR_FADE then
+        starFade = nil
+        obj_set_model_extended(o, E_MODEL_STAR)
     end
 end)
 
 ------------------------------------------------------------------------
 -- The scene's states (called by main.lua's set_state and tick)
 ------------------------------------------------------------------------
-function K.owns(s) return s >= KB.CAMERA_TO_BOSS and s <= KB.THANKS end
+function K.owns(s) return s >= KB.CAMERA_TO_BOSS and s <= KB.MARIO_AMAZED end
 
 function K.enter(s, m)
     local p = m.pos
@@ -338,12 +327,16 @@ function K.enter(s, m)
 
     if s == KB.BOSS_JUMP then
         sfx_at(SOUND_OBJ_KING_BOBOMB_JUMP, m.marioObj)
+        local fx, fz = forward(yaw_to(land.x, land.z, p.x, p.z), 1)
+        local c = gLakituState.pos
+        local sign = (c.x - p.x) * fz - (c.z - p.z) * fx >= 0 and 1 or -1   -- the side the camera is on
+        side = { x = fz * sign, z = -fx * sign }
     elseif s == KB.BOSS_LANDS then
+        home = land   -- from now on this is his place, also if the scene is cut
         dust = true
         sfx_at(SOUND_OBJ_KING_BOBOMB, m.marioObj)
         sfx_at(SOUND_OBJ_THWOMP, m.marioObj)
         S.cam_shake(45, 24)
-    elseif s == KB.MARIO_SCARED then
         to = pushed(p, home, SCARE_DIST)
         play_character_sound(m, CHAR_SOUND_WHOA)
     elseif s == KB.BLAST then
@@ -353,24 +346,6 @@ function K.enter(s, m)
         holdStar = false
     elseif s == KB.MARIO_AMAZED then
         play_character_sound(m, CHAR_SOUND_WHOA)
-    elseif s == KB.BUDDIES_ENTER then
-        local yaw = yaw_to(p.x, p.z, starSpot.x, starSpot.z)
-        local fx, fz = forward(yaw, 1)
-        for i, c in ipairs(BUDDY_SPOTS) do
-            local x, z = p.x + fx * c[1] + fz * c[2], p.z + fz * c[1] - fx * c[2]
-            local out = yaw_to(p.x, p.z, x, z)
-            local spot = slide(p, out, dist(p, v(x, 0, z)))
-            if dist(spot, p) > 130 and dist(spot, starSpot) > 110 then
-                local b = { at = slide(spot, out, 500), yaw = out + 0x8000, rest = i * 5 }
-                hop_to(b, spot, #party * 14)
-                party[#party + 1] = b
-            end
-        end
-    elseif s == KB.BUDDY_APPROACHES then
-        hop_to(leader, slide(p, yaw_to(p.x, p.z, leader.at.x, leader.at.z), 160), 0)
-    elseif s == KB.THANKS then
-        leader.still = true
-        create_dialog_box(THANKS_DIALOG)
     end
 end
 
@@ -381,6 +356,14 @@ local function mario_looks(m, q, up)
     if up then m.marioBodyState.eyeState = MARIO_EYES_LOOK_UP end
 end
 
+-- a shot from the side of the jump, far enough for him (in the air too) and Mario.
+-- The side is chosen once: he may fly over Mario, and the camera must not swing round
+local function both_in_frame(a, b, k)
+    local d = math.max(900, 1.1 * math.sqrt(dist(a, b) ^ 2 + (a.y - b.y) ^ 2))
+    local mx, my, mz = (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2
+    S.cam_goal(v(mx + side.x * d, my + 330, mz + side.z * d), v(mx, my + 60, mz), k)
+end
+
 -- one frame; returns Mario's animation
 function K.tick(m, s, t)
     local p = m.pos
@@ -388,29 +371,36 @@ function K.tick(m, s, t)
 
     if in_intro() then
         if not alive(boss) then set_state(S.RESTORE) return end
-        mario_looks(m, home)
+        local at = v(boss.oPosX, boss.oPosY, boss.oPosZ)
+        mario_looks(m, at)
         local fx, fz = forward(yaw_to(home.x, home.z, p.x, p.z), 1)
-        -- from Mario's side of him, off to one side: Mario stays in the corner of the frame
-        local shot = v(home.x + fx * 950 + fz * 420, home.y + 230, home.z + fz * 950 - fx * 420)
         if s == KB.CAMERA_TO_BOSS then
-            S.cam_goal(shot, v(home.x, home.y + 170, home.z), 0.09)
-            if t >= 40 then set_state(KB.BOSS_PREPARE) end
+            -- from Mario's side of him, off to one side: Mario stays in the corner of the frame
+            S.cam_goal(v(home.x + fx * 950 + fz * 420, home.y + 230, home.z + fz * 950 - fx * 420), v(home.x, home.y + 170, home.z), 0.09)
+            if t >= 20 then set_state(KB.BOSS_PREPARE) end
         elseif s == KB.BOSS_PREPARE then
             if t >= 24 then set_state(KB.BOSS_JUMP) end
         elseif s == KB.BOSS_JUMP then
-            local h = boss.oPosY - home.y
-            S.cam_goal(v(shot.x, shot.y + h * 0.35, shot.z), v(home.x, home.y + 170 + h, home.z), 0.22)
-            if t >= JUMP_TIME then set_state(KB.BOSS_LANDS) end
-        elseif s == KB.BOSS_LANDS then
-            S.cam_goal(shot, v(home.x, home.y + 150, home.z), 0.3)
-            if t >= 18 then set_state(KB.MARIO_SCARED) end
-        elseif s == KB.MARIO_SCARED then
-            local f = ease((t - 8) / 20)
+            both_in_frame(at, p, 0.08)
+            if t >= JUMP_TIME - 1 then   -- his last frame in the air
+                set_state(KB.BOSS_LANDS)
+                s, t = KB.BOSS_LANDS, 0
+            end
+        end
+        if s == KB.BOSS_LANDS or s == KB.MARIO_SCARED then
+            -- thrown back by the landing itself, on its very frame
+            local since = s == KB.BOSS_LANDS and t or t + LAND_TIME
+            local f = 1 - (1 - math.min(1, (since + 1) / 18)) ^ 2
             p.x, p.z = lerp(st.from.x, to.x, f), lerp(st.from.z, to.z, f)
             p.y = floor_under(p)
-            S.cam_goal(v(to.x - fx * 330 + fz * 260, to.y + 150, to.z - fz * 330 - fx * 260), v(p.x, p.y + 100, p.z), 0.14)
-            anim = t < 32 and CHAR_ANIM_SOFT_BACK_KB or t < 72 and CHAR_ANIM_SHIVERING or CHAR_ANIM_FIRST_PERSON
-            if t >= 82 then set_state(S.RESTORE) return end
+            anim = since < 24 and CHAR_ANIM_SOFT_BACK_KB or since < 72 and CHAR_ANIM_SHIVERING or CHAR_ANIM_FIRST_PERSON
+            if s == KB.BOSS_LANDS then
+                both_in_frame(home, p, 0.12)
+                if t >= LAND_TIME then set_state(KB.MARIO_SCARED) end
+            else
+                S.cam_goal(v(to.x - fx * 330 + fz * 260, to.y + 150, to.z - fz * 330 - fx * 260), v(p.x, p.y + 100, p.z), 0.1)
+                if since >= 82 then set_state(S.RESTORE) return end
+            end
         end
         return anim
     end
@@ -444,33 +434,7 @@ function K.tick(m, s, t)
         mario_looks(m, sp, -0x1000 - math.floor(0x300 * math.sin(t * 0.12)))
         S.cam_goal(v(p.x + fx * 330 + fz * 210, p.y + 110, p.z + fz * 330 - fx * 210), v(p.x + fx * 60, p.y + 110, p.z + fz * 60), 0.09)
         if t % 6 == 0 then sparkle(sp, 140, 2) end
-        if t >= 80 then set_state(KB.BUDDIES_ENTER) end
-
-    elseif s == KB.BUDDIES_ENTER then
-        -- wide, from behind Mario: he, the star, and them coming in all around
-        S.cam_goal(v(p.x - fx * 700 + fz * 200, p.y + 400, p.z - fz * 700 - fx * 200), v(p.x + fx * 180, p.y + 60, p.z + fz * 180), 0.08)
-        mario_looks(m, sp)
-        if not party_on_the_way() and t >= 30 or t > 300 then
-            leader = nil
-            for _, b in ipairs(party) do if leader == nil and alive(b.o) then leader = b end end
-            if leader == nil then set_state(S.RESTORE) return end   -- none could come
-            set_state(KB.BUDDY_APPROACHES)
-        end
-
-    else   -- BUDDY_APPROACHES, THANKS
-        if not alive(leader.o) then set_state(S.RESTORE) return end
-        local b = leader.at
-        mario_looks(m, b)
-        -- from the side away from the star, so it shines behind them
-        local side = ((b.x - p.x) * fz - (b.z - p.z) * fx) > 0 and -1 or 1
-        S.cam_two_shot(p, b, side * 520, 170, 0.07)
-        if s == KB.BUDDY_APPROACHES then
-            if leader.goal == nil and t >= 20 or t > 150 then set_state(KB.THANKS) end
-        elseif t > 5 and get_dialog_id() == DIALOG_NONE then
-            leader.still = false
-            set_state(S.RESTORE)
-            return
-        end
+        if t >= 100 then set_state(S.RESTORE) return end
     end
     return anim
 end
@@ -481,12 +445,11 @@ end
 -- gone: the level was unloaded, every object is already freed
 function K.cleanup(gone)
     if not gone and introDone and alive(boss) and boss.oHeldState == HELD_BY_SCENE then
-        boss.oHeldState = HELD_FREE   -- his fight starts where the game had left it
+        boss.oHeldState = HELD_FREE   -- his fight starts here
         boss.oPosX, boss.oPosY, boss.oPosZ = home.x, home.y, home.z
         obj_scale(boss, 1)
     end
     boss, holdStar = nil, false
-    if #party > 0 and partyLeft == nil then partyLeft = PARTY_TIME end
     local body = gMarioStates[0].marioBodyState
     body.allowPartRotation, body.headAngle.x = 0, 0
 end
@@ -500,10 +463,10 @@ local function exit_end(m)
 end
 
 function K.level_init()
-    party_remove(true)
     exit_end(gMarioStates[0])
     introDone, before, boss, home, dust = false, nil, nil, nil, false
     holdStar, starHidden, starWait, beaten, boom = false, false, nil, false, nil
+    starFade, boxShut = nil, nil
 end
 
 ------------------------------------------------------------------------
@@ -550,14 +513,6 @@ function K.update(m)
     end
     if starWait ~= nil and starWait > 0 then starWait = starWait - 1 end
     boom_update()
-    for _, b in ipairs(party) do
-        if not b.failed then buddy_update(b, m.pos) end
-    end
-    if partyLeft ~= nil then
-        partyLeft = partyLeft - 1
-        for _, b in ipairs(party) do b.shrink = math.max(0.05, math.min(1, partyLeft / 12)) end
-        if partyLeft <= 0 then party_remove(false) end
-    end
     exit_update(m)
 end
 

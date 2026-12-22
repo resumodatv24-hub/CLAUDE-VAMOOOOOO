@@ -72,27 +72,28 @@ A cena começa no instante em que você chega à fase (o primeiro quadro), sem e
 **Quando:** na luta contra o Rei Bob-omb em Bob-omb Battlefield, enquanto o save não tiver **a estrela dessa missão** (a primeira). Outras estrelas da fase não contam. Com a estrela já pega, a luta, a explosão e a saída são as do jogo.
 
 **Chegada** (uma vez por visita à fase):
-1. O texto original dele toca inteiro. A cena só começa quando a caixa fecha.
-2. A câmera desliza até ele. Ele se abaixa e dá **um pulo enorme**, com a câmera acompanhando.
-3. Ele cai com barulho, poeira e um tremor forte e curto da câmera.
-4. A câmera vai para o Mario, que recua assustado e treme. O controle volta e a luta é a do jogo (três quedas, agarrar e jogar).
+1. O texto original dele toca inteiro. A cena começa assim que a caixa fecha: o mod corta a espera de quase 1 segundo que o jogo faz nessa hora (na derrota também).
+2. A câmera desliza até ele. Ele se abaixa e dá **um pulo enorme até o meio do topo**, com a câmera de lado, mostrando ele e o Mario.
+3. Ele cai com barulho, poeira e um tremor forte e curto da câmera. **No mesmo quadro** o Mario é empurrado para trás.
+4. A câmera vai para o Mario, que treme de medo. O controle volta e a luta é a do jogo (três quedas, agarrar e jogar), a partir do meio do topo.
 
 **Derrota:**
 1. No lugar da explosão original, **uma explosão gigante** no estilo dos Bob-ombs, com som e tremor. O Mario é jogado para trás, sem perder vida.
-2. A estrela da missão sobe de onde ele caiu, vem até perto do Mario e fica girando. O Mario olha para ela, encantado.
-3. Cinco Bob-ombs rosa chegam pulando, um depois do outro. Um vai até o Mario e agradece; os outros continuam pulando.
-4. Quando a caixa fecha, o controle volta. A estrela fica ali: **você anda até ela e pega normalmente**. Os Bob-ombs festejam mais uns 5 segundos e somem.
+2. A estrela da missão **surge aos poucos** (1 segundo, de transparente a sólida) onde ele explodiu, sobe, vem até perto do Mario e fica girando.
+3. O Mario fica olhando para ela, encantado, e o controle volta. A estrela fica ali: **você anda até ela e pega normalmente**.
 
 **Saída:** a dança da estrela, o som, o prêmio e o salvamento são os do jogo. Durante a dança o Mario brilha e vai sumindo, e aí o próprio jogo o leva de volta ao castelo.
 
 **Detalhes:**
 - **O Mario não cai do topo:** antes de empurrar, o mod confere o chão, as paredes e a beirada. Sem espaço para trás, ele é empurrado para o lado mais livre.
 - **A estrela nunca se perde:** ela já existe desde a explosão (só escondida). Se a cena for interrompida, ela aparece do mesmo jeito.
-- **Texto:** o agradecimento é novo, em português ou inglês. Para mudar, edite `THANKS_TEXT` no começo de `scripts/king_bobomb.lua`. As alturas, distâncias e tempos ficam ali também.
+- **Ajustes:** alturas, distâncias e tempos ficam no começo de `scripts/king_bobomb.lua`.
+- **O meio do topo:** é o centro da área de câmera que o jogo usa ali. Se o chão desse ponto não for o do topo (mapa modificado), ele pula no próprio lugar.
+- **A estrela transparente:** o modelo do jogo não aceita transparência, então o mod traz um (`actors/story_star_fade`) que usa as formas e as texturas do jogo. No fim ela volta a ser a normal.
 - **Tremor:** as funções de tremor do jogo não aparecem com a câmera congelada pela cena, então o mod treme a câmera dele.
 - **Servidor que continua na fase depois da estrela:** o Mario não some, porque não há saída.
 
-**Multijogador:** a cena é só de quem conversou com o chefe; os outros não param. Para eles, a luta fica um pouco estranha durante a cena de chegada (o chefe está parado para quem assiste). Na derrota, os outros veem a explosão gigante, sem a cena, e a mesma estrela. Os Bob-ombs rosa só aparecem para quem vê a cena.
+**Multijogador:** a cena é só de quem conversou com o chefe; os outros não param. Para eles, a luta fica um pouco estranha durante a cena de chegada (o chefe está parado para quem assiste). Na derrota, os outros veem a explosão gigante, sem a cena, e a mesma estrela.
 
 ## Final do jogo (em construção) e o comando `/teste`
 
@@ -150,7 +151,7 @@ Aperte **A** ou **B**, como em qualquer caixa de texto do jogo. A cena só conti
 - **Sintaxe Lua** (5.3).
 - **Nomes da API:** toda função, constante e hook foi conferido contra o código-fonte da v1.5.1.
 - **Simulador** (`../simulador`, com a API real da v1.5.1): o roteiro `cenarios/story-cutscenes.lua` passa as três cenas, a do Bob-omb também na fase do PersonalizedCopy e vindo de outra fase, confere que elas começam no primeiro quadro, que a câmera desliza sem cortes e que o Mario dá tchau durante a soltura do Chain Chomp, confere que elas repetem sem estrela e param com uma estrela de Bob-omb Battlefield, e sai no meio de cada uma. Termina com 0 erros da API. Foi ele que achou o erro de mexer na nuvem do Lakitu e nos objetos da cena depois que o jogo já os tinha apagado (corrigido).
-- **Simulador, cena 5:** o roteiro `cenarios/story-cutscenes-king.lua` passa a chegada, a derrota e a saída com uma cópia enxuta do comportamento do chefe e da estrela. Confere a ordem, que cada coisa acontece uma vez só, a estrela certa, o Mario na beirada em 12 direções, a saída no meio da cena em 12 momentos, a missão já feita, e o que acontece quando a estrela, os Bob-ombs, o texto ou a saída falham.
+- **Simulador, cena 5:** o roteiro `cenarios/story-cutscenes-king.lua` passa a chegada, a derrota e a saída com uma cópia enxuta do comportamento do chefe e da estrela. Confere a ordem, que cada coisa acontece uma vez só, a estrela certa, o Mario na beirada em 12 direções, a saída no meio da cena em 12 momentos, a missão já feita, e o que acontece quando a estrela ou a saída falham. Confere também que a cena começa logo depois da caixa, que o empurrão cai no quadro do pouso e que a estrela surge aos poucos. O simulador não desenha nada: a aparência só dá para ver no jogo.
 - **Teste automático:** com o motor do jogo simulado, roda as três cenas do começo ao fim e confere:
   - a ordem: o cano termina antes do texto;
   - que a câmera, o HUD e o controle voltam;
@@ -168,4 +169,4 @@ Aperte **A** ou **B**, como em qualquer caixa de texto do jogo. A cena só conti
 - o tamanho da nuvem do Lakitu;
 - o lugar onde o Bowser aparece no saguão;
 - na cena 3: o tamanho do brilho no céu, a câmera olhando para cima perto da cerca do começo da fase, e se o texto cabe direito nas caixas;
-- na cena 5: a luta de verdade antes e depois da cena, os enquadramentos no topo da montanha, o tamanho da explosão, a força do tremor, a pose do Mario olhando para cima, o Mario sumindo, e tudo com mais de um jogador.
+- na cena 5: a luta de verdade antes e depois da cena, os enquadramentos no topo da montanha, o tamanho da explosão, a estrela surgindo transparente, a força do tremor, a pose do Mario olhando para cima, o Mario sumindo, e tudo com mais de um jogador.
