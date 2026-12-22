@@ -1,6 +1,6 @@
 # Story Cutscenes
 
-Mod para **Super Mario 64 Coop DX (v1.5.1)** com cutscenes curtas da história. As três primeiras se repetem **até você pegar uma estrela de Bob-omb Battlefield** naquele arquivo de save; a quarta (Chain Chomp) acompanha a cena original do jogo; a quinta (Rei Bob-omb) acontece até você pegar **a estrela daquela missão**; a sexta (Koopa the Quick) acontece em toda corrida.
+Mod para **Super Mario 64 Coop DX (v1.5.1)** com cutscenes curtas da história. As três primeiras se repetem **até você pegar uma estrela de Bob-omb Battlefield** naquele arquivo de save; a quarta (Chain Chomp) acompanha a cena original do jogo; a quinta (Rei Bob-omb) acontece em toda luta com ele; a sexta (Koopa the Quick) acontece em toda corrida.
 
 **Câmera:** todo movimento de câmera do mod é deslizado, sem cortes. A câmera da cena parte de onde a câmera do jogo estava e vai até cada posição.
 
@@ -69,7 +69,7 @@ A cena começa no instante em que você chega à fase (o primeiro quadro), sem e
 
 ## 5. Rei Bob-omb (Big Bob-omb on the Summit)
 
-**Quando:** na luta contra o Rei Bob-omb em Bob-omb Battlefield, enquanto o save não tiver **a estrela dessa missão** (a primeira). Outras estrelas da fase não contam. Com a estrela já pega, a luta, a explosão e a saída são as do jogo.
+**Quando:** na luta contra o Rei Bob-omb em Bob-omb Battlefield, toda vez, **mesmo com a estrela dele já pega**. Ele só existe na primeira missão da fase, então escolha a estrela 1 na entrada.
 
 **Chegada** (uma vez por visita à fase):
 1. O texto original dele toca inteiro. A cena começa assim que a caixa fecha: o mod corta a espera de quase 1 segundo que o jogo faz nessa hora (na derrota também).
@@ -147,6 +147,7 @@ Aperte **A** ou **B**, como em qualquer caixa de texto do jogo. A cena só conti
 
 ## Até pegar uma estrela
 
+- **Vale para as três primeiras cenas.** O Rei Bob-omb e o Koopa the Quick acontecem sempre.
 - **Regra:** a cena de uma fase acontece toda vez que você entra nela, até o save ter **uma estrela daquela fase**. As cenas do Lakitu e do Bowser contam como de Bob-omb Battlefield, a primeira fase. As cenas das próximas fases vão seguir a mesma regra, cada uma com a estrela da sua fase.
 - **Por save:** vale a estrela do arquivo de save que está sendo jogado (1 a 4). Não precisa apagar nada: um save que já tem estrela de Bob-omb Battlefield não mostra as cenas; um sem estrela mostra.
 - **A estrela da BOB-OMB MEADOW do PersonalizedCopy não conta**, porque ela não é guardada como estrela de Bob-omb Battlefield.

@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
--- Cutscene 5: King Bob-omb (Big Bob-omb on the Summit), only while the save
--- does not have that mission's star.
+-- Cutscene 5: King Bob-omb (Big Bob-omb on the Summit), in every fight with him,
+-- also when the save already has that mission's star.
 --   intro:   his own talk closes -> one huge jump to the middle of the summit; the
 --            landing throws Mario back, scared
 --   defeat:  one giant explosion instead of the game's, Mario blown back, the
@@ -215,7 +215,7 @@ end
 local function skip_talk_end(o)
     local a = o.oAction
     if st.state ~= 0 or o.oDialogState ~= 2 or gMarioStates[0].action ~= ACT_READING_NPC_DIALOG
-        or not (a == 7 or a == 0 and not introDone) or not wanted(o) then
+        or not (a == 7 or a == 0 and not introDone) then
         boxShut = nil
         return
     end
@@ -248,7 +248,7 @@ local function boss_loop(o)
     -- his behavior just went from the talk (0) to the fight (2): the box this
     -- player was reading has closed. A change that came from the network was
     -- already there before the behavior ran
-    if before == 0 and o.oAction == 2 and not introDone and st.state == 0 and wanted(o) then
+    if before == 0 and o.oAction == 2 and not introDone and st.state == 0 then
         introDone, boss, home = true, o, v(o.oPosX, o.oPosY, o.oPosZ)
         land = landing_spot(home)
         set_state(KB.CAMERA_TO_BOSS)
@@ -257,7 +257,7 @@ local function boss_loop(o)
     end
 
     -- and from the defeat talk (7) to the end (8), which first runs next frame
-    if o.oAction == 8 and drawn(o) and wanted(o) then
+    if o.oAction == 8 and drawn(o) then
         blast(o)
         spawn_mist_particles_variable(0, 0, 200)
         if st.state ~= 0 then spawn_star(o, gLevelValues.starPositions.KingBobombStarPos) return end
@@ -507,7 +507,7 @@ function K.update(m)
     if not in_bob() then return end
     local o = obj_get_first_with_behavior_id(id_bhvKingBobomb)
     before = o ~= nil and o.oAction or nil
-    if o ~= nil and before == 8 and drawn(o) and wanted(o) then
+    if o ~= nil and before == 8 and drawn(o) then
         blast(o)        -- beaten by another player: the explosion, no scene; their star comes by itself
         starWait = 90
     end
