@@ -1,0 +1,261 @@
+{
+  "skills": {
+    "ad-jingle": {
+      "commit": "fd7f2ee0611f185178556ea31479ae18be75b48b",
+      "computedHash": "07a2647c59d71da5f2b726fbc640c0b2134592312a5de1521201405014ee698a",
+      "installMode": "copy",
+      "skillPath": "skills/ad-jingle/SKILL.md",
+      "source": "Vocaler-AI/music-skills",
+      "sourceType": "github"
+    },
+    "ai-song-formatter": {
+      "commit": "fd7f2ee0611f185178556ea31479ae18be75b48b",
+      "computedHash": "40d0df64eaba3949e0dba873d84754de8e71b9ac06aa60d17d81f8473e06b47c",
+      "installMode": "copy",
+      "skillPath": "skills/ai-song-formatter/SKILL.md",
+      "source": "Vocaler-AI/music-skills",
+      "sourceType": "github"
+    },
+    "arrangement-advisor": {
+      "commit": "fd7f2ee0611f185178556ea31479ae18be75b48b",
+      "computedHash": "a64606356075f19fa3087488fdb57cd47971af446fe3c897884a2d5cfa460bfc",
+      "installMode": "copy",
+      "skillPath": "skills/arrangement-advisor/SKILL.md",
+      "source": "Vocaler-AI/music-skills",
+      "sourceType": "github"
+    },
+    "artist-branding": {
+      "commit": "fd7f2ee0611f185178556ea31479ae18be75b48b",
+      "computedHash": "06dcd43a7d8cdf1c5666e2a9890e772367fcffab3f4c74da761b1c9d8f68ea99",
+      "installMode": "copy",
+      "skillPath": "skills/artist-branding/SKILL.md",
+      "source": "Vocaler-AI/music-skills",
+      "sourceType": "github"
+    },
+    "bpm-finder": {
+      "commit": "fd7f2ee0611f185178556ea31479ae18be75b48b",
+      "computedHash": "582cbc16916162cb7aed738b2075403d3f877ee327b7953c9cb0b20c1ee07e89",
+      "installMode": "copy",
+      "skillPath": "skills/bpm-finder/SKILL.md",
+      "source": "Vocaler-AI/music-skills",
+      "sourceType": "github"
+    },
+    "chord-progression-builder": {
+      "commit": "fd7f2ee0611f185178556ea31479ae18be75b48b",
+      "computedHash": "26c15f8e12c65cabd1ea10e99707201623e41cc019f2a16bf1dff3a3671ee52a",
+      "installMode": "copy",
+      "skillPath": "skills/chord-progression-builder/SKILL.md",
+      "source": "Vocaler-AI/music-skills",
+      "sourceType": "github"
+    },
+    "chorus-builder": {
+      "commit": "fd7f2ee0611f185178556ea31479ae18be75b48b",
+      "computedHash": "4a2b5635fc520b8755b83e69b5fc6e14c00901df1f0792acf0c121edb31f2d30",
+      "installMode": "copy",
+      "skillPath": "skills/chorus-builder/SKILL.md",
+      "source": "Vocaler-AI/music-skills",
+      "sourceType": "github"
+    },
+    "cover-art-director": {
+      "commit": "fd7f2ee0611f185178556ea31479ae18be75b48b",
+      "computedHash": "41e8ac5de0de8b1a9486d32d71af6ebe826f6955a79180fd4255525f57dd953c",
+      "installMode": "copy",
+      "skillPath": "skills/cover-art-director/SKILL.md",
+      "source": "Vocaler-AI/music-skills",
+      "sourceType": "github"
+    },
+    "game-soundtrack": {
+      "commit": "fd7f2ee0611f185178556ea31479ae18be75b48b",
+      "computedHash": "66aee28c13d77ad072c5b289bff81223974a503a0483dad1745864715b7838fe",
+      "installMode": "copy",
+      "skillPath": "skills/game-soundtrack/SKILL.md",
+      "source": "Vocaler-AI/music-skills",
+      "sourceType": "github"
+    },
+    "genre-expert": {
+      "commit": "fd7f2ee0611f185178556ea31479ae18be75b48b",
+      "computedHash": "9346120cca1549b19a87d3051367eaa8270e8c6c72845b914b51276423343f82",
+      "installMode": "copy",
+      "skillPath": "skills/genre-expert/SKILL.md",
+      "source": "Vocaler-AI/music-skills",
+      "sourceType": "github"
+    },
+    "genre-translator": {
+      "commit": "fd7f2ee0611f185178556ea31479ae18be75b48b",
+      "computedHash": "8aff7a5dd427265227421f385fe10fb1e6252b238f095be29f609a8fe7beafd2",
+      "installMode": "copy",
+      "skillPath": "skills/genre-translator/SKILL.md",
+      "source": "Vocaler-AI/music-skills",
+      "sourceType": "github"
+    },
+    "hook-writer": {
+      "commit": "fd7f2ee0611f185178556ea31479ae18be75b48b",
+      "computedHash": "a9596a2d436cca4fd03aee2a90bcd2ecdb296e432a006f1a56b0aaed9574aaa4",
+      "installMode": "copy",
+      "skillPath": "skills/hook-writer/SKILL.md",
+      "source": "Vocaler-AI/music-skills",
+      "sourceType": "github"
+    },
+    "instrument-expert": {
+      "commit": "fd7f2ee0611f185178556ea31479ae18be75b48b",
+      "computedHash": "2f31b32a922dcde9ff0732a6c67e034e4ca936bdf0961801c0c21e4b05c46083",
+      "installMode": "copy",
+      "skillPath": "skills/instrument-expert/SKILL.md",
+      "source": "Vocaler-AI/music-skills",
+      "sourceType": "github"
+    },
+    "instrument-selector": {
+      "commit": "fd7f2ee0611f185178556ea31479ae18be75b48b",
+      "computedHash": "4b534aabea1b133f0c818d705382a12d7ccf9f2cd6a6e6b2c19fafd78932346a",
+      "installMode": "copy",
+      "skillPath": "skills/instrument-selector/SKILL.md",
+      "source": "Vocaler-AI/music-skills",
+      "sourceType": "github"
+    },
+    "lyric-translator": {
+      "commit": "fd7f2ee0611f185178556ea31479ae18be75b48b",
+      "computedHash": "46862688ebec66008a277743dc5a66996fbfef69723365f68a0d7aaf7418c3a3",
+      "installMode": "copy",
+      "skillPath": "skills/lyric-translator/SKILL.md",
+      "source": "Vocaler-AI/music-skills",
+      "sourceType": "github"
+    },
+    "lyrics-writer": {
+      "commit": "fd7f2ee0611f185178556ea31479ae18be75b48b",
+      "computedHash": "3708eee44db8977890920d5b11dd5f39f363f4facee9b8b5ed03c33a42a8feee",
+      "installMode": "copy",
+      "skillPath": "skills/lyrics-writer/SKILL.md",
+      "source": "Vocaler-AI/music-skills",
+      "sourceType": "github"
+    },
+    "melody-writer": {
+      "commit": "fd7f2ee0611f185178556ea31479ae18be75b48b",
+      "computedHash": "b4e07c79effd99d8e1c913a742b7956f612486364a037799ba208916cbc84fc9",
+      "installMode": "copy",
+      "skillPath": "skills/melody-writer/SKILL.md",
+      "source": "Vocaler-AI/music-skills",
+      "sourceType": "github"
+    },
+    "mixing-feedback": {
+      "commit": "fd7f2ee0611f185178556ea31479ae18be75b48b",
+      "computedHash": "cca6807f81186c45df193ec7fb84447e3189fb9b7353acb3c4573ab089f10f79",
+      "installMode": "copy",
+      "skillPath": "skills/mixing-feedback/SKILL.md",
+      "source": "Vocaler-AI/music-skills",
+      "sourceType": "github"
+    },
+    "mood-to-music": {
+      "commit": "fd7f2ee0611f185178556ea31479ae18be75b48b",
+      "computedHash": "b128a6f47c3114c778a3c90746f9ec26b1e413e674858aa2c03d6f59d081878d",
+      "installMode": "copy",
+      "skillPath": "skills/mood-to-music/SKILL.md",
+      "source": "Vocaler-AI/music-skills",
+      "sourceType": "github"
+    },
+    "music-metadata": {
+      "commit": "fd7f2ee0611f185178556ea31479ae18be75b48b",
+      "computedHash": "b61337031c95108f9bf534b5bc7215f78fcbf53919aef68905fa7a4a87e8def2",
+      "installMode": "copy",
+      "skillPath": "skills/music-metadata/SKILL.md",
+      "source": "Vocaler-AI/music-skills",
+      "sourceType": "github"
+    },
+    "music-prompt-engineer": {
+      "commit": "fd7f2ee0611f185178556ea31479ae18be75b48b",
+      "computedHash": "c502450fdca0a1810cb92d6e2474d9f454401479320be7a8a6a7b393a38e9fe9",
+      "installMode": "copy",
+      "skillPath": "skills/music-prompt-engineer/SKILL.md",
+      "source": "Vocaler-AI/music-skills",
+      "sourceType": "github"
+    },
+    "music-theory-tutor": {
+      "commit": "fd7f2ee0611f185178556ea31479ae18be75b48b",
+      "computedHash": "84a2ae5db6a1b9cc401d042bdbd4f85d153d82142239d05cb497055ba60c3895",
+      "installMode": "copy",
+      "skillPath": "skills/music-theory-tutor/SKILL.md",
+      "source": "Vocaler-AI/music-skills",
+      "sourceType": "github"
+    },
+    "music-video-concept": {
+      "commit": "fd7f2ee0611f185178556ea31479ae18be75b48b",
+      "computedHash": "15251c0b73e246529cadb4a203cf7cb36d5abba5deb5af43b18c1ff264edbf79",
+      "installMode": "copy",
+      "skillPath": "skills/music-video-concept/SKILL.md",
+      "source": "Vocaler-AI/music-skills",
+      "sourceType": "github"
+    },
+    "playlist-video-planner": {
+      "commit": "fd7f2ee0611f185178556ea31479ae18be75b48b",
+      "computedHash": "83693a3eb404036bfc0b250a795e5fe70b8c491d1a0d5218c03718e93304cbbd",
+      "installMode": "copy",
+      "skillPath": "skills/playlist-video-planner/SKILL.md",
+      "source": "Vocaler-AI/music-skills",
+      "sourceType": "github"
+    },
+    "podcast-intro": {
+      "commit": "fd7f2ee0611f185178556ea31479ae18be75b48b",
+      "computedHash": "c8b8e19f89bf241f7c67e79aed08ab93e0a96b2d1564ec4d58bd14d095a9d19b",
+      "installMode": "copy",
+      "skillPath": "skills/podcast-intro/SKILL.md",
+      "source": "Vocaler-AI/music-skills",
+      "sourceType": "github"
+    },
+    "prosody-checker": {
+      "commit": "fd7f2ee0611f185178556ea31479ae18be75b48b",
+      "computedHash": "5fbf529f1f4a06fa057c94bf84939021b8c8c33b9e916b465758754c2b7d1e2e",
+      "installMode": "copy",
+      "skillPath": "skills/prosody-checker/SKILL.md",
+      "source": "Vocaler-AI/music-skills",
+      "sourceType": "github"
+    },
+    "release-checklist": {
+      "commit": "fd7f2ee0611f185178556ea31479ae18be75b48b",
+      "computedHash": "2e8d09bb730c9f3fec5c2022298d5815fd204c55b7cc2afce3fcd6581b60fe5d",
+      "installMode": "copy",
+      "skillPath": "skills/release-checklist/SKILL.md",
+      "source": "Vocaler-AI/music-skills",
+      "sourceType": "github"
+    },
+    "rhyme-checker": {
+      "commit": "fd7f2ee0611f185178556ea31479ae18be75b48b",
+      "computedHash": "e89e83b53827399cd6557ab83044d96a046b369ef17e1e3370b7abd4de09587e",
+      "installMode": "copy",
+      "skillPath": "skills/rhyme-checker/SKILL.md",
+      "source": "Vocaler-AI/music-skills",
+      "sourceType": "github"
+    },
+    "song-structure": {
+      "commit": "fd7f2ee0611f185178556ea31479ae18be75b48b",
+      "computedHash": "6bf368ea5311d10c01ca987b29fdb84134522e5f6b14f42233de9126aa9cf0d7",
+      "installMode": "copy",
+      "skillPath": "skills/song-structure/SKILL.md",
+      "source": "Vocaler-AI/music-skills",
+      "sourceType": "github"
+    },
+    "song-title-generator": {
+      "commit": "fd7f2ee0611f185178556ea31479ae18be75b48b",
+      "computedHash": "aa9eef0356160823945efc1074861e7bf400157e6b0d9d34c02fa723c91dffa3",
+      "installMode": "copy",
+      "skillPath": "skills/song-title-generator/SKILL.md",
+      "source": "Vocaler-AI/music-skills",
+      "sourceType": "github"
+    },
+    "songwriting-coach": {
+      "commit": "fd7f2ee0611f185178556ea31479ae18be75b48b",
+      "computedHash": "345443525b5e6157bca3246383fbcad30e8b046b3dd93dd5ded4c1aa010fa409",
+      "installMode": "copy",
+      "skillPath": "skills/songwriting-coach/SKILL.md",
+      "source": "Vocaler-AI/music-skills",
+      "sourceType": "github"
+    },
+    "youtube-background-music": {
+      "commit": "fd7f2ee0611f185178556ea31479ae18be75b48b",
+      "computedHash": "f6457d31d7dfd69332b88e124a3dff0fab17cd9b5ded487d9c60108c485b4f1a",
+      "installMode": "copy",
+      "skillPath": "skills/youtube-background-music/SKILL.md",
+      "source": "Vocaler-AI/music-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
