@@ -13,3 +13,4 @@ description: Faz chromatics de FNF (Friday Night Funkin') a partir da voz de um 
    São 50 notas. O script acha um ciclo da onda, de pico a pico, repete em loop, corrige a afinação e iguala o volume.
 5. **Conferir:** 50 blocos separados por silêncio (o Slicex corta por eles), nenhuma nota com mais de 10 cents de erro, sem clipping.
 6. **Entregar** só `saida/chromatic.wav`, sem as notas separadas.
+7. **Se pedirem DWP** (instrumento do DirectWave): `python chromatic.py dwp NomeDoPersonagem` usa as notas já geradas e cria `saida/NomeDoPersonagem.dwp`, com a primeira nota no C5.

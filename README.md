@@ -31,6 +31,7 @@ bonecos em 3D, contando essa história: …". Na primeira vez, o Claude monta o 
 
 1. `python chromatic.py analisar entrada/video.mp4 --trechos 0:12-0:18` salva até 10 candidatos em `amostras/`.
 2. Ouça, escolha e rode `python chromatic.py gerar 3 7`. O resultado sai em `saida/`.
+3. `python chromatic.py dwp Cleitin` monta `saida/Cleitin.dwp`, um instrumento do DirectWave (FL Studio e FL Studio Mobile). A primeira nota fica no C5 e as notas seguram em loop.
 
 Para o estilo do tutorial (vogais em loop, 50 notas), veja `.claude/skills/chromatic/SKILL.md`.
 

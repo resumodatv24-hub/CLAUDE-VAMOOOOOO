@@ -3,10 +3,12 @@
   python chromatic.py analisar entrada/video.mp4 --trechos 0:12-0:18 0:40-0:45
   (ouça os arquivos de amostras/ e escolha)
   python chromatic.py gerar 3 7
+  python chromatic.py dwp Cleitin   (instrumento do DirectWave, do FL Studio)
 """
 import argparse
 import csv
 import re
+import struct
 import subprocess
 import sys
 from pathlib import Path
@@ -257,6 +259,85 @@ def gerar(args):
     print(f"{len(notas)} notas ({nome_nota(args.inicio)} a {nome_nota(args.fim)}) em {SAIDA}/")
 
 
+def em_loop(y, hz):
+    """Corta a nota em até 1 s e emenda o fim no meio: (som, início do loop)."""
+    rampa = round(0.01 * SR)
+    n = min(len(y) - rampa, SR) // 512 * 512  # o DirectWave guarda o áudio em blocos de 512
+    # loop com número inteiro de períodos que caia o mais perto possível de amostras inteiras
+    tamanhos = np.arange(1, int(n / 2 * hz / SR) + 1) * SR / hz
+    if not len(tamanhos):
+        sys.exit("As notas são curtas demais para o DWP; gere com --duracao maior.")
+    tamanhos = tamanhos[len(tamanhos) // 2:]
+    ini = n - round(tamanhos[np.argmin(np.abs(tamanhos - np.round(tamanhos)))])
+    x, k = y[:n].copy(), min(ini - rampa, 4410)
+    mistura = np.linspace(0, 1, k)
+    x[n - k:] = x[n - k:] * (1 - mistura) + x[ini - k:ini] * mistura
+    return x, ini
+
+
+def bloco(tag, dados=b""):
+    return struct.pack("<III", tag, len(dados), 0) + dados
+
+
+def montar_dwp(nome, caminho, zonas):
+    """Programa monolítico do DirectWave (versão 37), igual aos que o próprio FL salva.
+
+    zonas: (nome, caminho, raiz, tecla mais baixa, mais alta, início do loop, planos int16 L e R).
+    Formato: github.com/git-moss/ConvertWithMoss, documentation/design/DIRECTWAVE_DWP_FORMAT.md"""
+    um = struct.pack("<f", 1)
+    corpo = [bloco(0x66, nome.encode()), bloco(0x67, caminho.encode())]
+    corpo += [bloco(t, bytes(n)) for t, n in
+              ((0x68, 10), (0x69, 18), (0x6A, 17), (0x6B, 17), (0x6C, 20), (0x6C, 20))]
+    corpo += [bloco(0x6D, bytes(4))] * 4
+    corpo += [bloco(0x6E, struct.pack("<IBfI", i, 0, 1, 0)) for i in range(100)]
+    for zona, arquivo, raiz, baixa, alta, ini, planos in zonas:
+        n = len(planos[0])
+        corpo.append(bloco(0x03, b"".join([
+            bloco(0x1F4, struct.pack("<5B4xffB4xB2x", raiz, baixa, alta, 0, 127, 1, 0.5, 1, 2)),
+            bloco(0x1F5, zona.encode()), bloco(0x1F6, arquivo.encode()),
+            # quadros, canais, bytes por quadro, taxa, loop para frente, início, fim (inclusivo), bits
+            bloco(0x1F7, struct.pack("<IIIIfIIIII", n, 0, 2, 4, SR, 2, ini, n - 1, 0, 16)),
+            bloco(0x1F8, struct.pack("<fbbBB", 0.5, 0, 0, 100, 0)), bloco(0x1F9, bytes(14)),
+            bloco(0x1FA, bytes(12) + um + bytes(32)), bloco(0x1FB, bytes(20)) * 2,
+            bloco(0x1FC, bytes(2)), bloco(0x1FD, struct.pack("<4f", 0, 1, 1, 0.18)),
+            *(bloco(t, bytes(9)) for t in range(0x1FE, 0x202)),
+            bloco(0x202, bytes(16)) * 2, bloco(0x203, bytes(20)) * 2,
+            bloco(0x204, struct.pack("<HHf", 2, 2, 0)), bloco(0x204, bytes(8)) * 15,
+            bloco(0x205, b"".join(bytes(512) + p.tobytes() + bytes(512) for p in planos)),
+            bloco(0x04)])))
+    corpo = b"".join(corpo) + bloco(0x02)
+    # o programa é um bloco 0x01 que começa com os parâmetros globais e a contagem de zonas
+    globais = struct.pack("<II10xf4xI12x", 100, 30, 1, len(zonas))
+    return (b"DwPr" + struct.pack("<5I12x", 37, 6, 16, 0, 16) + bloco(0x01, globais + corpo))
+
+
+def nome_dwp(texto):
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 _-]{0,29}", texto):
+        raise argparse.ArgumentTypeError("use até 30 letras sem acento, números, espaço, _ ou -")
+    return texto
+
+
+def dwp(args):
+    arquivos = sorted((SAIDA / "notas").glob("[0-9]*_*.wav"), key=lambda a: int(a.stem.split("_")[0]))
+    if not arquivos:
+        sys.exit(f"Não há notas em {SAIDA}/notas/. Rode 'gerar' antes.")
+    if len(arquivos) > 68:
+        sys.exit("Do C5 para cima só cabem 68 notas; gere uma faixa menor.")
+    zonas = []
+    for i, arquivo in enumerate(arquivos):
+        y, _ = sf.read(arquivo)
+        x, ini = em_loop(y, librosa.midi_to_hz(int(arquivo.stem.split("_")[0])))
+        # como no Slicex e nos packs de FNF, a primeira nota fica no C5 do FL (MIDI 60)
+        tecla = 60 + i
+        zona = f"{args.nome}_{nome_nota(tecla + 12)}_127"  # o FL chama o MIDI 60 de C5
+        plano = np.round(x * 32767).astype("<i2")
+        zonas.append((zona, f"C:\\{args.nome}\\{zona}.wav", tecla, tecla if i else 0,
+                      tecla if i < len(arquivos) - 1 else 127, ini, (plano, plano)))
+    destino = SAIDA / f"{args.nome}.dwp"
+    destino.write_bytes(montar_dwp(args.nome, f"C:\\{args.nome}\\{args.nome}.dwp", zonas))
+    print(f"{len(zonas)} notas em {destino}")
+
+
 def main():
     p = argparse.ArgumentParser(description="Gera um chromatic (FNF) a partir de uma voz.")
     sub = p.add_subparsers(required=True)
@@ -272,6 +353,9 @@ def main():
     g.add_argument("--espaco", type=espaco, default=0.5,
                    help="silêncio entre as notas, em segundos (padrão 0.5)")
     g.set_defaults(func=gerar)
+    d = sub.add_parser("dwp", help="monta um instrumento do DirectWave com as notas geradas")
+    d.add_argument("nome", type=nome_dwp, help="nome do instrumento, ex.: Cleitin")
+    d.set_defaults(func=dwp)
     args = p.parse_args()
     args.func(args)
 

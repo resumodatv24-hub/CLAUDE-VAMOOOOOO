@@ -1,5 +1,6 @@
 """Teste completo com voz sintética: python teste_chromatic.py"""
 import csv
+import struct
 import subprocess
 import sys
 import tempfile
@@ -65,6 +66,40 @@ def envelope_db(y, f0):
     e = pyworld.cheaptrick(y, np.full(len(t), float(f0)), t, SR, f0_floor=60)
     e = 10 * np.log10(e.mean(axis=0))[: int(4000 * 4096 / SR)]
     return e - e.mean()
+
+
+def blocos(b):
+    pos, lidos = 0, []
+    while pos < len(b):
+        tag, n, zero = struct.unpack_from("<III", b, pos)
+        assert zero == 0 and pos + 12 + n <= len(b)
+        lidos.append((tag, b[pos + 12:pos + 12 + n]))
+        pos += 12 + n
+    return lidos
+
+
+def conferir_dwp(b, midis):
+    """Lê o DWP do zero e toca cada nota em loop por 3 s."""
+    assert b[:4] == b"DwPr" and struct.unpack_from("<I", b, 0x28)[0] == len(b) - 48
+    zonas = [dict(blocos(d)) for t, d in blocos(b[0x5A:]) if t == 3]
+    assert len(zonas) == struct.unpack_from("<I", b, 0x4A)[0] == len(midis)
+    cobertas = []
+    for i, (z, midi) in enumerate(zip(zonas, midis)):
+        raiz, baixa, alta = z[0x1F4][:3]
+        assert raiz == 60 + i
+        cobertas += range(baixa, alta + 1)
+        n, _, canais = struct.unpack_from("<III", z[0x1F7])
+        modo, ini, fim = struct.unpack_from("<III", z[0x1F7], 20)
+        pcm = np.frombuffer(z[0x205], "<i2").reshape(canais, -1)
+        assert (canais, modo, fim, pcm.shape[1]) == (2, 2, n - 1, n + 512) and n % 512 == 0
+        assert not pcm[:, :256].any() and not pcm[:, -256:].any()
+        x = pcm[0, 256:-256] / 32768
+        tocada = np.concatenate([x, np.tile(x[ini:fim + 1], int(3 * SR / (n - ini)))])[:3 * SR]
+        erro = 1200 * np.log2(medir_hz(tocada) / (440 * 2 ** ((midi - 69) / 12)))
+        assert abs(erro) < 10, f"zona {i}: {erro:.1f} cents"
+        # sem estalo: a emenda não salta mais do que a própria onda
+        assert abs(x[ini] - x[fim]) <= 1.05 * np.abs(np.diff(x)).max(), f"estalo na zona {i}"
+    assert cobertas == list(range(128)), "cada tecla deve ter exatamente uma nota"
 
 
 def main():
@@ -154,6 +189,10 @@ def main():
         print(f"formantes, correlação mínima com o original (C3 a C4): {min(fmt):.3f}")
         assert tamanhos == {SR // 2} and max(picos) < 0.99 and np.ptp(volumes) < 1
         assert not ruins and min(fmt) > 0.9
+
+        rodar(tmp, "dwp", "a/b", erro=True)
+        rodar(tmp, "dwp", "Teste")
+        conferir_dwp((tmp / "saida/Teste.dwp").read_bytes(), [int(l["midi"]) for l in linhas])
 
         rodar(tmp, "gerar", "1", "--inicio", "C4", "--fim", "62", "--duracao", "0.3", "--espaco", "0.2")
         assert sorted(a.name for a in (tmp / "saida/notas").iterdir()) == ["60_C4.wav", "61_C#4.wav", "62_D4.wav"]
