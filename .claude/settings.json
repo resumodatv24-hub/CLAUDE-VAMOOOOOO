@@ -29,6 +29,12 @@
         "source": "github",
         "repo": "mksglu/context-mode"
       }
+    },
+    "creator-tools": {
+      "source": {
+        "source": "github",
+        "repo": "Mojang/minecraft-creator-tools"
+      }
     }
   },
   "enabledPlugins": {
@@ -37,6 +43,7 @@
     "superpowers@anthropic-plugin-directory": true,
     "ui-ux-pro-max@ui-ux-pro-max-skill": true,
     "egm@egm": true,
-    "context-mode@context-mode": true
+    "context-mode@context-mode": true,
+    "minecraft@creator-tools": true
   }
 }
