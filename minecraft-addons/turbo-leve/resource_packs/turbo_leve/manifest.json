@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "pack.name",
+    "description": "pack.description",
+    "uuid": "31545f11-57ea-402b-bab0-efe4be3b6276",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      0
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "d3af682a-146d-49bc-ae53-44882d956b66",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

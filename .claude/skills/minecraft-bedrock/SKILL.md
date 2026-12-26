@@ -98,6 +98,7 @@ do `@minecraft/server-ui` (2.1.0+). Só mexa em JSON UI para HUD, alterando o m�
 - Alvo: até 25 MB, 3.500 arquivos e 10.000 permutações de bloco. Cada estado de bloco tem no máximo 16 valores.
 - Texturas até 256x256 em bloco e item, 2048x2048 no resto. Modelo de bloco com até 50 cubos.
 - Poucas entidades carregadas (a wiki sugere menos de 30). `opaque` é mais leve que `alpha_test`, e este que `alpha_blend`.
+- Addon não muda V-Sync, limite de FPS nem distância de renderização: são ajustes do jogador (`gfx_vsync` no `options.txt` do PC).
 - Evento em vez de varredura. Se precisar repetir, intervalo de 10 a 20 ticks, com `maxDistance` e `type` no filtro.
 - Trabalho grande vai em `system.runJob` com `yield`. O watchdog acusa pico acima de 100 ms.
 - Todo efeito em cadeia, projétil ou entidade temporária tem limite e limpeza, inclusive se o jogador sair do mundo.
