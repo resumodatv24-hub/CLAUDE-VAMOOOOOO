@@ -32,4 +32,8 @@ bonecos em 3D, contando essa história: …". Na primeira vez, o Claude monta o 
 1. `python chromatic.py analisar entrada/video.mp4 --trechos 0:12-0:18` salva até 10 candidatos em `amostras/`.
 2. Ouça, escolha e rode `python chromatic.py gerar 3 7`. O resultado sai em `saida/`.
 
+Para o estilo do tutorial (vogais em loop, 50 notas), veja `.claude/skills/chromatic/SKILL.md`.
+
 Teste: `python teste_chromatic.py`
+
+Skills de áudio instaladas (MIT): **phonetics-praat** ([awesome-rosetta-skills](https://github.com/xjtulyc/awesome-rosetta-skills)) e **audio-cleanup** ([nemock/audio-cleanup-skill](https://github.com/nemock/audio-cleanup-skill)).

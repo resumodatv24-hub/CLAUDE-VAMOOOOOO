@@ -173,23 +173,46 @@ def analisar(args):
           "  python chromatic.py gerar 1 4")
 
 
-def decompor(x, duracao):
-    """Envelope (formantes) e aperiodicidade da amostra, esticados para a duração final."""
+def ciclo(x):
+    """Um período da voz, de pico a pico, do ponto em que a onda mais se repete.
+
+    É o loop que se faz à mão no Edison: sustenta a vogal pelo tempo que for, sem esticar."""
+    melhor, nota = None, -1.0
     f0 = detectar_f0(x)
-    voz = np.flatnonzero(~np.isnan(f0))
-    if not len(voz):
+    for i in np.flatnonzero(~np.isnan(f0)):
+        t = SR / f0[i]
+        busca = x[i * HOP:i * HOP + int(t)]
+        if len(busca) < int(t):
+            break
+        p1 = i * HOP + np.argmax(busca)
+        ini = p1 + int(0.8 * t)
+        proximo = x[ini:p1 + int(1.2 * t)]
+        if not len(proximo):
+            break
+        p2 = ini + np.argmax(proximo)
+        a, b = x[p1:p2], x[p2:2 * p2 - p1]
+        if len(b) < len(a):
+            break
+        # a semelhança pesa mais; a energia evita escolher o fim apagado da sílaba
+        pontos = a @ b / (np.sqrt((a @ a) * (b @ b)) + 1e-12) * np.sqrt(np.mean(a ** 2)) ** 0.1
+        if pontos > nota:
+            melhor, nota = a, pontos
+    if melhor is None:
         sys.exit("Não achei afinação em uma das amostras escolhidas; escolha outra.")
-    t = np.arange(int(len(x) / SR / 0.005) + 1) * 0.005
-    f0 = np.interp(t, voz * HOP / SR, f0[voz])
-    envelope = pyworld.cheaptrick(x, f0, t, SR, f0_floor=F0_MIN)
-    # threshold=0: a amostra já é toda sonora, não deixa quadros das bordas virarem chiado
-    ruido = pyworld.d4c(x, f0, t, SR, threshold=0.0, fft_size=(envelope.shape[1] - 1) * 2)
-    pos = np.linspace(0, len(t) - 1, int(duracao / 0.005) + 2)
-    a = pos.astype(int)
-    b = np.minimum(a + 1, len(t) - 1)
-    peso = (pos - a)[:, None]
-    envelope = np.exp(np.log(envelope[a]) * (1 - peso) + np.log(envelope[b]) * peso)
-    return envelope, ruido[a] * (1 - peso) + ruido[b] * peso
+    return melhor
+
+
+def decompor(x, duracao):
+    """Envelope (formantes) e aperiodicidade do ciclo em loop, pela duração da nota."""
+    periodo = ciclo(x)
+    som = np.tile(periodo, int(0.3 * SR / len(periodo)))
+    t = np.arange(0.1, 0.2, 0.005)
+    f0 = np.full(len(t), SR / len(periodo))
+    envelope = pyworld.cheaptrick(som, f0, t, SR, f0_floor=F0_MIN)
+    # threshold=0: o loop é todo sonoro
+    ruido = pyworld.d4c(som, f0, t, SR, threshold=0.0, fft_size=(envelope.shape[1] - 1) * 2)
+    quadros = int(duracao / 0.005) + 2
+    return tuple(np.repeat(m.mean(axis=0)[None], quadros, axis=0) for m in (envelope, ruido))
 
 
 def gerar(args):
