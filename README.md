@@ -24,3 +24,12 @@ Instalado em `.claude/skills/` e `.claude/output-styles/`:
 
 Skill em `.claude/skills/desenho-animado/`. Peça: "usa a skill de desenho animado e faz um short de 20 segundos, com
 bonecos em 3D, contando essa história: …". Na primeira vez, o Claude monta o projeto Remotion (precisa de Node e ffmpeg).
+
+## Chromatic (FNF)
+
+`chromatic.py` gera as notas C3 a C6 a partir da voz de um personagem. Precisa de ffmpeg e de `pip install -r requirements.txt`.
+
+1. `python chromatic.py analisar entrada/video.mp4 --trechos 0:12-0:18` salva até 10 candidatos em `amostras/`.
+2. Ouça, escolha e rode `python chromatic.py gerar 3 7`. O resultado sai em `saida/`.
+
+Teste: `python teste_chromatic.py`

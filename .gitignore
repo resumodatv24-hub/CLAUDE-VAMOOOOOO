@@ -1,0 +1,5 @@
+__pycache__/
+/entrada/*
+/amostras/*
+/saida/*
+!.gitkeep
