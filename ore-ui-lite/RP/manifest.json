@@ -1,0 +1,13 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Ore UI Lite",
+    "description": "Visual da Ore UI nas telas nativas, com menos memória e sem animações longas.",
+    "uuid": "3ad1f3fb-d37f-46f9-b2fb-7f9cebffa5ea",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 21, 100]
+  },
+  "modules": [
+    { "type": "resources", "uuid": "a4e3b242-46ab-42c1-8657-475b84f976b8", "version": [1, 0, 0] }
+  ]
+}

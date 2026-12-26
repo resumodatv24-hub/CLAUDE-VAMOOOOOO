@@ -1,0 +1,18 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Ore UI Lite - Menu do mundo",
+    "description": "/orelite:menu abre as configurações do mundo num formulário leve (só operadores).",
+    "uuid": "f9f35025-67b2-4112-91f0-f575145d131c",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 21, 100]
+  },
+  "modules": [
+    { "type": "script", "language": "javascript", "entry": "scripts/main.js", "uuid": "1970d90d-6f95-41b0-8b88-583b00b54d46", "version": [1, 0, 0] }
+  ],
+  "dependencies": [
+    { "uuid": "3ad1f3fb-d37f-46f9-b2fb-7f9cebffa5ea", "version": [1, 0, 0] },
+    { "module_name": "@minecraft/server", "version": "2.1.0" },
+    { "module_name": "@minecraft/server-ui", "version": "2.0.0" }
+  ]
+}

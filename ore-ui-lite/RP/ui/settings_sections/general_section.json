@@ -1,0 +1,4 @@
+{
+  "namespace": "general_section",
+  "view_account_errors_button_content": { "color": "$light_button_default_text_color" }
+}
