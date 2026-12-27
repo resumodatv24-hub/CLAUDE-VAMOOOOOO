@@ -4,6 +4,7 @@
   (ouça os arquivos de amostras/ e escolha)
   python chromatic.py gerar 3 7
   python chromatic.py dwp Cleitin   (instrumento do DirectWave, do FL Studio)
+  python chromatic.py dwp Sons --sons 1.ogg 2.ogg   (sons originais, um por tecla)
 """
 import argparse
 import csv
@@ -282,7 +283,8 @@ def bloco(tag, dados=b""):
 def montar_dwp(nome, caminho, zonas):
     """Programa monolítico do DirectWave (versão 37), igual aos que o próprio FL salva.
 
-    zonas: (nome, caminho, raiz, tecla mais baixa, mais alta, início do loop, planos int16 L e R).
+    zonas: (nome, caminho, raiz, tecla mais baixa, mais alta, início do loop, planos int16 L e R, taxa).
+    Com início do loop None, o som toca uma vez, do começo ao fim.
     Formato: github.com/git-moss/ConvertWithMoss, documentation/design/DIRECTWAVE_DWP_FORMAT.md"""
     um = struct.pack("<f", 1)
     corpo = [bloco(0x66, nome.encode()), bloco(0x67, caminho.encode())]
@@ -290,16 +292,19 @@ def montar_dwp(nome, caminho, zonas):
               ((0x68, 10), (0x69, 18), (0x6A, 17), (0x6B, 17), (0x6C, 20), (0x6C, 20))]
     corpo += [bloco(0x6D, bytes(4))] * 4
     corpo += [bloco(0x6E, struct.pack("<IBfI", i, 0, 1, 0)) for i in range(100)]
-    for zona, arquivo, raiz, baixa, alta, ini, planos in zonas:
+    for zona, arquivo, raiz, baixa, alta, ini, planos, taxa in zonas:
         n = len(planos[0])
+        loop = (0, 0, 0) if ini is None else (2, ini, n - 1)
+        # sem loop, a soltura longa evita cortar o som quando a nota é curta
+        soltura = 0.8 if ini is None else 0.18
         corpo.append(bloco(0x03, b"".join([
             bloco(0x1F4, struct.pack("<5B4xffB4xB2x", raiz, baixa, alta, 0, 127, 1, 0.5, 1, 2)),
             bloco(0x1F5, zona.encode()), bloco(0x1F6, arquivo.encode()),
             # quadros, canais, bytes por quadro, taxa, loop para frente, início, fim (inclusivo), bits
-            bloco(0x1F7, struct.pack("<IIIIfIIIII", n, 0, 2, 4, SR, 2, ini, n - 1, 0, 16)),
+            bloco(0x1F7, struct.pack("<IIIIfIIIII", n, 0, 2, 4, taxa, *loop, 0, 16)),
             bloco(0x1F8, struct.pack("<fbbBB", 0.5, 0, 0, 100, 0)), bloco(0x1F9, bytes(14)),
             bloco(0x1FA, bytes(12) + um + bytes(32)), bloco(0x1FB, bytes(20)) * 2,
-            bloco(0x1FC, bytes(2)), bloco(0x1FD, struct.pack("<4f", 0, 1, 1, 0.18)),
+            bloco(0x1FC, bytes(2)), bloco(0x1FD, struct.pack("<4f", 0, 1, 1, soltura)),
             *(bloco(t, bytes(9)) for t in range(0x1FE, 0x202)),
             bloco(0x202, bytes(16)) * 2, bloco(0x203, bytes(20)) * 2,
             bloco(0x204, struct.pack("<HHf", 2, 2, 0)), bloco(0x204, bytes(8)) * 15,
@@ -317,7 +322,33 @@ def nome_dwp(texto):
     return texto
 
 
+def zona_original(nome, i, arquivo):
+    """O som como ele é, em uma tecla só: sem afinar, esticar, repetir nem mudar o volume."""
+    try:
+        x, taxa = sf.read(arquivo, always_2d=True)
+    except sf.LibsndfileError as erro:
+        sys.exit(f"Não consegui abrir {arquivo}: {erro}")
+    if x.shape[1] > 2 or not len(x):
+        sys.exit(f"{arquivo} precisa ter som, em mono ou estéreo.")
+    x = np.pad(x, ((0, -len(x) % 512), (0, 0)))  # silêncio no fim: o DirectWave exige blocos de 512
+    x = np.clip(np.round(x * 32768), -32768, 32767).astype("<i2")
+    tecla = 60 + i
+    zona = f"{nome}_{nome_nota(tecla + 12)}_127"
+    return (zona, f"C:\\{nome}\\{zona}.wav", tecla, tecla, tecla, None, (x[:, 0], x[:, -1]), taxa)
+
+
+def salvar_dwp(nome, zonas):
+    SAIDA.mkdir(exist_ok=True)
+    destino = SAIDA / f"{nome}.dwp"
+    destino.write_bytes(montar_dwp(nome, f"C:\\{nome}\\{nome}.dwp", zonas))
+    print(f"{len(zonas)} notas em {destino}")
+
+
 def dwp(args):
+    if args.sons:
+        if len(args.sons) > 68:
+            sys.exit("Do C5 para cima só cabem 68 sons.")
+        return salvar_dwp(args.nome, [zona_original(args.nome, i, a) for i, a in enumerate(args.sons)])
     arquivos = sorted((SAIDA / "notas").glob("[0-9]*_*.wav"), key=lambda a: int(a.stem.split("_")[0]))
     if not arquivos:
         sys.exit(f"Não há notas em {SAIDA}/notas/. Rode 'gerar' antes.")
@@ -332,10 +363,8 @@ def dwp(args):
         zona = f"{args.nome}_{nome_nota(tecla + 12)}_127"  # o FL chama o MIDI 60 de C5
         plano = np.round(x * 32767).astype("<i2")
         zonas.append((zona, f"C:\\{args.nome}\\{zona}.wav", tecla, tecla if i else 0,
-                      tecla if i < len(arquivos) - 1 else 127, ini, (plano, plano)))
-    destino = SAIDA / f"{args.nome}.dwp"
-    destino.write_bytes(montar_dwp(args.nome, f"C:\\{args.nome}\\{args.nome}.dwp", zonas))
-    print(f"{len(zonas)} notas em {destino}")
+                      tecla if i < len(arquivos) - 1 else 127, ini, (plano, plano), SR))
+    salvar_dwp(args.nome, zonas)
 
 
 def main():
@@ -355,6 +384,8 @@ def main():
     g.set_defaults(func=gerar)
     d = sub.add_parser("dwp", help="monta um instrumento do DirectWave com as notas geradas")
     d.add_argument("nome", type=nome_dwp, help="nome do instrumento, ex.: Cleitin")
+    d.add_argument("--sons", type=Path, nargs="+",
+                   help="usa estes arquivos sem modificar, um por tecla a partir do C5")
     d.set_defaults(func=dwp)
     args = p.parse_args()
     args.func(args)
