@@ -227,9 +227,10 @@ def gerar(args):
         if not achado:
             sys.exit(f"Não existe a amostra {n} em {AMOSTRAS}/. Rode 'analisar' antes.")
         x, _ = sf.read(achado[0])
-        amostras.append((achado[0].name, *decompor(x, args.duracao)))
+        amostras.append((achado[0].name, *decompor(x, args.duracao + 0.1)))
 
     tamanho = round(args.duracao * SR)
+    tranco = round(0.1 * SR)  # o começo da síntese do WORLD estala nas notas agudas
     fade = np.ones(tamanho)
     rampa = np.linspace(0, 1, round(0.01 * SR))
     fade[:len(rampa)] = rampa
@@ -239,7 +240,7 @@ def gerar(args):
     for i, midi in enumerate(range(args.inicio, args.fim + 1)):
         nome, envelope, ruido = amostras[i % len(amostras)]
         f0 = np.full(len(envelope), 440 * 2 ** ((midi - 69) / 12))
-        y = pyworld.synthesize(f0, envelope, ruido, SR)[:tamanho] * fade
+        y = pyworld.synthesize(f0, envelope, ruido, SR)[tranco:tranco + tamanho] * fade
         notas.append((midi, nome, y / np.sqrt(np.mean(y ** 2))))  # mesmo RMS em todas
     ganho = 0.89 / max(np.abs(y).max() for _, _, y in notas)  # pico em -1 dBFS
 
