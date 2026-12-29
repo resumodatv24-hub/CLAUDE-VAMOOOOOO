@@ -24,3 +24,9 @@ Instalado em `.claude/skills/` e `.claude/output-styles/`:
 
 Skill em `.claude/skills/desenho-animado/`. Peça: "usa a skill de desenho animado e faz um short de 20 segundos, com
 bonecos em 3D, contando essa história: …". Na primeira vez, o Claude monta o projeto Remotion (precisa de Node e ffmpeg).
+
+## Ver vídeos do YouTube com áudio (bradautomates/claude-video)
+
+Skill em `.claude/skills/watch/` (v0.3.2, licença MIT, com ajustes para português e para a nuvem). Peça:
+"assiste esse vídeo e me diz o que acontece: https://youtu.be/…". Para ouvir o áudio, usa o Gemini do Google, com uma
+chave gratuita de https://aistudio.google.com/apikey (o Claude abre um formulário seguro; não cole a chave no chat).
