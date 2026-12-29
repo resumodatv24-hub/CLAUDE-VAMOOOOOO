@@ -28,14 +28,15 @@ Use the host's available shell, image viewer, and question tool. `AskUserQuestio
 Vale quando a sessão roda num contêiner do Claude Code na web/app. Substitui, abaixo, a pergunta do motor e as formas de adicionar a chave. Responda no idioma da pessoa.
 
 1. **Use o motor `gemini`.** Só ele ouve o áudio de verdade (fala, música, efeitos), e o link do YouTube vai direto para o Google, sem precisar liberar o YouTube na rede. O motor `local` depende de baixar o vídeo de servidores `*.googlevideo.com`, que a rede da nuvem costuma bloquear, e só entrega quadros e texto da fala.
-2. **Nunca peça a chave no chat.** Chame `request_credential` com host `generativelanguage.googleapis.com`, `header_name` `x-goog-api-key` e sem prefixo. A chave é gratuita em https://aistudio.google.com/apikey e fica salva no ambiente para as próximas sessões; se `get_environment` já listar esse host em `network_secrets`, não peça de novo.
+2. **Nunca peça a chave no chat.** Chame `request_credential` com host `generativelanguage.googleapis.com`, `header_name` `x-goog-api-key` e sem prefixo. A chave é gratuita em https://aistudio.google.com/apikey e fica salva no ambiente para as próximas sessões; se `get_environment` já listar esse host em `network_secrets`, não peça de novo. Se o formulário não puder abrir, a pessoa adiciona a chave em: menu do ambiente na barra da sessão, Edit, Network secrets (esse host, cabeçalho `x-goog-api-key`, sem prefixo).
 3. O proxy troca o cabeçalho pela chave real, então rode com um valor fictício e sem o setup:
 
 ```bash
 GEMINI_API_KEY=placeholder python3 "${SKILL_DIR}/scripts/watch.py" "URL" --engine gemini --question "pergunta da pessoa"
 ```
 
-4. Se precisar do motor `local` (vídeo que não pode ir para o Google ou pedido da pessoa), instale o que faltar com `uv tool install "yt-dlp[default]"` e, sem Deno, acrescente a linha `--js-runtimes node` em `~/.config/yt-dlp/config`. Se um host for recusado, diga qual; não tente espelhos nem cookies.
+4. **Sem chave**, ainda dá para ler a fala dos vídeos que têm legenda (requer `www.youtube.com` liberado): `watch.py "URL" --engine local --detail transcript --no-whisper`. Diga à pessoa que assim você não viu as imagens nem ouviu o som.
+5. Se precisar dos quadros no motor `local` (vídeo que não pode ir para o Google ou pedido da pessoa), instale o que faltar com `uv tool install "yt-dlp[default]"` e, sem Deno, acrescente a linha `--js-runtimes node` em `~/.config/yt-dlp/config`. Se um host for recusado, diga qual; não tente espelhos nem cookies.
 
 ## First run and setup
 
