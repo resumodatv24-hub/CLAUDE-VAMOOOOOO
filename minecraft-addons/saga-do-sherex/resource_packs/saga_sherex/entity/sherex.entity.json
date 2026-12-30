@@ -1,0 +1,36 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "saga_sherex:sherex",
+      "materials": {
+        "default": "entity"
+      },
+      "textures": {
+        "default": "textures/saga_sherex/sherex"
+      },
+      "geometry": {
+        "default": "geometry.saga_sherex.sherex"
+      },
+      "render_controllers": [
+        "controller.render.saga_sherex"
+      ],
+      "animations": {
+        "andar": "animation.saga_sherex.andar",
+        "bracos": "animation.saga_sherex.bracos",
+        "mastigar": "animation.saga_sherex.mastigar"
+      },
+      "scripts": {
+        "animate": [
+          "andar",
+          "bracos",
+          "mastigar"
+        ]
+      },
+      "spawn_egg": {
+        "base_color": "#7A4AB0",
+        "overlay_color": "#268248"
+      }
+    }
+  }
+}

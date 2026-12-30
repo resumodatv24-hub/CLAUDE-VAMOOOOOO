@@ -1,0 +1,36 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "saga_sherex:grok",
+      "materials": {
+        "default": "entity"
+      },
+      "textures": {
+        "default": "textures/saga_sherex/grok"
+      },
+      "geometry": {
+        "default": "geometry.saga_sherex.grok"
+      },
+      "render_controllers": [
+        "controller.render.saga_sherex"
+      ],
+      "animations": {
+        "olhar": "animation.common.look_at_target",
+        "andar": "animation.saga_sherex.andar",
+        "bracos": "animation.saga_sherex.bracos"
+      },
+      "scripts": {
+        "animate": [
+          "olhar",
+          "andar",
+          "bracos"
+        ]
+      },
+      "spawn_egg": {
+        "base_color": "#34363F",
+        "overlay_color": "#EBF0FA"
+      }
+    }
+  }
+}

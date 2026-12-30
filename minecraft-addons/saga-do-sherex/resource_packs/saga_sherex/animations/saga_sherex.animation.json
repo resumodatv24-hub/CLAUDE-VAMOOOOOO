@@ -1,0 +1,92 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.saga_sherex.andar": {
+      "loop": true,
+      "bones": {
+        "perna_d": {
+          "rotation": [
+            "Math.cos(query.modified_distance_moved * 38.17) * 40.0 * Math.min(query.modified_move_speed * 2.0, 1.0)",
+            0,
+            0
+          ]
+        },
+        "perna_e": {
+          "rotation": [
+            "-Math.cos(query.modified_distance_moved * 38.17) * 40.0 * Math.min(query.modified_move_speed * 2.0, 1.0)",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.saga_sherex.bracos": {
+      "loop": true,
+      "bones": {
+        "braco_d": {
+          "rotation": [
+            "-Math.cos(query.modified_distance_moved * 38.17) * 40.0 * Math.min(query.modified_move_speed * 2.0, 1.0)",
+            0,
+            0
+          ]
+        },
+        "braco_e": {
+          "rotation": [
+            "Math.cos(query.modified_distance_moved * 38.17) * 40.0 * Math.min(query.modified_move_speed * 2.0, 1.0)",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.saga_sherex.fotografar": {
+      "loop": true,
+      "animation_length": 1,
+      "bones": {
+        "camera": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.1": [
+              0,
+              0.6,
+              0
+            ],
+            "0.25": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.saga_sherex.rabo": {
+      "loop": true,
+      "bones": {
+        "rabo": {
+          "rotation": [
+            0,
+            "Math.sin(query.life_time * 360.0) * 20.0",
+            0
+          ]
+        }
+      }
+    },
+    "animation.saga_sherex.mastigar": {
+      "loop": true,
+      "bones": {
+        "body": {
+          "scale": [
+            "1.0 + Math.sin(query.life_time * 540.0) * 0.03",
+            "1.0 - Math.sin(query.life_time * 540.0) * 0.05",
+            "1.0 + Math.sin(query.life_time * 540.0) * 0.03"
+          ]
+        }
+      }
+    }
+  }
+}

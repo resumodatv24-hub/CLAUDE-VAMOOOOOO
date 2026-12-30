@@ -1,0 +1,256 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.saga_sherex.sherex",
+        "texture_width": 128,
+        "texture_height": 128,
+        "visible_bounds_width": 4,
+        "visible_bounds_height": 3,
+        "visible_bounds_offset": [
+          0,
+          1.0,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "raiz",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": []
+        },
+        {
+          "name": "body",
+          "pivot": [
+            0,
+            4,
+            0
+          ],
+          "parent": "raiz",
+          "cubes": [
+            {
+              "origin": [
+                -7,
+                4,
+                -6
+              ],
+              "size": [
+                14,
+                13,
+                12
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -3,
+                3,
+                -9
+              ],
+              "size": [
+                6,
+                5,
+                1
+              ],
+              "uv": [
+                52,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -3,
+                7,
+                -8
+              ],
+              "size": [
+                6,
+                1,
+                2
+              ],
+              "uv": [
+                66,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -6,
+                17,
+                -2
+              ],
+              "size": [
+                2,
+                9,
+                5
+              ],
+              "uv": [
+                82,
+                0
+              ]
+            },
+            {
+              "origin": [
+                4,
+                17,
+                -2
+              ],
+              "size": [
+                2,
+                9,
+                5
+              ],
+              "uv": [
+                96,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "head",
+          "pivot": [
+            0,
+            15,
+            -6
+          ],
+          "parent": "body",
+          "cubes": [
+            {
+              "origin": [
+                -4,
+                11,
+                -9
+              ],
+              "size": [
+                8,
+                8,
+                3
+              ],
+              "uv": [
+                0,
+                25
+              ]
+            }
+          ]
+        },
+        {
+          "name": "braco_d",
+          "pivot": [
+            -8,
+            13,
+            0
+          ],
+          "parent": "raiz",
+          "cubes": [
+            {
+              "origin": [
+                -10,
+                5,
+                -2
+              ],
+              "size": [
+                3,
+                9,
+                4
+              ],
+              "uv": [
+                22,
+                25
+              ]
+            }
+          ]
+        },
+        {
+          "name": "braco_e",
+          "pivot": [
+            8,
+            13,
+            0
+          ],
+          "parent": "raiz",
+          "cubes": [
+            {
+              "origin": [
+                7,
+                5,
+                -2
+              ],
+              "size": [
+                3,
+                9,
+                4
+              ],
+              "uv": [
+                36,
+                25
+              ]
+            }
+          ]
+        },
+        {
+          "name": "perna_d",
+          "pivot": [
+            -3.5,
+            4,
+            0
+          ],
+          "parent": "raiz",
+          "cubes": [
+            {
+              "origin": [
+                -6,
+                0,
+                -3
+              ],
+              "size": [
+                5,
+                4,
+                6
+              ],
+              "uv": [
+                50,
+                25
+              ]
+            }
+          ]
+        },
+        {
+          "name": "perna_e",
+          "pivot": [
+            3.5,
+            4,
+            0
+          ],
+          "parent": "raiz",
+          "cubes": [
+            {
+              "origin": [
+                1,
+                0,
+                -3
+              ],
+              "size": [
+                5,
+                4,
+                6
+              ],
+              "uv": [
+                72,
+                25
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

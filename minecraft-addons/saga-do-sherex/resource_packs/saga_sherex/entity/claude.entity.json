@@ -1,0 +1,36 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "saga_sherex:claude",
+      "materials": {
+        "default": "entity"
+      },
+      "textures": {
+        "default": "textures/saga_sherex/claude"
+      },
+      "geometry": {
+        "default": "geometry.saga_sherex.claude"
+      },
+      "render_controllers": [
+        "controller.render.saga_sherex"
+      ],
+      "animations": {
+        "olhar": "animation.common.look_at_target",
+        "andar": "animation.saga_sherex.andar",
+        "fotografar": "animation.saga_sherex.fotografar"
+      },
+      "scripts": {
+        "animate": [
+          "olhar",
+          "andar",
+          "fotografar"
+        ]
+      },
+      "spawn_egg": {
+        "base_color": "#DE7D58",
+        "overlay_color": "#FAECD8"
+      }
+    }
+  }
+}

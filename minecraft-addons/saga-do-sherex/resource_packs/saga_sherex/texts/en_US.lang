@@ -1,0 +1,12 @@
+pack.name=Saga do Sherex
+pack.description=Fan parody: Claude takes 8,000 screenshots of a rat and Sherex eats 28 GB.
+entity.saga_sherex:claude.name=Claude
+item.spawn_egg.entity.saga_sherex:claude.name=Spawn Claude
+entity.saga_sherex:grok.name=Grok
+item.spawn_egg.entity.saga_sherex:grok.name=Spawn Grok
+entity.saga_sherex:rato.name=Rato
+item.spawn_egg.entity.saga_sherex:rato.name=Spawn Rato
+entity.saga_sherex:sherex.name=Sherex
+item.spawn_egg.entity.saga_sherex:sherex.name=Spawn Sherex
+item.saga_sherex:notebook=Saga Laptop
+item.saga_sherex:print_do_rato=Rat Screenshot

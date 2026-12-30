@@ -1,0 +1,12 @@
+{
+  "resource_pack_name": "saga_sherex",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "saga_sherex_notebook": {
+      "textures": "textures/saga_sherex/notebook"
+    },
+    "saga_sherex_print_do_rato": {
+      "textures": "textures/saga_sherex/print_do_rato"
+    }
+  }
+}
