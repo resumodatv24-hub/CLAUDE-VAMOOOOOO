@@ -151,7 +151,8 @@
       "saga_sherex:lutando": {
         "minecraft:boss": {
           "hud_range": 55,
-          "should_darken_sky": false
+          "should_darken_sky": false,
+          "name": "Sherex"
         },
         "minecraft:movement": {
           "value": 0.27

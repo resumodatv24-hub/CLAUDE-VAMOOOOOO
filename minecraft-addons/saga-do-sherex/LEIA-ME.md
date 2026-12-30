@@ -25,24 +25,29 @@ Os direitos são dos autores. Peça permissão antes de distribuir o addon.
 
 ## Como joga
 
-1. Depois de 1 minuto aparece "Instalando ShareX...". Aos 100%, o Sherex nasce perto de você.
-2. Ele come blocos, itens no chão e bichos. Cada mordida soma RAM, e ele cresce. Bater nele não adianta: "Acesso negado!".
-3. A cada 10 segundos ele tira um print de você com a cabeça, e você fica lento por 2 segundos.
+1. Depois de 58 segundos aparece "Instalando ShareX...". Aos 100%, o Sherex nasce perto de você.
+2. Ele come blocos, itens no chão e bichos. Cada mordida gasta RAM, e ele cresce. Ele passeia a até 100 blocos de você. Bater nele não adianta: "Acesso negado!".
+3. Ele tira prints com a cabeça. A menos de 20 blocos, o print deixa você lento por 2 segundos.
+   Quanto menos RAM livre, mais prints (de 1 a cada 10 segundos até 1 a cada 3) e mais mordidas (de 1 até 3 por segundo).
+   O **Pente de RAM** soma 8 GB e acalma o Sherex.
 4. Minere, faça os dois chips na bancada e use cada um para chamar a IA.
-5. Com o Claude e o Grok juntos, a desinstalação começa e o Sherex passa a levar dano. Ajude na luta: se um dos dois
+5. Com o Claude e o Grok juntos, a desinstalação começa e você ganha acesso para bater no Sherex. Ajude na luta: se um dos dois
    cair, o Sherex se cura, e você precisa usar de novo o chip que caiu no chão.
-6. Se a RAM chegar a 28 GB, o mundo "trava" por 3 segundos a cada minuto.
+6. Se a RAM livre acabar, o mundo "trava" por 3 segundos a cada minuto.
 
 | Chip | No meio | Em volta (8) |
 | --- | --- | --- |
 | Claude | 1 redstone | barras de cobre |
 | Grok | 1 redstone | barras de ferro |
 
+Pente de RAM: 3 redstones em cima de 3 barras de ouro.
+
 ## Para gravar de novo (com trapaças ligadas)
 
 - `/scriptevent saga_sherex:instalar` começa a instalação na hora e remove o Claude e o Grok antigos.
 - `/scriptevent saga_sherex:desinstalar` some com o Sherex.
-- `/give @s saga_sherex:chip_claude` e `/give @s saga_sherex:chip_grok` pulam a fabricação.
+- `/give @s saga_sherex:chip_claude` e `/give @s saga_sherex:chip_grok` pulam a fabricação. O Pente de RAM é
+  `saga_sherex:pente_ram`.
 
 Tempos ficam em `behavior_packs/saga_sherex/scripts/config.js`. As texturas saem do `arte.py`, e as falas (texto e voz),
 do `vozes.py`.

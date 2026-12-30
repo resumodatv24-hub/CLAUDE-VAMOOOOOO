@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "saga_sherex:pente_ram"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "RRR",
+      "OOO"
+    ],
+    "key": {
+      "R": {
+        "item": "minecraft:redstone"
+      },
+      "O": {
+        "item": "minecraft:gold_ingot"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:redstone"
+      }
+    ],
+    "result": {
+      "item": "saga_sherex:pente_ram"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+item.saga_sherex:chip_claude=Claude Chip
+item.saga_sherex:chip_grok=Grok Chip
+item.saga_sherex:pente_ram=RAM Stick
+entity.saga_sherex:claude.name=Claude
+entity.saga_sherex:grok.name=Grok
+entity.saga_sherex:sherex.name=Sherex

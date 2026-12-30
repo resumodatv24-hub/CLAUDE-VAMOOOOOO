@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { test } from "node:test";
 
-let agora = 0, seq = 0, tarefas = [], mobs = [], blocos = new Map(), props = new Map(), chat = [], grief = true;
+let agora = 0, seq = 0, tarefas = [], mobs = [], blocos = new Map(), props = new Map(), chat = [], grief = true, descarregado = () => false;
 const eventos = {};
 const evento = (n) => ({ subscribe: (f) => (eventos[n] = f) });
 const agendar = (fn, t, cada) => (tarefas.push({ id: ++seq, em: agora + Math.max(1, t), cada, fn }), seq);
@@ -19,7 +19,7 @@ class Entity {
   getComponent(c) {
     if (c === "minecraft:item") return { itemStack: { typeId: this.item } };
     if (c === "minecraft:equippable") return { setEquipment: () => (this.mao = undefined) };
-    return { currentValue: this.vida, effectiveMax: 300, resetToMaxValue: () => (this.vida = 300) };
+    return { currentValue: this.vida, effectiveMax: 300, resetToMaxValue: () => (this.vida = 300), setCurrentValue: (v) => (this.vida = v) };
   }
   remove() { this.isValid = false; mobs = mobs.filter((m) => m !== this); }
 }
@@ -30,6 +30,7 @@ class Player extends Entity {
   getViewDirection() { return { x: 0, y: 0, z: 1 }; } playSound(id) { this.sons.push([agora, id]); } addEffect() { this.efeitos++; } sendMessage(t) { this.avisos.push(t); } getGameMode() { return "Survival"; }
 }
 const bloco = (l) => {
+  if (descarregado(l)) return undefined;
   const c = chave(Math.floor(l.x), Math.floor(l.y), Math.floor(l.z)), typeId = blocos.get(c) ?? "minecraft:air";
   return { typeId, isAir: typeId === "minecraft:air", isLiquid: false, center: () => l, setType: () => blocos.delete(c),
     getComponent: () => (typeId === "minecraft:chest" ? {} : undefined) };
@@ -104,7 +105,7 @@ test("instala sozinho, come o mundo e tira prints com a cabeça", () => {
   assert.ok(mob("sherex") && disse("Objetivo"));
   assert.ok(!vaca.isValid && mimosa.isValid, "poupa bicho com nome");
   assert.ok(blocos.size < antes - 20, "comeu blocos");
-  assert.ok(estado().ram > 2 && estado().prints >= 3);
+  assert.ok(estado().ram > 1.5 && estado().prints >= 3);
   assert.equal(mob("sherex").eventos.filter((e) => e === "animation.saga_sherex.print").length, estado().prints);
   assert.ok(!mobs.some((m) => m.typeId === "item"), "não larga nada");
 });
@@ -115,7 +116,8 @@ test("com mobGriefing desligado não quebra nada, e nunca leva baú", () => {
   passar(20);
   assert.equal(blocos.size, antes);
   grief = true;
-  passar(400);
+  // Anda pela casa toda: o alcance dele é curto quando está pequeno.
+  for (const x of [-3, 0, 3, -3, 0, 3]) for (const z of [6, 9, 12]) mob("sherex").teleport({ x, y: 0, z }), passar(60);
   assert.deepEqual([...new Set(blocos.values())].sort(), ["minecraft:bedrock", "minecraft:chest"]);
 });
 
@@ -140,7 +142,59 @@ test("fica para trás: volta um só, com a mesma RAM", () => {
   assert.equal(estado().ram, 28);
 });
 
+test("menos RAM livre, mais prints e mordidas; o Pente de RAM acalma", () => {
+  const medir = () => {
+    for (let i = 0; i < 400; i++) blocos.set(chave((i % 5) - 2, Math.floor(i / 25), 6 + (Math.floor(i / 5) % 5)), "minecraft:planks");
+    mob("sherex").teleport({ x: 0, y: 0, z: 8 });
+    const [b, p] = [blocos.size, estado().prints];
+    passar(30);
+    return { comeu: b - blocos.size, prints: estado().prints - p };
+  };
+  const cheia = medir();
+  for (let i = 0; i < 4; i++) (jogador.mao = "pente"), eventos.itemUse({ source: jogador, itemStack: { typeId: "saga_sherex:pente_ram" } });
+  assert.equal(jogador.mao, undefined, "gasta o pente");
+  assert.equal(estado().total, 28 + 4 * C.PENTE);
+  const folgada = medir();
+  assert.ok(cheia.comeu >= 2 * folgada.comeu && folgada.comeu > 0, JSON.stringify({ cheia, folgada }));
+  assert.ok(cheia.prints >= 2 * folgada.prints && folgada.prints > 0, JSON.stringify({ cheia, folgada }));
+  assert.match(jogador.barra, /RAM livre/);
+});
+
+test("passeia até 100 blocos, mesmo em lugar não carregado; além disso volta", () => {
+  const m = mob("sherex");
+  m.teleport({ x: 0, y: 0, z: 90 });
+  passar(2);
+  assert.equal(m.location.z, 90);
+  mobs = mobs.filter((x) => x !== m); // o jogo descarregou o lugar
+  descarregado = (l) => l.z > 60;
+  passar(5);
+  assert.ok(!mob("sherex"), "não cria outro enquanto ele está só longe");
+  descarregado = () => false;
+  mobs.push(m);
+  passar(1);
+  assert.equal(mob("sherex"), m);
+  m.teleport({ x: 0, y: 0, z: 120 });
+  passar(1);
+  assert.ok(m.location.z < 20);
+  m.teleport({ x: 0, y: 0, z: 90 }); // a luta começa com ele longe: vem para perto
+});
+
+test("nomes: todo item e mob tem tradução nos dois idiomas", () => {
+  const ler = (f) => readFileSync(new URL(f, import.meta.url), "utf8");
+  for (const l of ["pt_BR", "en_US"]) {
+    const lang = ler(`./resource_packs/saga_sherex/texts/${l}.lang`);
+    for (const i of ["chip_claude", "chip_grok", "pente_ram"]) {
+      const nome = JSON.parse(ler(`./behavior_packs/saga_sherex/items/${i}.json`))["minecraft:item"].components["minecraft:display_name"].value;
+      assert.match(lang, new RegExp(`^${nome}=\\S`, "m"));
+    }
+    for (const e of ["claude", "grok", "sherex"]) assert.match(lang, new RegExp(`^entity\\.saga_sherex:${e}\\.name=\\S`, "m"));
+  }
+});
+
 test("um sozinho não basta; se um cair, a desinstalação para e o chip volta", () => {
+  eventos.entityHitEntity({ damagingEntity: jogador, hitEntity: mob("sherex") });
+  assert.equal(mob("sherex").vida, 300);
+  assert.match(jogador.barra, /Acesso negado/);
   usarChip("claude");
   assert.equal(jogador.mao, undefined, "gasta o chip");
   passar(3);
@@ -149,9 +203,13 @@ test("um sozinho não basta; se um cair, a desinstalação para e o chip volta",
   usarChip("grok");
   passar(1);
   assert.equal(mob("sherex").eventos.filter((e) => e.startsWith("saga_sherex:")).at(-1), "saga_sherex:lutando");
+  assert.ok(mob("sherex").location.z < 32);
   mob("sherex").vida = 100;
   passar(1);
   assert.match(jogador.barra, /66%/);
+  assert.ok(disse("Acesso liberado"));
+  eventos.entityHitEntity({ damagingEntity: jogador, hitEntity: mob("sherex") });
+  assert.equal(mob("sherex").vida, 100 - C.GOLPE, "na luta o golpe do jogador conta");
   matar(mob("grok"));
   assert.ok(mobs.some((m) => m.item === "saga_sherex:chip_grok"));
   passar(1);

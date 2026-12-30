@@ -7,6 +7,9 @@
     },
     "saga_sherex_chip_grok": {
       "textures": "textures/saga_sherex/chip_grok"
+    },
+    "saga_sherex_pente_ram": {
+      "textures": "textures/saga_sherex/pente_ram"
     }
   }
 }

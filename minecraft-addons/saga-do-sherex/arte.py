@@ -118,6 +118,12 @@ robo("sherex", (236, 239, 245), [(120, 126, 140), AZUL, VERDE, VERMELHO, AMARELO
 
 for app in ("claude", "grok"):
     logo(app, 64).save(TEX / f"chip_{app}.png")
+# Pente de RAM: placa verde, chips pretos e contatos dourados.
+ram = Image.new("RGBA", (16, 16))
+for cor, x, y, w, h in [((20, 78, 42), 0, 4, 16, 8), ((38, 130, 72), 1, 5, 14, 5), *((PRETO, x, 6, 3, 3) for x in (2, 6, 11)),
+                        *(((232, 190, 70), x, 10, 1, 2) for x in range(1, 15) if x != 8)]:
+    ram.paste(tom(cor, 1), (x, y, x + w, y + h))
+ram.save(TEX / "pente_ram.png")
 # Ícone dos pacotes: o rosto do Sherex.
 capa = Image.new("RGBA", (256, 256), (236, 239, 245, 255))
 capa.alpha_composite(logo("sharex", 224), (16, 16))
