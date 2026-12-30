@@ -4,15 +4,16 @@ Addon de Minecraft Bedrock: o ShareX se instala sozinho no seu mundo, come tudo 
 Seu objetivo é fabricar o Claude e o Grok para desinstalar o Sherex. Precisa do Minecraft 1.21.90 ou mais novo.
 Não usa experimentos.
 
-Paródia de fã, sem ligação com El Gato, Anthropic, xAI ou ShareX. As falas foram inventadas. O ShareX de verdade é um
+Paródia de fã, sem ligação com El Gato, Anthropic, xAI ou ShareX. O ShareX de verdade é um
 programa legítimo de prints, não um vírus.
 
 Ícones e sons: o logo e os sons de print, erro e tarefa do ShareX vêm do [repositório oficial](https://github.com/ShareX/ShareX) (GPL-3.0). Os símbolos do Claude e do
 Grok vêm do pacote [LobeHub Icons](https://github.com/lobehub/lobe-icons) (MIT). As marcas pertencem à Anthropic, à xAI e
 à equipe do ShareX.
 
-As vozes são sintéticas e genéricas ([Piper](https://huggingface.co/rhasspy/piper-voices), faber e cadu, CC0). Não são
-as vozes dos aplicativos nem de pessoas da história.
+As falas do Claude e do Grok são trechos curtos de lives do El Gato, tirados dos vídeos
+[9WAExOczck8](https://www.youtube.com/watch?v=9WAExOczck8) e [ZYFY6tc7rJ4](https://www.youtube.com/watch?v=ZYFY6tc7rJ4).
+Os direitos são dos autores. Peça permissão antes de distribuir o addon.
 
 > **Use um mundo novo.** O Sherex destrói construções de verdade, e o que ele come não volta. Ele poupa baús e outros
 > blocos que guardam itens, e bichos com nome. Para ele não comer blocos: `/gamerule mobGriefing false`.

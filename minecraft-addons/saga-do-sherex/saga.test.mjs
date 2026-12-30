@@ -165,7 +165,7 @@ test("os dois juntos vencem, acaba de verdade e dá para reinstalar", () => {
   matar(mob("sherex"));
   assert.equal(estado().fase, "desinstalado");
   passar(120);
-  assert.ok(!mob("sherex") && disse("Sherex 2"));
+  assert.ok(!mob("sherex") && disse("divórcio"));
   eventos.scriptEvent({ id: "saga_sherex:instalar" });
   assert.ok(!mob("claude") && !mob("grok"));
   passar(C.INSTALACAO + 2);

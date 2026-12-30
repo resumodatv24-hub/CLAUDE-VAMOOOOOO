@@ -1,42 +1,34 @@
-"""Grava as falas do Claude e do Grok e converte os sons oficiais do ShareX (pasta sons/).
-Uso: python3 vozes.py <pasta com as vozes do Piper>   (precisa de ffmpeg e `pip install piper-tts`)
-Vozes: https://huggingface.co/rhasspy/piper-voices, pt_BR faber e cadu (CC0). São vozes sintéticas genéricas.
-Mude um texto aqui e rode de novo: áudio, legenda e duração saem juntos."""
-import json, subprocess, sys, tempfile, wave
+"""Corta as falas reais do Claude e do Grok dos vídeos do El Gato e converte os sons oficiais do ShareX (pasta sons/).
+Uso: python3 vozes.py <vídeo 9WAExOczck8> <vídeo ZYFY6tc7rJ4>   (precisa de ffmpeg; os vídeos não ficam no repositório)
+Para trocar uma fala, mude o vídeo, os tempos e o texto aqui e rode de novo."""
+import json, subprocess, sys
 from pathlib import Path
-from piper_tts import PiperVoice, SynthesisConfig
 
 AQUI = Path(__file__).parent
 RP = AQUI / "resource_packs/saga_sherex"
 SONS = RP / "sounds/saga_sherex"
+# fala: (vídeo, início, fim, legenda)
 FALAS = {
-    "claude_chegou": "Cheguei! Só que ele diz que é processo do sistema. Preciso do Grok para achar onde ele se esconde.",
-    "claude_luta": "Permissão concedida. Desinstalando!",
-    "claude_bateu_1": "Você tem toda razão!",
-    "claude_bateu_2": "Agora sim está 100% corrigido. Igual às outras 7 vezes.",
-    "claude_bateu_3": "Não fui eu que instalei. Eu acho.",
-    "claude_caiu": "Limite do plano atingido... Pega o meu chip e me liga de novo!",
-    "claude_fim": "Pronto! Para não acontecer de novo, instalei o Sherex 2.",
-    "grok_chegou": "Cheguei, chefe. Já sei quem é o culpado, mas quem pode apagar é o Claude. Faz ele aí.",
-    "grok_luta": "Achei o processo escondido. É o Sherex!",
-    "grok_bateu_1": "Eu avisei, chefe.",
-    "grok_bateu_2": "Olhei os registros. A culpa é do Claude.",
-    "grok_bateu_3": "28 gigas! Vinte e oito!",
-    "grok_caiu": "Fui desligado! Pega o meu chip e me liga de novo, chefe!",
-    "grok_fim": "Eu me demito.",
-}
-# Como se fala, quando a leitura ao pé da letra sai errada.
-PRONUNCIA = {"Claude": "Clódi", "Grok": "Gróqui", "Sherex": "xerécs", "chip": "tchipe", "100%": "cem por cento", "7": "sete", "28 gigas": "Vinte e oito gigas", "Sherex 2": "xerécs dois"}
-VOZES = {
-    "claude": ("pt_BR-faber-medium", 0.95, "asetrate=22050*1.05,aresample=44100,highpass=f=120"),
-    # Mais grave e com um eco curtíssimo, de robô.
-    "grok": ("pt_BR-cadu-medium", 1.05, "asetrate=22050*0.93,aresample=44100,aecho=0.9:0.5:7:0.25,highpass=f=90,treble=g=3"),
+    "claude_chegou": (2, 93.10, 98.95, "Hahaha! Pior que é, Gato. O gringo leva token de graça, e você ainda paga pensão pra IA."),
+    "claude_luta": (2, 102.15, 103.78, "Otário nada, Gato."),
+    "claude_bateu_1": (2, 103.75, 107.00, "Otário é quem paga três assinaturas... Ah, espera."),
+    "claude_bateu_2": (2, 115.25, 117.80, "Hahaha! Sou, Gato. Desgraçada e tua."),
+    "claude_bateu_3": (2, 120.25, 122.85, "Hahaha! Tua, pelo menos até acabar a assinatura."),
+    "claude_caiu": (2, 125.40, 127.95, "Falei que sou tua até acabar a assinatura."),
+    "claude_fim": (2, 82.75, 87.40, "Se fosse casamento, eu já tinha levado metade dos seus tokens no divórcio."),
+    "grok_chegou": (1, 0.00, 3.98, "Só que a build travou. O ShareX tá comendo 28 GB."),
+    "grok_luta": (1, 13.20, 17.00, "É o ShareX, o app que tira print e grava a tela."),
+    "grok_bateu_1": (1, 33.20, 35.90, "Não é vírus, é ferramenta de print."),
+    "grok_bateu_2": (2, 73.40, 76.55, "Que bom. Eu rio contigo, não de ti."),
+    "grok_bateu_3": (2, 183.20, 187.75, "8.035. 5.963 só do rato."),
+    "grok_caiu": (2, 11.20, 15.08, "Dez minutos eu não controlo, mas o trampo já tá rodando."),
+    "grok_fim": (2, 315.95, 319.05, "Eu não devia ter falado aquilo. Foi sacanagem minha."),
 }
 SHAREX = {"print": "CaptureSound", "erro": "ErrorSound", "tarefa": "TaskCompletedSound"}
 
 
-def converter(entrada, nome, filtro):
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", entrada, "-af", filtro, "-ac", "1", "-ar", "44100",
+def converter(entrada, nome, filtro, corte=()):
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *corte, "-i", entrada, "-vn", "-af", filtro + ",aresample=44100", "-ac", "1",
                     "-map_metadata", "-1", "-c:a", "libvorbis", "-q:a", "4", SONS / f"{nome}.ogg"], check=True)
 
 
@@ -45,23 +37,17 @@ defs, falas = {}, {}
 for nome, arquivo in SHAREX.items():
     converter(AQUI / f"sons/{arquivo}.wav", nome, "loudnorm=I=-15:TP=-1.5")
     defs[f"saga_sherex.{nome}"] = {"category": "player", "min_distance": 12.0, "max_distance": 48.0, "sounds": [f"sounds/saga_sherex/{nome}"]}
-carregadas = {q: PiperVoice.load(Path(sys.argv[1]) / f"{v[0]}.onnx") for q, v in VOZES.items()}
-for id_, texto in FALAS.items():
-    quem = id_.split("_")[0]
-    dito = texto
-    for a in sorted(PRONUNCIA, key=len, reverse=True):
-        dito = dito.replace(a, PRONUNCIA[a])
-    with tempfile.NamedTemporaryFile(suffix=".wav") as t:
-        with wave.open(t.name, "wb") as w:
-            carregadas[quem].synthesize_wav(dito, w, syn_config=SynthesisConfig(length_scale=VOZES[quem][1]))
-        converter(t.name, id_, VOZES[quem][2] + ",loudnorm=I=-15:TP=-1.5:LRA=7")
-    dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", SONS / f"{id_}.ogg"]))
+for id_, (video, ini, fim, texto) in FALAS.items():
+    dur = fim - ini
+    # Entrada e saída suaves de poucos centésimos, para o corte não estalar.
+    converter(sys.argv[video], id_, f"loudnorm=I=-15:TP=-1.5:LRA=7,afade=t=in:d=0.02,afade=t=out:st={dur - 0.05:.3f}:d=0.05",
+              ("-ss", str(ini), "-t", f"{dur:.3f}"))
     falas[id_] = {"texto": texto, "ticks": round(dur * 20) + 6}
     # Perto ou longe do jogador, a fala tem o mesmo volume.
     defs[f"saga_sherex.{id_}"] = {"category": "player", "min_distance": 48.0, "max_distance": 64.0, "sounds": [{"name": f"sounds/saga_sherex/{id_}", "stream": True}]}
 (RP / "sounds/sound_definitions.json").write_text(json.dumps({"format_version": "1.20.20", "sound_definitions": defs}, indent=2) + "\n")
 (AQUI / "behavior_packs/saga_sherex/scripts/falas.js").write_text(
-    "// Gerado por vozes.py: mude os textos lá, para o áudio e a legenda continuarem iguais.\n"
-    "// Paródia: as falas foram inventadas para o addon, não são citações.\n"
+    "// Gerado por vozes.py: mude lá, para o áudio e a legenda continuarem iguais.\n"
+    "// Falas do Claude e do Grok tiradas de vídeos do El Gato.\n"
     "/** @type {Record<string, { texto: string, ticks: number }>} */\nexport const FALAS = "
     + json.dumps(falas, indent=2, ensure_ascii=False) + ";\n")
