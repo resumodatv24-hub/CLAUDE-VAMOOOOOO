@@ -24,3 +24,7 @@ Instalado em `.claude/skills/` e `.claude/output-styles/`:
 
 Skill em `.claude/skills/desenho-animado/`. Peça: "usa a skill de desenho animado e faz um short de 20 segundos, com
 bonecos em 3D, contando essa história: …". Na primeira vez, o Claude monta o projeto Remotion (precisa de Node e ffmpeg).
+
+## Código humano
+
+Skill em `.claude/skills/human-code/`. O Claude usa sozinho ao mexer em código: menos comentário óbvio, menos abstração, nomes curtos.
