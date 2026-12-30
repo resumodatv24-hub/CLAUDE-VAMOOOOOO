@@ -9,14 +9,14 @@
     ],
     "pattern": [
       "RRR",
-      "OOO"
+      "FFF"
     ],
     "key": {
       "R": {
         "item": "minecraft:redstone"
       },
-      "O": {
-        "item": "minecraft:gold_ingot"
+      "F": {
+        "item": "minecraft:iron_ingot"
       }
     },
     "unlock": [

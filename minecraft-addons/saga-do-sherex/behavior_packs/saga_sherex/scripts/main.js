@@ -225,7 +225,7 @@ system.runInterval(() => {
       titulo("§5SHAREX INSTALADO", "§fEspera... QUEM INSTALOU?!", SOM.tarefa);
       world.sendMessage("§e[Objetivo]§r O Sherex está comendo o seu mundo! Minere e faça o §6Chip do Claude§r e o §fChip do Grok§r na bancada.");
       world.sendMessage("§e[Receita]§r 1 redstone no meio e 8 barras em volta: cobre (Claude) ou ferro (Grok).");
-      world.sendMessage("§e[Dica]§r Quanto menos RAM livre, mais ele come e tira print. O §aPente de RAM§r dá mais espaço: 3 redstones em cima de 3 barras de ouro.");
+      world.sendMessage("§e[Dica]§r Quanto menos RAM livre, mais ele come e tira print. O §aPente de RAM§r dá mais espaço: 3 redstones em cima de 3 barras de ferro.");
     }
   } else if (s.fase !== "esperando") ativo(p);
   if (s.t % 5 === 0) salvar();

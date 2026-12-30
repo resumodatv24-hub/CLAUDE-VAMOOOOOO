@@ -40,7 +40,7 @@ Os direitos são dos autores. Peça permissão antes de distribuir o addon.
 | Claude | 1 redstone | barras de cobre |
 | Grok | 1 redstone | barras de ferro |
 
-Pente de RAM: 3 redstones em cima de 3 barras de ouro.
+Pente de RAM: 3 redstones em cima de 3 barras de ferro.
 
 ## Para gravar de novo (com trapaças ligadas)
 
