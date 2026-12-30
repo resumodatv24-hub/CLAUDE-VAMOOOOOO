@@ -16,15 +16,15 @@
         "controller.render.saga_sherex"
       ],
       "animations": {
+        "olhar": "animation.common.look_at_target",
         "andar": "animation.saga_sherex.andar",
-        "bracos": "animation.saga_sherex.bracos",
-        "mastigar": "animation.saga_sherex.mastigar"
+        "bracos": "animation.saga_sherex.bracos"
       },
       "scripts": {
         "animate": [
+          "olhar",
           "andar",
-          "bracos",
-          "mastigar"
+          "bracos"
         ]
       }
     }

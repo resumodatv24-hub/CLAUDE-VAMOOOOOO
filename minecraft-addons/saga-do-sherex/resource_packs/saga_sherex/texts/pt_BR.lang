@@ -1,8 +1,0 @@
-pack.name=Saga do Sherex
-pack.description=Paródia de fã: o ShareX se instalou no seu mundo. Faça o Claude e o Grok para parar o Sherex!
-entity.saga_sherex:claude.name=Claude
-entity.saga_sherex:grok.name=Grok
-entity.saga_sherex:sherex.name=Sherex
-item.saga_sherex:chip_claude=Chip do Claude
-item.saga_sherex:chip_grok=Chip do Grok
-item.saga_sherex:print=Print

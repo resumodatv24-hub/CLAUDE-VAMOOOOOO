@@ -81,22 +81,23 @@ def modelo(nome, lado, ossos, altura=2):
 PRETO, BRANCO = (24, 24, 30), (245, 243, 235)
 
 
-def robo(nome, corpo, junta, luz, camera):
-    e = {"frente": [(0, 0, 10, 10, nome)]}  # a cabeça é o ícone do app
-    peito = [(1, 1, 4, 3, BRANCO), (2, 2, 2, 1, PRETO)] if camera else [(3, 0, 2, 6, (200, 40, 50)), (2, 0, 4, 1, BRANCO)]  # crachá ou gravata
+def robo(nome, corpo, juntas, luz, app, peito, camera=False):
+    """juntas: cores da antena, braço direito, braço esquerdo, perna direita e perna esquerda."""
+    antena, bd, be, pd, pe = juntas
     # O Claude já nasce com os braços esticados, segurando a câmera.
-    braco = lambda x: ([x, 12, -7], [3, 3, 8], junta, {}) if camera else ([x, 8, -1], [3, 8, 3], junta, {})
+    braco = lambda x, cor: ([x, 12, -7], [3, 3, 8], cor, {}) if camera else ([x, 8, -1], [3, 8, 3], cor, {})
     o = {
         "raiz": (None, [0, 0, 0], []),
         "body": ("raiz", [0, 8, 0], [([-4, 8, -2], [8, 8, 5], corpo, {"frente": peito})]),
         "head": ("raiz", [0, 16, 0], [
-            ([-5, 16, -4], [10, 10, 8], corpo, e),
-            ([-0.5, 26, -0.5], [1, 3, 1], junta, {}),
+            # A cabeça é o ícone do app.
+            ([-5, 16, -4], [10, 10, 8], corpo, {"frente": [(0, 0, 10, 10, app)]}),
+            ([-0.5, 26, -0.5], [1, 3, 1], antena, {}),
             ([-1, 29, -1], [2, 2, 2], luz, {})]),
-        "braco_d": ("raiz", [-5.5, 15, 0], [braco(-7)]),
-        "braco_e": ("raiz", [5.5, 15, 0], [braco(4)]),
-        "perna_d": ("raiz", [-2, 8, 0], [([-4, 0, -1], [3, 8, 3], junta, {})]),
-        "perna_e": ("raiz", [2, 8, 0], [([1, 0, -1], [3, 8, 3], junta, {})]),
+        "braco_d": ("raiz", [-5.5, 15, 0], [braco(-7, bd)]),
+        "braco_e": ("raiz", [5.5, 15, 0], [braco(4, be)]),
+        "perna_d": ("raiz", [-2, 8, 0], [([-4, 0, -1], [3, 8, 3], pd, {})]),
+        "perna_e": ("raiz", [2, 8, 0], [([1, 0, -1], [3, 8, 3], pe, {})]),
     }
     if camera:
         o["camera"] = ("raiz", [0, 13, -8], [
@@ -106,62 +107,20 @@ def robo(nome, corpo, junta, luz, camera):
 
 
 TEX.mkdir(parents=True, exist_ok=True)
-robo("claude", (222, 125, 88), (176, 88, 60), (255, 210, 80), True)
-robo("grok", (52, 54, 64), (30, 31, 38), (235, 240, 250), False)
+CRACHA = [(1, 1, 4, 3, BRANCO), (2, 2, 2, 1, PRETO)]
+GRAVATA = [(3, 0, 2, 6, (200, 40, 50)), (2, 0, 4, 1, BRANCO)]
+PENTE_DE_RAM = [(1, 2, 6, 3, (38, 130, 72)), (2, 3, 1, 1, PRETO), (4, 3, 1, 1, PRETO), (1, 5, 6, 1, (232, 190, 70))]
+robo("claude", (222, 125, 88), [(176, 88, 60)] * 5, (255, 210, 80), "claude", CRACHA, camera=True)
+robo("grok", (52, 54, 64), [(30, 31, 38)] * 5, (235, 240, 250), "grok", GRAVATA)
+# Cada braço e perna do Sherex tem uma cor do logo do ShareX.
+AZUL, VERDE, VERMELHO, AMARELO = (45, 125, 255), (15, 175, 45), (250, 40, 35), (255, 190, 10)
+robo("sherex", (236, 239, 245), [(120, 126, 140), AZUL, VERDE, VERMELHO, AMARELO], VERMELHO, "sharex", PENTE_DE_RAM)
 
-CINZA, ROSA = (150, 146, 150), (240, 160, 170)
-ROXO, VERDE, OURO = (122, 74, 176), (38, 130, 72), (232, 190, 70)
-BOCA = [(1, 6, 12, 5, (60, 14, 30))] + [(i, 6, 1, 2, BRANCO) for i in (2, 4, 9, 11)] + [(i, 10, 1, 1, BRANCO) for i in (3, 10)]
-RAM = {f: [(1, y, 3, 2, PRETO) for y in (1, 4)] + [(0, 8, 5, 1, OURO)] for f in ("dir", "esq")}
-modelo("sherex", 128, {
-    "raiz": (None, [0, 0, 0], []),
-    "body": ("raiz", [0, 4, 0], [
-        ([-7, 4, -6], [14, 13, 12], ROXO, {"frente": BOCA}),
-        ([-3, 3, -9], [6, 5, 1], BRANCO, {"frente": [(1, 1, 4, 3, CINZA), (2, 2, 1, 1, PRETO), (4, 2, 1, 1, PRETO)]}),  # print do rato na boca
-        ([-3, 7, -8], [6, 1, 2], (214, 70, 100), {}),
-        ([-6, 17, -2], [2, 9, 5], VERDE, RAM), ([4, 17, -2], [2, 9, 5], VERDE, RAM)]),  # chifres de pente de memória
-    "head": ("body", [0, 15, -6], [
-        ([-5, 11, -9], [10, 10, 3], (60, 60, 72), {"frente": [(1, 1, 8, 8, "sharex")]})]),  # o olho é o logo do ShareX
-    "braco_d": ("raiz", [-8, 13, 0], [([-10, 5, -2], [3, 9, 4], ROXO, {})]),
-    "braco_e": ("raiz", [8, 13, 0], [([7, 5, -2], [3, 9, 4], ROXO, {})]),
-    "perna_d": ("raiz", [-3.5, 4, 0], [([-6, 0, -3], [5, 4, 6], (88, 50, 134), {})]),
-    "perna_e": ("raiz", [3.5, 4, 0], [([1, 0, -3], [5, 4, 6], (88, 50, 134), {})]),
-})
-
-
-def icone(nome, linhas, cores):
-    img = Image.new("RGBA", (16, 16))
-    for y, l in enumerate(linhas):
-        assert len(l) == 16, (nome, y)
-        for x, c in enumerate(l):
-            if c != ".":
-                img.putpixel((x, y), cores[c] + (255,))
-    img.save(TEX / f"{nome}.png")
-
-
-CORES = {"k": PRETO, "w": BRANCO, "g": CINZA, "r": ROSA, "s": (30, 44, 66)}
 for app in ("claude", "grok"):
     logo(app, 64).save(TEX / f"chip_{app}.png")
-icone("print", [
-    "................", ".kkkkkkkkkkkkkk.", ".kwwwwwwwwwwwwk.", ".kwsssssssssswk.", ".kwsggssssggswk.", ".kwsgrgssgrgswk.",
-    ".kwssggggggsswk.", ".kwssgkggkgsswk.", ".kwssggggggsswk.", ".kwsssgrrgssswk.", ".kwssssggsssswk.", ".kwsssssssssswk.",
-    ".kwwwwwwwwwwwwk.", ".kwwwwwwwwwwwwk.", ".kkkkkkkkkkkkkk.", "................"], CORES)
-
-# Ícone dos pacotes: a cara do Sherex, tirada da própria textura.
-ossos = {b["name"]: b for b in json.loads((RP / "models/entity/sherex.geo.json").read_text())["minecraft:geometry"][0]["bones"]}
-textura = Image.open(TEX / "sherex.png")
-
-
-def frente(osso):
-    c = ossos[osso]["cubes"][0]
-    (w, h, d), (u, v) = c["size"], c["uv"]
-    return textura.crop(((u + d) * E, (v + d) * E, (u + d + w) * E, (v + d + h) * E))
-
-
-capa = Image.new("RGBA", (18 * E, 18 * E), (30, 34, 48, 255))
-capa.paste(frente("body"), (2 * E, 4 * E))
-capa.paste(frente("head"), (4 * E, 1 * E))
-capa = capa.resize((256, 256), Image.LANCZOS)
+# Ícone dos pacotes: o rosto do Sherex.
+capa = Image.new("RGBA", (256, 256), (236, 239, 245, 255))
+capa.alpha_composite(logo("sharex", 224), (16, 16))
 for p in (RP, RP.parent.parent / "behavior_packs/saga_sherex"):
     p.mkdir(parents=True, exist_ok=True)
     capa.save(p / "pack_icon.png")

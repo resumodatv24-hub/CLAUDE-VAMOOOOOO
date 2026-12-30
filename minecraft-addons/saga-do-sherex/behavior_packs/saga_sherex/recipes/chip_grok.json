@@ -8,14 +8,11 @@
       "crafting_table"
     ],
     "pattern": [
-      "PMP",
+      "MMM",
       "MRM",
-      "PMP"
+      "MMM"
     ],
     "key": {
-      "P": {
-        "item": "saga_sherex:print"
-      },
       "M": {
         "item": "minecraft:iron_ingot"
       },
@@ -25,7 +22,7 @@
     },
     "unlock": [
       {
-        "item": "saga_sherex:print"
+        "item": "minecraft:redstone"
       }
     ],
     "result": {

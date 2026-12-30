@@ -7,9 +7,6 @@
     },
     "saga_sherex_chip_grok": {
       "textures": "textures/saga_sherex/chip_grok"
-    },
-    "saga_sherex_print": {
-      "textures": "textures/saga_sherex/print"
     }
   }
 }

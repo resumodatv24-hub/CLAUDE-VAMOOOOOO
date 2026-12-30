@@ -64,15 +64,55 @@
         }
       }
     },
-    "animation.saga_sherex.mastigar": {
-      "loop": true,
+    "animation.saga_sherex.print": {
+      "loop": false,
+      "animation_length": 0.6,
       "bones": {
-        "body": {
-          "scale": [
-            "1.0 + Math.sin(query.life_time * 540.0) * 0.03",
-            "1.0 - Math.sin(query.life_time * 540.0) * 0.05",
-            "1.0 + Math.sin(query.life_time * 540.0) * 0.03"
-          ]
+        "head": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.15": [
+              0,
+              0,
+              -5
+            ],
+            "0.3": [
+              0,
+              0,
+              -5
+            ],
+            "0.6": [
+              0,
+              0,
+              0
+            ]
+          },
+          "scale": {
+            "0.0": [
+              1,
+              1,
+              1
+            ],
+            "0.15": [
+              1.35,
+              1.35,
+              1.35
+            ],
+            "0.3": [
+              1.35,
+              1.35,
+              1.35
+            ],
+            "0.6": [
+              1,
+              1,
+              1
+            ]
+          }
         }
       }
     }

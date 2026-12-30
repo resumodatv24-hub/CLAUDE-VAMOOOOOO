@@ -29,8 +29,8 @@
       "minecraft:jump.static": {},
       "minecraft:can_climb": {},
       "minecraft:collision_box": {
-        "width": 1.0,
-        "height": 1.2
+        "width": 0.7,
+        "height": 1.8
       },
       "minecraft:physics": {},
       "minecraft:pushable": {
@@ -66,7 +66,7 @@
     "component_groups": {
       "saga_sherex:fase1": {
         "minecraft:scale": {
-          "value": 0.8
+          "value": 1.0
         }
       },
       "saga_sherex:fase2": {
@@ -76,7 +76,7 @@
       },
       "saga_sherex:fase3": {
         "minecraft:scale": {
-          "value": 2.4
+          "value": 2.2
         }
       },
       "saga_sherex:protegido": {

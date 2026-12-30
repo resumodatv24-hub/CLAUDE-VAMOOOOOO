@@ -1,8 +1,0 @@
-pack.name=Saga do Sherex
-pack.description=Fan parody: ShareX installed itself in your world. Craft Claude and Grok to stop Sherex!
-entity.saga_sherex:claude.name=Claude
-entity.saga_sherex:grok.name=Grok
-entity.saga_sherex:sherex.name=Sherex
-item.saga_sherex:chip_claude=Claude Chip
-item.saga_sherex:chip_grok=Grok Chip
-item.saga_sherex:print=Screenshot

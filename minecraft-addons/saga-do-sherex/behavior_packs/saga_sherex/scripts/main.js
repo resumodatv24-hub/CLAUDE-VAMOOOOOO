@@ -84,7 +84,7 @@ function comer(/** @type {Entity} */ sherex) {
   const bicho = C.BICHOS.flatMap((type) => dim.getEntities({ ...perto, type })).find((e) => !e.nameTag);
   if (bicho) return bicho.remove(), engolir(C.GB.bicho);
   const item = dim.getEntities({ ...perto, type: "item" })
-    .find((e) => !e.getComponent("minecraft:item")?.itemStack.typeId.startsWith(NS)); // os Prints e Chips são do jogador
+    .find((e) => !e.getComponent("minecraft:item")?.itemStack.typeId.startsWith(NS)); // os Chips são do jogador
   if (item) return item.remove(), engolir(C.GB.item);
 
   if (!world.gameRules.mobGriefing) return;
@@ -110,13 +110,14 @@ function comer(/** @type {Entity} */ sherex) {
 
 function tirarPrint(/** @type {Entity} */ sherex, /** @type {Player} */ p) {
   if (distancia(sherex, p) > 20) return;
-  const { x, y, z } = sherex.location;
   s.prints++;
+  // O print sai da cabeça: ela avança, dá o clarão e volta.
+  sherex.lookAt(p.getHeadLocation());
+  sherex.playAnimation("animation.saga_sherex.print");
   sherex.dimension.playSound("camera.take_picture", sherex.location);
-  sherex.dimension.spawnParticle("minecraft:camera_shoot_explosion", { x, y: y + 1.5, z });
-  sherex.dimension.spawnItem(new ItemStack(`${NS}print`), { x, y: y + 1, z });
+  sherex.dimension.spawnParticle("minecraft:camera_shoot_explosion", sherex.getHeadLocation());
   p.addEffect("slowness", 40, { amplifier: 1 });
-  if (s.prints === 1) p.sendMessage("§5*PRINT!*§r Ele tirou print de você e deixou cair. Pegue: serve para fazer as IAs.");
+  if (s.prints === 1) p.sendMessage("§5*PRINT!*§r O Sherex tirou print de você. Cada print deixa você lento!");
 }
 
 function cenaDaTrava() {
@@ -190,8 +191,8 @@ system.runInterval(() => {
     if (s.t >= C.INSTALACAO) {
       Object.assign(s, { fase: "ativo", t: 0 });
       titulo("§5SHAREX INSTALADO", "§fEspera... QUEM INSTALOU?!", "mob.warden.roar");
-      world.sendMessage("§e[Objetivo]§r O Sherex está comendo o seu mundo! Junte os §bPrints§r que ele deixa cair e faça o §6Chip do Claude§r e o §fChip do Grok§r na bancada.");
-      world.sendMessage("§e[Receita]§r Prints nos 4 cantos, redstone no meio e, nos outros 4 espaços, cobre (Claude) ou ferro (Grok).");
+      world.sendMessage("§e[Objetivo]§r O Sherex está comendo o seu mundo! Minere e faça o §6Chip do Claude§r e o §fChip do Grok§r na bancada.");
+      world.sendMessage("§e[Receita]§r 1 redstone no meio e 8 barras em volta: cobre (Claude) ou ferro (Grok).");
     }
   } else if (s.fase !== "esperando") ativo(p);
   if (s.t % 5 === 0) salvar();
@@ -238,7 +239,6 @@ world.afterEvents.entityDie.subscribe(({ deadEntity }) => {
   s = { fase: "desinstalado", t: 0, ram: s.ram, prints: s.prints };
   salvar();
   titulo("§aSHEREX DESINSTALADO", `§f${s.ram.toFixed(1)} GB liberados`, "random.levelup");
-  dimension.spawnItem(new ItemStack(`${NS}print`, 16), location);
   system.runTimeout(() => fala("claude", "Pronto! Para não acontecer de novo, instalei o Sherex 2."), 100);
   system.runTimeout(() => fala("grok", "..."), 140);
 });

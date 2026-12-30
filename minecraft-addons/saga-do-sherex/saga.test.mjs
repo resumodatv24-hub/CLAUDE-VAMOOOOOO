@@ -13,6 +13,7 @@ class Entity {
   constructor(typeId, location) { Object.assign(this, { typeId, location: { ...location }, id: String(++seq), tags: new Set(), eventos: [], isValid: true, dimension: dim, vida: 300, nameTag: "" }); }
   addTag(t) { this.tags.add(t); } removeTag(t) { this.tags.delete(t); } hasTag(t) { return this.tags.has(t); }
   teleport(l) { this.location = { ...l }; } tryTeleport(l) { this.teleport(l); return true; }
+  playAnimation(e) { this.eventos.push(e); } lookAt() {} getHeadLocation() { return this.location; }
   triggerEvent(e) { this.eventos.push(e); }
   getComponent(c) {
     if (c === "minecraft:item") return { itemStack: { typeId: this.item } };
@@ -86,7 +87,7 @@ const estado = () => JSON.parse(props.get("saga_sherex:estado"));
 const usarChip = (n) => ((jogador.mao = "chip"), eventos.itemUse({ source: jogador, itemStack: { typeId: `saga_sherex:chip_${n}` } }));
 const matar = (m) => (m.remove(), eventos.entityDie({ deadEntity: m }));
 
-test("instala sozinho, come o mundo e larga prints", () => {
+test("instala sozinho, come o mundo e tira prints com a cabeça", () => {
   passar(C.ESPERA - 1);
   assert.ok(!mob("sherex"));
   for (let x = -4; x <= 4; x++) for (let y = 0; y <= 3; y++) for (let z = 5; z <= 12; z++) blocos.set(chave(x, y, z), "minecraft:planks");
@@ -101,7 +102,8 @@ test("instala sozinho, come o mundo e larga prints", () => {
   assert.ok(!vaca.isValid && mimosa.isValid, "poupa bicho com nome");
   assert.ok(blocos.size < antes - 20, "comeu blocos");
   assert.ok(estado().ram > 2 && estado().prints >= 3);
-  assert.equal(mobs.filter((m) => m.item === "saga_sherex:print").length, estado().prints, "não come os prints");
+  assert.equal(mob("sherex").eventos.filter((e) => e === "animation.saga_sherex.print").length, estado().prints);
+  assert.ok(!mobs.some((m) => m.typeId === "item"), "não larga nada");
 });
 
 test("com mobGriefing desligado não quebra nada, e nunca leva baú", () => {
@@ -118,7 +120,7 @@ test("com 28 GB o mundo trava e destrava", () => {
   for (let i = 0; i < 40; i++) dim.spawnEntity("minecraft:pig", { x: 0, y: 0, z: 8 });
   passar(41);
   assert.equal(estado().ram, 28);
-  assert.equal(mob("sherex").eventos.at(-1), "saga_sherex:fase3");
+  assert.equal(mob("sherex").eventos.filter((e) => e.startsWith("saga_sherex:")).at(-1), "saga_sherex:fase3");
   passar(C.TRAVA_A_CADA + C.TRAVADO);
   assert.ok(jogador.titulos.some((t) => t.includes("TRAVOU")));
   assert.equal(jogador.permissoes[2], true);
@@ -143,14 +145,14 @@ test("um sozinho não basta; se um cair, a desinstalação para e o chip volta",
   assert.ok(!mob("sherex").eventos.includes("saga_sherex:lutando"));
   usarChip("grok");
   passar(1);
-  assert.equal(mob("sherex").eventos.at(-1), "saga_sherex:lutando");
+  assert.equal(mob("sherex").eventos.filter((e) => e.startsWith("saga_sherex:")).at(-1), "saga_sherex:lutando");
   mob("sherex").vida = 100;
   passar(1);
   assert.match(jogador.barra, /66%/);
   matar(mob("grok"));
   assert.ok(mobs.some((m) => m.item === "saga_sherex:chip_grok"));
   passar(1);
-  assert.equal(mob("sherex").eventos.at(-1), "saga_sherex:protegido");
+  assert.equal(mob("sherex").eventos.filter((e) => e.startsWith("saga_sherex:")).at(-1), "saga_sherex:protegido");
   assert.equal(mob("sherex").vida, 300);
 });
 

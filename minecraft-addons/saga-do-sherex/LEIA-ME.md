@@ -23,19 +23,16 @@ Grok vêm do pacote [LobeHub Icons](https://github.com/lobehub/lobe-icons) (MIT)
 
 1. Depois de 1 minuto aparece "Instalando ShareX...". Aos 100%, o Sherex nasce perto de você.
 2. Ele come blocos, itens no chão e bichos. Cada mordida soma RAM, e ele cresce. Bater nele não adianta: "Acesso negado!".
-3. A cada 10 segundos ele tira um print de você e deixa cair um **Print**. Junte 8.
-4. Faça os dois chips na bancada e use cada um para chamar a IA.
+3. A cada 10 segundos ele tira um print de você com a cabeça, e você fica lento por 2 segundos.
+4. Minere, faça os dois chips na bancada e use cada um para chamar a IA.
 5. Com o Claude e o Grok juntos, a desinstalação começa e o Sherex passa a levar dano. Ajude na luta: se um dos dois
    cair, o Sherex se cura, e você precisa usar de novo o chip que caiu no chão.
 6. Se a RAM chegar a 28 GB, o mundo "trava" por 3 segundos a cada minuto.
 
-| Chip do Claude | Chip do Grok |
-| --- | --- |
-| Print, Cobre, Print | Print, Ferro, Print |
-| Cobre, Redstone, Cobre | Ferro, Redstone, Ferro |
-| Print, Cobre, Print | Print, Ferro, Print |
-
-(Cobre e Ferro são as barras.)
+| Chip | No meio | Em volta (8) |
+| --- | --- | --- |
+| Claude | 1 redstone | barras de cobre |
+| Grok | 1 redstone | barras de ferro |
 
 ## Para gravar de novo (com trapaças ligadas)
 
