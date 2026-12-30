@@ -1,5 +1,6 @@
 // Roda a história inteira contra um Minecraft de mentira. Uso: node --test saga.test.mjs
 import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { test } from "node:test";
 
@@ -23,18 +24,19 @@ class Entity {
   remove() { this.isValid = false; mobs = mobs.filter((m) => m !== this); }
 }
 class Player extends Entity {
-  constructor() { super("minecraft:player", { x: 0.5, y: 0, z: 0.5 }); Object.assign(this, { name: "Jogador", permissoes: {}, titulos: [], barra: "", efeitos: 0, avisos: [] }); }
+  constructor() { super("minecraft:player", { x: 0.5, y: 0, z: 0.5 }); Object.assign(this, { name: "Jogador", permissoes: {}, titulos: [], barra: "", sons: [], efeitos: 0, avisos: [] }); }
   inputPermissions = { setPermissionCategory: (c, v) => (this.permissoes[c] = v) };
   onScreenDisplay = { setTitle: (t) => this.titulos.push(t), setActionBar: (t) => (this.barra = t) };
-  getViewDirection() { return { x: 0, y: 0, z: 1 }; } playSound() {} addEffect() { this.efeitos++; } sendMessage(t) { this.avisos.push(t); } getGameMode() { return "Survival"; }
+  getViewDirection() { return { x: 0, y: 0, z: 1 }; } playSound(id) { this.sons.push([agora, id]); } addEffect() { this.efeitos++; } sendMessage(t) { this.avisos.push(t); } getGameMode() { return "Survival"; }
 }
 const bloco = (l) => {
   const c = chave(Math.floor(l.x), Math.floor(l.y), Math.floor(l.z)), typeId = blocos.get(c) ?? "minecraft:air";
   return { typeId, isAir: typeId === "minecraft:air", isLiquid: false, center: () => l, setType: () => blocos.delete(c),
     getComponent: () => (typeId === "minecraft:chest" ? {} : undefined) };
 };
+const sonsDoMundo = new Set();
 const dim = {
-  id: "minecraft:overworld", heightRange: { min: -64, max: 320 }, playSound() {}, spawnParticle() {}, getBlock: bloco,
+  id: "minecraft:overworld", heightRange: { min: -64, max: 320 }, playSound: (id) => sonsDoMundo.add(id), spawnParticle() {}, getBlock: bloco,
   spawnEntity: (t, l) => { const e = new Entity(t, l); mobs.push(e); return e; },
   spawnItem: (i, l) => { const e = new Entity("item", l); e.item = i.typeId; e.n = i.amount; mobs.push(e); },
   getEntities: ({ type }) => mobs.filter((m) => m.typeId === type || m.typeId === `minecraft:${type}`),
@@ -46,6 +48,7 @@ globalThis.__mc = {
     Player, EquipmentSlot: { Mainhand: "Mainhand" }, InputPermissionCategory: { Camera: 1, Movement: 2 },
     ItemStack: class { constructor(t, n) { Object.assign(this, { typeId: t, amount: n ?? 1 }); } },
     system: {
+      get currentTick() { return agora; },
       afterEvents: { scriptEventReceive: evento("scriptEvent") },
       runTimeout: (f, t) => agendar(f, t), runInterval: (f, t) => agendar(f, t, t),
     },
@@ -169,4 +172,24 @@ test("os dois juntos vencem, acaba de verdade e dá para reinstalar", () => {
   assert.ok(mob("sherex") && estado().ram < 1);
   eventos.scriptEvent({ id: "saga_sherex:desinstalar" });
   assert.ok(!mob("sherex"));
+});
+
+test("sons: todo som próprio existe e as falas não se atropelam", async () => {
+  const rp = new URL("./resource_packs/saga_sherex/", import.meta.url);
+  const defs = JSON.parse(readFileSync(new URL("sounds/sound_definitions.json", rp))).sound_definitions;
+  for (const d of Object.values(defs)) for (const x of d.sounds) assert.ok(existsSync(new URL(`${x.name ?? x}.ogg`, rp)));
+  const { FALAS } = await import("./behavior_packs/saga_sherex/scripts/falas.js");
+  for (const id of Object.keys(FALAS)) assert.ok(defs[`saga_sherex.${id}`], id);
+  const tocados = [...jogador.sons.map(([, id]) => id), ...sonsDoMundo].filter((id) => id.startsWith("saga_sherex."));
+  for (const id of tocados) assert.ok(defs[id], id);
+  for (const id of ["print", "erro", "tarefa", "claude_chegou", "claude_luta", "claude_fim", "grok_luta", "grok_caiu", "grok_fim"])
+    assert.ok(tocados.includes(`saga_sherex.${id}`), `faltou tocar ${id}`);
+  const falas = jogador.sons.map(([em, id]) => [em, FALAS[id.replace("saga_sherex.", "")]]).filter(([, f]) => f);
+  falas.forEach(([em, f], i) => i + 1 < falas.length && assert.ok(falas[i + 1][0] >= em + f.ticks, f.texto));
+  // Bater dez vezes seguidas no Claude rende uma fala só.
+  passar(30);
+  const antes = jogador.sons.length;
+  for (let i = 0; i < 10; i++) eventos.entityHitEntity({ damagingEntity: jogador, hitEntity: new Entity("saga_sherex:claude", jogador.location) });
+  passar(30);
+  assert.equal(jogador.sons.length, antes + 1);
 });

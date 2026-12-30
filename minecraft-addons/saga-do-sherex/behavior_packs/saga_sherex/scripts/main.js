@@ -1,9 +1,12 @@
 import { EquipmentSlot, InputPermissionCategory, ItemStack, Player, system, world } from "@minecraft/server";
 import * as C from "./config.js";
+import { FALAS } from "./falas.js";
 
 const NS = "saga_sherex:";
 const CHAVE = `${NS}estado`;
 const TAG_TRAVADO = "saga_sherex_travado";
+/** Sons oficiais do ShareX, no pacote de recursos. */
+const SOM = { print: "saga_sherex.print", erro: "saga_sherex.erro", tarefa: "saga_sherex.tarefa" };
 const NOMES = { claude: "§6Claude", grok: "§fGrok", sherex: "§5Sherex" };
 /** @typedef {import("@minecraft/server").Entity} Entity */
 
@@ -15,7 +18,17 @@ let s = { fase: "esperando", t: 0, ram: 0, prints: 0 };
 let pronto = false;
 
 const salvar = () => world.setDynamicProperty(CHAVE, JSON.stringify(s));
-const fala = (/** @type {keyof typeof NOMES} */ quem, /** @type {string} */ texto) => world.sendMessage(`§l${NOMES[quem]}:§r ${texto}`);
+let livreEm = 0;
+/** Voz e legenda, para todos. Uma fala espera a outra acabar. */
+function fala(/** @type {string} */ id) {
+  const { texto, ticks } = FALAS[id];
+  const inicio = Math.max(system.currentTick + 1, livreEm);
+  livreEm = inicio + ticks;
+  system.runTimeout(() => {
+    world.sendMessage(`§l${id.startsWith("claude") ? NOMES.claude : NOMES.grok}:§r ${texto}`);
+    for (const p of world.getAllPlayers()) p.playSound(`saga_sherex.${id}`);
+  }, inicio - system.currentTick);
+}
 const sortear = (/** @type {any[]} */ lista) => lista[Math.floor(Math.random() * lista.length)];
 const distancia = (/** @type {Entity} */ a, /** @type {Entity} */ b) =>
   Math.hypot(a.location.x - b.location.x, a.location.y - b.location.y, a.location.z - b.location.z);
@@ -77,7 +90,7 @@ function comer(/** @type {Entity} */ sherex) {
     if (C.faseDe(s.ram) === antes) return;
     sherex.triggerEvent(`${NS}fase${C.faseDe(s.ram)}`);
     dim.playSound("random.burp", sherex.location);
-    fala("sherex", "BURP! Quero mais RAM!");
+    world.sendMessage(`§l${NOMES.sherex}:§r BURP! Quero mais RAM!`);
   };
 
   // Bicho com nome é de estimação: fica de fora.
@@ -114,14 +127,14 @@ function tirarPrint(/** @type {Entity} */ sherex, /** @type {Player} */ p) {
   // O print sai da cabeça: ela avança, dá o clarão e volta.
   sherex.lookAt(p.getHeadLocation());
   sherex.playAnimation("animation.saga_sherex.print");
-  sherex.dimension.playSound("camera.take_picture", sherex.location);
+  sherex.dimension.playSound(SOM.print, sherex.location);
   sherex.dimension.spawnParticle("minecraft:camera_shoot_explosion", sherex.getHeadLocation());
   p.addEffect("slowness", 40, { amplifier: 1 });
   if (s.prints === 1) p.sendMessage("§5*PRINT!*§r O Sherex tirou print de você. Cada print deixa você lento!");
 }
 
 function cenaDaTrava() {
-  titulo("§cO MUNDO TRAVOU", "§fO Sherex está comendo 28 GB", "beacon.deactivate");
+  titulo("§cO MUNDO TRAVOU", "§fO Sherex está comendo 28 GB", SOM.erro);
   for (const p of world.getAllPlayers()) travar(p, true);
   system.runTimeout(() => {
     for (const p of world.getAllPlayers()) if (p.hasTag(TAG_TRAVADO)) travar(p, false);
@@ -147,8 +160,8 @@ function ativo(/** @type {Player} */ p) {
     s.fase = juntas ? "lutando" : "ativo";
     sherex.triggerEvent(NS + (juntas ? "lutando" : "protegido"));
     if (juntas) {
-      fala("grok", "Achei o processo escondido. É o Sherex!");
-      fala("claude", "Permissão concedida. Desinstalando!");
+      fala("grok_luta");
+      fala("claude_luta");
       titulo("§5SHEREX", "§fClaude e Grok contra os 28 GB", "mob.warden.roar");
     } else {
       sherex.getComponent("minecraft:health")?.resetToMaxValue();
@@ -188,9 +201,10 @@ system.runInterval(() => {
   if (s.fase === "esperando" && s.t >= C.ESPERA) Object.assign(s, { fase: "instalando", t: 0 });
   else if (s.fase === "instalando") {
     barra(`§fInstalando ShareX... §a${Math.min(100, Math.round((s.t / C.INSTALACAO) * 100))}%`);
+    for (const j of world.getAllPlayers()) j.playSound("random.click");
     if (s.t >= C.INSTALACAO) {
       Object.assign(s, { fase: "ativo", t: 0 });
-      titulo("§5SHAREX INSTALADO", "§fEspera... QUEM INSTALOU?!", "mob.warden.roar");
+      titulo("§5SHAREX INSTALADO", "§fEspera... QUEM INSTALOU?!", SOM.tarefa);
       world.sendMessage("§e[Objetivo]§r O Sherex está comendo o seu mundo! Minere e faça o §6Chip do Claude§r e o §fChip do Grok§r na bancada.");
       world.sendMessage("§e[Receita]§r 1 redstone no meio e 8 barras em volta: cobre (Claude) ou ferro (Grok).");
     }
@@ -214,17 +228,20 @@ world.afterEvents.itemUse.subscribe(({ source, itemStack }) => {
   invocar(nome, source, 3);
   const outra = nome === "claude" ? "grok" : "claude";
   if (source.dimension.getEntities({ type: NS + outra }).length) return; // as falas da luta vêm em seguida
-  fala(nome, nome === "claude"
-    ? "Cheguei! Só que ele diz que é \"processo do sistema\". Preciso do Grok para achar onde ele se esconde."
-    : "Cheguei, chefe. Já sei quem é o culpado, mas quem tem permissão para apagar é o Claude. Faz ele aí.");
+  fala(`${nome}_chegou`);
 });
 
 world.afterEvents.entityHitEntity.subscribe(({ damagingEntity, hitEntity }) => {
   if (!(damagingEntity instanceof Player) || !hitEntity.isValid) return;
-  if (hitEntity.typeId === `${NS}claude`) fala("claude", sortear(C.FALAS.claude));
-  else if (hitEntity.typeId === `${NS}grok`) fala("grok", sortear(C.FALAS.grok));
-  else if (hitEntity.typeId === `${NS}sherex` && s.fase === "ativo")
+  if (hitEntity.typeId === `${NS}sherex`) {
+    if (s.fase !== "ativo") return;
     damagingEntity.onScreenDisplay.setActionBar("§cAcesso negado! Só o Claude e o Grok juntos conseguem desinstalar.");
+    damagingEntity.playSound(SOM.erro);
+    return;
+  }
+  const nome = hitEntity.typeId === `${NS}claude` ? "claude" : hitEntity.typeId === `${NS}grok` ? "grok" : undefined;
+  // Quem bate várias vezes seguidas não enche a fila de falas.
+  if (nome && system.currentTick >= livreEm) fala(`${nome}_bateu_${sortear([1, 2, 3])}`);
 });
 
 world.afterEvents.entityDie.subscribe(({ deadEntity }) => {
@@ -233,14 +250,16 @@ world.afterEvents.entityDie.subscribe(({ deadEntity }) => {
   if (typeId === `${NS}claude` || typeId === `${NS}grok`) {
     const nome = typeId === `${NS}claude` ? "claude" : "grok";
     dimension.spawnItem(new ItemStack(`${NS}chip_${nome}`), location);
-    fala(nome, "Limite do plano atingido... pega o meu chip e me liga de novo!");
+    fala(`${nome}_caiu`);
   }
   if (id !== s.id) return;
   s = { fase: "desinstalado", t: 0, ram: s.ram, prints: s.prints };
   salvar();
-  titulo("§aSHEREX DESINSTALADO", `§f${s.ram.toFixed(1)} GB liberados`, "random.levelup");
-  system.runTimeout(() => fala("claude", "Pronto! Para não acontecer de novo, instalei o Sherex 2."), 100);
-  system.runTimeout(() => fala("grok", "..."), 140);
+  titulo("§aSHEREX DESINSTALADO", `§f${s.ram.toFixed(1)} GB liberados`, SOM.tarefa);
+  system.runTimeout(() => {
+    fala("claude_fim");
+    fala("grok_fim");
+  }, 60);
 });
 
 // Só existe um Sherex: cópia que ficou para trás some quando o lugar carrega.

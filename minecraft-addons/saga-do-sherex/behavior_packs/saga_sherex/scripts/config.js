@@ -20,9 +20,4 @@ export const NAO_COME = new Set(
     "structure_block", "jigsaw", "allow", "deny", "border_block", "light_block", "ender_chest"].map((b) => `minecraft:${b}`),
 );
 
-// Paródia: as falas foram inventadas para o addon, não são citações.
-export const FALAS = {
-  claude: ["Você tem toda razão!", "Agora sim está 100% corrigido. Igual às outras 7 vezes.", "Não fui eu que instalei. Eu acho."],
-  grok: ["Eu avisei, chefe.", "Olhei os registros. A culpa é do Claude.", "28 GB. VINTE E OITO."],
-};
 export const faseDe = (/** @type {number} */ ram) => (ram < RAM_TOTAL / 3 ? 1 : ram < (RAM_TOTAL * 2) / 3 ? 2 : 3);

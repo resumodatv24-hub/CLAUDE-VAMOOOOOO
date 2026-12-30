@@ -7,9 +7,12 @@ Não usa experimentos.
 Paródia de fã, sem ligação com El Gato, Anthropic, xAI ou ShareX. As falas foram inventadas. O ShareX de verdade é um
 programa legítimo de prints, não um vírus.
 
-Ícones: o do ShareX vem do [repositório oficial](https://github.com/ShareX/ShareX) (GPL-3.0). Os símbolos do Claude e do
+Ícones e sons: o logo e os sons de print, erro e tarefa do ShareX vêm do [repositório oficial](https://github.com/ShareX/ShareX) (GPL-3.0). Os símbolos do Claude e do
 Grok vêm do pacote [LobeHub Icons](https://github.com/lobehub/lobe-icons) (MIT). As marcas pertencem à Anthropic, à xAI e
 à equipe do ShareX.
+
+As vozes são sintéticas e genéricas ([Piper](https://huggingface.co/rhasspy/piper-voices), faber e cadu, CC0). Não são
+as vozes dos aplicativos nem de pessoas da história.
 
 > **Use um mundo novo.** O Sherex destrói construções de verdade, e o que ele come não volta. Ele poupa baús e outros
 > blocos que guardam itens, e bichos com nome. Para ele não comer blocos: `/gamerule mobGriefing false`.
@@ -40,4 +43,5 @@ Grok vêm do pacote [LobeHub Icons](https://github.com/lobehub/lobe-icons) (MIT)
 - `/scriptevent saga_sherex:desinstalar` some com o Sherex.
 - `/give @s saga_sherex:chip_claude` e `/give @s saga_sherex:chip_grok` pulam a fabricação.
 
-Tempos e textos ficam em `behavior_packs/saga_sherex/scripts/config.js`. As texturas saem do `arte.py`.
+Tempos ficam em `behavior_packs/saga_sherex/scripts/config.js`. As texturas saem do `arte.py`, e as falas (texto e voz),
+do `vozes.py`.

@@ -1,0 +1,183 @@
+{
+  "format_version": "1.20.20",
+  "sound_definitions": {
+    "saga_sherex.print": {
+      "category": "player",
+      "min_distance": 12.0,
+      "max_distance": 48.0,
+      "sounds": [
+        "sounds/saga_sherex/print"
+      ]
+    },
+    "saga_sherex.erro": {
+      "category": "player",
+      "min_distance": 12.0,
+      "max_distance": 48.0,
+      "sounds": [
+        "sounds/saga_sherex/erro"
+      ]
+    },
+    "saga_sherex.tarefa": {
+      "category": "player",
+      "min_distance": 12.0,
+      "max_distance": 48.0,
+      "sounds": [
+        "sounds/saga_sherex/tarefa"
+      ]
+    },
+    "saga_sherex.claude_chegou": {
+      "category": "player",
+      "min_distance": 48.0,
+      "max_distance": 64.0,
+      "sounds": [
+        {
+          "name": "sounds/saga_sherex/claude_chegou",
+          "stream": true
+        }
+      ]
+    },
+    "saga_sherex.claude_luta": {
+      "category": "player",
+      "min_distance": 48.0,
+      "max_distance": 64.0,
+      "sounds": [
+        {
+          "name": "sounds/saga_sherex/claude_luta",
+          "stream": true
+        }
+      ]
+    },
+    "saga_sherex.claude_bateu_1": {
+      "category": "player",
+      "min_distance": 48.0,
+      "max_distance": 64.0,
+      "sounds": [
+        {
+          "name": "sounds/saga_sherex/claude_bateu_1",
+          "stream": true
+        }
+      ]
+    },
+    "saga_sherex.claude_bateu_2": {
+      "category": "player",
+      "min_distance": 48.0,
+      "max_distance": 64.0,
+      "sounds": [
+        {
+          "name": "sounds/saga_sherex/claude_bateu_2",
+          "stream": true
+        }
+      ]
+    },
+    "saga_sherex.claude_bateu_3": {
+      "category": "player",
+      "min_distance": 48.0,
+      "max_distance": 64.0,
+      "sounds": [
+        {
+          "name": "sounds/saga_sherex/claude_bateu_3",
+          "stream": true
+        }
+      ]
+    },
+    "saga_sherex.claude_caiu": {
+      "category": "player",
+      "min_distance": 48.0,
+      "max_distance": 64.0,
+      "sounds": [
+        {
+          "name": "sounds/saga_sherex/claude_caiu",
+          "stream": true
+        }
+      ]
+    },
+    "saga_sherex.claude_fim": {
+      "category": "player",
+      "min_distance": 48.0,
+      "max_distance": 64.0,
+      "sounds": [
+        {
+          "name": "sounds/saga_sherex/claude_fim",
+          "stream": true
+        }
+      ]
+    },
+    "saga_sherex.grok_chegou": {
+      "category": "player",
+      "min_distance": 48.0,
+      "max_distance": 64.0,
+      "sounds": [
+        {
+          "name": "sounds/saga_sherex/grok_chegou",
+          "stream": true
+        }
+      ]
+    },
+    "saga_sherex.grok_luta": {
+      "category": "player",
+      "min_distance": 48.0,
+      "max_distance": 64.0,
+      "sounds": [
+        {
+          "name": "sounds/saga_sherex/grok_luta",
+          "stream": true
+        }
+      ]
+    },
+    "saga_sherex.grok_bateu_1": {
+      "category": "player",
+      "min_distance": 48.0,
+      "max_distance": 64.0,
+      "sounds": [
+        {
+          "name": "sounds/saga_sherex/grok_bateu_1",
+          "stream": true
+        }
+      ]
+    },
+    "saga_sherex.grok_bateu_2": {
+      "category": "player",
+      "min_distance": 48.0,
+      "max_distance": 64.0,
+      "sounds": [
+        {
+          "name": "sounds/saga_sherex/grok_bateu_2",
+          "stream": true
+        }
+      ]
+    },
+    "saga_sherex.grok_bateu_3": {
+      "category": "player",
+      "min_distance": 48.0,
+      "max_distance": 64.0,
+      "sounds": [
+        {
+          "name": "sounds/saga_sherex/grok_bateu_3",
+          "stream": true
+        }
+      ]
+    },
+    "saga_sherex.grok_caiu": {
+      "category": "player",
+      "min_distance": 48.0,
+      "max_distance": 64.0,
+      "sounds": [
+        {
+          "name": "sounds/saga_sherex/grok_caiu",
+          "stream": true
+        }
+      ]
+    },
+    "saga_sherex.grok_fim": {
+      "category": "player",
+      "min_distance": 48.0,
+      "max_distance": 64.0,
+      "sounds": [
+        {
+          "name": "sounds/saga_sherex/grok_fim",
+          "stream": true
+        }
+      ]
+    }
+  }
+}
