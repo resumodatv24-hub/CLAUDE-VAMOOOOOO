@@ -2,15 +2,15 @@
   "format_version": "1.21.90",
   "minecraft:item": {
     "description": {
-      "identifier": "saga_sherex:notebook",
+      "identifier": "saga_sherex:chip_claude",
       "menu_category": {
-        "category": "equipment"
+        "category": "items"
       }
     },
     "components": {
-      "minecraft:icon": "saga_sherex_notebook",
+      "minecraft:icon": "saga_sherex_chip_claude",
       "minecraft:display_name": {
-        "value": "item.saga_sherex:notebook"
+        "value": "item.saga_sherex:chip_claude"
       },
       "minecraft:max_stack_size": 1
     }

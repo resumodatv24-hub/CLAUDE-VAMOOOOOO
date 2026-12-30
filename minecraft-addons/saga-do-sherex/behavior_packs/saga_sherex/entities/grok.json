@@ -3,7 +3,7 @@
   "minecraft:entity": {
     "description": {
       "identifier": "saga_sherex:grok",
-      "is_spawnable": true,
+      "is_spawnable": false,
       "is_summonable": true
     },
     "components": {
@@ -15,11 +15,11 @@
         ]
       },
       "minecraft:health": {
-        "value": 20,
-        "max": 20
+        "value": 120,
+        "max": 120
       },
       "minecraft:movement": {
-        "value": 0.22
+        "value": 0.3
       },
       "minecraft:movement.basic": {},
       "minecraft:navigation.walk": {
@@ -62,10 +62,42 @@
       "minecraft:damage_sensor": {
         "triggers": [
           {
-            "cause": "all",
+            "on_damage": {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              }
+            },
+            "deals_damage": "no"
+          },
+          {
+            "cause": "fall",
             "deals_damage": "no"
           }
         ]
+      },
+      "minecraft:behavior.nearest_attackable_target": {
+        "priority": 2,
+        "must_see": false,
+        "entity_types": [
+          {
+            "filters": {
+              "test": "is_family",
+              "subject": "other",
+              "value": "sherex"
+            },
+            "max_dist": 40
+          }
+        ]
+      },
+      "minecraft:attack": {
+        "damage": 6
+      },
+      "minecraft:behavior.melee_box_attack": {
+        "priority": 3,
+        "track_target": true,
+        "speed_multiplier": 1.2
       }
     }
   }

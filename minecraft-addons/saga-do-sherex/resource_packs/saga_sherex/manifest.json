@@ -5,7 +5,7 @@
     "description": "pack.description",
     "uuid": "667d86a2-ce4f-48a8-bd02-a574ba6f08f4",
     "version": [
-      1,
+      2,
       0,
       0
     ],
@@ -21,7 +21,7 @@
       "type": "resources",
       "uuid": "6e80257e-86d2-447b-b9e1-1cbd8f6f5b8b",
       "version": [
-        1,
+        2,
         0,
         0
       ]

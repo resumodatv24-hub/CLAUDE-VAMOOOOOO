@@ -64,18 +64,6 @@
         }
       }
     },
-    "animation.saga_sherex.rabo": {
-      "loop": true,
-      "bones": {
-        "rabo": {
-          "rotation": [
-            0,
-            "Math.sin(query.life_time * 360.0) * 20.0",
-            0
-          ]
-        }
-      }
-    },
     "animation.saga_sherex.mastigar": {
       "loop": true,
       "bones": {

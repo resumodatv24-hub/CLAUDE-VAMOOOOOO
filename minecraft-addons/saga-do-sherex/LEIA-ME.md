@@ -1,33 +1,42 @@
 # Saga do Sherex
 
-Addon de Minecraft Bedrock para gravar a história do El Gato com o Claude, o Grok e o ShareX. Você é o streamer.
-Precisa do Minecraft 1.21.90 ou mais novo. Não usa experimentos.
+Addon de Minecraft Bedrock: o ShareX se instala sozinho no seu mundo, come tudo e tira prints de você.
+Seu objetivo é fabricar o Claude e o Grok para desinstalar o Sherex. Precisa do Minecraft 1.21.90 ou mais novo.
+Não usa experimentos.
 
 Paródia de fã, sem ligação com El Gato, Anthropic, xAI ou ShareX. As falas foram inventadas. O ShareX de verdade é um
 programa legítimo de prints, não um vírus.
 
+> **Use um mundo novo.** O Sherex destrói construções de verdade, e o que ele come não volta. Ele poupa baús e outros
+> blocos que guardam itens, e bichos com nome. Para ele não comer blocos: `/gamerule mobGriefing false`.
+
 ## Instalar
 
 1. Abra o `saga-do-sherex.mcaddon` com o Minecraft.
-2. Crie um mundo **Plano**, no Criativo, na dificuldade Fácil ou maior, com trapaças ligadas.
-3. Em Pacotes de Comportamento, ative a Saga do Sherex. O pacote de recursos entra junto.
-4. No chat: `/give @s saga_sherex:notebook`. Use o Notebook para abrir o menu.
+2. Crie um mundo novo no Sobrevivência e ative a Saga do Sherex em Pacotes de Comportamento.
 
-Use um mundo só para o vídeo: o addon muda a hora do dia.
+## Como joga
 
-## Cenas do menu
+1. Depois de 1 minuto aparece "Instalando ShareX...". Aos 100%, o Sherex nasce perto de você.
+2. Ele come blocos, itens no chão e bichos. Cada mordida soma RAM, e ele cresce. Bater nele não adianta: "Acesso negado!".
+3. A cada 10 segundos ele tira um print de você e deixa cair um **Print**. Junte 8.
+4. Faça os dois chips na bancada e use cada um para chamar a IA.
+5. Com o Claude e o Grok juntos, a desinstalação começa e o Sherex passa a levar dano. Ajude na luta: se um dos dois
+   cair, o Sherex se cura, e você precisa usar de novo o chip que caiu no chão.
+6. Se a RAM chegar a 28 GB, o mundo "trava" por 3 segundos a cada minuto.
 
-| Botão | O que acontece |
+| Chip do Claude | Chip do Grok |
 | --- | --- |
-| Começar a madrugada de prints | Anoitece. O Claude persegue o rato tirando 8.000 prints em 1 minuto, e o Sherex cresce comendo RAM. Aos 28 GB o jogo "trava" por 5 segundos, o Grok entrega o culpado e o Sherex vira chefe. |
-| Pular para os 28 GB | Vai direto para a travada. Bom para regravar. |
-| Construir a cidade | Ergue 12 prédios na sua frente. Só em lugar vazio e plano. |
-| "Claude, otimiza o mapa" | Você pede para tirar 10 itens. Ele tira 12, e a cidade some. |
-| Remover os personagens | Limpa tudo, inclusive os que vieram de ovo. |
+| Print, Cobre, Print | Print, Ferro, Print |
+| Cobre, Redstone, Cobre | Ferro, Redstone, Ferro |
+| Print, Cobre, Print | Print, Ferro, Print |
 
-Bata no Claude ou no Grok para eles responderem. No Criativo o Sherex não ataca você: para a luta, use
-`/gamemode survival` com espada e armadura. Ele tem 200 de vida e solta 16 Prints do Rato.
+(Cobre e Ferro são as barras.)
 
-## Mudar textos e tempos
+## Para gravar de novo (com trapaças ligadas)
 
-Tudo fica em `behavior_packs/saga_sherex/scripts/config.js`. As texturas saem do `arte.py`.
+- `/scriptevent saga_sherex:instalar` começa a instalação na hora e remove o Claude e o Grok antigos.
+- `/scriptevent saga_sherex:desinstalar` some com o Sherex.
+- `/give @s saga_sherex:chip_claude` e `/give @s saga_sherex:chip_grok` pulam a fabricação.
+
+Tempos e textos ficam em `behavior_packs/saga_sherex/scripts/config.js`. As texturas saem do `arte.py`.

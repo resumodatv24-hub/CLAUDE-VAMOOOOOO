@@ -2,17 +2,17 @@
   "format_version": "1.21.90",
   "minecraft:item": {
     "description": {
-      "identifier": "saga_sherex:print_do_rato",
+      "identifier": "saga_sherex:chip_grok",
       "menu_category": {
         "category": "items"
       }
     },
     "components": {
-      "minecraft:icon": "saga_sherex_print_do_rato",
+      "minecraft:icon": "saga_sherex_chip_grok",
       "minecraft:display_name": {
-        "value": "item.saga_sherex:print_do_rato"
+        "value": "item.saga_sherex:chip_grok"
       },
-      "minecraft:max_stack_size": 64
+      "minecraft:max_stack_size": 1
     }
   }
 }

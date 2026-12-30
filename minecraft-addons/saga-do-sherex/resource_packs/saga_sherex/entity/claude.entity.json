@@ -26,10 +26,6 @@
           "andar",
           "fotografar"
         ]
-      },
-      "spawn_egg": {
-        "base_color": "#DE7D58",
-        "overlay_color": "#FAECD8"
       }
     }
   }

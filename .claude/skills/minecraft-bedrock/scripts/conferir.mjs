@@ -4,6 +4,7 @@
 // O projeto deve ter behavior_packs/ e/ou resource_packs/. Sai com 1 se houver erro.
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 
@@ -111,7 +112,6 @@ for (const f of todos.filter((f) => path.basename(f) === "manifest.json")) {
 
 // 3. Validador oficial da Mojang.
 const mct = path.join(instalar("mct", ["@minecraft/creator-tools@latest"]), "@minecraft", "creator-tools");
-const cli = path.join(mct, JSON.parse(fs.readFileSync(path.join(mct, "package.json"), "utf8")).bin.mct);
 const v = rodar(process.execPath, [path.join(mct, "skills", "debug-addon", "scripts", "validate-summary.mjs"), projeto]);
 console.log(v.texto);
 if (v.status !== 0) erros.push("O validador da Mojang encontrou erros ou não terminou (veja acima)");
@@ -121,8 +121,18 @@ if (erros.length) {
   process.exit(1);
 }
 if (saida) {
-  const e = rodar(process.execPath, [cli, "export", "addon", "-i", projeto, "-o", saida]);
-  console.log(e.texto);
-  if (e.status !== 0) process.exit(1);
+  // Não use o `mct export`: ele reescreve as versões do manifesto, no projeto e no pacote.
+  const JSZip = createRequire(path.join(mct, "package.json"))("jszip");
+  const pacotes = todos.filter((f) => path.basename(f) === "manifest.json").map((f) => path.dirname(f));
+  const zip = new JSZip();
+  for (const p of pacotes) {
+    // Um pacote só vira .mcpack, que precisa do manifesto na raiz.
+    const pasta = pacotes.length === 1 ? "" : `${path.basename(p)}_${path.basename(path.dirname(p)) === "behavior_packs" ? "bp" : "rp"}/`;
+    for (const f of arquivos(p)) zip.file(pasta + path.relative(p, f).split(path.sep).join("/"), fs.readFileSync(f));
+  }
+  fs.mkdirSync(saida, { recursive: true });
+  const destino = path.join(saida, `${path.basename(projeto)}.${pacotes.length === 1 ? "mcpack" : "mcaddon"}`);
+  fs.writeFileSync(destino, await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
+  console.log(`Pacote: ${destino}`);
 }
 console.log("\nAPROVADO nos arquivos. Ainda falta testar dentro do jogo.");

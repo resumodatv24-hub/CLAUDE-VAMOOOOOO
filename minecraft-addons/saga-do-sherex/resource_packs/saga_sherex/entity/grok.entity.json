@@ -26,10 +26,6 @@
           "andar",
           "bracos"
         ]
-      },
-      "spawn_egg": {
-        "base_color": "#34363F",
-        "overlay_color": "#EBF0FA"
       }
     }
   }

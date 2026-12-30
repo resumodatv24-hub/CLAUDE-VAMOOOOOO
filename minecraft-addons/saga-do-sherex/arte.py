@@ -93,19 +93,6 @@ robo("claude", (222, 125, 88), (176, 88, 60), (250, 236, 216), PRETO, True)
 robo("grok", (52, 54, 64), (30, 31, 38), (12, 12, 16), (235, 240, 250), False)
 
 CINZA, ROSA = (150, 146, 150), (240, 160, 170)
-modelo("rato", 64, {
-    "raiz": (None, [0, 0, 0], []),
-    "body": ("raiz", [0, 2, 0], [([-3, 2, -4], [6, 6, 9], CINZA, {"baixo": [(1, 1, 4, 7, (205, 200, 200))]})]),
-    "head": ("raiz", [0, 6, -4], [
-        ([-3, 4, -9], [6, 5, 5], CINZA, {"frente": [(1, 1, 1, 2, PRETO), (4, 1, 1, 2, PRETO), (2, 4, 2, 1, BRANCO)]}),
-        ([-1, 5, -10], [2, 1, 1], ROSA, {}),
-        ([-5, 8, -6], [4, 4, 1], CINZA, {"frente": [(1, 1, 2, 2, ROSA)]}),
-        ([1, 8, -6], [4, 4, 1], CINZA, {"frente": [(1, 1, 2, 2, ROSA)]})]),
-    "rabo": ("raiz", [0, 4, 5], [([-0.5, 3.5, 5], [1, 1, 9], ROSA, {})]),
-    "perna_d": ("raiz", [-2, 2, 0], [([-3, 0, -3], [2, 2, 2], ROSA, {}), ([-3, 0, 2], [2, 2, 2], ROSA, {})]),
-    "perna_e": ("raiz", [2, 2, 0], [([1, 0, -3], [2, 2, 2], ROSA, {}), ([1, 0, 2], [2, 2, 2], ROSA, {})]),
-}, altura=1)
-
 ROXO, VERDE, OURO = (122, 74, 176), (38, 130, 72), (232, 190, 70)
 BOCA = [(1, 6, 12, 5, (60, 14, 30))] + [(i, 6, 1, 2, BRANCO) for i in (2, 4, 9, 11)] + [(i, 10, 1, 1, BRANCO) for i in (3, 10)]
 RAM = {f: [(1, y, 3, 2, PRETO) for y in (1, 4)] + [(0, 8, 5, 1, OURO)] for f in ("dir", "esq")}
@@ -135,12 +122,14 @@ def icone(nome, linhas, cores):
     img.save(TEX / f"{nome}.png")
 
 
-CORES = {"k": PRETO, "c": (120, 124, 134), "s": (30, 44, 66), "l": (222, 125, 88), "w": BRANCO, "g": CINZA, "r": ROSA, "t": (80, 84, 94)}
-icone("notebook", [
-    "................", "..kkkkkkkkkkkk..", "..kssssssssssk..", "..ksllsssssssk..", "..kssllssssssk..", "..ksllsswwsssk..",
-    "..kssssssssssk..", "..kswwwwswwssk..", "..kssssssssssk..", "..kkkkkkkkkkkk..", ".kcccccccccccck.", ".kctctctctctcck.",
-    "kccctctctctctcck", "kcccccttttccccck", "kkkkkkkkkkkkkkkk", "................"], CORES)
-icone("print_do_rato", [
+CORES = {"k": PRETO, "w": BRANCO, "g": CINZA, "r": ROSA, "s": (30, 44, 66), "o": (232, 190, 70)}
+CHIP = [
+    "................", "...o..o..o..o...", "...o..o..o..o...", "..cccccccccccc..", ".occcccccccccco.", "..cffffffffffc..",
+    "..cffffffffffc..", ".ocffeffffeffco.", "..cffeffffeffc..", "..cffffffffffc..", ".ocfffeeeefffco.", "..cffffffffffc..",
+    "..cccccccccccc..", "...o..o..o..o...", "...o..o..o..o...", "................"]
+icone("chip_claude", CHIP, {**CORES, "c": (222, 125, 88), "f": (250, 236, 216), "e": PRETO})
+icone("chip_grok", CHIP, {**CORES, "c": (74, 77, 90), "f": (12, 12, 16), "e": (235, 240, 250)})
+icone("print", [
     "................", ".kkkkkkkkkkkkkk.", ".kwwwwwwwwwwwwk.", ".kwsssssssssswk.", ".kwsggssssggswk.", ".kwsgrgssgrgswk.",
     ".kwssggggggsswk.", ".kwssgkggkgsswk.", ".kwssggggggsswk.", ".kwsssgrrgssswk.", ".kwssssggsssswk.", ".kwsssssssssswk.",
     ".kwwwwwwwwwwwwk.", ".kwwwwwwwwwwwwk.", ".kkkkkkkkkkkkkk.", "................"], CORES)

@@ -26,10 +26,6 @@
           "bracos",
           "mastigar"
         ]
-      },
-      "spawn_egg": {
-        "base_color": "#7A4AB0",
-        "overlay_color": "#268248"
       }
     }
   }

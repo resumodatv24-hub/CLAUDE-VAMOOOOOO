@@ -1,0 +1,35 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "saga_sherex:chip_grok"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "PMP",
+      "MRM",
+      "PMP"
+    ],
+    "key": {
+      "P": {
+        "item": "saga_sherex:print"
+      },
+      "M": {
+        "item": "minecraft:iron_ingot"
+      },
+      "R": {
+        "item": "minecraft:redstone"
+      }
+    },
+    "unlock": [
+      {
+        "item": "saga_sherex:print"
+      }
+    ],
+    "result": {
+      "item": "saga_sherex:chip_grok"
+    }
+  }
+}

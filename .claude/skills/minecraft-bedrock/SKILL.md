@@ -28,8 +28,8 @@ O Bedrock muda a cada 6 semanas. **Sua memória está velha: confira na fonte an
    O projeto tem `behavior_packs/<nome>/` e `resource_packs/<nome>/`. O script roda o validador da Mojang, checa os
    scripts contra a versão exata do manifesto e gera o `.mcaddon`. Com TypeScript, compile antes: ele confere o `.js`.
    Corrija os erros e explique cada aviso que sobrar.
-   Projeto de um pacote só: o export da Mojang gera `.mcpack` com o manifesto numa subpasta. Compacte você mesmo o
-   conteúdo da pasta do pacote, com `manifest.json` na raiz do zip.
+   Não empacote com `mct export`: ele troca, sem avisar, as versões de `@minecraft/server` no manifesto do projeto e do
+   pacote pela mais nova. O `--pacote` do script compacta os arquivos como estão.
 7. **Entregue** o `.mcaddon`, como instalar no aparelho da pessoa e uma lista curta do que testar no jogo.
    Aprovado no script não é testado no jogo. Diga isso.
 

@@ -55,10 +55,13 @@ const conferir = (...a) => {
 
 test("addon correto passa e gera .mcaddon", () => {
   const raiz = criar();
+  const manifesto = path.join(raiz, "behavior_packs/teste/manifest.json");
+  const antes = fs.readFileSync(manifesto, "utf8");
   const saida = path.join(raiz, "..", `${path.basename(raiz)}-saida`);
   const r = conferir(raiz, "--pacote", saida);
   assert.equal(r.status, 0, r.texto);
   assert.ok(fs.readdirSync(saida, { recursive: true }).some((f) => f.endsWith(".mcaddon")), r.texto);
+  assert.equal(fs.readFileSync(manifesto, "utf8"), antes, "empacotar não pode mudar o projeto");
 });
 test("API inexistente reprova", () => {
   const r = conferir(criar({ chamada: "source.startRiding(source)" }));
