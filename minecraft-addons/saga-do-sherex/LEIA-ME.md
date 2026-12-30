@@ -7,6 +7,10 @@ Não usa experimentos.
 Paródia de fã, sem ligação com El Gato, Anthropic, xAI ou ShareX. As falas foram inventadas. O ShareX de verdade é um
 programa legítimo de prints, não um vírus.
 
+Ícones: o do ShareX vem do [repositório oficial](https://github.com/ShareX/ShareX) (GPL-3.0). Os símbolos do Claude e do
+Grok vêm do pacote [LobeHub Icons](https://github.com/lobehub/lobe-icons) (MIT). As marcas pertencem à Anthropic, à xAI e
+à equipe do ShareX.
+
 > **Use um mundo novo.** O Sherex destrói construções de verdade, e o que ele come não volta. Ele poupa baús e outros
 > blocos que guardam itens, e bichos com nome. Para ele não comer blocos: `/gamerule mobGriefing false`.
 

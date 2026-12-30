@@ -4,6 +4,8 @@ import json, random
 from pathlib import Path
 from PIL import Image
 
+LOGOS = Path(__file__).parent / "logos"
+E = 8  # cada pixel do desenho vira 8x8, para os logos ficarem nítidos
 RP = Path(__file__).parent / "resource_packs/saga_sherex"
 TEX = RP / "textures/saga_sherex"
 LUZ = {"cima": 1.12, "baixo": 0.65, "frente": 1.0, "tras": 0.9, "dir": 0.85, "esq": 0.85}
@@ -13,11 +15,25 @@ def tom(cor, f):
     return tuple(max(0, min(255, round(c * f))) for c in cor[:3]) + (255,)
 
 
+def logo(app, lado):
+    """Ícone oficial do app. Claude e Grok vêm só com o símbolo, então ganham o fundo do ícone do app."""
+    img = Image.open(LOGOS / f"{app}.png").convert("RGBA")
+    fundo, simbolo = {"claude": ((217, 119, 87), (250, 246, 238)), "grok": ((0, 0, 0), (255, 255, 255))}.get(app, (None, None))
+    if not fundo:
+        return img.resize((lado, lado), Image.LANCZOS)
+    margem = round(lado * 0.17)
+    dentro = img.getchannel("A").resize((lado - 2 * margem,) * 2, Image.LANCZOS)
+    saida = Image.new("RGBA", (lado, lado), fundo + (255,))
+    saida.paste(simbolo + (255,), (margem, margem), dentro)
+    return saida
+
+
 def modelo(nome, lado, ossos, altura=2):
     """ossos: {osso: (pai, pivô, [(origem, tamanho, cor, {face: [(x, y, w, h, cor)]})])}"""
     random.seed(nome)
     img = Image.new("RGBA", (lado, lado))
     x = y = linha = 0
+    logos = []
     saida = []
     for osso, (pai, pivo, cubos) in ossos.items():
         b = {"name": osso, "pivot": pivo}
@@ -41,6 +57,9 @@ def modelo(nome, lado, ossos, altura=2):
                         f = LUZ[face] * (0.86 if borda else 1) * random.uniform(0.96, 1.04)
                         img.putpixel((fx + i, fy + j), tom(cor, f))
                 for ex, ey, ew, eh, ecor in enfeites.get(face, []):
+                    if isinstance(ecor, str):
+                        logos.append((ecor, ew * E, ((fx + ex) * E, (fy + ey) * E)))
+                        continue
                     assert ex + ew <= fw and ey + eh <= fh, f"{nome}/{osso}: enfeite fora da face"
                     img.paste(tom(ecor, 1), (fx + ex, fy + ey, fx + ex + ew, fy + ey + eh))
             b["cubes"].append({"origin": origem, "size": [w, h, d], "uv": [x, y]})
@@ -53,29 +72,27 @@ def modelo(nome, lado, ossos, altura=2):
         "bones": saida}]}
     (RP / "models/entity").mkdir(parents=True, exist_ok=True)
     (RP / f"models/entity/{nome}.geo.json").write_text(json.dumps(geo, indent=2) + "\n")
+    img = img.resize((lado * E, lado * E), Image.NEAREST)
+    for app, tam, onde in logos:
+        img.alpha_composite(logo(app, tam), onde)
     img.save(TEX / f"{nome}.png")
 
 
 PRETO, BRANCO = (24, 24, 30), (245, 243, 235)
 
 
-def robo(nome, corpo, junta, rosto, olho, camera):
-    e = {"frente": [(1, 1, 8, 6, rosto), (2, 3, 2, 2, olho), (6, 3, 2, 2, olho)]}
-    if camera:
-        e["frente"] += [(4, 5, 2, 1, olho)]
-        peito = [(1, 1, 4, 3, BRANCO), (2, 2, 2, 1, PRETO)]  # crachá
-    else:
-        e["frente"] += [(2, 2, 2, 1, PRETO), (6, 2, 2, 1, PRETO), (3, 6, 4, 1, olho)]  # sobrancelha e boca
-        peito = [(3, 0, 2, 6, (200, 40, 50)), (2, 0, 4, 1, BRANCO)]  # gravata
+def robo(nome, corpo, junta, luz, camera):
+    e = {"frente": [(0, 0, 10, 10, nome)]}  # a cabeça é o ícone do app
+    peito = [(1, 1, 4, 3, BRANCO), (2, 2, 2, 1, PRETO)] if camera else [(3, 0, 2, 6, (200, 40, 50)), (2, 0, 4, 1, BRANCO)]  # crachá ou gravata
     # O Claude já nasce com os braços esticados, segurando a câmera.
     braco = lambda x: ([x, 12, -7], [3, 3, 8], junta, {}) if camera else ([x, 8, -1], [3, 8, 3], junta, {})
     o = {
         "raiz": (None, [0, 0, 0], []),
         "body": ("raiz", [0, 8, 0], [([-4, 8, -2], [8, 8, 5], corpo, {"frente": peito})]),
         "head": ("raiz", [0, 16, 0], [
-            ([-5, 16, -4], [10, 8, 8], corpo, e),
-            ([-0.5, 24, -0.5], [1, 3, 1], junta, {}),
-            ([-1, 27, -1], [2, 2, 2], olho if not camera else (255, 210, 80), {})]),
+            ([-5, 16, -4], [10, 10, 8], corpo, e),
+            ([-0.5, 26, -0.5], [1, 3, 1], junta, {}),
+            ([-1, 29, -1], [2, 2, 2], luz, {})]),
         "braco_d": ("raiz", [-5.5, 15, 0], [braco(-7)]),
         "braco_e": ("raiz", [5.5, 15, 0], [braco(4)]),
         "perna_d": ("raiz", [-2, 8, 0], [([-4, 0, -1], [3, 8, 3], junta, {})]),
@@ -89,8 +106,8 @@ def robo(nome, corpo, junta, rosto, olho, camera):
 
 
 TEX.mkdir(parents=True, exist_ok=True)
-robo("claude", (222, 125, 88), (176, 88, 60), (250, 236, 216), PRETO, True)
-robo("grok", (52, 54, 64), (30, 31, 38), (12, 12, 16), (235, 240, 250), False)
+robo("claude", (222, 125, 88), (176, 88, 60), (255, 210, 80), True)
+robo("grok", (52, 54, 64), (30, 31, 38), (235, 240, 250), False)
 
 CINZA, ROSA = (150, 146, 150), (240, 160, 170)
 ROXO, VERDE, OURO = (122, 74, 176), (38, 130, 72), (232, 190, 70)
@@ -104,7 +121,7 @@ modelo("sherex", 128, {
         ([-3, 7, -8], [6, 1, 2], (214, 70, 100), {}),
         ([-6, 17, -2], [2, 9, 5], VERDE, RAM), ([4, 17, -2], [2, 9, 5], VERDE, RAM)]),  # chifres de pente de memória
     "head": ("body", [0, 15, -6], [
-        ([-4, 11, -9], [8, 8, 3], (60, 60, 72), {"frente": [(1, 1, 6, 6, (90, 180, 235)), (3, 3, 2, 2, PRETO), (2, 2, 1, 1, BRANCO)]})]),
+        ([-5, 11, -9], [10, 10, 3], (60, 60, 72), {"frente": [(1, 1, 8, 8, "sharex")]})]),  # o olho é o logo do ShareX
     "braco_d": ("raiz", [-8, 13, 0], [([-10, 5, -2], [3, 9, 4], ROXO, {})]),
     "braco_e": ("raiz", [8, 13, 0], [([7, 5, -2], [3, 9, 4], ROXO, {})]),
     "perna_d": ("raiz", [-3.5, 4, 0], [([-6, 0, -3], [5, 4, 6], (88, 50, 134), {})]),
@@ -122,26 +139,29 @@ def icone(nome, linhas, cores):
     img.save(TEX / f"{nome}.png")
 
 
-CORES = {"k": PRETO, "w": BRANCO, "g": CINZA, "r": ROSA, "s": (30, 44, 66), "o": (232, 190, 70)}
-CHIP = [
-    "................", "...o..o..o..o...", "...o..o..o..o...", "..cccccccccccc..", ".occcccccccccco.", "..cffffffffffc..",
-    "..cffffffffffc..", ".ocffeffffeffco.", "..cffeffffeffc..", "..cffffffffffc..", ".ocfffeeeefffco.", "..cffffffffffc..",
-    "..cccccccccccc..", "...o..o..o..o...", "...o..o..o..o...", "................"]
-icone("chip_claude", CHIP, {**CORES, "c": (222, 125, 88), "f": (250, 236, 216), "e": PRETO})
-icone("chip_grok", CHIP, {**CORES, "c": (74, 77, 90), "f": (12, 12, 16), "e": (235, 240, 250)})
+CORES = {"k": PRETO, "w": BRANCO, "g": CINZA, "r": ROSA, "s": (30, 44, 66)}
+for app in ("claude", "grok"):
+    logo(app, 64).save(TEX / f"chip_{app}.png")
 icone("print", [
     "................", ".kkkkkkkkkkkkkk.", ".kwwwwwwwwwwwwk.", ".kwsssssssssswk.", ".kwsggssssggswk.", ".kwsgrgssgrgswk.",
     ".kwssggggggsswk.", ".kwssgkggkgsswk.", ".kwssggggggsswk.", ".kwsssgrrgssswk.", ".kwssssggsssswk.", ".kwsssssssssswk.",
     ".kwwwwwwwwwwwwk.", ".kwwwwwwwwwwwwk.", ".kkkkkkkkkkkkkk.", "................"], CORES)
 
 # Ícone dos pacotes: a cara do Sherex, tirada da própria textura.
-geo = json.loads((RP / "models/entity/sherex.geo.json").read_text())["minecraft:geometry"][0]["bones"]
-t = Image.open(TEX / "sherex.png")
-corte = lambda osso, i: (lambda c: t.crop((c["uv"][0] + c["size"][2], c["uv"][1] + c["size"][2], c["uv"][0] + c["size"][2] + c["size"][0], c["uv"][1] + c["size"][2] + c["size"][1])))(next(b for b in geo if b["name"] == osso)["cubes"][i])
-capa = Image.new("RGBA", (18, 18), (30, 34, 48, 255))
-capa.paste(corte("body", 0), (2, 4))
-capa.paste(corte("head", 0), (5, 1))
-capa = capa.resize((256, 256), Image.NEAREST)
+ossos = {b["name"]: b for b in json.loads((RP / "models/entity/sherex.geo.json").read_text())["minecraft:geometry"][0]["bones"]}
+textura = Image.open(TEX / "sherex.png")
+
+
+def frente(osso):
+    c = ossos[osso]["cubes"][0]
+    (w, h, d), (u, v) = c["size"], c["uv"]
+    return textura.crop(((u + d) * E, (v + d) * E, (u + d + w) * E, (v + d + h) * E))
+
+
+capa = Image.new("RGBA", (18 * E, 18 * E), (30, 34, 48, 255))
+capa.paste(frente("body"), (2 * E, 4 * E))
+capa.paste(frente("head"), (4 * E, 1 * E))
+capa = capa.resize((256, 256), Image.LANCZOS)
 for p in (RP, RP.parent.parent / "behavior_packs/saga_sherex"):
     p.mkdir(parents=True, exist_ok=True)
     capa.save(p / "pack_icon.png")
