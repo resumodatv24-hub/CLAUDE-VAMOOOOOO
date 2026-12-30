@@ -56,7 +56,9 @@ mkdir -p "$OUT"; OUT="$(cd "$OUT" && pwd)"
 # put the mod in the game's mods folder (a fresh copy every run)
 rm -rf "$GAME_DIR/mods/$MOD_NAME"
 cp -r "$MOD_SRC" "$GAME_DIR/mods/$MOD_NAME"
-grep -qxF "$MOD_NAME|1" "$GAME_DIR/modsList.txt" 2>/dev/null || echo "$MOD_NAME|1" >> "$GAME_DIR/modsList.txt"
+# rewritten whole: the game saves this list without a final line break, so appending would glue two entries together
+LIST="$(awk -F'|' -v m="$MOD_NAME" 'NF && $1 != m' "$GAME_DIR/modsList.txt" 2>/dev/null || true)"
+printf '%s\n%s|1\n' "$LIST" "$MOD_NAME" > "$GAME_DIR/modsList.txt"
 
 # Windows does not care about upper/lower case in folder names, Linux/Mac/Android do.
 # Psych looks for data/<song> and songs/<song> in lowercase, so warn and add lowercase links
