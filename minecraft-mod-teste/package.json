@@ -1,9 +1,11 @@
 {
   "name": "minecraft-mod-teste",
   "private": true,
+  "type": "module",
   "scripts": {
-    "validar": "mct validate -i cajado-do-raio -o out --force",
-    "empacotar": "mct export addon -i cajado-do-raio -o . --of cajado-do-raio.mcpack"
+    "testar": "node desastres-naturais.test.mjs",
+    "validar": "mct validate -i cajado-do-raio -o out/cajado --force && mct validate -i desastres-naturais -o out/desastres --force",
+    "empacotar": "mct export addon -i cajado-do-raio -o . --of cajado-do-raio.mcpack && mct export addon -i desastres-naturais -o . --of desastres-naturais.mcaddon"
   },
   "devDependencies": {
     "@minecraft/creator-tools": "^0.23.1"
