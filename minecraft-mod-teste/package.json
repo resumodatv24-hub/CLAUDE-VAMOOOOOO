@@ -1,0 +1,11 @@
+{
+  "name": "minecraft-mod-teste",
+  "private": true,
+  "scripts": {
+    "validar": "mct validate -i cajado-do-raio -o out --force",
+    "empacotar": "mct export addon -i cajado-do-raio -o . --of cajado-do-raio.mcpack"
+  },
+  "devDependencies": {
+    "@minecraft/creator-tools": "^0.23.1"
+  }
+}

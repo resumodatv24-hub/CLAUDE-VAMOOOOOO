@@ -1,0 +1,50 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Cajado do Raio",
+    "description": "Use o cajado e um raio cai onde você está mirando.",
+    "uuid": "7e96b396-27db-49e3-b400-2c36cbe21c38",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      90
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "d0f8a354-c528-472f-a1b5-653ed318b74e",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "44ba2942-027e-4e24-b488-5451820b0ac3",
+      "version": [
+        1,
+        0,
+        0
+      ],
+      "entry": "scripts/main.js"
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": [
+        2,
+        12,
+        0
+      ]
+    }
+  ]
+}
