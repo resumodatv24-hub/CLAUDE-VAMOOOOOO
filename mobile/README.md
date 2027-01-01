@@ -19,7 +19,9 @@ A pasta do mod é a `Elgato vs Grok` de dentro do zip do release. Ao lançar ver
 ## Pasta de mods
 
 `Android/media/com.elgatovsgrok.mod/mods`. Abra o jogo uma vez para ela aparecer. Coloque a pasta do outro mod ali e
-ligue no menu Mods. Desinstalar o app apaga essa pasta.
+abra o jogo de novo: ele liga sozinho. Para desligar, troque `|1` por `|0` no `modsList.txt`, ao lado da pasta. Desinstalar o app apaga essa pasta.
+
+O menu Mods e os editores da Psych foram retirados desta versão.
 
 ## Arquivos
 

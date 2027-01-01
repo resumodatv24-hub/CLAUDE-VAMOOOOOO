@@ -216,6 +216,20 @@ index 2b18ac4..0ee242e 100644
  	}
  	#end
  	#end
+diff --git a/source/options/ControlsSubState.hx b/source/options/ControlsSubState.hx
+index 4eb9b31..f061385 100644
+--- a/source/options/ControlsSubState.hx
++++ b/source/options/ControlsSubState.hx
+@@ -39,9 +39,6 @@ class ControlsSubState extends MusicBeatSubstate
+ 		[false, 'Up', 'volume_up', 'Volume Up'],
+ 		[false, 'Down', 'volume_down', 'Volume Down'],
+ 		[false],
+-		[false, 'DEBUG'],
+-		[false, 'Key 1', 'debug_1', 'Debug Key #1'],
+-		[false, 'Key 2', 'debug_2', 'Debug Key #2'],
+ 		[false, 'WINDOW'],
+ 		[false, 'Fullscreen', 'fullscreen', 'Fullscreen Toggel']
+ 	];
 diff --git a/source/psychlua/CustomSubstate.hx b/source/psychlua/CustomSubstate.hx
 index aa1f445..60627c5 100644
 --- a/source/psychlua/CustomSubstate.hx
@@ -282,8 +296,84 @@ index da6fa3d..9c392b9 100644
  
  		var filesToRemove:Array<String> = [];
  
+diff --git a/source/states/FreeplayState.hx b/source/states/FreeplayState.hx
+index f0e7b81..d8ad0db 100644
+--- a/source/states/FreeplayState.hx
++++ b/source/states/FreeplayState.hx
+@@ -66,15 +66,14 @@ class FreeplayState extends MusicBeatState
+ 		DiscordClient.changePresence("In the Menus", null);
+ 		#end
+ 
+-		final accept:String = (controls.mobileC) ? "A" : "ACCEPT";
+ 		final reject:String = (controls.mobileC) ? "B" : "BACK";
+ 
+ 		if(WeekData.weeksList.length < 1)
+ 		{
+ 			FlxTransitionableState.skipNextTransIn = true;
+ 			persistentUpdate = false;
+-			MusicBeatState.switchState(new states.ErrorState("NO WEEKS ADDED FOR FREEPLAY\n\nPress " + accept + " to go to the Week Editor Menu.\nPress " + reject + " to return to Main Menu.",
+-				function() MusicBeatState.switchState(new states.editors.WeekEditorState()),
++			MusicBeatState.switchState(new states.ErrorState("NO WEEKS ADDED FOR FREEPLAY\n\nPress " + reject + " to return to Main Menu.",
++				null,
+ 				function() MusicBeatState.switchState(new states.MainMenuState())));
+ 			return;
+ 		}
+diff --git a/source/states/MainMenuState.hx b/source/states/MainMenuState.hx
+index faed351..796ddc8 100644
+--- a/source/states/MainMenuState.hx
++++ b/source/states/MainMenuState.hx
+@@ -3,7 +3,6 @@ package states;
+ import flixel.FlxObject;
+ import flixel.effects.FlxFlicker;
+ import lime.app.Application;
+-import states.editors.MasterEditorMenu;
+ import options.OptionsState;
+ 
+ enum MainMenuColumn {
+@@ -27,7 +26,6 @@ class MainMenuState extends MusicBeatState
+ 	var optionShit:Array<String> = [
+ 		'story_mode',
+ 		'freeplay',
+-		#if MODS_ALLOWED 'mods', #end
+ 		'credits'
+ 	];
+ 
+@@ -124,8 +122,6 @@ class MainMenuState extends MusicBeatState
+ 		#end
+ 
+ 		FlxG.camera.follow(camFollow, null, 0.15);
+-
+-		addTouchPad('NONE', 'E');
+ 	}
+ 
+ 	function createMenuItem(name:String, x:Float, y:Float):FlxSprite
+@@ -300,11 +296,6 @@ class MainMenuState extends MusicBeatState
+ 						case 'freeplay':
+ 							MusicBeatState.switchState(new FreeplayState());
+ 
+-						#if MODS_ALLOWED
+-						case 'mods':
+-							MusicBeatState.switchState(new ModsMenuState());
+-						#end
+-
+ 						#if ACHIEVEMENTS_ALLOWED
+ 						case 'achievements':
+ 							MusicBeatState.switchState(new AchievementsMenuState());
+@@ -340,12 +331,6 @@ class MainMenuState extends MusicBeatState
+ 					FlxTween.tween(memb, {alpha: 0}, 0.4, {ease: FlxEase.quadOut});
+ 				}
+ 			}
+-			else if (controls.justPressed('debug_1') || touchPad.buttonE.justPressed)
+-			{
+-				selectedSomethin = true;
+-				FlxG.mouse.visible = false;
+-				MusicBeatState.switchState(new MasterEditorMenu());
+-			}
+ 		}
+ 
+ 		super.update(elapsed);
 diff --git a/source/states/PlayState.hx b/source/states/PlayState.hx
-index 887f45a..dc45ca1 100644
+index 887f45a..588a090 100644
 --- a/source/states/PlayState.hx
 +++ b/source/states/PlayState.hx
 @@ -624,7 +624,7 @@ class PlayState extends MusicBeatState
@@ -303,3 +393,62 @@ index 887f45a..dc45ca1 100644
  			generateStaticArrows(0);
  			generateStaticArrows(1);
  			for (i in 0...playerStrums.length) {
+@@ -1742,14 +1743,6 @@ class PlayState extends MusicBeatState
+ 			}
+ 		}
+ 
+-		if(!endingSong && !inCutscene && allowDebugKeys)
+-		{
+-			if (controls.justPressed('debug_1'))
+-				openChartEditor();
+-			else if (controls.justPressed('debug_2'))
+-				openCharacterEditor();
+-		}
+-
+ 		if (healthBar.bounds.max != null && health > healthBar.bounds.max)
+ 			health = healthBar.bounds.max;
+ 
+diff --git a/source/states/StoryMenuState.hx b/source/states/StoryMenuState.hx
+index c02fc66..5281835 100644
+--- a/source/states/StoryMenuState.hx
++++ b/source/states/StoryMenuState.hx
+@@ -57,15 +57,14 @@ class StoryMenuState extends MusicBeatState
+ 		DiscordClient.changePresence("In the Menus", null);
+ 		#end
+ 
+-		final accept:String = (controls.mobileC) ? "A" : "ACCEPT";
+ 		final reject:String = (controls.mobileC) ? "B" : "BACK";
+ 
+ 		if(WeekData.weeksList.length < 1)
+ 		{
+ 			FlxTransitionableState.skipNextTransIn = true;
+ 			persistentUpdate = false;
+-			MusicBeatState.switchState(new states.ErrorState("NO WEEKS ADDED FOR STORY MODE\n\nPress " + accept + " to go to the Week Editor Menu.\nPress " + reject + " to return to Main Menu.",
+-				function() MusicBeatState.switchState(new states.editors.WeekEditorState()),
++			MusicBeatState.switchState(new states.ErrorState("NO WEEKS ADDED FOR STORY MODE\n\nPress " + reject + " to return to Main Menu.",
++				null,
+ 				function() MusicBeatState.switchState(new states.MainMenuState())));
+ 			return;
+ 		}
+diff --git a/source/substates/PauseSubState.hx b/source/substates/PauseSubState.hx
+index cf50f6e..12ca7a9 100644
+--- a/source/substates/PauseSubState.hx
++++ b/source/substates/PauseSubState.hx
+@@ -15,7 +15,7 @@ class PauseSubState extends MusicBeatSubstate
+ 	var grpMenuShit:FlxTypedGroup<Alphabet>;
+ 
+ 	var menuItems:Array<String> = [];
+-	var menuItemsOG:Array<String> = ['Resume', 'Restart Song', 'Chart Editor', 'Change Difficulty', 'Options', 'Exit to menu'];
++	var menuItemsOG:Array<String> = ['Resume', 'Restart Song', 'Change Difficulty', 'Options', 'Exit to menu'];
+ 	var difficultyChoices = [];
+ 	var curSelected:Int = 0;
+ 
+@@ -278,8 +278,6 @@ class PauseSubState extends MusicBeatSubstate
+ 					practiceText.visible = PlayState.instance.practiceMode;
+ 				case "Restart Song":
+ 					restartSong();
+-				case 'Chart Editor':
+-					PlayState.instance.openChartEditor();
+ 				case "Leave Charting Mode":
+ 					restartSong();
+ 					PlayState.chartingMode = false;
