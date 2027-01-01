@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chuva de Meteoros</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b1026; overflow: hidden; }
+  canvas { display: block; margin: auto; height: 100%; max-width: 100%; object-fit: contain; touch-action: none; }
+</style>
+</head>
+<body>
+<canvas id="tela" width="480" height="720" aria-label="Jogo Chuva de Meteoros: desvie dos meteoros e pegue as estrelas"></canvas>
+<script>
+// Ajustes do jogo (pixels e segundos)
+const VEL_NAVE = 420, VEL_QUEDA = 190, ACELERA = 5, INTERVALO = 0.75, INTERVALO_MIN = 0.25;
+const VIDAS = 3, INVENCIVEL = 1.5, CHANCE_ESTRELA = 0.3, RAIO_NAVE = 18;
+
+const tela = document.getElementById('tela'), c = tela.getContext('2d');
+const L = tela.width, A = tela.height, teclas = new Set();
+const fundo = Array.from({ length: 70 }, () => ({ x: Math.random() * L, y: Math.random() * A, v: 20 + Math.random() * 60 }));
+let estado = 'inicio', nave, itens, faiscas, pontos, vidas, tempo, proximo, invencivel, tremor, fim = 0;
+let recorde = 0, audio, antes = 0;
+// O navegador pode bloquear o localStorage em arquivos locais; aí o recorde vale só nesta aba.
+try { recorde = Number(localStorage.getItem('meteoros-recorde')) || 0; } catch {}
+
+function comecar() {
+  nave = { x: L / 2, y: A - 80 };
+  itens = []; faiscas = [];
+  pontos = tempo = proximo = invencivel = tremor = 0;
+  vidas = VIDAS;
+  estado = 'jogando';
+}
+
+function som(de, ate, duracao, tipo) {
+  if (!audio) return;
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+  o.type = tipo;
+  o.frequency.setValueAtTime(de, t);
+  o.frequency.exponentialRampToValueAtTime(ate, t + duracao);
+  g.gain.setValueAtTime(0.12, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + duracao);
+  o.connect(g).connect(audio.destination);
+  o.start(t); o.stop(t + duracao);
+}
+
+function explodir(x, y, cor) {
+  for (let i = 0; i < 14; i++) {
+    const a = Math.random() * 7, v = 60 + Math.random() * 180;
+    faiscas.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vida: 0.5, cor });
+  }
+}
+
+function criarItem() {
+  const estrela = Math.random() < CHANCE_ESTRELA, r = estrela ? 14 : 16 + Math.random() * 20;
+  itens.push({ estrela, r, x: r + Math.random() * (L - 2 * r), y: -r, giro: 0,
+    v: (VEL_QUEDA + tempo * ACELERA) * (0.8 + Math.random() * 0.5) });
+}
+
+function atualizar(dt) {
+  for (const e of fundo) if ((e.y += e.v * dt) > A) e.y = 0;
+  if (estado !== 'jogando') return;
+  tempo += dt;
+  invencivel = Math.max(0, invencivel - dt);
+  tremor = Math.max(0, tremor - dt);
+
+  const dir = (teclas.has('ArrowRight') || teclas.has('KeyD')) - (teclas.has('ArrowLeft') || teclas.has('KeyA'));
+  nave.x = Math.min(L - RAIO_NAVE, Math.max(RAIO_NAVE, nave.x + dir * VEL_NAVE * dt));
+
+  if ((proximo -= dt) <= 0) {
+    criarItem();
+    proximo = Math.max(INTERVALO_MIN, INTERVALO - tempo * 0.008);
+  }
+
+  itens = itens.filter(i => {
+    i.y += i.v * dt;
+    i.giro += dt * 2;
+    if (Math.hypot(i.x - nave.x, i.y - nave.y) < i.r * 0.85 + RAIO_NAVE * 0.8) {
+      if (i.estrela) {
+        pontos += 10;
+        explodir(i.x, i.y, '#ffd84d');
+        som(700, 1400, 0.15, 'sine');
+        return false;
+      }
+      if (!invencivel) {
+        vidas--;
+        invencivel = INVENCIVEL;
+        tremor = 0.3;
+        explodir(nave.x, nave.y, '#ff7043');
+        som(220, 40, 0.4, 'sawtooth');
+        return false;
+      }
+    }
+    if (i.y - i.r < A) return true;
+    if (!i.estrela) pontos++;
+    return false;
+  });
+
+  for (const f of faiscas) { f.x += f.vx * dt; f.y += f.vy * dt; f.vida -= dt; }
+  faiscas = faiscas.filter(f => f.vida > 0);
+
+  if (vidas <= 0) {
+    estado = 'fim';
+    fim = performance.now();
+    recorde = Math.max(recorde, pontos);
+    try { localStorage.setItem('meteoros-recorde', recorde); } catch {}
+  }
+}
+
+function texto(t, x, y, tam, cor = '#fff', alinhar = 'center') {
+  c.font = `bold ${tam}px system-ui, sans-serif`;
+  c.textAlign = alinhar; c.fillStyle = cor;
+  c.fillText(t, x, y);
+}
+
+function forma(x, y, giro, cor, pontas, raio) {
+  c.save(); c.translate(x, y); c.rotate(giro); c.beginPath();
+  for (let i = 0; i < pontas; i++) {
+    const a = i / pontas * Math.PI * 2, r = raio(i);
+    c.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  c.closePath(); c.fillStyle = cor; c.fill(); c.restore();
+}
+
+function desenhar() {
+  c.fillStyle = '#0b1026'; c.fillRect(0, 0, L, A);
+  c.fillStyle = '#8fa3d9';
+  for (const e of fundo) c.fillRect(e.x, e.y, e.v / 30, e.v / 30);
+
+  if (estado !== 'inicio') {
+    c.save();
+    if (tremor && estado === 'jogando') c.translate(Math.random() * 8 - 4, Math.random() * 8 - 4);
+    for (const i of itens) {
+      if (i.estrela) forma(i.x, i.y, i.giro, '#ffd84d', 10, n => n % 2 ? i.r * 0.5 : i.r);
+      else {
+        forma(i.x, i.y, i.giro, '#a1694a', 9, n => i.r * (n % 3 ? 1 : 0.8));
+        forma(i.x - i.r * 0.25, i.y - i.r * 0.2, 0, '#6f4530', 12, () => i.r * 0.25);
+      }
+    }
+    for (const f of faiscas) { c.fillStyle = f.cor; c.fillRect(f.x, f.y, 5, 5); }
+    if (vidas > 0) {
+      c.globalAlpha = invencivel ? 0.5 : 1;
+      c.fillStyle = '#ff9d3c'; c.beginPath();
+      c.moveTo(nave.x - 8, nave.y + 16); c.lineTo(nave.x, nave.y + 28 + Math.random() * 12); c.lineTo(nave.x + 8, nave.y + 16); c.fill();
+      c.fillStyle = '#4dd6ff'; c.beginPath();
+      c.moveTo(nave.x, nave.y - 26); c.lineTo(nave.x + 20, nave.y + 18); c.lineTo(nave.x, nave.y + 10); c.lineTo(nave.x - 20, nave.y + 18); c.fill();
+    }
+    c.restore();
+    texto(`Pontos: ${pontos}`, 16, 36, 22, '#fff', 'left');
+    texto('♥'.repeat(vidas), L - 16, 36, 26, '#ff5470', 'right');
+  }
+
+  if (estado === 'jogando') return;
+  c.fillStyle = '#0b1026bb'; c.fillRect(0, 0, L, A);
+  if (estado === 'inicio') {
+    texto('CHUVA DE', L / 2, 230, 44); texto('METEOROS', L / 2, 285, 52, '#ffd84d');
+    texto('Desvie das pedras e pegue as estrelas', L / 2, 350, 20);
+    texto('Setas, A/D ou arraste o dedo  •  P pausa', L / 2, 384, 18, '#b9c6ee');
+    texto('Toque ou aperte Espaço', L / 2, 470, 26, '#4dd6ff');
+  } else if (estado === 'pausa') {
+    texto('PAUSADO', L / 2, 320, 48); texto('Toque ou aperte P', L / 2, 375, 24, '#4dd6ff');
+  } else {
+    texto('FIM DE JOGO', L / 2, 270, 48, '#ff5470');
+    texto(`Pontos: ${pontos}`, L / 2, 330, 30); texto(`Recorde: ${recorde}`, L / 2, 370, 24, '#ffd84d');
+    texto('Toque ou Espaço para jogar de novo', L / 2, 450, 24, '#4dd6ff');
+  }
+}
+
+function confirmar() {
+  audio ??= new AudioContext();
+  audio.resume();
+  if (estado === 'pausa') estado = 'jogando';
+  // A espera evita recomeçar sem querer com o toque que ainda estava na tela.
+  else if (estado === 'inicio' || (estado === 'fim' && performance.now() - fim > 500)) comecar();
+}
+
+addEventListener('keydown', e => {
+  if (/^(Arrow|Space)/.test(e.code)) e.preventDefault();
+  if (e.repeat) return;
+  teclas.add(e.code);
+  if (e.code === 'KeyP' && estado === 'jogando') estado = 'pausa';
+  else if (e.code === 'Space' || e.code === 'Enter' || (e.code === 'KeyP' && estado === 'pausa')) confirmar();
+});
+addEventListener('keyup', e => teclas.delete(e.code));
+function sair() { teclas.clear(); if (estado === 'jogando') estado = 'pausa'; }
+addEventListener('blur', sair);
+document.addEventListener('visibilitychange', () => { if (document.hidden) sair(); });
+
+// Arrastar move a nave pelo deslocamento do dedo, para o dedo não cobrir a nave.
+let dedo = null;
+tela.addEventListener('pointerdown', e => { dedo = e.clientX; tela.setPointerCapture(e.pointerId); if (estado !== 'jogando') confirmar(); });
+tela.addEventListener('pointermove', e => {
+  if (dedo === null || estado !== 'jogando') return;
+  const escala = Math.min(tela.clientWidth / L, tela.clientHeight / A);
+  nave.x = Math.min(L - RAIO_NAVE, Math.max(RAIO_NAVE, nave.x + (e.clientX - dedo) / escala * 1.3));
+  dedo = e.clientX;
+});
+for (const ev of ['pointerup', 'pointercancel']) tela.addEventListener(ev, () => dedo = null);
+
+requestAnimationFrame(function quadro(agora) {
+  atualizar(Math.min((agora - antes) / 1000, 0.05));
+  antes = agora;
+  desenhar();
+  requestAnimationFrame(quadro);
+});
+</script>
+</body>
+</html>
