@@ -1,4 +1,4 @@
-// Roda o script do mod com um Minecraft falso: node desastres-naturais.test.mjs
+// Roda o script do mod num mundo de blocos falso: node desastres-naturais.test.mjs
 import assert from "node:assert";
 import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
@@ -9,9 +9,9 @@ for (const pacote of ["cajado-do-raio/behavior_packs/cajado_do_raio", "desastres
   assert.equal(dependencies.find((d) => d.module_name).version, "2.0.0", pacote);
 }
 
+// ----- Relógio -----
 const tarefas = new Map();
-let proximoId = 0, tick = 0, aoReceber, log = [], descarregado = false;
-const anotar = (tipo) => (...args) => { log.push([tipo, ...args]); };
+let proximoId = 0, tick = 0;
 const agendar = (fn, espera, repetir) => { tarefas.set(++proximoId, { fn, em: tick + Math.max(espera, 1), repetir }); return proximoId; };
 function avancar(ticks) {
   for (const fim = tick + ticks; tick < fim; ) {
@@ -23,13 +23,24 @@ function avancar(ticks) {
   }
 }
 
-class Entidade {
-  location = { x: 5, y: 64, z: 5 };
-  applyImpulse = anotar("impulso");
-}
+// ----- Mundo: terreno plano, só guarda os blocos mudados -----
+let solo = 64, maisAlto = 64, blocos = new Map(), descarregado = false;
+const semMc = (id) => id.replace("minecraft:", "");
+const padrao = (y) => (y > solo ? "air" : y === -64 ? "bedrock" : y === solo ? "grass_block" : y > solo - 4 ? "dirt" : "stone");
+const ler = (x, y, z) => blocos.get(`${x},${y},${z}`) ?? padrao(y);
+function por(x, y, z, id) { blocos.set(`${x},${y},${z}`, id); maisAlto = Math.max(maisAlto, y); }
+function limpar(altura = 64) { solo = maisAlto = altura; blocos = new Map(); }
+const achar = (id) => [...blocos].filter(([, b]) => b === id).map(([k]) => k.split(",").map(Number));
+
+// ----- Minecraft falso -----
+let log = [], automatico = false, aoReceber, aoNascer;
+const anotar = (tipo) => (...args) => { log.push([tipo, ...args]); };
+const contar = (tipo) => log.filter(([t]) => t === tipo).length;
+const exigirCarregado = () => { if (descarregado) throw new falso.LocationInUnloadedChunkError(); };
+class Entidade { location = { x: 5, y: 65, z: 5 }; applyImpulse = anotar("impulso"); }
 class Player extends Entidade {
   isValid = true;
-  onScreenDisplay = { setTitle: anotar("titulo") };
+  onScreenDisplay = { setTitle: (titulo, { subtitle }) => log.push(["titulo", titulo, tick, subtitle]) };
   applyImpulse() { throw new Error("applyImpulse não funciona em jogador"); }
   applyKnockback = anotar("empurrao");
   playSound() {}
@@ -38,30 +49,57 @@ class Player extends Entidade {
 }
 const jogador = new Player();
 const dim = {
-  id: "minecraft:overworld", heightRange: { min: -64, max: 320 },
-  getPlayers: () => [jogador], getEntities: () => [jogador, new Entidade()], playSound() {},
+  id: "minecraft:overworld", heightRange: { min: -64, max: 320 }, playSound() {},
+  getPlayers: (filtro) => (filtro || automatico ? [jogador] : []),
+  getEntities: () => [jogador, new Entidade()],
   getTopmostBlock({ x, z }) {
-    if (descarregado) throw new falso.LocationInUnloadedChunkError();
+    exigirCarregado();
     assert(Number.isInteger(x) && Number.isInteger(z));
-    return { x, y: -60, z, typeId: x % 2 ? "minecraft:bedrock" : "minecraft:chest", isLiquid: false };
+    for (let y = maisAlto; y >= -64; y--) {
+      const id = ler(x, y, z);
+      if (id !== "air") return { x, y, z, location: { x, y, z }, typeId: `minecraft:${id}`, isLiquid: /water|lava/.test(id) };
+    }
   },
-  spawnParticle: anotar("particula"), createExplosion: anotar("explosao"), setWeather: anotar("clima"),
-  spawnEntity: anotar("entidade"), runCommand: anotar("setblock"), 
   fillBlocks(volume, bloco, { blockFilter }) {
-    if (descarregado) throw new falso.UnloadedChunksError();
-    if (!volume.fatia) assert(volume.from.y >= -64 && volume.to.y >= volume.from.y);
-    anotar("encher")(volume, bloco, blockFilter.includeTypes);
-    return { fatia: true, getCapacity: () => 1 };
+    exigirCarregado();
+    const permitidos = blockFilter.includeTypes.map(semMc);
+    let lista = volume.lista;
+    if (!lista) {
+      const [a, b] = [volume.from, volume.to];
+      for (const v of [a, b]) assert([v.x, v.y, v.z].every(Number.isInteger) && v.y >= -64, JSON.stringify(v));
+      assert(a.y <= b.y);
+      lista = [];
+      for (let x = Math.min(a.x, b.x); x <= Math.max(a.x, b.x); x++) for (let y = a.y; y <= b.y; y++)
+        for (let z = Math.min(a.z, b.z); z <= Math.max(a.z, b.z); z++) lista.push([x, y, z]);
+    }
+    const trocados = lista.filter((p) => permitidos.includes(ler(...p)));
+    for (const p of trocados) por(...p, semMc(bloco));
+    return { lista: trocados, getCapacity: () => trocados.length };
   },
+  runCommand(comando) {
+    const [, x, y, z, , modo] = comando.split(" ");
+    log.push(["setblock", ler(+x, +y, +z), modo]);
+    por(+x, +y, +z, "air");
+  },
+  spawnParticle(nome) { exigirCarregado(); log.push(["particula", nome]); },
+  createExplosion: anotar("explosao"), setWeather: anotar("clima"), spawnEntity: anotar("entidade"),
 };
 jogador.dimension = dim;
+const salvo = new Map();
+const erroFalso = () => class extends Error {};
 globalThis.falso = {
-  Player, LocationInUnloadedChunkError: class extends Error {}, UnloadedChunksError: class extends Error {},
-  LocationOutOfWorldBoundariesError: class extends Error {},
-  WeatherType: { Thunder: "Thunder" }, BlockVolume: class { constructor(from, to) { Object.assign(this, { from, to }); } },
-  world: { getDimension: () => dim, gameRules: { mobGriefing: true } },
+  Player, WeatherType: { Thunder: "Thunder" }, MolangVariableMap: class { setFloat(nome, valor) { assert(Number.isFinite(valor), nome); } },
+  LocationInUnloadedChunkError: erroFalso(), UnloadedChunksError: erroFalso(), LocationOutOfWorldBoundariesError: erroFalso(),
+  BlockVolume: class { constructor(from, to) { Object.assign(this, { from, to }); } },
+  world: {
+    getDimension: () => dim, gameRules: { mobGriefing: true },
+    getDynamicProperty: (chave) => salvo.get(chave), setDynamicProperty: (chave, valor) => salvo.set(chave, valor),
+    afterEvents: { playerSpawn: { subscribe: (fn) => (aoNascer = fn) } },
+  },
   system: {
-    runInterval: (fn, n) => agendar(fn, n, n), runTimeout: (fn, n) => agendar(fn, n), clearRun: (id) => tarefas.delete(id),
+    runInterval: (fn, n) => { assert(Number.isInteger(n) && n > 0); return agendar(fn, n, n); },
+    runTimeout: (fn, n) => agendar(fn, n), clearRun: (id) => tarefas.delete(id),
+    runJob: (gerador) => { for (const _ of gerador); },
     afterEvents: { scriptEventReceive: { subscribe: (fn) => (aoReceber = fn) } },
   },
 };
@@ -70,77 +108,131 @@ registerHooks({
   resolve: (nome, contexto, seguir) => nome === "@minecraft/server"
     ? { url: `data:text/javascript,${encodeURIComponent(modulo)}`, shortCircuit: true } : seguir(nome, contexto),
 });
-// Empurra o primeiro desastre automático para depois dos testes manuais.
-const random = Math.random;
-Math.random = () => 2;
 await import("./desastres-naturais/behavior_packs/desastres_naturais_bp/scripts/main.js");
-Math.random = random;
 
-const contar = (tipo) => log.filter(([t]) => t === tipo).length;
-const encheu = (bloco) => log.filter(([t, , b]) => t === "encher" && b === `minecraft:${bloco}`).length;
-function rodar(message) {
+const comando = (id, message) => aoReceber({ id: `vamo:${id}`, message, sourceEntity: jogador });
+const nivel = (n) => comando("nivel", String(n));
+function rodar(nome, ticks = 1000) {
   log = [];
-  aoReceber({ id: "vamo:desastre", message, sourceEntity: jogador });
+  comando("desastre", nome);
   avancar(199);
   assert(log.every(([t]) => t === "titulo"), "nada acontece durante o aviso");
-  avancar(900);
-  assert.equal(tarefas.size, 1, `${message}: sobrou tarefa além do próximo desastre`);
+  avancar(ticks);
+  assert.equal(tarefas.size, 1, `${nome}: sobrou tarefa além do próximo desastre`);
 }
+// --- fim da preparação ---
 
-rodar("terremoto");
-assert.equal(contar("comando"), 15);
-assert.equal(encheu("air"), 200);
-rodar("Tornado ");
-assert(contar("particula") > 1000 && contar("impulso") && contar("empurrao"));
-assert(contar("setblock") > 0);
-assert(log.filter(([t]) => t === "setblock").every(([, c]) => Number(c.split(" ")[1]) % 2 === 0), "quebrou bedrock");
-rodar("meteoros");
-assert.equal(contar("explosao"), 27);
-assert(log.filter(([t]) => t === "explosao").every(([, , , o]) => o.breaksBlocks));
-rodar("tempestade");
-assert.equal(contar("entidade"), 30);
-rodar("vulcão");
-assert(encheu("blackstone") + encheu("magma") > 100);
-assert.equal(encheu("lava"), 1);
-assert(log.filter(([t]) => t === "encher").every(([, , , so]) => so.includes("minecraft:air") && !so.includes("minecraft:chest")));
-assert.equal(contar("explosao"), 34);
-// Cada fatia de água colocada pelo tsunami tem que ser retirada.
-const secou = () => {
-  const postas = log.filter(([t, , b]) => t === "encher" && b === "minecraft:water").length;
-  const tiradas = new Set(log.filter(([t, v, b]) => t === "encher" && v.fatia && b === "minecraft:air").map(([, v]) => v)).size;
-  assert.equal(postas, tiradas);
-  return postas;
-};
-rodar("tsunami");
-assert.equal(secou(), 80);
-assert(contar("empurrao") && contar("impulso") && contar("setblock"));
+const vizinhos = ([x, y, z]) => [[x + 1, y, z], [x - 1, y, z], [x, y, z + 1], [x, y, z - 1], [x, y - 1, z]];
+const medidas = {};
+for (const n of [1, 10]) {
+  nivel(n);
+  const medida = (medidas[n] = {});
 
-falso.world.gameRules.mobGriefing = false;
-rodar("terremoto"); assert.equal(encheu("air"), 0);
-rodar("tornado"); assert.equal(contar("setblock"), 0);
-rodar("meteoros"); assert(log.filter(([t]) => t === "explosao").every(([, , , o]) => !o.breaksBlocks && !o.causesFire));
-rodar("vulcao"); assert.equal(contar("encher"), 0); assert.equal(contar("explosao"), 34);
-rodar("tsunami"); assert.equal(contar("encher") + contar("setblock"), 0); assert(contar("empurrao"));
-falso.world.gameRules.mobGriefing = true;
+  for (const altura of [64, -61]) {
+    limpar(altura);
+    rodar("terremoto");
+    assert(contar("comando") === 15 && achar("air").length > 100);
+    assert(achar("air").every(([, y]) => y > -64), "rachou a bedrock");
+    medida.terremoto = achar("air").length;
+  }
+
+  limpar();
+  rodar("Tornado ");
+  assert(contar("impulso") && contar("empurrao"));
+  medida.tornado = contar("setblock");
+  assert(log.filter(([t]) => t === "setblock").every(([, , modo]) => modo === "replace"));
+  assert(contar("particula") <= 60, "tornado voltou a gastar partícula demais");
+  limpar(-64);
+  rodar("tornado");
+  assert.equal(contar("setblock"), 0, "arrancou a bedrock");
+
+  limpar();
+  rodar("meteoros");
+  medida.meteoros = contar("explosao");
+  assert(achar("magma").length > 0 && achar("obsidian").length > 0);
+
+  rodar("tempestade");
+  medida.tempestade = contar("entidade");
+
+  // Vulcão com baús espalhados no caminho: nenhum pode sumir.
+  limpar();
+  for (let x = -70; x <= 70; x += 7) for (let z = -70; z <= 70; z += 7) por(x, 65, z, "chest");
+  const baus = achar("chest").length;
+  log = [];
+  comando("desastre", "vulcão");
+  const camadas = n === 1 ? 16 : 30;
+  avancar(200 + camadas * 10 + 10);
+  const canal = achar("lava");
+  assert(canal.length >= camadas * 12, "cratera sem lava");
+  assert(canal.every((p) => vizinhos(p).every((v) => ler(...v) !== "air")), "lava vazando antes dos rios");
+  avancar(900);
+  assert.equal(tarefas.size, 1);
+  assert.equal(achar("chest").length, baus);
+  const aVista = achar("lava").filter(([x, y, z]) => ler(x, y + 1, z) === "air");
+  const topo = Math.max(...aVista.map(([, y]) => y));
+  assert(topo >= 64 + camadas - 1);
+  for (let y = 66; y < topo; y += 4)
+    assert(aVista.some(([, ly]) => ly >= y && ly < y + 4), `rio de lava interrompido na altura ${y}`);
+  medida.vulcao = achar("blackstone").length;
+  assert(contar("explosao") > 30);
+
+  // Tsunami: o lago continua, e toda a água da onda sai.
+  limpar();
+  for (let x = 10; x < 14; x++) por(x, 64, 5, "water");
+  rodar("tsunami");
+  const agua = achar("water").filter(([x, y, z]) => !(y === 64 && z === 5 && x >= 10 && x < 14));
+  assert.equal(agua.length, 0, "sobrou água da onda");
+  assert(contar("empurrao") && contar("impulso") && contar("setblock"));
+}
+for (const nome of Object.keys(medidas[1])) assert(medidas[10][nome] > medidas[1][nome] * 1.5, `${nome} não ficou mais forte`);
 
 // Jogador se afasta no meio da onda: a água sai quando o terreno voltar a carregar.
-log = [];
-aoReceber({ id: "vamo:desastre", message: "tsunami", sourceEntity: jogador });
-avancar(350); descarregado = true; avancar(500); descarregado = false; avancar(150);
-assert(secou() > 30);
+limpar();
+comando("desastre", "tsunami");
+avancar(350); assert(achar("water").length > 100);
+descarregado = true; avancar(500); descarregado = false; avancar(150);
+assert.equal(achar("water").length, 0);
 
 descarregado = true;
-rodar("tornado"); assert.equal(contar("particula"), 0);
+for (const nome of ["terremoto", "tornado"]) rodar(nome);
 descarregado = false;
 
+// Construção arrancada solta os itens.
+limpar();
+for (let x = -60; x <= 60; x++) for (let z = -60; z <= 60; z++) por(x, 65, z, "oak_planks");
+rodar("tornado");
+assert(log.some(([t, id, modo]) => t === "setblock" && id === "oak_planks" && modo === "destroy"));
+assert(!log.some(([t, id, modo]) => t === "setblock" && id === "oak_planks" && modo !== "destroy"));
+
+// mobGriefing desligado: nenhum bloco muda.
+falso.world.gameRules.mobGriefing = false;
+for (const nome of ["terremoto", "tornado", "meteoros", "vulcao", "tsunami"]) {
+  limpar();
+  rodar(nome);
+  assert.equal(blocos.size + contar("setblock"), 0, nome);
+  assert(log.filter(([t]) => t === "explosao").every(([, , , o]) => !o.breaksBlocks && !o.causesFire));
+}
+falso.world.gameRules.mobGriefing = true;
+
 log = [];
-aoReceber({ id: "vamo:desastre", message: "furacao", sourceEntity: jogador });
-assert.equal(contar("mensagem"), 1);
-log = [];
-avancar(24000);
-assert(contar("titulo") >= 1, "o desastre automático não veio");
-jogador.isValid = false;
-aoReceber({ id: "vamo:desastre", message: "meteoros", sourceEntity: jogador });
-log = []; avancar(300);
+comando("desastre", "furacao"); nivel(11); nivel("abc");
+assert.equal(contar("mensagem"), 3);
+assert.equal(salvo.get("vamo:nivel"), 10);
+aoNascer({ player: jogador, initialSpawn: true }); aoNascer({ player: jogador, initialSpawn: false });
+assert.equal(contar("mensagem"), 4);
+
+// Automático: vem sozinho, nunca repete em seguida, nunca se sobrepõe e sobe de nível até o máximo.
+nivel(1); limpar(); log = []; automatico = true;
+avancar(45 * 60 * 20);
+const avisos = log.filter(([t]) => t === "titulo");
+assert(avisos.length > 12, `só ${avisos.length} desastres em 45 min`);
+avisos.forEach(([, titulo, , dica], i) => {
+  assert(dica.endsWith(`Nível ${Math.min(i + 1, 10)}`), dica);
+  if (i) assert(titulo !== avisos[i - 1][1] && avisos[i][2] - avisos[i - 1][2] > 1000);
+});
+
+log = []; automatico = false;
+avancar(1000); log = [];
+comando("desastre", "meteoros"); jogador.isValid = false; avancar(300);
 assert.equal(contar("explosao"), 0, "vítima saiu do jogo durante o aviso");
-console.log("ok");
+console.log("ok", JSON.stringify(medidas));

@@ -1,0 +1,64 @@
+{
+  "format_version": "1.10.0",
+  "particle_effect": {
+    "description": {
+      "identifier": "vamo:fumaca",
+      "basic_render_parameters": {
+        "material": "particles_blend",
+        "texture": "textures/particle/campfire_smoke"
+      }
+    },
+    "components": {
+      "minecraft:emitter_lifetime_once": {
+        "active_time": 2
+      },
+      "minecraft:emitter_rate_steady": {
+        "spawn_rate": 12,
+        "max_particles": 30
+      },
+      "minecraft:emitter_shape_sphere": {
+        "radius": 1.5,
+        "direction": [
+          "Math.random(-0.2, 0.2)",
+          1,
+          "Math.random(-0.2, 0.2)"
+        ]
+      },
+      "minecraft:particle_initial_speed": 6,
+      "minecraft:particle_lifetime_expression": {
+        "max_lifetime": "Math.random(3, 5)"
+      },
+      "minecraft:particle_motion_dynamic": {
+        "linear_drag_coefficient": 0.1
+      },
+      "minecraft:particle_appearance_billboard": {
+        "size": [
+          "1.5 + variable.particle_age",
+          "1.5 + variable.particle_age"
+        ],
+        "facing_camera_mode": "lookat_xyz",
+        "uv": {
+          "texture_width": 1,
+          "texture_height": 12,
+          "uv": [
+            0,
+            "Math.floor(variable.particle_random_3 * 12)"
+          ],
+          "uv_size": [
+            1,
+            1
+          ]
+        }
+      },
+      "minecraft:particle_appearance_tinting": {
+        "color": [
+          0.2,
+          0.18,
+          0.18,
+          0.9
+        ]
+      },
+      "minecraft:particle_appearance_lighting": {}
+    }
+  }
+}

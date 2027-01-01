@@ -1,39 +1,50 @@
 import {
-  BlockVolume, LocationInUnloadedChunkError, LocationOutOfWorldBoundariesError, Player, UnloadedChunksError, WeatherType,
-  system, world,
+  BlockVolume, LocationInUnloadedChunkError, LocationOutOfWorldBoundariesError, MolangVariableMap, Player,
+  UnloadedChunksError, WeatherType, system, world,
 } from "@minecraft/server";
 
 // ===== AJUSTES (20 ticks = 1 segundo) =====
-const ESPERA_MIN = 5 * 60 * 20;
-const ESPERA_MAX = 10 * 60 * 20;
+// Valores do nível 1. Cada desastre automático sobe um nível, até NIVEL_MAX.
+const NIVEL_MAX = 10;
+const FORCA_POR_NIVEL = 0.2;
+const PRIMEIRO = 60 * 20;
+const ESPERA_MIN = 4 * 60 * 20;
+const ESPERA_MAX = 6 * 60 * 20;
 const AVISO = 10 * 20;
 const TERREMOTO = { duracao: 15 * 20, raio: 24, rachaduras: 4, profundidade: 14, tremor: 0.6 };
-const TORNADO = { duracao: 30 * 20, distancia: 36, altura: 28, alcance: 22, blocosPorVez: 2 };
+const TORNADO = { duracao: 30 * 20, distancia: 36, altura: 28, alcance: 22, blocosPorVez: 2, puxao: 0.35 };
 const METEOROS = { duracao: 20 * 20, intervalo: 15, raio: 40, queda: 30, explosao: 3 };
 const TEMPESTADE = { duracao: 30 * 20, intervalo: 20, raio: 30 };
-const VULCAO = { distancia: 28, raio: 10, altura: 14, ticksPorCamada: 10, erupcao: 25 * 20, intervalo: 15, alcance: 30, queda: 40, explosao: 2 };
-const TSUNAMI = { distancia: 40, largura: 32, altura: 6, espessura: 4, ticksPorBloco: 4, blocosPorVez: 3 };
+const VULCAO = {
+  folga: 18, raio: 11, altura: 16, boca: 2, rios: 4, ticksPorCamada: 10,
+  erupcao: 25 * 20, intervalo: 15, alcance: 30, queda: 40, explosao: 2,
+};
+const TSUNAMI = { distancia: 40, largura: 28, altura: 6, espessura: 3, ticksPorBloco: 4, blocosPorVez: 3 };
+const MAX_ENTIDADES = 40;
 
-// A rachadura só abre terreno natural: baús, minérios e construções ficam.
-const TERRENO = [
-  "grass_block", "dirt", "coarse_dirt", "dirt_with_roots", "podzol", "mycelium", "grass_path", "sand", "red_sand",
-  "sandstone", "red_sandstone", "gravel", "clay", "stone", "andesite", "diorite", "granite", "tuff", "calcite",
-  "deepslate", "snow", "snow_layer",
-].map((id) => `minecraft:${id}`);
-const INQUEBRAVEIS = [
-  "bedrock", "barrier", "end_portal_frame", "command_block", "chain_command_block", "repeating_command_block",
-  "structure_block", "jigsaw", "allow", "deny", "border_block",
-].map((id) => `minecraft:${id}`);
-
+const ids = (nomes) => nomes.split(" ").map((nome) => `minecraft:${nome}`);
+// Só terreno natural racha ou vira lava: baús, minérios e construções ficam.
+const TERRENO = ids(
+  "grass_block dirt coarse_dirt dirt_with_roots podzol mycelium grass_path sand red_sand sandstone red_sandstone"
+  + " gravel clay stone andesite diorite granite tuff calcite deepslate snow snow_layer",
+);
+const INQUEBRAVEIS = ids(
+  "bedrock barrier end_portal_frame command_block chain_command_block repeating_command_block structure_block jigsaw"
+  + " allow deny border_block",
+);
 // O vulcão só cresce no espaço vazio, sem engolir baús nem construções.
-const VAZIO = ["air", "water", "flowing_water", "short_grass", "tall_grass", "snow_layer"].map((id) => `minecraft:${id}`);
-const AGUA = ["minecraft:water", "minecraft:flowing_water"];
+const VAZIO = ids("air water flowing_water lava flowing_lava short_grass tall_grass snow_layer");
+const ROCHAS = ids("blackstone basalt smooth_basalt tuff magma");
+const AGUA = ids("water flowing_water");
 
 const overworld = () => world.getDimension("overworld");
 // /gamerule mobgriefing false deixa os desastres sem quebrar blocos.
 const podeQuebrar = () => world.gameRules.mobGriefing;
 const entre = (min, max) => min + Math.random() * (max - min);
+const sortear = (lista) => lista[Math.floor(Math.random() * lista.length)];
 const pontoPerto = ({ x, z }, raio) => ({ x: Math.floor(x + entre(-raio, raio)), z: Math.floor(z + entre(-raio, raio)) });
+// O tamanho cresce na metade do ritmo da força, para não pesar no celular.
+const tamanho = (forca) => 1 + (forca - 1) / 2;
 
 // Longe dos jogadores o terreno não está carregado.
 const foraDoMapa = (erro) => erro instanceof LocationInUnloadedChunkError || erro instanceof UnloadedChunksError
@@ -54,72 +65,33 @@ function durante(duracao, intervalo, passo) {
   }, intervalo);
 }
 
-function tremer(dim, centro) {
-  dim.playSound("random.explode", centro, { volume: 4, pitch: 0.4 });
-  for (const jogador of dim.getPlayers({ location: centro, maxDistance: 64 }))
-    jogador.runCommand(`camerashake add @s ${TERREMOTO.tremor} 1.2 rotational`);
-}
-
-function terremoto(centro) {
-  const dim = overworld();
-  durante(TERREMOTO.duracao, 20, () => tremer(dim, centro));
-  for (let i = 0; i < TERREMOTO.rachaduras; i++) {
-    let { x, z } = pontoPerto(centro, TERREMOTO.raio);
-    let angulo = entre(0, Math.PI * 2);
-    durante(TERREMOTO.duracao, 6, () => {
-      if (!podeQuebrar()) return;
-      angulo += entre(-0.5, 0.5);
-      x += Math.cos(angulo);
-      z += Math.sin(angulo);
-      const topo = dim.getTopmostBlock({ x: Math.floor(x), z: Math.floor(z) });
-      if (!topo) return;
-      const fundo = Math.max(topo.y - TERREMOTO.profundidade, dim.heightRange.min);
-      dim.fillBlocks(
-        new BlockVolume({ x: topo.x, y: fundo, z: topo.z }, { x: topo.x + 1, y: topo.y, z: topo.z + 1 }),
-        "minecraft:air",
-        { blockFilter: { includeTypes: TERRENO }, ignoreChunkBoundErrors: true },
-      );
-    });
-  }
-}
-
-function tornado(centro) {
-  const dim = overworld();
-  const rumo = entre(0, Math.PI * 2);
-  let y = centro.y;
-  durante(TORNADO.duracao, 2, (t) => {
-    // Cruza o ponto onde o jogador estava e segue em frente.
-    const avanco = TORNADO.distancia * ((2 * t) / TORNADO.duracao - 1);
-    const x = centro.x + Math.cos(rumo) * avanco;
-    const z = centro.z + Math.sin(rumo) * avanco;
-    y += ((dim.getTopmostBlock({ x: Math.floor(x), z: Math.floor(z) })?.y ?? y) - y) * 0.1;
-
-    for (let h = 0; h < TORNADO.altura; h += 2) {
-      const raio = 1.5 + h * 0.35;
-      for (const lado of [0, Math.PI]) {
-        const a = t * 0.35 + h * 0.3 + lado;
-        dim.spawnParticle("vamo:poeira", { x: x + Math.cos(a) * raio, y: y + h, z: z + Math.sin(a) * raio });
-      }
+// Divide um trabalho grande entre vários ticks, sem travar o jogo.
+function aosPoucos(gerador) {
+  system.runJob((function* () {
+    try {
+      yield* gerador;
+    } catch (erro) {
+      if (!foraDoMapa(erro)) throw erro;
     }
+  })());
+}
 
-    if (t % 20 === 0) dim.playSound("elytra.loop", { x, y, z }, { volume: 4, pitch: 0.6 });
-    if (t % 4 !== 0) return;
-    puxar(dim, { x, y, z });
-    if (podeQuebrar()) for (let i = 0; i < TORNADO.blocosPorVez; i++) arrancar(dim, pontoPerto({ x, z }, 6));
+function trocar(dim, de, ate, bloco, somente) {
+  return dim.fillBlocks(new BlockVolume(de, ate), bloco, {
+    blockFilter: { includeTypes: somente }, ignoreChunkBoundErrors: true,
   });
 }
 
-function puxar(dim, { x, y, z }) {
-  for (const entidade of dim.getEntities({ location: { x, y: y + 8, z }, maxDistance: TORNADO.alcance })) {
-    const dx = x - entidade.location.x;
-    const dz = z - entidade.location.z;
-    const d = Math.max(Math.hypot(dx, dz), 1);
-    // Puxa para o centro e gira em volta; só levanta quem está perto.
-    const fx = (dx / d) * 0.35 - (dz / d) * 0.3;
-    const fz = (dz / d) * 0.35 + (dx / d) * 0.3;
-    const sobe = d < 8 ? 0.4 : 0;
-    empurrar(entidade, fx, sobe, fz);
-  }
+function particula(dim, nome, local, valores) {
+  const mapa = new MolangVariableMap();
+  for (const [chave, valor] of Object.entries(valores)) mapa.setFloat(`variable.${chave}`, valor);
+  dim.spawnParticle(nome, local, mapa);
+}
+
+function tremer(dim, centro, forca) {
+  dim.playSound("random.explode", centro, { volume: 4, pitch: 0.4 });
+  for (const jogador of dim.getPlayers({ location: centro, maxDistance: 64 }))
+    jogador.runCommand(`camerashake add @s ${Math.min(TERREMOTO.tremor * forca, 1.2).toFixed(2)} 1.2 rotational`);
 }
 
 function empurrar(entidade, x, y, z) {
@@ -134,22 +106,15 @@ function empurrar(entidade, x, y, z) {
 function arrancar(dim, ponto) {
   const bloco = dim.getTopmostBlock(ponto);
   if (!bloco || bloco.isLiquid || INQUEBRAVEIS.includes(bloco.typeId)) return;
-  dim.runCommand(`setblock ${bloco.x} ${bloco.y} ${bloco.z} air destroy`);
-}
-
-function meteoros(centro) {
-  const dim = overworld();
-  durante(METEOROS.duracao, METEOROS.intervalo, () => {
-    const chao = dim.getTopmostBlock(pontoPerto(centro, METEOROS.raio));
-    if (!chao) return;
-    lancar(dim, { x: chao.x + 20, y: chao.y + 50, z: chao.z }, chao, 0, METEOROS);
-  });
+  // Terreno e folhas somem sem soltar item, para não encher o chão; construções soltam tudo.
+  const natural = TERRENO.includes(bloco.typeId) || /_leaves$|grass|fern/.test(bloco.typeId);
+  dim.runCommand(`setblock ${bloco.x} ${bloco.y} ${bloco.z} air ${natural ? "replace" : "destroy"}`);
 }
 
 // Bola de fogo que vai da origem ao chão, subindo "arco" blocos no meio do caminho, e explode.
-function lancar(dim, origem, chao, arco, { queda, explosao }) {
+function lancar(dim, origem, chao, arco, queda, explosao, aoCair) {
   const alvo = { x: chao.x + 0.5, y: chao.y + 1, z: chao.z + 0.5 };
-  durante(queda + 1, 1, (t) => {
+  durante(queda + 2, 2, (t) => {
     const f = t / queda;
     dim.spawnParticle("vamo:fogo", {
       x: origem.x + (alvo.x - origem.x) * f,
@@ -158,61 +123,175 @@ function lancar(dim, origem, chao, arco, { queda, explosao }) {
     });
     if (t < queda) return;
     dim.createExplosion(alvo, explosao, { breaksBlocks: podeQuebrar(), causesFire: podeQuebrar() });
+    aoCair?.(chao);
   });
 }
 
-function tempestade(centro) {
+function terremoto(centro, forca) {
+  const dim = overworld();
+  durante(TERREMOTO.duracao, 20, () => tremer(dim, centro, forca));
+  for (let i = 0; i < Math.round(TERREMOTO.rachaduras * forca); i++) {
+    let { x, z } = pontoPerto(centro, TERREMOTO.raio);
+    let angulo = entre(0, Math.PI * 2);
+    durante(TERREMOTO.duracao, 6, () => {
+      if (!podeQuebrar()) return;
+      angulo += entre(-0.5, 0.5);
+      x += Math.cos(angulo);
+      z += Math.sin(angulo);
+      const topo = dim.getTopmostBlock({ x: Math.floor(x), z: Math.floor(z) });
+      if (!topo) return;
+      // Larga em cima e estreita no fundo.
+      const ate = (y) => Math.max(topo.y - Math.round(y), dim.heightRange.min);
+      trocar(dim, { x: topo.x - 1, y: ate(3), z: topo.z - 1 }, { x: topo.x + 1, y: topo.y, z: topo.z + 1 }, "minecraft:air", TERRENO);
+      trocar(dim, { x: topo.x, y: ate(TERREMOTO.profundidade * forca), z: topo.z }, { x: topo.x + 1, y: topo.y, z: topo.z + 1 }, "minecraft:air", TERRENO);
+    });
+  }
+}
+
+function tornado(centro, forca) {
+  const dim = overworld();
+  const altura = TORNADO.altura * tamanho(forca);
+  const rumo = entre(0, Math.PI * 2);
+  let y = centro.y;
+  durante(TORNADO.duracao, 2, (t) => {
+    // Cruza o ponto onde o jogador estava e segue em frente.
+    const avanco = TORNADO.distancia * ((2 * t) / TORNADO.duracao - 1);
+    const x = centro.x + Math.cos(rumo) * avanco;
+    const z = centro.z + Math.sin(rumo) * avanco;
+    if (t % 10 === 0) {
+      y += ((dim.getTopmostBlock({ x: Math.floor(x), z: Math.floor(z) })?.y ?? y) - y) * 0.4;
+      particula(dim, "vamo:funil", { x, y, z }, { altura });
+    }
+    if (t % 20 === 0) dim.playSound("elytra.loop", { x, y, z }, { volume: 4, pitch: 0.6 });
+    if (t % 4 !== 0) return;
+    puxar(dim, { x, y, z }, tamanho(forca));
+    if (!podeQuebrar()) return;
+    for (let i = 0; i < Math.round(TORNADO.blocosPorVez * forca); i++) arrancar(dim, pontoPerto({ x, z }, 6 * tamanho(forca)));
+  });
+}
+
+function puxar(dim, { x, y, z }, escala) {
+  const perto = dim.getEntities({
+    location: { x, y: y + 8, z }, maxDistance: TORNADO.alcance * escala, closest: MAX_ENTIDADES,
+  });
+  for (const entidade of perto) {
+    const dx = x - entidade.location.x;
+    const dz = z - entidade.location.z;
+    const d = Math.max(Math.hypot(dx, dz), 1);
+    // Puxa para o centro e gira em volta; só levanta quem está perto.
+    const puxao = (TORNADO.puxao * escala) / d;
+    empurrar(entidade, dx * puxao - dz * puxao, d < 8 * escala ? 0.4 : 0, dz * puxao + dx * puxao);
+  }
+}
+
+function meteoros(centro, forca) {
+  const dim = overworld();
+  durante(METEOROS.duracao, Math.round(METEOROS.intervalo / forca), () => {
+    const chao = dim.getTopmostBlock(pontoPerto(centro, METEOROS.raio));
+    if (!chao) return;
+    const origem = { x: chao.x + 20, y: chao.y + 50, z: chao.z };
+    lancar(dim, origem, chao, 0, METEOROS.queda, METEOROS.explosao * tamanho(forca), ({ x, z }) => {
+      if (podeQuebrar()) system.runTimeout(() => cravarMeteoro(dim, x, z), 2);
+    });
+  });
+}
+
+// Deixa a pedra quente do meteoro no fundo da cratera.
+function cravarMeteoro(dim, x, z) {
+  const y = dim.getTopmostBlock({ x, z })?.y;
+  if (y === undefined) return;
+  trocar(dim, { x: x - 1, y: y + 1, z: z - 1 }, { x: x + 1, y: y + 1, z: z + 1 }, "minecraft:magma", VAZIO);
+  trocar(dim, { x, y: y + 2, z }, { x, y: y + 2, z }, "minecraft:obsidian", VAZIO);
+}
+
+function tempestade(centro, forca) {
   const dim = overworld();
   dim.setWeather(WeatherType.Thunder, TEMPESTADE.duracao);
-  durante(TEMPESTADE.duracao, TEMPESTADE.intervalo, () => {
+  durante(TEMPESTADE.duracao, Math.round(TEMPESTADE.intervalo / forca), () => {
     const chao = dim.getTopmostBlock(pontoPerto(centro, TEMPESTADE.raio));
     if (chao) dim.spawnEntity("minecraft:lightning_bolt", { x: chao.x + 0.5, y: chao.y + 1, z: chao.z + 0.5 });
   });
 }
 
-function vulcao(centro) {
+function vulcao(centro, forca) {
   const dim = overworld();
+  const { boca } = VULCAO;
+  const altura = Math.round(VULCAO.altura * tamanho(forca));
+  const raio = VULCAO.raio * tamanho(forca);
   const rumo = entre(0, Math.PI * 2);
+  const distancia = raio + VULCAO.folga;
   const topo = dim.getTopmostBlock({
-    x: Math.floor(centro.x + Math.cos(rumo) * VULCAO.distancia),
-    z: Math.floor(centro.z + Math.sin(rumo) * VULCAO.distancia),
+    x: Math.floor(centro.x + Math.cos(rumo) * distancia), z: Math.floor(centro.z + Math.sin(rumo) * distancia),
   });
   if (!topo) return;
   const { x, y, z } = topo;
-  const crescimento = VULCAO.altura * VULCAO.ticksPorCamada;
-  const encher = (de, ate, bloco) => dim.fillBlocks(new BlockVolume(de, ate), bloco, {
-    blockFilter: { includeTypes: VAZIO }, ignoreChunkBoundErrors: true,
-  });
+  const cratera = { x: x + 0.5, y: y + altura, z: z + 0.5 };
 
-  durante(crescimento, VULCAO.ticksPorCamada, (t) => {
-    if (t % 20 === 0) tremer(dim, { x, y, z });
-    dim.spawnParticle("vamo:fogo", { x: x + 0.5, y: y + t / VULCAO.ticksPorCamada + 1, z: z + 0.5 });
-    if (!podeQuebrar()) return;
-    const camada = t / VULCAO.ticksPorCamada;
-    const raio = VULCAO.raio * (1 - camada / VULCAO.altura) + 1.5;
+  // Encosta larga embaixo e íngreme em cima, com contorno irregular.
+  const [onda1, onda2] = [entre(0, 6), entre(0, 6)];
+  const raioMedio = (camada) => boca + 2 + raio * (1 - camada / altura) ** 1.6;
+  const raioEm = (camada, angulo) => raioMedio(camada)
+    * (1 + 0.1 * Math.sin(3 * angulo + onda1) + 0.05 * Math.sin(5 * angulo + onda2));
+
+  function* erguer(camada) {
+    const limite = Math.ceil(raioMedio(camada) * 1.15);
     // A primeira camada desce até o chão, para o cone não flutuar em terreno inclinado.
     const fundo = camada ? y + camada : Math.max(y - 10, dim.heightRange.min);
-    for (let dx = -Math.floor(raio); dx <= raio; dx++) {
-      const meia = Math.floor(Math.sqrt(raio * raio - dx * dx));
-      const rocha = Math.random() < 0.15 ? "minecraft:magma" : "minecraft:blackstone";
-      encher({ x: x + dx, y: fundo, z: z - meia }, { x: x + dx, y: y + camada, z: z + meia }, rocha);
+    for (let dx = -limite; dx <= limite; dx++) {
+      const dentro = [];
+      for (let dz = -limite; dz <= limite; dz++)
+        if (Math.hypot(dx, dz) <= raioEm(camada, Math.atan2(dz, dx))) dentro.push(z + dz);
+      if (!dentro.length) continue;
+      trocar(dim, { x: x + dx, y: fundo, z: dentro[0] }, { x: x + dx, y: y + camada, z: dentro.at(-1) }, "minecraft:blackstone", VAZIO);
+      yield;
     }
+    // Outras rochas só na casca, que é a parte que aparece.
+    for (let i = 0; i < raioMedio(camada) * 4; i++) {
+      const angulo = entre(0, Math.PI * 2);
+      const r = raioEm(camada, angulo) - entre(0, 2);
+      const casca = { x: x + Math.round(Math.cos(angulo) * r), y: y + camada, z: z + Math.round(Math.sin(angulo) * r) };
+      trocar(dim, casca, casca, sortear(ROCHAS), ["minecraft:blackstone"]);
+      yield;
+    }
+    // Canal de lava no meio: a cratera já brilha enquanto o vulcão cresce.
+    for (let dx = -boca; dx <= boca; dx++) {
+      const meia = Math.floor(Math.sqrt(boca * boca - dx * dx));
+      trocar(dim, { x: x + dx, y: y + camada, z: z - meia }, { x: x + dx, y: y + camada, z: z + meia }, "minecraft:lava", [...VAZIO, ...ROCHAS]);
+    }
+  }
+
+  const crescimento = altura * VULCAO.ticksPorCamada;
+  durante(crescimento, VULCAO.ticksPorCamada, (t) => {
+    const camada = t / VULCAO.ticksPorCamada;
+    if (t % 20 === 0) tremer(dim, cratera, forca);
+    dim.spawnParticle("vamo:fogo", { ...cratera, y: y + camada + 2 });
+    if (podeQuebrar()) aosPoucos(erguer(camada));
   });
 
   system.runTimeout(() => {
-    const cratera = { x: x + 0.5, y: y + VULCAO.altura, z: z + 0.5 };
-    durante(VULCAO.erupcao, 5, (t) => {
-      // Uma fonte de lava no topo escorre sozinha pelo cone.
-      const boca = { x, y: cratera.y, z };
-      if (t === 0 && podeQuebrar()) encher(boca, boca, "minecraft:lava");
-      dim.spawnParticle("vamo:fogo", { ...cratera, y: cratera.y + entre(0, 5) });
-      dim.spawnParticle("vamo:poeira", { ...cratera, y: cratera.y + entre(5, 25) });
-      if (t % VULCAO.intervalo !== 0) return;
+    durante(VULCAO.erupcao, 40, () => dim.spawnParticle("vamo:fumaca", cratera));
+    durante(VULCAO.erupcao, 5, () => dim.spawnParticle("vamo:fogo", { ...cratera, y: cratera.y + entre(0, 5) }));
+    durante(VULCAO.erupcao, Math.round(VULCAO.intervalo / forca), () => {
       dim.playSound("random.explode", cratera, { volume: 4, pitch: 0.7 });
-      const chao = dim.getTopmostBlock(pontoPerto(cratera, VULCAO.alcance));
-      if (chao) lancar(dim, cratera, chao, 15, VULCAO);
+      const chao = dim.getTopmostBlock(pontoPerto(cratera, VULCAO.alcance * tamanho(forca)));
+      if (chao) lancar(dim, cratera, chao, 15, VULCAO.queda, VULCAO.explosao * tamanho(forca));
     });
-  }, crescimento);
+    const rios = Math.round(VULCAO.rios * tamanho(forca));
+    for (let i = 0; i < rios; i++) escorrer((i / rios) * Math.PI * 2 + entre(-0.3, 0.3));
+  }, crescimento + 20);
+
+  // Rio de lava: abre um canal da borda da cratera até o pé do vulcão.
+  function escorrer(angulo) {
+    let r = boca;
+    durante(Math.ceil(raioMedio(0) - boca) * 2 * 3, 3, () => {
+      if (!podeQuebrar()) return;
+      r += 0.5;
+      angulo += entre(-0.06, 0.06);
+      const chao = dim.getTopmostBlock({ x: x + Math.round(Math.cos(angulo) * r), z: z + Math.round(Math.sin(angulo) * r) });
+      if (chao && !chao.isLiquid)
+        trocar(dim, chao.location, chao.location, "minecraft:lava", [...ROCHAS, ...TERRENO, ...VAZIO]);
+    });
+  }
 }
 
 // Altura típica do terreno em volta: ignora uma árvore ou um buraco isolado.
@@ -225,41 +304,46 @@ function alturaDoChao(dim, centro) {
   return alturas.sort((a, b) => a - b)[Math.floor(alturas.length / 2)] ?? Math.floor(centro.y);
 }
 
-function tsunami(centro) {
+function tsunami(centro, forca) {
   const dim = overworld();
+  const altura = Math.round(TSUNAMI.altura * tamanho(forca));
+  const meia = Math.round((TSUNAMI.largura * tamanho(forca)) / 2);
   const noEixoX = Math.random() < 0.5;
   const sentido = Math.random() < 0.5 ? 1 : -1;
   const chao = alturaDoChao(dim, centro);
-  const meia = TSUNAMI.largura / 2;
   const ponto = (avanco, lado, y) => noEixoX
     ? { x: Math.floor(centro.x) + sentido * avanco, y, z: Math.floor(centro.z) + lado }
     : { x: Math.floor(centro.x) + lado, y, z: Math.floor(centro.z) + sentido * avanco };
+  const agua = (avanco, de, ate) => trocar(
+    dim, ponto(avanco, -meia, Math.max(de, dim.heightRange.min)), ponto(avanco, meia, ate),
+    "minecraft:water", ids("air flowing_water"),
+  );
   const duracao = TSUNAMI.distancia * 2 * TSUNAMI.ticksPorBloco;
   const fatias = [];
 
   durante(duracao, TSUNAMI.ticksPorBloco, (t) => {
     const frente = t / TSUNAMI.ticksPorBloco - TSUNAMI.distancia;
-    for (let lado = -meia; lado <= meia; lado += 2)
-      dim.spawnParticle("vamo:espuma", ponto(frente, lado, chao + entre(1, TSUNAMI.altura + 1)));
+    particula(dim, "vamo:espuma", ponto(frente, 0, chao + altura / 2 + 1), {
+      lx: noEixoX ? 1 : meia, ly: altura / 2, lz: noEixoX ? meia : 1,
+    });
     if (t % 20 === 0) dim.playSound("liquid.water", ponto(frente, 0, chao), { volume: 4, pitch: 0.5 });
 
     const a = ponto(frente - TSUNAMI.espessura, -meia, chao - 3);
-    const b = ponto(frente + 1, meia, chao + TSUNAMI.altura);
+    const b = ponto(frente + 1, meia, chao + altura);
     const canto = { x: Math.min(a.x, b.x), y: a.y, z: Math.min(a.z, b.z) };
     const volume = { x: Math.abs(a.x - b.x), y: b.y - a.y, z: Math.abs(a.z - b.z) };
-    for (const entidade of dim.getEntities({ location: canto, volume }))
+    for (const entidade of dim.getEntities({ location: canto, volume }).slice(0, MAX_ENTIDADES))
       empurrar(entidade, noEixoX ? sentido * 0.5 : 0, 0.15, noEixoX ? 0 : sentido * 0.5);
 
     if (!podeQuebrar()) return;
-    for (let i = 0; i < TSUNAMI.blocosPorVez; i++) arrancar(dim, ponto(frente + 3, Math.floor(entre(-meia, meia)), 0));
-    fatias.push(dim.fillBlocks(
-      new BlockVolume(ponto(frente, -meia, Math.max(chao - 3, dim.heightRange.min)), ponto(frente, meia, chao + TSUNAMI.altura)),
-      "minecraft:water",
-      { blockFilter: { includeTypes: ["minecraft:air", "minecraft:flowing_water"] }, ignoreChunkBoundErrors: true },
-    ));
-    if (fatias.length > TSUNAMI.espessura) secar(dim, fatias.shift());
+    for (let i = 0; i < Math.round(TSUNAMI.blocosPorVez * forca); i++)
+      arrancar(dim, ponto(frente + 3, Math.floor(entre(-meia, meia)), 0));
+    // A frente entra baixa e a crista vem um bloco atrás, em rampa.
+    const meiaAltura = chao + Math.floor(altura / 2);
+    fatias.push([agua(frente, chao - 3, meiaAltura), agua(frente - 1, meiaAltura + 1, chao + altura)]);
+    if (fatias.length > TSUNAMI.espessura) fatias.shift().forEach((fatia) => secar(dim, fatia));
   });
-  system.runTimeout(() => fatias.forEach((fatia) => secar(dim, fatia)), duracao + TSUNAMI.ticksPorBloco);
+  system.runTimeout(() => fatias.flat().forEach((fatia) => secar(dim, fatia)), duracao + TSUNAMI.ticksPorBloco);
 }
 
 // Tira só a água que a onda colocou; rios e mares ficam.
@@ -283,33 +367,53 @@ const DESASTRES = {
   tsunami: { iniciar: tsunami, titulo: "TSUNAMI", dica: "Suba para um lugar alto!" },
 };
 const nomes = Object.keys(DESASTRES);
-const sortear = (lista) => lista[Math.floor(Math.random() * lista.length)];
+
+// Fica salvo no mundo: sair e voltar não zera.
+const nivelAtual = () => Number(world.getDynamicProperty("vamo:nivel") ?? 1);
+const forcaAtual = () => 1 + (nivelAtual() - 1) * FORCA_POR_NIVEL;
 
 function avisarEIniciar(nome, vitima) {
   const { iniciar, titulo, dica } = DESASTRES[nome];
+  const forca = forcaAtual();
   for (const jogador of overworld().getPlayers({ location: vitima.location, maxDistance: 100 })) {
     jogador.playSound("raid.horn");
     jogador.onScreenDisplay.setTitle(`§c${titulo}`, {
-      subtitle: `§e${dica}`, fadeInDuration: 10, stayDuration: 70, fadeOutDuration: 10,
+      subtitle: `§e${dica} §7Nível ${nivelAtual()}`, fadeInDuration: 10, stayDuration: 70, fadeOutDuration: 10,
     });
   }
   system.runTimeout(() => {
-    if (vitima.isValid && vitima.dimension.id === overworld().id) iniciar(vitima.location);
+    if (vitima.isValid && vitima.dimension.id === overworld().id) iniciar(vitima.location, forca);
   }, AVISO);
 }
 
-function agendar() {
+let ultimo;
+function agendar(espera) {
   system.runTimeout(() => {
-    agendar();
     const vitima = sortear(overworld().getPlayers());
-    if (vitima) avisarEIniciar(sortear(nomes), vitima);
-  }, Math.floor(entre(ESPERA_MIN, ESPERA_MAX)));
+    if (vitima) {
+      ultimo = sortear(nomes.filter((nome) => nome !== ultimo));
+      avisarEIniciar(ultimo, vitima);
+      world.setDynamicProperty("vamo:nivel", Math.min(nivelAtual() + 1, NIVEL_MAX));
+    }
+    agendar(entre(ESPERA_MIN, ESPERA_MAX) / forcaAtual());
+  }, Math.floor(espera));
 }
-agendar();
+agendar(PRIMEIRO);
 
-// /scriptevent vamo:desastre [nome]
+world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
+  if (initialSpawn) player.sendMessage(`§6Desastres Naturais ligado! §fNível ${nivelAtual()} de ${NIVEL_MAX}. Prepare-se...`);
+});
+
+// /scriptevent vamo:desastre [nome]   e   /scriptevent vamo:nivel <1 a 10>
 system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity }) => {
-  if (id !== "vamo:desastre" || !(sourceEntity instanceof Player)) return;
+  if (!(sourceEntity instanceof Player)) return;
+  if (id === "vamo:nivel") {
+    const nivel = Number(message);
+    if (!Number.isInteger(nivel) || nivel < 1 || nivel > NIVEL_MAX) return sourceEntity.sendMessage(`§cUse um nível de 1 a ${NIVEL_MAX}.`);
+    world.setDynamicProperty("vamo:nivel", nivel);
+    return sourceEntity.sendMessage(`§aNível dos desastres: ${nivel}`);
+  }
+  if (id !== "vamo:desastre") return;
   const nome = message.trim().toLowerCase().replace("ã", "a") || sortear(nomes);
   if (!nomes.includes(nome)) return sourceEntity.sendMessage(`§cDesastres: ${nomes.join(", ")}`);
   if (sourceEntity.dimension.id !== overworld().id) return sourceEntity.sendMessage("§cSó funciona na Superfície.");
