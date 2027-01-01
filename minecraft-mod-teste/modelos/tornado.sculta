@@ -1,0 +1,5 @@
+# Funil escuro com três faixas de poeira em espiral. Cada faixa de altura gira sozinha no jogo.
+miolo = revolve([(0,0),(1.4,0),(2.2,6),(3.6,13),(5.6,20),(8.4,27),(10.6,31.9),(7.5,31.9),(4,26),(0,24)], segs=24) | mat("miolo", color=(0.36, 0.33, 0.31))
+def raio(h) = 1.2 + 0.2*h + 0.0035*h*h
+def braco(f) = tube([(raio(h)*cos((h*14+f)*pi/180), raio(h)*sin((h*14+f)*pi/180), h+1.7) for h in range(30)], r=1.6)
+poeira = union([braco(0), braco(120), braco(240)]) | mat("poeira", color=(0.62, 0.57, 0.5))

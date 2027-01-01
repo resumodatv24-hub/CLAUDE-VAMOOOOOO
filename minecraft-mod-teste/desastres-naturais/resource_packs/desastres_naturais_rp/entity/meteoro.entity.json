@@ -1,0 +1,29 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "vamo:meteoro",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/desastres"
+      },
+      "geometry": {
+        "default": "geometry.vamo.meteoro"
+      },
+      "animations": {
+        "mexer": "animation.vamo.rolar"
+      },
+      "scripts": {
+        "scale": "query.property('vamo:escala')",
+        "animate": [
+          "mexer"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.vamo.brilhante"
+      ]
+    }
+  }
+}

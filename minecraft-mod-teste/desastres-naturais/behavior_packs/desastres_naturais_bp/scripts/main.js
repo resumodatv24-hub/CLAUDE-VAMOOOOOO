@@ -21,6 +21,9 @@ const VULCAO = {
 };
 const TSUNAMI = { distancia: 40, largura: 28, altura: 6, espessura: 3, ticksPorBloco: 4, blocosPorVez: 3 };
 const MAX_ENTIDADES = 40;
+// Os modelos 3D saem da pasta modelos/ e somem sozinhos depois de 45 s: nenhum desastre com modelo pode durar mais que isso.
+const ROCHAS_NO_CHAO = 3 * 20;
+const ALTURA_DA_NUVEM = 35;
 
 const ids = (nomes) => nomes.split(" ").map((nome) => `minecraft:${nome}`);
 // Só terreno natural racha ou vira lava: baús, minérios e construções ficam.
@@ -50,10 +53,13 @@ const tamanho = (forca) => 1 + (forca - 1) / 2;
 const foraDoMapa = (erro) => erro instanceof LocationInUnloadedChunkError || erro instanceof UnloadedChunksError
   || erro instanceof LocationOutOfWorldBoundariesError;
 
-function durante(duracao, intervalo, passo) {
+function durante(duracao, intervalo, passo, aoFim) {
   let t = 0;
   const id = system.runInterval(() => {
-    if (t >= duracao) return system.clearRun(id);
+    if (t >= duracao) {
+      system.clearRun(id);
+      return aoFim?.();
+    }
     const agora = t;
     t += intervalo;
     try {
@@ -88,6 +94,23 @@ function particula(dim, nome, local, valores) {
   dim.spawnParticle(nome, local, mapa);
 }
 
+// Modelo 3D que acompanha o desastre. É só enfeite: quem faz o estrago é o script.
+function modelo(dim, nome, escala) {
+  let entidade;
+  return {
+    mover(local, rumo = 0) {
+      if (!entidade?.isValid) {
+        entidade = dim.spawnEntity(`vamo:${nome}`, local);
+        entidade.setProperty("vamo:escala", Math.min(escala, 4));
+      }
+      entidade.teleport(local, { rotation: { x: 0, y: rumo } });
+    },
+    tirar() {
+      if (entidade?.isValid) entidade.remove();
+    },
+  };
+}
+
 function tremer(dim, centro, forca) {
   dim.playSound("random.explode", centro, { volume: 4, pitch: 0.4 });
   for (const jogador of dim.getPlayers({ location: centro, maxDistance: 64 }))
@@ -111,25 +134,35 @@ function arrancar(dim, ponto) {
   dim.runCommand(`setblock ${bloco.x} ${bloco.y} ${bloco.z} air ${natural ? "replace" : "destroy"}`);
 }
 
-// Bola de fogo que vai da origem ao chão, subindo "arco" blocos no meio do caminho, e explode.
-function lancar(dim, origem, chao, arco, queda, explosao, aoCair) {
+// Pedra em chamas que vai da origem ao chão, subindo "arco" blocos no meio do caminho, e explode.
+function lancar(dim, origem, chao, { escala, arco, queda, explosao, aoCair = (_chao) => {} }) {
   const alvo = { x: chao.x + 0.5, y: chao.y + 1, z: chao.z + 0.5 };
-  durante(queda + 2, 2, (t) => {
+  const pedra = modelo(dim, "meteoro", escala);
+  durante(queda + 1, 1, (t) => {
     const f = t / queda;
-    dim.spawnParticle("vamo:fogo", {
+    const local = {
       x: origem.x + (alvo.x - origem.x) * f,
       y: origem.y + (alvo.y - origem.y) * f + arco * 4 * f * (1 - f),
       z: origem.z + (alvo.z - origem.z) * f,
-    });
+    };
+    pedra.mover(local);
+    if (t % 2 === 0) dim.spawnParticle("vamo:fogo", local);
     if (t < queda) return;
     dim.createExplosion(alvo, explosao, { breaksBlocks: podeQuebrar(), causesFire: podeQuebrar() });
-    aoCair?.(chao);
-  });
+    aoCair(chao);
+  }, pedra.tirar);
 }
 
 function terremoto(centro, forca) {
   const dim = overworld();
-  durante(TERREMOTO.duracao, 20, () => tremer(dim, centro, forca));
+  durante(TERREMOTO.duracao, 20, () => {
+    tremer(dim, centro, forca);
+    const chao = dim.getTopmostBlock(pontoPerto(centro, TERREMOTO.raio));
+    if (!chao) return;
+    const rocha = modelo(dim, "rocha", entre(0.6, 1.2) * tamanho(forca));
+    rocha.mover({ x: chao.x + 0.5, y: chao.y + 1, z: chao.z + 0.5 }, entre(-180, 180));
+    system.runTimeout(rocha.tirar, ROCHAS_NO_CHAO);
+  });
   for (let i = 0; i < Math.round(TERREMOTO.rachaduras * forca); i++) {
     let { x, z } = pontoPerto(centro, TERREMOTO.raio);
     let angulo = entre(0, Math.PI * 2);
@@ -152,8 +185,9 @@ function tornado(centro, forca) {
   const dim = overworld();
   const altura = TORNADO.altura * tamanho(forca);
   const rumo = entre(0, Math.PI * 2);
+  const funil = modelo(dim, "tornado", altura / 32);
   let y = centro.y;
-  durante(TORNADO.duracao, 2, (t) => {
+  durante(TORNADO.duracao, 1, (t) => {
     // Cruza o ponto onde o jogador estava e segue em frente.
     const avanco = TORNADO.distancia * ((2 * t) / TORNADO.duracao - 1);
     const x = centro.x + Math.cos(rumo) * avanco;
@@ -162,17 +196,19 @@ function tornado(centro, forca) {
       y += ((dim.getTopmostBlock({ x: Math.floor(x), z: Math.floor(z) })?.y ?? y) - y) * 0.4;
       particula(dim, "vamo:funil", { x, y, z }, { altura });
     }
+    funil.mover({ x, y, z });
     if (t % 20 === 0) dim.playSound("elytra.loop", { x, y, z }, { volume: 4, pitch: 0.6 });
     if (t % 4 !== 0) return;
     puxar(dim, { x, y, z }, tamanho(forca));
     if (!podeQuebrar()) return;
     for (let i = 0; i < Math.round(TORNADO.blocosPorVez * forca); i++) arrancar(dim, pontoPerto({ x, z }, 6 * tamanho(forca)));
-  });
+  }, funil.tirar);
 }
 
 function puxar(dim, { x, y, z }, escala) {
   const perto = dim.getEntities({
     location: { x, y: y + 8, z }, maxDistance: TORNADO.alcance * escala, closest: MAX_ENTIDADES,
+    excludeFamilies: ["vamo_modelo"],
   });
   for (const entidade of perto) {
     const dx = x - entidade.location.x;
@@ -190,8 +226,11 @@ function meteoros(centro, forca) {
     const chao = dim.getTopmostBlock(pontoPerto(centro, METEOROS.raio));
     if (!chao) return;
     const origem = { x: chao.x + 20, y: chao.y + 50, z: chao.z };
-    lancar(dim, origem, chao, 0, METEOROS.queda, METEOROS.explosao * tamanho(forca), ({ x, z }) => {
-      if (podeQuebrar()) system.runTimeout(() => cravarMeteoro(dim, x, z), 2);
+    lancar(dim, origem, chao, {
+      escala: tamanho(forca), arco: 0, queda: METEOROS.queda, explosao: METEOROS.explosao * tamanho(forca),
+      aoCair({ x, z }) {
+        if (podeQuebrar()) system.runTimeout(() => cravarMeteoro(dim, x, z), 2);
+      },
     });
   });
 }
@@ -207,6 +246,8 @@ function cravarMeteoro(dim, x, z) {
 function tempestade(centro, forca) {
   const dim = overworld();
   dim.setWeather(WeatherType.Thunder, TEMPESTADE.duracao);
+  const nuvem = modelo(dim, "nuvem", tamanho(forca));
+  durante(TEMPESTADE.duracao, 20, () => nuvem.mover({ ...centro, y: centro.y + ALTURA_DA_NUVEM }), nuvem.tirar);
   durante(TEMPESTADE.duracao, Math.round(TEMPESTADE.intervalo / forca), () => {
     const chao = dim.getTopmostBlock(pontoPerto(centro, TEMPESTADE.raio));
     if (chao) dim.spawnEntity("minecraft:lightning_bolt", { x: chao.x + 0.5, y: chao.y + 1, z: chao.z + 0.5 });
@@ -274,7 +315,9 @@ function vulcao(centro, forca) {
     durante(VULCAO.erupcao, Math.round(VULCAO.intervalo / forca), () => {
       dim.playSound("random.explode", cratera, { volume: 4, pitch: 0.7 });
       const chao = dim.getTopmostBlock(pontoPerto(cratera, VULCAO.alcance * tamanho(forca)));
-      if (chao) lancar(dim, cratera, chao, 15, VULCAO.queda, VULCAO.explosao * tamanho(forca));
+      if (chao) lancar(dim, cratera, chao, {
+        escala: 0.5 * tamanho(forca), arco: 15, queda: VULCAO.queda, explosao: VULCAO.explosao * tamanho(forca),
+      });
     });
     const rios = Math.round(VULCAO.rios * tamanho(forca));
     for (let i = 0; i < rios; i++) escorrer((i / rios) * Math.PI * 2 + entre(-0.3, 0.3));
@@ -321,6 +364,14 @@ function tsunami(centro, forca) {
   const duracao = TSUNAMI.distancia * 2 * TSUNAMI.ticksPorBloco;
   const fatias = [];
 
+  // O modelo tem 32 blocos de largura. Anda um pouco a cada tick, cobrindo a água de verdade que avança bloco a bloco.
+  const escala = (meia * 2) / 32;
+  const onda = modelo(dim, "onda", escala);
+  const rumo = noEixoX ? -90 * sentido : 90 - 90 * sentido;
+  durante(duracao, 1, (t) => onda.mover(
+    ponto(t / TSUNAMI.ticksPorBloco - TSUNAMI.distancia - 3 * escala, 0.5, chao + 1), rumo,
+  ), onda.tirar);
+
   durante(duracao, TSUNAMI.ticksPorBloco, (t) => {
     const frente = t / TSUNAMI.ticksPorBloco - TSUNAMI.distancia;
     particula(dim, "vamo:espuma", ponto(frente, 0, chao + altura / 2 + 1), {
@@ -332,7 +383,7 @@ function tsunami(centro, forca) {
     const b = ponto(frente + 1, meia, chao + altura);
     const canto = { x: Math.min(a.x, b.x), y: a.y, z: Math.min(a.z, b.z) };
     const volume = { x: Math.abs(a.x - b.x), y: b.y - a.y, z: Math.abs(a.z - b.z) };
-    for (const entidade of dim.getEntities({ location: canto, volume }).slice(0, MAX_ENTIDADES))
+    for (const entidade of dim.getEntities({ location: canto, volume, excludeFamilies: ["vamo_modelo"] }).slice(0, MAX_ENTIDADES))
       empurrar(entidade, noEixoX ? sentido * 0.5 : 0, 0.15, noEixoX ? 0 : sentido * 0.5);
 
     if (!podeQuebrar()) return;

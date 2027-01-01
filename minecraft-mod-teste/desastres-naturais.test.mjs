@@ -38,6 +38,33 @@ const anotar = (tipo) => (...args) => { log.push([tipo, ...args]); };
 const contar = (tipo) => log.filter(([t]) => t === tipo).length;
 const exigirCarregado = () => { if (descarregado) throw new falso.LocationInUnloadedChunkError(); };
 class Entidade { location = { x: 5, y: 65, z: 5 }; applyImpulse = anotar("impulso"); }
+// Modelos 3D: só existem os que têm os arquivos nos dois pacotes.
+const PACOTES = "desastres-naturais/behavior_packs/desastres_naturais_bp/entities/ desastres-naturais/resource_packs/desastres_naturais_rp/entity/".split(" ");
+const modelos = new Set(), vistos = new Map();
+class Modelo {
+  isValid = true;
+  constructor(nome, { escala }) { this.nome = nome; this.escala = escala; modelos.add(this); vistos.set(nome, []); }
+  setProperty(chave, valor) {
+    assert.equal(chave, "vamo:escala");
+    assert(valor >= this.escala.range[0] && valor <= this.escala.range[1], `${this.nome} com escala ${valor}`);
+  }
+  teleport(local, { rotation }) {
+    exigirCarregado();
+    assert(this.isValid && [...Object.values(local), rotation.y].every(Number.isFinite));
+    vistos.get(this.nome).push({ ...local, rumo: rotation.y });
+  }
+  remove() { assert(this.isValid); this.isValid = false; modelos.delete(this); }
+}
+function nascer(id) {
+  exigirCarregado();
+  if (!id.startsWith("vamo:")) return void log.push(["entidade", id]);
+  const nome = id.slice(5);
+  const [bp, rp] = [`${nome}.json`, `${nome}.entity.json`].map((arquivo, i) => JSON.parse(readFileSync(new URL(PACOTES[i] + arquivo, import.meta.url), "utf8")));
+  const { identifier, properties } = bp["minecraft:entity"].description;
+  assert.equal(identifier, id);
+  assert.equal(rp["minecraft:client_entity"].description.identifier, id);
+  return new Modelo(nome, { escala: properties["vamo:escala"] });
+}
 class Player extends Entidade {
   isValid = true;
   onScreenDisplay = { setTitle: (titulo, { subtitle }) => log.push(["titulo", titulo, tick, subtitle]) };
@@ -82,7 +109,7 @@ const dim = {
     por(+x, +y, +z, "air");
   },
   spawnParticle(nome) { exigirCarregado(); log.push(["particula", nome]); },
-  createExplosion: anotar("explosao"), setWeather: anotar("clima"), spawnEntity: anotar("entidade"),
+  createExplosion: anotar("explosao"), setWeather: anotar("clima"), spawnEntity: nascer,
 };
 jogador.dimension = dim;
 const salvo = new Map();
@@ -119,6 +146,7 @@ function rodar(nome, ticks = 1000) {
   assert(log.every(([t]) => t === "titulo"), "nada acontece durante o aviso");
   avancar(ticks);
   assert.equal(tarefas.size, 1, `${nome}: sobrou tarefa além do próximo desastre`);
+  assert.equal(modelos.size, 0, `${nome}: modelo 3D ficou no mundo`);
 }
 // --- fim da preparação ---
 
@@ -183,6 +211,12 @@ for (const n of [1, 10]) {
   const agua = achar("water").filter(([x, y, z]) => !(y === 64 && z === 5 && x >= 10 && x < 14));
   assert.equal(agua.length, 0, "sobrou água da onda");
   assert(contar("empurrao") && contar("impulso") && contar("setblock"));
+  // A onda anda sem parar para o lado em que está virada (0 = sul, 90 = oeste).
+  const passos = vistos.get("onda"), [inicio, fim] = [passos[0], passos.at(-1)];
+  const virada = (inicio.rumo * Math.PI) / 180;
+  assert((fim.x - inicio.x) * -Math.sin(virada) + (fim.z - inicio.z) * Math.cos(virada) > 75, "onda virada para o lado errado");
+  assert.deepEqual([...vistos.keys()].sort(), ["meteoro", "nuvem", "onda", "rocha", "tornado"]);
+  vistos.clear();
 }
 for (const nome of Object.keys(medidas[1])) assert(medidas[10][nome] > medidas[1][nome] * 1.5, `${nome} não ficou mais forte`);
 

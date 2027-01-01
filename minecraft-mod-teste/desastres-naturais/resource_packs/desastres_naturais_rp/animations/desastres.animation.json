@@ -1,0 +1,159 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.vamo.rolar": {
+      "loop": true,
+      "bones": {
+        "raiz": {
+          "rotation": [
+            "query.life_time * 220",
+            "query.life_time * 130",
+            0
+          ]
+        }
+      }
+    },
+    "animation.vamo.girar": {
+      "loop": true,
+      "bones": {
+        "faixa0": {
+          "rotation": [
+            0,
+            "query.life_time * 420",
+            0
+          ],
+          "position": [
+            "math.sin(query.life_time * 90 + 0) * 4",
+            0,
+            "math.cos(query.life_time * 70 + 0) * 4"
+          ]
+        },
+        "faixa1": {
+          "rotation": [
+            0,
+            "query.life_time * 385",
+            0
+          ],
+          "position": [
+            "math.sin(query.life_time * 90 + 35) * 6",
+            0,
+            "math.cos(query.life_time * 70 + 35) * 6"
+          ]
+        },
+        "faixa2": {
+          "rotation": [
+            0,
+            "query.life_time * 350",
+            0
+          ],
+          "position": [
+            "math.sin(query.life_time * 90 + 70) * 8",
+            0,
+            "math.cos(query.life_time * 70 + 70) * 8"
+          ]
+        },
+        "faixa3": {
+          "rotation": [
+            0,
+            "query.life_time * 315",
+            0
+          ],
+          "position": [
+            "math.sin(query.life_time * 90 + 105) * 10",
+            0,
+            "math.cos(query.life_time * 70 + 105) * 10"
+          ]
+        },
+        "faixa4": {
+          "rotation": [
+            0,
+            "query.life_time * 280",
+            0
+          ],
+          "position": [
+            "math.sin(query.life_time * 90 + 140) * 12",
+            0,
+            "math.cos(query.life_time * 70 + 140) * 12"
+          ]
+        },
+        "faixa5": {
+          "rotation": [
+            0,
+            "query.life_time * 245",
+            0
+          ],
+          "position": [
+            "math.sin(query.life_time * 90 + 175) * 14",
+            0,
+            "math.cos(query.life_time * 70 + 175) * 14"
+          ]
+        },
+        "faixa6": {
+          "rotation": [
+            0,
+            "query.life_time * 210",
+            0
+          ],
+          "position": [
+            "math.sin(query.life_time * 90 + 210) * 16",
+            0,
+            "math.cos(query.life_time * 70 + 210) * 16"
+          ]
+        },
+        "faixa7": {
+          "rotation": [
+            0,
+            "query.life_time * 175",
+            0
+          ],
+          "position": [
+            "math.sin(query.life_time * 90 + 245) * 18",
+            0,
+            "math.cos(query.life_time * 70 + 245) * 18"
+          ]
+        }
+      }
+    },
+    "animation.vamo.balancar": {
+      "loop": true,
+      "bones": {
+        "raiz": {
+          "position": [
+            0,
+            "math.sin(query.life_time * 200) * 4",
+            0
+          ],
+          "rotation": [
+            "math.sin(query.life_time * 150) * 2",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.vamo.flutuar": {
+      "loop": true,
+      "bones": {
+        "raiz": {
+          "position": [
+            "math.sin(query.life_time * 20) * 24",
+            "math.sin(query.life_time * 35) * 8",
+            0
+          ]
+        }
+      }
+    },
+    "animation.vamo.brotar": {
+      "loop": true,
+      "bones": {
+        "raiz": {
+          "position": [
+            0,
+            "-70 * math.pow(1 - math.min(query.life_time * 3, 1), 2)",
+            0
+          ]
+        }
+      }
+    }
+  }
+}

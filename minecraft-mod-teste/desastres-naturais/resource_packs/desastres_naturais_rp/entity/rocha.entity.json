@@ -1,0 +1,29 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "vamo:rocha",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/desastres"
+      },
+      "geometry": {
+        "default": "geometry.vamo.rocha"
+      },
+      "animations": {
+        "mexer": "animation.vamo.brotar"
+      },
+      "scripts": {
+        "scale": "query.property('vamo:escala')",
+        "animate": [
+          "mexer"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.vamo.normal"
+      ]
+    }
+  }
+}
