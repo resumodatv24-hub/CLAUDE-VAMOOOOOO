@@ -1,0 +1,21 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+language: 'kotlin'
+layer: 'application'
+
+# Not run by `moon ci`: the shared runners have no Android SDK set up yet.
+tasks:
+  build:
+    command: './gradlew assembleDebug'
+    options:
+      runInCI: false
+
+  test:
+    command: './gradlew testDebugUnitTest lintDebug'
+    options:
+      runInCI: false
+
+  install:
+    command: './gradlew installDebug'
+    options:
+      runInCI: false
