@@ -255,18 +255,19 @@ assert.equal(salvo.get("vamo:nivel"), 10);
 aoNascer({ player: jogador, initialSpawn: true }); aoNascer({ player: jogador, initialSpawn: false });
 assert.equal(contar("mensagem"), 4);
 
-// Automático: vem sozinho, nunca repete em seguida, nunca se sobrepõe e sobe de nível até o máximo.
+// Automático: vem sozinho a cada 30 segundos, nunca repete em seguida e sobe de nível até o máximo.
 nivel(1); limpar(); log = []; automatico = true;
-avancar(45 * 60 * 20);
+avancar(10 * 60 * 20);
 const avisos = log.filter(([t]) => t === "titulo");
-assert(avisos.length > 12, `só ${avisos.length} desastres em 45 min`);
+assert.equal(avisos.length, 20, "desastres em 10 min");
 avisos.forEach(([, titulo, , dica], i) => {
   assert(dica.endsWith(`Nível ${Math.min(i + 1, 10)}`), dica);
-  if (i) assert(titulo !== avisos[i - 1][1] && avisos[i][2] - avisos[i - 1][2] > 1000);
+  if (i) assert(titulo !== avisos[i - 1][1] && avisos[i][2] - avisos[i - 1][2] === 600);
 });
 
 log = []; automatico = false;
-avancar(1000); log = [];
+avancar(1500); log = [];
+assert.equal(modelos.size, 0, "modelo 3D ficou no mundo");
 comando("desastre", "meteoros"); jogador.isValid = false; avancar(300);
 assert.equal(contar("explosao"), 0, "vítima saiu do jogo durante o aviso");
 console.log("ok", JSON.stringify(medidas));

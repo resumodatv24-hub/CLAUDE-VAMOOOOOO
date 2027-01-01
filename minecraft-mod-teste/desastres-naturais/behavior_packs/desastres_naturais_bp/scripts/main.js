@@ -7,9 +7,7 @@ import {
 // Valores do nível 1. Cada desastre automático sobe um nível, até NIVEL_MAX.
 const NIVEL_MAX = 10;
 const FORCA_POR_NIVEL = 0.2;
-const PRIMEIRO = 60 * 20;
-const ESPERA_MIN = 4 * 60 * 20;
-const ESPERA_MAX = 6 * 60 * 20;
+const INTERVALO = 30 * 20;
 const AVISO = 10 * 20;
 const TERREMOTO = { duracao: 15 * 20, raio: 24, rachaduras: 4, profundidade: 14, tremor: 0.6 };
 const TORNADO = { duracao: 30 * 20, distancia: 36, altura: 28, alcance: 22, blocosPorVez: 2, puxao: 0.35 };
@@ -438,18 +436,13 @@ function avisarEIniciar(nome, vitima) {
 }
 
 let ultimo;
-function agendar(espera) {
-  system.runTimeout(() => {
-    const vitima = sortear(overworld().getPlayers());
-    if (vitima) {
-      ultimo = sortear(nomes.filter((nome) => nome !== ultimo));
-      avisarEIniciar(ultimo, vitima);
-      world.setDynamicProperty("vamo:nivel", Math.min(nivelAtual() + 1, NIVEL_MAX));
-    }
-    agendar(entre(ESPERA_MIN, ESPERA_MAX) / forcaAtual());
-  }, Math.floor(espera));
-}
-agendar(PRIMEIRO);
+system.runInterval(() => {
+  const vitima = sortear(overworld().getPlayers());
+  if (!vitima) return;
+  ultimo = sortear(nomes.filter((nome) => nome !== ultimo));
+  avisarEIniciar(ultimo, vitima);
+  world.setDynamicProperty("vamo:nivel", Math.min(nivelAtual() + 1, NIVEL_MAX));
+}, INTERVALO);
 
 world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
   if (initialSpawn) player.sendMessage(`§6Desastres Naturais ligado! §fNível ${nivelAtual()} de ${NIVEL_MAX}. Prepare-se...`);
