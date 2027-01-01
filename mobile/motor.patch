@@ -1,0 +1,255 @@
+diff --git a/Project.xml b/Project.xml
+index 4e6be49..a8d745a 100644
+--- a/Project.xml
++++ b/Project.xml
+@@ -2,7 +2,7 @@
+ <project>
+ 	<!-- _________________________ Application Settings _________________________ -->
+ 
+-	<app title="Friday Night Funkin': Psych Engine" file="PsychEngine" packageName="com.shadowmario.psychengine" package="com.shadowmario.psychengine" main="Main" version="0.2.8" company="ShadowMario" />
++	<app title="Elgato vs Grok" file="ElgatoVsGrok" packageName="com.elgatovsgrok.mod" package="com.elgatovsgrok.mod" main="Main" version="1.0.0" company="ElgatoVsGrok" />
+ 
+ 	<!--Switch Export with Unique ApplicationID and Icon-->
+ 	<set name="APP_ID" value="0x0100f6c013bbc000" />
+@@ -97,8 +97,7 @@
+ 	<define name="CHECK_FOR_UPDATES" if="officialBuild"/>
+ 
+ 	<section if="MODS_ALLOWED">
+-		<assets path='example_mods' rename='mods' embed='false' />
+-		<assets path='list.txt' rename='modsList.txt' />
++		<assets path='mod' rename='mods' embed='false' />
+ 	</section>
+ 	
+ 	<assets path='art/readme.txt' rename='do NOT readme.txt' unless="mobile" />
+@@ -190,6 +189,10 @@
+ 	<config:ios category_type="public.app-category.music-games" />
+ 	<config:mac category_type="public.app-category.music-games" />
+ 
++	<!-- O mod fica na pasta do proprio app: sem permissao de armazenamento -->
++	<config:android permission="android.permission.WAKE_LOCK" />
++	<config:android permission="android.permission.VIBRATE" />
++
+ 	<!-- Allow Access to Engine Files in iOS -->
+ 	<haxedef name="SHARE_MOBILE_FILES" if="ios" />
+ 
+@@ -203,8 +206,5 @@
+ 
+ 	<assets path='art/icons/iconOG.png' rename='icon.png' if="linux || mac" />
+ 	
+-	<icon path="art/icons/icon16.png" size='16'/>
+-	<icon path="art/icons/icon32.png" size='32'/>
+-	<icon path="art/icons/icon64.png" size='64'/>
+-	<icon path="art/icons/iconOG.png" />
++	<icon path="icone.png" />
+ </project>
+diff --git a/source/Main.hx b/source/Main.hx
+index f5420c9..2ba8f9a 100644
+--- a/source/Main.hx
++++ b/source/Main.hx
+@@ -64,7 +64,7 @@ class Main extends Sprite
+ 		super();
+ 		#if mobile
+ 		#if android
+-		StorageUtil.requestPermissions();
++		StorageUtil.clearOldVersion();
+ 		#end
+ 		Sys.setCwd(StorageUtil.getStorageDirectory());
+ 		#end
+diff --git a/source/backend/ClientPrefs.hx b/source/backend/ClientPrefs.hx
+index a994dde..f352ec5 100644
+--- a/source/backend/ClientPrefs.hx
++++ b/source/backend/ClientPrefs.hx
+@@ -9,7 +9,7 @@ import states.TitleState;
+ // Add a variable here and it will get automatically saved
+ @:structInit class SaveVariables {
+ 	// Mobile and Mobile Controls Releated
+-	public var extraButtons:String = "NONE"; // mobile extra button option
++	public var extraButtons:String = "SINGLE"; // mobile extra button option
+ 	public var hitboxPos:Bool = true; // hitbox extra button position option
+ 	public var dynamicColors:Bool = true; // yes cause its cool -Karim
+ 	public var controlsAlpha:Float = FlxG.onMobile ? 0.6 : 0;
+diff --git a/source/backend/CoolUtil.hx b/source/backend/CoolUtil.hx
+index c38c9f9..4f075be 100644
+--- a/source/backend/CoolUtil.hx
++++ b/source/backend/CoolUtil.hx
+@@ -85,7 +85,6 @@ class CoolUtil
+ 		return Math.floor(value * Math.pow(10, decimals)) / Math.pow(10, decimals);
+ 	}
+ 
+-	#if linux
+ 	public static function sortAlphabetically(list:Array<String>):Array<String> {
+ 		if (list == null) return [];
+ 
+@@ -97,7 +96,6 @@ class CoolUtil
+ 		});
+ 		return list;
+ 	}
+-	#end
+ 
+ 	inline public static function dominantColor(sprite:flixel.FlxSprite):Int
+ 	{
+diff --git a/source/backend/Paths.hx b/source/backend/Paths.hx
+index d8273b7..935cdb5 100644
+--- a/source/backend/Paths.hx
++++ b/source/backend/Paths.hx
+@@ -644,7 +644,7 @@ class Paths
+ 	public static function readDirectory(directory:String):Array<String>
+ 	{
+ 		#if MODS_ALLOWED
+-		return FileSystem.readDirectory(directory);
++		return CoolUtil.sortAlphabetically(FileSystem.readDirectory(directory)); // o Android devolve fora de ordem
+ 		#else
+ 		var dirs:Array<String> = [];
+ 		for(dir in Assets.list().filter(folder -> folder.startsWith(directory)))
+diff --git a/source/debug/FPSCounter.hx b/source/debug/FPSCounter.hx
+index 6f3adf1..f19a42d 100644
+--- a/source/debug/FPSCounter.hx
++++ b/source/debug/FPSCounter.hx
+@@ -45,7 +45,7 @@ class FPSCounter extends TextField
+ 	{
+ 		super();
+ 
+-		#if !officialBuild
++		#if debug
+ 		if (LimeSystem.platformName == LimeSystem.platformVersion || LimeSystem.platformVersion == null)
+ 			os = '\nOS: ${LimeSystem.platformName}' #if cpp + ' ${getArch() != 'Unknown' ? getArch() : ''}' #end;
+ 		else
+diff --git a/source/mobile/backend/StorageUtil.hx b/source/mobile/backend/StorageUtil.hx
+index 2b18ac4..629544d 100644
+--- a/source/mobile/backend/StorageUtil.hx
++++ b/source/mobile/backend/StorageUtil.hx
+@@ -52,48 +52,37 @@ class StorageUtil
+ 	}
+ 
+ 	#if android
+-	// always force path due to haxe
++	// tudo na pasta do proprio app: nao precisa de permissao nem briga com outra Psych instalada
+ 	public static function getExternalStorageDirectory():String
+-		return '/sdcard/.PsychEngine/';
++		return getStorageDirectory();
+ 
+-	public static function requestPermissions():Void
++	// o CopyState so copia o que falta; sem isso, atualizar o app deixaria o mod velho
++	public static function clearOldVersion():Void
+ 	{
+-		if (AndroidVersion.SDK_INT >= AndroidVersionCode.TIRAMISU)
+-			AndroidPermissions.requestPermissions(['READ_MEDIA_IMAGES', 'READ_MEDIA_VIDEO', 'READ_MEDIA_AUDIO', 'READ_MEDIA_VISUAL_USER_SELECTED']);
+-		else
+-			AndroidPermissions.requestPermissions(['READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE']);
++		final version:String = lime.app.Application.current.meta.get('version');
++		final stamp:String = getStorageDirectory() + 'versao.txt';
++		if (FileSystem.exists(stamp) && File.getContent(stamp) == version)
++			return;
+ 
+-		if (!AndroidEnvironment.isExternalStorageManager())
+-			AndroidSettings.requestSetting('MANAGE_APP_ALL_FILES_ACCESS_PERMISSION');
+-
+-		if ((AndroidVersion.SDK_INT >= AndroidVersionCode.TIRAMISU
+-			&& !AndroidPermissions.getGrantedPermissions().contains('android.permission.READ_MEDIA_IMAGES'))
+-			|| (AndroidVersion.SDK_INT < AndroidVersionCode.TIRAMISU
+-				&& !AndroidPermissions.getGrantedPermissions().contains('android.permission.READ_EXTERNAL_STORAGE')))
+-			CoolUtil.showPopUp(Language.getPhrase('permissions_message', 'If you accepted the permissions you are all good!\nIf you didn\'t then expect a crash\nPress OK to see what happens'),
+-				Language.getPhrase('mobile_notice', "Notice!"));
++		for (folder in ['assets', 'mods/Elgato vs Grok'])
++			deleteFolder(getStorageDirectory() + folder);
++		File.saveContent(stamp, version);
++	}
+ 
+-		try
+-		{
+-			if (!FileSystem.exists(StorageUtil.getStorageDirectory()))
+-				FileSystem.createDirectory(StorageUtil.getStorageDirectory());
+-		}
+-		catch (e:Dynamic)
+-		{
+-			CoolUtil.showPopUp(Language.getPhrase('create_directory_error', 'Please create directory to\n{1}\nPress OK to close the game', [StorageUtil.getStorageDirectory()]), Language.getPhrase('mobile_error', "Error!"));
+-			lime.system.System.exit(1);
+-		}
++	static function deleteFolder(folder:String):Void
++	{
++		if (!FileSystem.exists(folder))
++			return;
+ 
+-		try
++		for (file in FileSystem.readDirectory(folder))
+ 		{
+-			if (!FileSystem.exists(StorageUtil.getExternalStorageDirectory() + 'mods'))
+-				FileSystem.createDirectory(StorageUtil.getExternalStorageDirectory() + 'mods');
+-		}
+-		catch (e:Dynamic)
+-		{
+-			CoolUtil.showPopUp(Language.getPhrase('create_directory_error', 'Please create directory to\n{1}\nPress OK to close the game', [StorageUtil.getExternalStorageDirectory()]), Language.getPhrase('mobile_error', "Error!"));
+-			lime.system.System.exit(1);
++			final path:String = '$folder/$file';
++			if (FileSystem.isDirectory(path))
++				deleteFolder(path);
++			else
++				FileSystem.deleteFile(path);
+ 		}
++		FileSystem.deleteDirectory(folder);
+ 	}
+ 	#end
+ 	#end
+diff --git a/source/psychlua/CustomSubstate.hx b/source/psychlua/CustomSubstate.hx
+index aa1f445..60627c5 100644
+--- a/source/psychlua/CustomSubstate.hx
++++ b/source/psychlua/CustomSubstate.hx
+@@ -78,6 +78,7 @@ class CustomSubstate extends MusicBeatSubstate
+ 	override function create()
+ 	{
+ 		instance = this;
++		PlayState.instance.mobileControls.instance.visible = false;
+ 		PlayState.instance.setOnHScript('customSubstate', instance);
+ 
+ 
+diff --git a/source/psychlua/ExtraFunctions.hx b/source/psychlua/ExtraFunctions.hx
+index 9c7cf94..d7f1c1e 100644
+--- a/source/psychlua/ExtraFunctions.hx
++++ b/source/psychlua/ExtraFunctions.hx
+@@ -25,6 +25,12 @@ class ExtraFunctions
+ 							mobileShit = MusicBeatState.getState().mobileControls.buttonExtra.justPressed;
+ 					return space || mobileShit;
+ 
++				// no celular: tocar na tela = ENTER, voltar do Android = ESC
++				case 'ENTER':
++					return FlxG.keys.justPressed.ENTER || TouchUtil.justPressed;
++				case 'ESCAPE':
++					return FlxG.keys.justPressed.ESCAPE #if android || FlxG.android.justReleased.BACK #end;
++
+ 				default:
+ 					return Reflect.getProperty(FlxG.keys.justPressed, name.toUpperCase());
+ 			}
+diff --git a/source/states/CopyState.hx b/source/states/CopyState.hx
+index da6fa3d..5953fa9 100644
+--- a/source/states/CopyState.hx
++++ b/source/states/CopyState.hx
+@@ -66,7 +66,7 @@ class CopyState extends MusicBeatState
+ 			return;
+ 		}
+ 
+-		CoolUtil.showPopUp("Seems like you have some missing files that are necessary to run the game\nPress OK to begin the copy process", Language.getPhrase('mobile_notice', 'Notice!'));
++		CoolUtil.showPopUp("Primeira vez abrindo: o jogo vai copiar os arquivos dele.\nAperta OK e espera a barra encher.", 'Elgato vs Grok');
+ 
+ 		shouldCopy = true;
+ 
+diff --git a/source/states/PlayState.hx b/source/states/PlayState.hx
+index 887f45a..dc45ca1 100644
+--- a/source/states/PlayState.hx
++++ b/source/states/PlayState.hx
+@@ -624,7 +624,7 @@ class PlayState extends MusicBeatState
+ 		#end
+ 		
+ 		addMobileControls();
+-		mobileControls.instance.visible = true;
++		mobileControls.instance.visible = false; // aparece no startCountdown, pra nao tampar as cenas
+ 		mobileControls.onButtonDown.add(onButtonPress);
+ 		mobileControls.onButtonUp.add(onButtonRelease);
+ 
+@@ -998,6 +998,7 @@ class PlayState extends MusicBeatState
+ 			if (skipCountdown || startOnTime > 0) skipArrowStartTween = true;
+ 
+ 			canPause = true;
++			mobileControls.instance.visible = true;
+ 			generateStaticArrows(0);
+ 			generateStaticArrows(1);
+ 			for (i in 0...playerStrums.length) {
