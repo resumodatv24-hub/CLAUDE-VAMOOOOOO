@@ -1,0 +1,3 @@
+# 1 unidade = 1 bloco do modelo. Peças com "pinta" no gerar.mjs só trocam a textura de blocos que já existem.
+pedra = icosphere(3.15, 3) | mat("pedra", color=(0.2, 0.17, 0.17))
+magma = union([box(2,2,2, at=(3,0,1)), box(1,3,1, at=(2.5,0.5,-1.5)), box(2,2,2, at=(-3,1,0)), box(1,1,3, at=(-2.5,-1.5,0.5)), box(2,2,2, at=(0,3,1)), box(3,1,1, at=(0.5,2.5,-1.5)), box(2,2,2, at=(1,-3,-1)), box(1,1,2, at=(-1.5,-2.5,1)), box(2,2,2, at=(0,0,3)), box(3,1,2, at=(0.5,-1.5,2)), box(2,2,2, at=(-1,1,-3))]) | mat("magma", color=(1.0, 0.45, 0.06))

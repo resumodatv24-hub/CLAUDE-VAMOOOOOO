@@ -1,0 +1,3 @@
+# Pedra de granizo.
+gelo = icosphere(2.2, 3) | mat("gelo", color=(0.62, 0.78, 0.98))
+azul = union([box(1,2,1, at=(1.5,0,0.5)), box(2,1,1, at=(0,-1.5,-0.5)), box(1,1,1, at=(-1.5,0.5,0.5)), box(1,1,1, at=(0.5,0.5,1.5)), box(1,1,1, at=(-0.5,1.5,-0.5))]) | mat("azul", color=(0.42, 0.65, 0.98))

@@ -1,0 +1,257 @@
+{
+  "format_version": "1.21.70",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "vamo:meteoro",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "is_experimental": false
+    },
+    "component_groups": {
+      "vamo:sumindo": {
+        "minecraft:instant_despawn": {}
+      },
+      "vamo:tamanho_1": {
+        "minecraft:scale": {
+          "value": 0.25
+        }
+      },
+      "vamo:tamanho_2": {
+        "minecraft:scale": {
+          "value": 0.5
+        }
+      },
+      "vamo:tamanho_3": {
+        "minecraft:scale": {
+          "value": 0.75
+        }
+      },
+      "vamo:tamanho_4": {
+        "minecraft:scale": {
+          "value": 1
+        }
+      },
+      "vamo:tamanho_5": {
+        "minecraft:scale": {
+          "value": 1.25
+        }
+      },
+      "vamo:tamanho_6": {
+        "minecraft:scale": {
+          "value": 1.5
+        }
+      },
+      "vamo:tamanho_7": {
+        "minecraft:scale": {
+          "value": 1.75
+        }
+      },
+      "vamo:tamanho_8": {
+        "minecraft:scale": {
+          "value": 2
+        }
+      },
+      "vamo:tamanho_9": {
+        "minecraft:scale": {
+          "value": 2.25
+        }
+      },
+      "vamo:tamanho_10": {
+        "minecraft:scale": {
+          "value": 2.5
+        }
+      },
+      "vamo:tamanho_11": {
+        "minecraft:scale": {
+          "value": 2.75
+        }
+      },
+      "vamo:tamanho_12": {
+        "minecraft:scale": {
+          "value": 3
+        }
+      },
+      "vamo:tamanho_13": {
+        "minecraft:scale": {
+          "value": 3.25
+        }
+      },
+      "vamo:tamanho_14": {
+        "minecraft:scale": {
+          "value": 3.5
+        }
+      },
+      "vamo:tamanho_15": {
+        "minecraft:scale": {
+          "value": 3.75
+        }
+      },
+      "vamo:tamanho_16": {
+        "minecraft:scale": {
+          "value": 4
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "vamo_modelo"
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 0.1,
+        "height": 0.1
+      },
+      "minecraft:health": {
+        "value": 1,
+        "max": 1
+      },
+      "minecraft:physics": {
+        "has_gravity": false,
+        "has_collision": false
+      },
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": false
+      },
+      "minecraft:fire_immune": {},
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "all",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:timer": {
+        "looping": false,
+        "time": 45,
+        "time_down_event": {
+          "event": "vamo:sumir",
+          "target": "self"
+        }
+      }
+    },
+    "events": {
+      "vamo:sumir": {
+        "add": {
+          "component_groups": [
+            "vamo:sumindo"
+          ]
+        }
+      },
+      "vamo:tamanho_1": {
+        "add": {
+          "component_groups": [
+            "vamo:tamanho_1"
+          ]
+        }
+      },
+      "vamo:tamanho_2": {
+        "add": {
+          "component_groups": [
+            "vamo:tamanho_2"
+          ]
+        }
+      },
+      "vamo:tamanho_3": {
+        "add": {
+          "component_groups": [
+            "vamo:tamanho_3"
+          ]
+        }
+      },
+      "vamo:tamanho_4": {
+        "add": {
+          "component_groups": [
+            "vamo:tamanho_4"
+          ]
+        }
+      },
+      "vamo:tamanho_5": {
+        "add": {
+          "component_groups": [
+            "vamo:tamanho_5"
+          ]
+        }
+      },
+      "vamo:tamanho_6": {
+        "add": {
+          "component_groups": [
+            "vamo:tamanho_6"
+          ]
+        }
+      },
+      "vamo:tamanho_7": {
+        "add": {
+          "component_groups": [
+            "vamo:tamanho_7"
+          ]
+        }
+      },
+      "vamo:tamanho_8": {
+        "add": {
+          "component_groups": [
+            "vamo:tamanho_8"
+          ]
+        }
+      },
+      "vamo:tamanho_9": {
+        "add": {
+          "component_groups": [
+            "vamo:tamanho_9"
+          ]
+        }
+      },
+      "vamo:tamanho_10": {
+        "add": {
+          "component_groups": [
+            "vamo:tamanho_10"
+          ]
+        }
+      },
+      "vamo:tamanho_11": {
+        "add": {
+          "component_groups": [
+            "vamo:tamanho_11"
+          ]
+        }
+      },
+      "vamo:tamanho_12": {
+        "add": {
+          "component_groups": [
+            "vamo:tamanho_12"
+          ]
+        }
+      },
+      "vamo:tamanho_13": {
+        "add": {
+          "component_groups": [
+            "vamo:tamanho_13"
+          ]
+        }
+      },
+      "vamo:tamanho_14": {
+        "add": {
+          "component_groups": [
+            "vamo:tamanho_14"
+          ]
+        }
+      },
+      "vamo:tamanho_15": {
+        "add": {
+          "component_groups": [
+            "vamo:tamanho_15"
+          ]
+        }
+      },
+      "vamo:tamanho_16": {
+        "add": {
+          "component_groups": [
+            "vamo:tamanho_16"
+          ]
+        }
+      }
+    }
+  }
+}

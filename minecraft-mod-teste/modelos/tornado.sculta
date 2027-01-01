@@ -1,0 +1,8 @@
+# Anéis ocos que alargam para cima; cada dois andares giram sozinhos no jogo.
+def raio(h) = 1.8 + 0.2*h + 0.014*h*h
+escura = union([pipe(raio(h), max(raio(h)-1.6, 0.2), 1, at=(0.6*sin(h*0.7), 0.6*cos(h*0.9)-0.6, h+0.5)) for h in range(14)]) | mat("escura", color=(0.35, 0.33, 0.32))
+def braco(f) = union([box(2,2,1, at=(raio(h)*cos((h*26+f)*pi/180)+0.6*sin(h*0.7), raio(h)*sin((h*26+f)*pi/180)+0.6*cos(h*0.9)-0.6, h+0.5)) for h in range(14)])
+clara = union([braco(0), braco(120), braco(240)]) | mat("clara", color=(0.75, 0.73, 0.7))
+terra = union([box(1,1,1, at=(5.5,0.5,1.5)), box(1,1,1, at=(-5.5,3.5,4.5)), box(1,1,1, at=(2.5,-7.5,7.5)), box(1,1,1, at=(8.5,3.5,9.5))]) | mat("terra", color=(0.5, 0.35, 0.24))
+tabua = union([box(2,1,1, at=(-4,-4.5,2.5)), box(1,2,1, at=(7.5,-2,6.5)), box(1,1,1, at=(-8.5,1.5,10.5))]) | mat("tabua", color=(0.7, 0.55, 0.33))
+folha = union([box(1,1,1, at=(0.5,5.5,3.5)), box(2,1,1, at=(-7,-3.5,8.5)), box(1,1,1, at=(3.5,8.5,11.5))]) | mat("folha", color=(0.25, 0.5, 0.15))

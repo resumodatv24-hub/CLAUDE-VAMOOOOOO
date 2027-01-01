@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "vamo:onda",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/desastres"
+      },
+      "geometry": {
+        "default": "geometry.vamo.onda"
+      },
+      "animations": {
+        "mexer": "animation.vamo.balancar"
+      },
+      "scripts": {
+        "animate": [
+          "mexer"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.vamo.normal"
+      ]
+    }
+  }
+}

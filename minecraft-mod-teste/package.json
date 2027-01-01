@@ -1,0 +1,15 @@
+{
+  "name": "minecraft-mod-teste",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "modelos": "node modelos/gerar.mjs",
+    "testar": "node desastres-naturais.test.mjs",
+    "validar": "mct validate -i cajado-do-raio -o out/cajado --force && mct validate -i desastres-naturais -o out/desastres --force",
+    "empacotar": "npm run testar && rm -f *.mcpack *.mcaddon && (cd cajado-do-raio/behavior_packs && zip -qr ../../cajado-do-raio.mcpack cajado_do_raio) && (cd desastres-naturais/behavior_packs && zip -qr ../../desastres-naturais.mcaddon desastres_naturais_bp) && (cd desastres-naturais/resource_packs && zip -qr ../../desastres-naturais.mcaddon desastres_naturais_rp)"
+  },
+  "devDependencies": {
+    "@minecraft/creator-tools": "^0.23.1",
+    "sculta-3d": "^0.6.0"
+  }
+}

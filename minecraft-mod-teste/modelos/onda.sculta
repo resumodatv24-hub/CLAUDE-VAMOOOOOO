@@ -1,0 +1,5 @@
+# Perfil de onda quebrando para a frente (+y), esticado no eixo x.
+agua = extrude2d([(-9,0),(4,0),(4,1),(2,2),(1,4),(1,6),(3,8),(6,8),(6,10),(4,11),(-1,11),(-3,10),(-5,7),(-7,4),(-8,2)], -16, 16, plane="yz") | mat("agua", color=(0.17, 0.36, 0.85))
+clara = union([box(5,20,1, at=(-14+(i*7)%29, -4, 1.5+(i*3)%9)) for i in range(9)]) | mat("clara", color=(0.35, 0.55, 0.95))
+crista = union([box(32,2,2, at=(0,6,9))] + [box(1,1+(i*7)%3,1, at=(-15.5+i, 7+((i*7)%3)*0.5+0.5, 8.5+(i*3)%2)) for i in range(32)] + [box(1+(i*5)%3,1,1+(i*3)%2, at=(-14.5+i*3, 6.5, 7.5)) for i in range(10)] + [box(2+(i*3)%3,1+(i*5)%3,1, at=(-14+i*5, 2.5, 11.5)) for i in range(6)]) | mat("crista", color=(0.95, 0.98, 1.0))
+pe = union([box(1,1+(i*7)%3,1, at=(-15.5+i, 4.5+((i*7)%3)*0.5, 0.5)) for i in range(32)]) | mat("pe", color=(0.95, 0.98, 1.0))

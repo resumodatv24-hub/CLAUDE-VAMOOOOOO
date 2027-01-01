@@ -1,0 +1,4 @@
+# Pedaço do chão que despenca no buraco.
+grama = union([box(5,3,1, at=(0.5,0.5,0.5)), box(3,5,1, at=(0.5,0.5,0.5))]) | mat("grama", color=(0.36, 0.58, 0.24))
+terra = union([box(3,3,2, at=(0.5,0.5,-1)), box(5,1,1, at=(0.5,0.5,-0.5)), box(1,5,1, at=(0.5,0.5,-0.5))]) | mat("terra", color=(0.5, 0.35, 0.24))
+pedra = union([box(1,1,2, at=(0.5,0.5,-3)), box(2,1,1, at=(0,0.5,-2.5))]) | mat("pedra", color=(0.5, 0.5, 0.5))

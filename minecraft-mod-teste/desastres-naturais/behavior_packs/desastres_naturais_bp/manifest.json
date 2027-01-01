@@ -1,0 +1,45 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Desastres Naturais",
+    "description": "Terremoto, tornado, meteoros, raios, vulcão e tsunami.",
+    "uuid": "bbd97edb-e6ee-45db-9f3c-3184f87e6483",
+    "version": [
+      1,
+      5,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      90
+    ]
+  },
+  "modules": [
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "77a99d1c-240d-4f16-a0c7-943e10944917",
+      "version": [
+        1,
+        5,
+        0
+      ],
+      "entry": "scripts/main.js"
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.0.0"
+    },
+    {
+      "uuid": "28df7c42-ff77-4349-b878-aa4ca2ed78e4",
+      "version": [
+        1,
+        5,
+        0
+      ]
+    }
+  ]
+}
