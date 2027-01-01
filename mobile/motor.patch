@@ -115,45 +115,57 @@ index 6f3adf1..f19a42d 100644
  			os = '\nOS: ${LimeSystem.platformName}' #if cpp + ' ${getArch() != 'Unknown' ? getArch() : ''}' #end;
  		else
 diff --git a/source/mobile/backend/StorageUtil.hx b/source/mobile/backend/StorageUtil.hx
-index 2b18ac4..629544d 100644
+index 2b18ac4..0ee242e 100644
 --- a/source/mobile/backend/StorageUtil.hx
 +++ b/source/mobile/backend/StorageUtil.hx
-@@ -52,48 +52,37 @@ class StorageUtil
+@@ -30,7 +30,7 @@ class StorageUtil
+ {
+ 	#if sys
+ 	public static function getStorageDirectory():String
+-		return #if android haxe.io.Path.addTrailingSlash(AndroidContext.getExternalFilesDir()) #elseif ios lime.system.System.documentsDirectory #else Sys.getCwd() #end;
++		return #if android getMediaFolder() #elseif ios lime.system.System.documentsDirectory #else Sys.getCwd() #end;
+ 
+ 	public static function saveContent(fileName:String, fileData:String, ?alert:Bool = true):Void
+ 	{
+@@ -52,48 +52,54 @@ class StorageUtil
  	}
  
  	#if android
 -	// always force path due to haxe
-+	// tudo na pasta do proprio app: nao precisa de permissao nem briga com outra Psych instalada
- 	public static function getExternalStorageDirectory():String
+-	public static function getExternalStorageDirectory():String
 -		return '/sdcard/.PsychEngine/';
-+		return getStorageDirectory();
++	static var mediaFolder:String;
  
 -	public static function requestPermissions():Void
-+	// o CopyState so copia o que falta; sem isso, atualizar o app deixaria o mod velho
-+	public static function clearOldVersion():Void
++	// Android/media/<pacote>: o app escreve sem permissao e o gerenciador de arquivos abre, pra dar pra por outros mods
++	static function getMediaFolder():String
  	{
 -		if (AndroidVersion.SDK_INT >= AndroidVersionCode.TIRAMISU)
 -			AndroidPermissions.requestPermissions(['READ_MEDIA_IMAGES', 'READ_MEDIA_VIDEO', 'READ_MEDIA_AUDIO', 'READ_MEDIA_VISUAL_USER_SELECTED']);
 -		else
 -			AndroidPermissions.requestPermissions(['READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE']);
-+		final version:String = lime.app.Application.current.meta.get('version');
-+		final stamp:String = getStorageDirectory() + 'versao.txt';
-+		if (FileSystem.exists(stamp) && File.getContent(stamp) == version)
-+			return;
++		if (mediaFolder != null)
++			return mediaFolder;
  
 -		if (!AndroidEnvironment.isExternalStorageManager())
 -			AndroidSettings.requestSetting('MANAGE_APP_ALL_FILES_ACCESS_PERMISSION');
--
++		// pedir a pasta ao Android e o que cria ela
++		final context:Dynamic = lime.system.JNI.createStaticField('org/haxe/extension/Extension', 'mainContext', 'Landroid/content/Context;').get();
++		final dirs:Array<Dynamic> = lime.system.JNI.createMemberMethod('android/content/Context', 'getExternalMediaDirs', '()[Ljava/io/File;')(context);
++		final folder:String = '/sdcard/Android/media/' + lime.app.Application.current.meta.get('packageName') + '/';
++		mediaFolder = (dirs != null && FileSystem.exists(folder)) ? folder : haxe.io.Path.addTrailingSlash(AndroidContext.getExternalFilesDir());
++		return mediaFolder;
++	}
+ 
 -		if ((AndroidVersion.SDK_INT >= AndroidVersionCode.TIRAMISU
 -			&& !AndroidPermissions.getGrantedPermissions().contains('android.permission.READ_MEDIA_IMAGES'))
 -			|| (AndroidVersion.SDK_INT < AndroidVersionCode.TIRAMISU
 -				&& !AndroidPermissions.getGrantedPermissions().contains('android.permission.READ_EXTERNAL_STORAGE')))
 -			CoolUtil.showPopUp(Language.getPhrase('permissions_message', 'If you accepted the permissions you are all good!\nIf you didn\'t then expect a crash\nPress OK to see what happens'),
 -				Language.getPhrase('mobile_notice', "Notice!"));
-+		for (folder in ['assets', 'mods/Elgato vs Grok'])
-+			deleteFolder(getStorageDirectory() + folder);
-+		File.saveContent(stamp, version);
-+	}
++	// nao briga com outra Psych instalada
++	public static function getExternalStorageDirectory():String
++		return getStorageDirectory();
  
 -		try
 -		{
@@ -165,19 +177,33 @@ index 2b18ac4..629544d 100644
 -			CoolUtil.showPopUp(Language.getPhrase('create_directory_error', 'Please create directory to\n{1}\nPress OK to close the game', [StorageUtil.getStorageDirectory()]), Language.getPhrase('mobile_error', "Error!"));
 -			lime.system.System.exit(1);
 -		}
-+	static function deleteFolder(folder:String):Void
++	// o CopyState so copia o que falta; sem isso, atualizar o app deixaria o mod velho
++	public static function clearOldVersion():Void
 +	{
-+		if (!FileSystem.exists(folder))
++		final version:String = lime.app.Application.current.meta.get('version');
++		final stamp:String = getStorageDirectory() + 'versao.txt';
++		if (FileSystem.exists(stamp) && File.getContent(stamp) == version)
 +			return;
  
 -		try
-+		for (file in FileSystem.readDirectory(folder))
- 		{
+-		{
 -			if (!FileSystem.exists(StorageUtil.getExternalStorageDirectory() + 'mods'))
 -				FileSystem.createDirectory(StorageUtil.getExternalStorageDirectory() + 'mods');
 -		}
 -		catch (e:Dynamic)
--		{
++		for (folder in ['assets', 'mods/Elgato vs Grok'])
++			deleteFolder(getStorageDirectory() + folder);
++		File.saveContent(getStorageDirectory() + '.nomedia', ''); // imagens e musicas do mod fora da galeria
++		File.saveContent(stamp, version);
++	}
++
++	static function deleteFolder(folder:String):Void
++	{
++		if (!FileSystem.exists(folder))
++			return;
++
++		for (file in FileSystem.readDirectory(folder))
+ 		{
 -			CoolUtil.showPopUp(Language.getPhrase('create_directory_error', 'Please create directory to\n{1}\nPress OK to close the game', [StorageUtil.getExternalStorageDirectory()]), Language.getPhrase('mobile_error', "Error!"));
 -			lime.system.System.exit(1);
 +			final path:String = '$folder/$file';

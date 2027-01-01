@@ -16,6 +16,11 @@ A pasta do mod é a `Elgato vs Grok` de dentro do zip do release. Ao lançar ver
 | ENTER (pular cena, continuar, reiniciar) | Tocar na tela |
 | ESC / pausa | Voltar do Android |
 
+## Pasta de mods
+
+`Android/media/com.elgatovsgrok.mod/mods`. Abra o jogo uma vez para ela aparecer. Coloque a pasta do outro mod ali e
+ligue no menu Mods. Desinstalar o app apaga essa pasta.
+
 ## Arquivos
 
 - `motor.patch`: mudanças na [Psych mobile](https://github.com/kittycathy233/FNF-PsychEngine-Mobile-1.0.4)
