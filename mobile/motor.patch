@@ -246,7 +246,7 @@ index 9c7cf94..d7f1c1e 100644
  					return Reflect.getProperty(FlxG.keys.justPressed, name.toUpperCase());
  			}
 diff --git a/source/states/CopyState.hx b/source/states/CopyState.hx
-index da6fa3d..5953fa9 100644
+index da6fa3d..765a6e7 100644
 --- a/source/states/CopyState.hx
 +++ b/source/states/CopyState.hx
 @@ -66,7 +66,7 @@ class CopyState extends MusicBeatState
@@ -257,6 +257,18 @@ index da6fa3d..5953fa9 100644
 +		CoolUtil.showPopUp("Primeira vez abrindo: o jogo vai copiar os arquivos dele.\nAperta OK e espera a barra encher.", 'Elgato vs Grok');
  
  		shouldCopy = true;
+ 
+@@ -234,11 +234,6 @@ class CopyState extends MusicBeatState
+ 		var mods = locatedFiles.filter(folder -> folder.startsWith('mods/'));
+ 		locatedFiles = assets.concat(mods);
+ 		locatedFiles = locatedFiles.filter(file -> !FileSystem.exists(file));
+-		#if android
+-		for (file in locatedFiles)
+-			if (file.startsWith('mods/'))
+-				locatedFiles = locatedFiles.filter(file -> !FileSystem.exists(StorageUtil.getExternalStorageDirectory() + file));
+-		#end
+ 
+ 		var filesToRemove:Array<String> = [];
  
 diff --git a/source/states/PlayState.hx b/source/states/PlayState.hx
 index 887f45a..dc45ca1 100644
