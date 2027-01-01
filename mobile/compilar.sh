@@ -44,6 +44,9 @@ for l in openfl-9,4,1 flixel-addons-3,3,2 hscript-iris-1,1,3 tjson-1,4,0; do
 	n=${l%-*}; [ -d lib/$n ] && continue
 	curl -sSfLO https://lib.haxe.org/files/3.0/$l.zip; haxelib install $l.zip --skip-dependencies --quiet; rm $l.zip
 done
+# Sem a versao alvo, o Android poe sozinho permissao de telefone e armazenamento no APK
+grep -q defaultConfig lib/lime/git/dependencies/androidtools/build.gradle ||
+	sed -i 's/^\tbuildToolsVersion .*/&\n\tdefaultConfig { minSdkVersion project.ANDROID_BUILD_MIN_SDK_VERSION as int; targetSdkVersion project.ANDROID_BUILD_TARGET_SDK_VERSION as int }/' lib/lime/git/dependencies/androidtools/build.gradle
 lime() { haxelib run lime "$@"; }
 for c in "ANDROID_SDK $T/sdk" "ANDROID_NDK_ROOT $T/ndk" "JAVA_HOME $JAVA_HOME" "ANDROID_SETUP true"; do lime config $c >/dev/null; done
 
@@ -51,6 +54,15 @@ if [ ! -d motor ]; then
 	repo motor $G/kittycathy233/FNF-PsychEngine-Mobile-1.0.4 8e33eafecb7e3460a35cd73583fb02476dbf3c33
 	git -C motor apply "$AQUI/motor.patch"
 fi
+# O Maven Central recusa (429) quem compila em nuvem; este e o espelho oficial do Google
+export GRADLE_USER_HOME=$T/gradle; mkdir -p gradle
+cat > gradle/init.gradle <<'FIM'
+def espelho = 'https://maven-central.storage-download.googleapis.com/maven2'
+allprojects {
+	buildscript { repositories { maven { url espelho } } }
+	repositories { maven { url espelho } }
+}
+FIM
 mkdir -p motor/mod
 python3 "$AQUI/mod.py" "$MOD" "motor/mod/Elgato vs Grok" lib motor/icone.png
 cd motor && lime build android -final
