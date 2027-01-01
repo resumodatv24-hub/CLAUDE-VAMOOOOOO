@@ -16,7 +16,6 @@
         "mexer": "animation.vamo.rolar"
       },
       "scripts": {
-        "scale": "query.property('vamo:escala')",
         "animate": [
           "mexer"
         ]

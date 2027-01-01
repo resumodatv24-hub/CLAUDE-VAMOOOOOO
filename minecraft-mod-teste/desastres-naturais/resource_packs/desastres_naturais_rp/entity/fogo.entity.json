@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "vamo:fogo",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/desastres"
+      },
+      "geometry": {
+        "default": "geometry.vamo.fogo"
+      },
+      "animations": {
+        "mexer": "animation.vamo.girar"
+      },
+      "scripts": {
+        "animate": [
+          "mexer"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.vamo.brilhante"
+      ]
+    }
+  }
+}

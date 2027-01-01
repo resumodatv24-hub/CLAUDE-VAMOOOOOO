@@ -1,4 +1,5 @@
-# Lascas de pedra que saltam do chão no terremoto.
-def lasca(x, y, r, h, rx, ry) = cone(r, r*0.25, h, segs=5, rot=(rx,ry,0), at=(x,y,h*0.42))
-pedra = union([lasca(0,0,3.6,17,6,-8), lasca(4.5,2,2.6,11,-14,20), lasca(-4.5,1.5,2.8,12,-10,-22), lasca(1,-4.5,2.4,9,24,6)]) | mat("pedra", color=(0.45, 0.45, 0.46))
-terra = union([ellipsoid(5,4.2,2.2, at=(4,-2,-0.4)), ellipsoid(5.2,4.4,2.4, at=(-4,-2,-0.6)), ellipsoid(4.6,4.6,2, at=(1,4,-0.6))]) | mat("terra", color=(0.42, 0.3, 0.2))
+# O chão racha e colunas de pedra saltam para fora.
+pedra = union([box(2,2,7, at=(0,0,1.5)), box(1,2,5, at=(1.5,0,0.5)), box(2,1,5, at=(0,1.5,0.5)), box(1,1,4, at=(-1.5,0.5,0)), box(2,1,3, at=(-3,-1.5,-0.5)), box(1,1,5, at=(-2.5,-1.5,0.5)), box(1,2,4, at=(3.5,-2,0)), box(1,1,3, at=(0.5,-3.5,-0.5))]) | mat("pedra", color=(0.5, 0.5, 0.5))
+cascalho = union([box(2,1,2, at=(0,-0.5,0)), box(1,1,2, at=(1.5,0.5,1)), box(1,1,1, at=(-2.5,-1.5,1.5)), box(1,1,1, at=(3.5,-1.5,0.5)), box(1,2,1, at=(0.5,0,3.5))]) | mat("cascalho", color=(0.42, 0.42, 0.42))
+terra = union([box(4,3,2, at=(-3,2.5,-1)), box(3,4,2, at=(3.5,2,-1)), box(5,2,2, at=(-1.5,-3,-1))]) | mat("terra", color=(0.5, 0.35, 0.24))
+grama = union([box(3,2,1, at=(-3.5,3,0.5)), box(2,2,1, at=(4,3,0.5)), box(3,1,1, at=(-2.5,-3.5,0.5))]) | mat("grama", color=(0.36, 0.58, 0.24))

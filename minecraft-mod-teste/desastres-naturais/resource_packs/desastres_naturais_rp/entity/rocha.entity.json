@@ -16,7 +16,6 @@
         "mexer": "animation.vamo.brotar"
       },
       "scripts": {
-        "scale": "query.property('vamo:escala')",
         "animate": [
           "mexer"
         ]

@@ -13,6 +13,30 @@
         }
       }
     },
+    "animation.vamo.descer": {
+      "loop": true,
+      "bones": {
+        "raiz": {
+          "rotation": [
+            "query.life_time * 300",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.vamo.tombar": {
+      "loop": true,
+      "bones": {
+        "raiz": {
+          "rotation": [
+            "query.life_time * 50",
+            "query.life_time * 70",
+            0
+          ]
+        }
+      }
+    },
     "animation.vamo.girar": {
       "loop": true,
       "bones": {
@@ -23,9 +47,9 @@
             0
           ],
           "position": [
-            "math.sin(query.life_time * 90 + 0) * 4",
+            "math.sin(query.life_time * 90 + 0) * 3",
             0,
-            "math.cos(query.life_time * 70 + 0) * 4"
+            "math.cos(query.life_time * 70 + 0) * 3"
           ]
         },
         "faixa1": {
@@ -35,9 +59,9 @@
             0
           ],
           "position": [
-            "math.sin(query.life_time * 90 + 35) * 6",
+            "math.sin(query.life_time * 90 + 35) * 5",
             0,
-            "math.cos(query.life_time * 70 + 35) * 6"
+            "math.cos(query.life_time * 70 + 35) * 5"
           ]
         },
         "faixa2": {
@@ -47,9 +71,9 @@
             0
           ],
           "position": [
-            "math.sin(query.life_time * 90 + 70) * 8",
+            "math.sin(query.life_time * 90 + 70) * 7",
             0,
-            "math.cos(query.life_time * 70 + 70) * 8"
+            "math.cos(query.life_time * 70 + 70) * 7"
           ]
         },
         "faixa3": {
@@ -59,9 +83,9 @@
             0
           ],
           "position": [
-            "math.sin(query.life_time * 90 + 105) * 10",
+            "math.sin(query.life_time * 90 + 105) * 9",
             0,
-            "math.cos(query.life_time * 70 + 105) * 10"
+            "math.cos(query.life_time * 70 + 105) * 9"
           ]
         },
         "faixa4": {
@@ -71,9 +95,9 @@
             0
           ],
           "position": [
-            "math.sin(query.life_time * 90 + 140) * 12",
+            "math.sin(query.life_time * 90 + 140) * 11",
             0,
-            "math.cos(query.life_time * 70 + 140) * 12"
+            "math.cos(query.life_time * 70 + 140) * 11"
           ]
         },
         "faixa5": {
@@ -83,9 +107,9 @@
             0
           ],
           "position": [
-            "math.sin(query.life_time * 90 + 175) * 14",
+            "math.sin(query.life_time * 90 + 175) * 13",
             0,
-            "math.cos(query.life_time * 70 + 175) * 14"
+            "math.cos(query.life_time * 70 + 175) * 13"
           ]
         },
         "faixa6": {
@@ -95,21 +119,9 @@
             0
           ],
           "position": [
-            "math.sin(query.life_time * 90 + 210) * 16",
+            "math.sin(query.life_time * 90 + 210) * 15",
             0,
-            "math.cos(query.life_time * 70 + 210) * 16"
-          ]
-        },
-        "faixa7": {
-          "rotation": [
-            0,
-            "query.life_time * 175",
-            0
-          ],
-          "position": [
-            "math.sin(query.life_time * 90 + 245) * 18",
-            0,
-            "math.cos(query.life_time * 70 + 245) * 18"
+            "math.cos(query.life_time * 70 + 210) * 15"
           ]
         }
       }
@@ -136,8 +148,8 @@
       "bones": {
         "raiz": {
           "position": [
-            "math.sin(query.life_time * 20) * 24",
-            "math.sin(query.life_time * 35) * 8",
+            "math.sin(query.life_time * 20) * 16",
+            "math.sin(query.life_time * 35) * 6",
             0
           ]
         }
@@ -149,7 +161,7 @@
         "raiz": {
           "position": [
             0,
-            "-70 * math.pow(1 - math.min(query.life_time * 3, 1), 2)",
+            "-110 * math.pow(1 - math.min(query.life_time * 3, 1), 2)",
             0
           ]
         }
