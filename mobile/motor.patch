@@ -246,7 +246,7 @@ index 9c7cf94..d7f1c1e 100644
  					return Reflect.getProperty(FlxG.keys.justPressed, name.toUpperCase());
  			}
 diff --git a/source/states/CopyState.hx b/source/states/CopyState.hx
-index da6fa3d..765a6e7 100644
+index da6fa3d..9c392b9 100644
 --- a/source/states/CopyState.hx
 +++ b/source/states/CopyState.hx
 @@ -66,7 +66,7 @@ class CopyState extends MusicBeatState
@@ -258,7 +258,19 @@ index da6fa3d..765a6e7 100644
  
  		shouldCopy = true;
  
-@@ -234,11 +234,6 @@ class CopyState extends MusicBeatState
+@@ -118,6 +118,11 @@ class CopyState extends MusicBeatState
+ 					File.saveContent(folder + Date.now().toString().replace(' ', '-').replace(':', "'") + '-CopyState' + '.txt', failedFilesStack.join('\n'));
+ 				}
+ 				
++				// a lista de mods foi montada antes da copia, com a pasta vazia
++				Mods.updatedOnState = false;
++				Mods.pushGlobalMods();
++				Mods.loadTopMod();
++
+ 				FlxG.sound.play(Paths.sound('confirmMenu')).onComplete = () ->
+ 				{
+ 					MusicBeatState.switchState(new TitleState());
+@@ -234,11 +239,6 @@ class CopyState extends MusicBeatState
  		var mods = locatedFiles.filter(folder -> folder.startsWith('mods/'));
  		locatedFiles = assets.concat(mods);
  		locatedFiles = locatedFiles.filter(file -> !FileSystem.exists(file));
