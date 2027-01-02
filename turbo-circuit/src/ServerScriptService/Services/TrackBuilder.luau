@@ -164,7 +164,7 @@ function theme.CoastlineCity(o, decor, scatter)
 		end
 		return true
 	end)
-	scatter(14, 14, 10, 90, function(cf, rng)
+	scatter(14, 14, 10, 90, function(cf)
 		if (cf.Position - o.Position).Z > -270 then
 			return false
 		end

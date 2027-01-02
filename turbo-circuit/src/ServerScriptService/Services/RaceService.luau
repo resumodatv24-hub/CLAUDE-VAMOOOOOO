@@ -83,9 +83,6 @@ local function countdown(r)
 		end
 		State:FireClient(r.player, "count", n)
 		task.wait(1)
-		while r.paused do
-			task.wait(0.1)
-		end
 	end
 	if r.dead then
 		return
@@ -108,7 +105,7 @@ local function start(player, trackId, carId, diffId)
 	local path = TrackMath.get(track)
 	local r = {
 		player = player, track = track, trackModel = model, path = path, ids = { trackId, carId, diffId },
-		phase = "count", clock = 0, entries = {}, finishedCount = 0, rng = Random.new(), accum = 0, hud = 0,
+		phase = "count", clock = 0, entries = {}, finishedCount = 0, rng = Random.new(), accum = 0, hud = 0, paused = false,
 	}
 	race = r
 	r.params = CarPhysics.newParams(model.Road)
@@ -216,7 +213,7 @@ local function step(dt)
 end
 
 local function setPaused(r, paused)
-	if r.paused == paused or r.phase ~= "race" then
+	if r.paused == paused or r.phase ~= "race" or r.playerDone then
 		return
 	end
 	r.paused = paused
@@ -243,7 +240,7 @@ local commands = {
 	end,
 	reset = function()
 		-- espera 3 s entre pedidos para não virar atalho
-		if race and race.phase == "race" and not race.paused and not race.me.place and os.clock() - (race.me.respawnedAt or 0) > 3 then
+		if race and race.phase == "race" and not race.paused and not race.me.place and os.clock() - (race.me.respawnedAt or -10) > 3 then
 			race.respawn(race.me)
 		end
 	end,
@@ -270,7 +267,7 @@ function R.init()
 	local last = {}
 	RS.Remotes.Command.OnServerEvent:Connect(function(player, name, a, b, c)
 		local handler = type(name) == "string" and commands[name]
-		if not handler or os.clock() - (last[player] or 0) < 0.1 then
+		if not handler or os.clock() - (last[player] or -1) < 0.1 then
 			return
 		end
 		last[player] = os.clock()

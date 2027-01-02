@@ -9,7 +9,6 @@ local VehicleService = require(script.Parent.VehicleService)
 local P = {}
 local BOX_ROWS = { 0.11, 0.36, 0.62, 0.87 }
 local COIN_ROWS = { 0.05, 0.2, 0.29, 0.43, 0.54, 0.69, 0.79, 0.95 }
-local GONE = math.huge
 
 function P.setup(race)
 	local folder = Instance.new("Folder")

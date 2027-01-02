@@ -1,7 +1,6 @@
 -- IA dos bots: escolhe faixa, mira à frente no traçado e freia antes das curvas.
 -- Usa a mesma física e os mesmos limites do jogador. Não há ajuda para alcançar quem está na frente.
 local Shared = game:GetService("ReplicatedStorage").Shared
-local GameConfig = require(Shared.Config.GameConfig)
 local TrackMath = require(Shared.Modules.TrackMath)
 
 local B = {}
