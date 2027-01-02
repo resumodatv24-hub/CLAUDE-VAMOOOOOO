@@ -1,0 +1,26 @@
+{
+  "name": "TurboCircuit",
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$properties": { "StreamingEnabled": false },
+      "Tracks": { "$className": "Folder" },
+      "Cars": { "$className": "Folder" }
+    },
+    "Players": { "$properties": { "CharacterAutoLoads": false } },
+    "StarterGui": { "$properties": { "ScreenOrientation": "LandscapeSensor" } },
+    "ReplicatedStorage": {
+      "Shared": { "$path": "src/ReplicatedStorage/Shared" },
+      "Remotes": {
+        "$className": "Folder",
+        "Command": { "$className": "RemoteEvent" },
+        "State": { "$className": "RemoteEvent" }
+      }
+    },
+    "ServerScriptService": { "$path": "src/ServerScriptService" },
+    "ServerStorage": { "$path": "src/ServerStorage" },
+    "StarterPlayer": {
+      "StarterPlayerScripts": { "$path": "src/StarterPlayer/StarterPlayerScripts" }
+    }
+  }
+}
